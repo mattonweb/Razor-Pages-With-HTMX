@@ -1,0 +1,166 @@
+@page "/components/alert"
+@model HTMX.Application.Web.Pages.Components.Alert.IndexModel
+@{
+    ViewData["Title"] = "Alert";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Alert component is this folder: AlertTagHelper.cs holds the utilities of the alert in each tone and of its
+    parts, and a view names them in the alert attribute on the elements it writes, so changing them there changes every
+    alert in the application. An alert goes between the page header and the content, so the samples stand there, one in
+    each tone, as the brand gives them (brand-htmlx-pages, Alert). Their buttons are of type button outside any form,
+    so pressing one does nothing. Each sample has the status role, the danger one too: an alert with the alert role
+    interrupts a screen reader, and these report nothing that happened.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Alert</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Alert</h1>
+    </div>
+    <p class="text-fg-muted">
+        A banner about a state that lasts, between the page header and the content, drawn by one tag helper, which sits
+        beside this page. The samples below, one in each tone, stand where an alert goes; their buttons do nothing when
+        pressed.
+    </p>
+</header>
+
+<div alert role="status">
+    <icon name="archive" />
+    <div alert="content"><p><strong>This record is archived.</strong> It is hidden from the active list and can't be edited until it is restored.</p></div>
+    <div alert="actions"><button button="secondary" type="button"><icon name="restore" />Restore</button></div>
+</div>
+<div alert="info" role="status">
+    <icon name="history" />
+    <div alert="content"><p><strong>You are looking at version 2 of 3.</strong> Saved 4 October 2026 by Sam Sample.</p></div>
+    <div alert="actions"><button button="secondary" type="button">Back to the current version</button></div>
+</div>
+<div alert="warning" role="status">
+    <icon name="alert" />
+    <div alert="content">
+        <strong>Sam Sample changed this record two minutes ago</strong>
+        <span>Reload to see the changes before you edit.</span>
+    </div>
+    <div alert="actions"><button button="secondary" type="button">Reload</button></div>
+</div>
+<div alert="success" role="status">
+    <icon name="check-circle" />
+    <div alert="content"><p><strong>Everything is up to date.</strong> A success banner is rare: a toast usually says it better.</p></div>
+</div>
+<div alert="danger" role="status">
+    <icon name="x-circle" />
+    <div alert="content"><p><strong>This record could not be saved.</strong> The server did not answer. Your changes are still in the form.</p></div>
+    <div alert="actions"><button button="secondary" type="button">Try again</button></div>
+</div>
+
+<section card aria-labelledby="tones-heading">
+    <header card="header"><h2 id="tones-heading">Tones</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The alert's tones, with the attribute that names each and when to use it</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Tone</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Use it for</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">Neutral</td>
+                    <td class="whitespace-nowrap"><code>alert</code></td>
+                    <td>A state that is neither good nor bad, such as a record that is archived. It is the default.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Info</td>
+                    <td class="whitespace-nowrap"><code>alert="info"</code></td>
+                    <td>Something to know about what the page shows, such as an older version of the record.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Warning</td>
+                    <td class="whitespace-nowrap"><code>alert="warning"</code></td>
+                    <td>Something to take care over before going on, such as a change someone else has made.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Success</td>
+                    <td class="whitespace-nowrap"><code>alert="success"</code></td>
+                    <td>A good state that lasts. It is rare: a toast says better that something just went well.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Danger</td>
+                    <td class="whitespace-nowrap"><code>alert="danger"</code></td>
+                    <td>A failure that needs attention now, such as a save that did not reach the server.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The alert's parts, with what names each and what each holds</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The alert</td>
+                    <td class="whitespace-nowrap"><code>alert</code>, or a tone</td>
+                    <td>
+                        The banner, in its tone's fill and line, 16px above what follows it. Its parts stand 12px apart,
+                        and its buttons wrap below its text when the alert is narrow.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Icon</td>
+                    <td class="whitespace-nowrap"><code>&lt;icon name="…" /&gt;</code></td>
+                    <td>The alert's first child, in its tone's color, 1px lower than the text's top.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Content</td>
+                    <td class="whitespace-nowrap"><code>alert="content"</code></td>
+                    <td>
+                        Its title and text, taking the room, at least 280px before the buttons wrap. A paragraph that
+                        begins with the title in bold, or the title and the text as two lines 2px apart, as in the
+                        warning above. The text keeps the page's color.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Actions</td>
+                    <td class="whitespace-nowrap"><code>alert="actions"</code></td>
+                    <td>Optional: one or two buttons, 8px apart.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                An alert has the status role, so a screen reader reads it when it appears without leaving what it was
+                reading. A failure that needs attention now has the alert role instead, which interrupts. The samples
+                here all have the status role, since none of them reports anything that happened.
+            </li>
+            <li>
+                The tone is never the only sign: the title says what the state is, and the icon, which a screen reader
+                skips, repeats it.
+            </li>
+            <li>
+                An alert drawn in answer to something the user did, such as an edit page's warning that the record was
+                archived meanwhile, also says <code>tabindex="-1"</code> and <code>autofocus</code>, so the keyboard
+                goes to it.
+            </li>
+            <li>In forced colors its fill goes and its border stays, so the alert keeps its edge.</li>
+        </ul>
+    </div>
+</section>
