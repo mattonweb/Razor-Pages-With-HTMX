@@ -247,6 +247,12 @@ out any class no page uses.
   success and danger), standing between the page header and the content as an alert does, with its tones, its parts
   and its roles. Its folder, `Pages/Components/Alert/`, also holds `AlertTagHelper.cs`, which draws every alert in the
   application.
+- **`/components/grid`** — the grid's parts and the three grids the brand draws, of invented people: one that sorts
+  by Name, Updated and Items, with a chip, an archived row, a column of numbers and a menu on each row; one with a
+  selection column, whose checked rows are tinted with no script; and one that is read-only. The first sorts as a
+  record list does, its sort in the query string, and HTMX replaces its card alone. Its folder,
+  `Pages/Components/Grid/`, also holds `GridTagHelper.cs`, which draws every grid in the application, and the samples
+  it shows, `GridSamples.cs`.
 
 ## Sample data
 
@@ -324,8 +330,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   Each of the brand's components is drawn by a tag helper, which keeps its utilities in one place: in `TagHelpers/`,
   or, for a component with a page of its own in the Components section, in that page's folder, as the button's
   `ButtonTagHelper.cs` is in `Pages/Components/Button/`, the icon's in `Pages/Components/Icon/`, the chip's in
-  `Pages/Components/Chip/`, the card's in `Pages/Components/Card/`, the dialog's in `Pages/Components/Dialog/` and
-  the alert's in `Pages/Components/Alert/`.
+  `Pages/Components/Chip/`, the card's in `Pages/Components/Card/`, the dialog's in `Pages/Components/Dialog/`, the
+  alert's in `Pages/Components/Alert/` and the grid's in `Pages/Components/Grid/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
