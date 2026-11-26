@@ -31,12 +31,13 @@
             <input type="hidden" name="@ListQuery.PageSizeKey" value="@current.PageSize.Value">
             <button button="secondary" class="htmx:hidden" type="submit">Apply</button>
         </form>
+        @* Each segment has an id, so HTMX puts the keyboard back on the one pressed in the new card. *@
         <nav segmented aria-label="Show">
-            <a segmented="segment" asp-page="./Index" asp-all-route-data="Model.RouteValues(status: RecordStatus.Active)"
+            <a segmented="segment" id="user-status-active" asp-page="./Index" asp-all-route-data="Model.RouteValues(status: RecordStatus.Active)"
                aria-current="@(current.Status == RecordStatus.Active ? "page" : null)">Active <span segmented="count">@list.Active.Value.ToString("N0", CultureInfo.CurrentCulture)</span></a>
-            <a segmented="segment" asp-page="./Index" asp-all-route-data="Model.RouteValues(status: RecordStatus.Archived)"
+            <a segmented="segment" id="user-status-archived" asp-page="./Index" asp-all-route-data="Model.RouteValues(status: RecordStatus.Archived)"
                aria-current="@(current.Status == RecordStatus.Archived ? "page" : null)">Archived <span segmented="count">@list.Archived.Value.ToString("N0", CultureInfo.CurrentCulture)</span></a>
-            <a segmented="segment" asp-page="./Index" asp-all-route-data="Model.RouteValues(status: RecordStatus.All)"
+            <a segmented="segment" id="user-status-all" asp-page="./Index" asp-all-route-data="Model.RouteValues(status: RecordStatus.All)"
                aria-current="@(current.Status == RecordStatus.All ? "page" : null)">All <span segmented="count">@list.All.Value.ToString("N0", CultureInfo.CurrentCulture)</span></a>
         </nav>
     </div>
@@ -56,20 +57,21 @@
         <div grid="scroll">
             <table grid>
                 <caption class="sr-only">Users, @ListQuery.Name(current.Status), sorted by @ListQuery.Name(current.Sort), @ListQuery.Name(current.Direction)</caption>
+                @* Each sort link has an id, so HTMX puts the keyboard back on the one pressed in the new card. *@
                 <thead>
                     <tr>
                         <th scope="col" aria-sort="@Model.AriaSort(UserSortColumn.Name)">
-                            <a grid="sort" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(UserSortColumn.Name)">Name <partial name="_SortIcon" model="Model.AriaSort(UserSortColumn.Name)" /></a>
+                            <a grid="sort" id="user-sort-name" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(UserSortColumn.Name)">Name <partial name="_SortIcon" model="Model.AriaSort(UserSortColumn.Name)" /></a>
                         </th>
                         <th scope="col" aria-sort="@Model.AriaSort(UserSortColumn.Username)">
-                            <a grid="sort" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(UserSortColumn.Username)">Username <partial name="_SortIcon" model="Model.AriaSort(UserSortColumn.Username)" /></a>
+                            <a grid="sort" id="user-sort-username" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(UserSortColumn.Username)">Username <partial name="_SortIcon" model="Model.AriaSort(UserSortColumn.Username)" /></a>
                         </th>
                         <th scope="col" aria-sort="@Model.AriaSort(UserSortColumn.Email)">
-                            <a grid="sort" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(UserSortColumn.Email)">Email <partial name="_SortIcon" model="Model.AriaSort(UserSortColumn.Email)" /></a>
+                            <a grid="sort" id="user-sort-email" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(UserSortColumn.Email)">Email <partial name="_SortIcon" model="Model.AriaSort(UserSortColumn.Email)" /></a>
                         </th>
                         <th scope="col">Status</th>
                         <th scope="col" aria-sort="@Model.AriaSort(UserSortColumn.Updated)">
-                            <a grid="sort" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(UserSortColumn.Updated)">Updated <partial name="_SortIcon" model="Model.AriaSort(UserSortColumn.Updated)" /></a>
+                            <a grid="sort" id="user-sort-updated" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(UserSortColumn.Updated)">Updated <partial name="_SortIcon" model="Model.AriaSort(UserSortColumn.Updated)" /></a>
                         </th>
                     </tr>
                 </thead>

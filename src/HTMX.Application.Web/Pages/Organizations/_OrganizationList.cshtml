@@ -37,12 +37,13 @@
             <input type="hidden" name="@ListQuery.PageSizeKey" value="@current.PageSize.Value">
             <button button="secondary" class="htmx:hidden" type="submit">Apply</button>
         </form>
+        @* Each segment has an id, so HTMX puts the keyboard back on the one pressed in the new card. *@
         <nav segmented aria-label="Show">
-            <a segmented="segment" asp-page="./Index" asp-all-route-data="Model.RouteValues(status: RecordStatus.Active)"
+            <a segmented="segment" id="organization-status-active" asp-page="./Index" asp-all-route-data="Model.RouteValues(status: RecordStatus.Active)"
                aria-current="@(current.Status == RecordStatus.Active ? "page" : null)">Active <span segmented="count">@list.Active.Value.ToString("N0", CultureInfo.CurrentCulture)</span></a>
-            <a segmented="segment" asp-page="./Index" asp-all-route-data="Model.RouteValues(status: RecordStatus.Archived)"
+            <a segmented="segment" id="organization-status-archived" asp-page="./Index" asp-all-route-data="Model.RouteValues(status: RecordStatus.Archived)"
                aria-current="@(current.Status == RecordStatus.Archived ? "page" : null)">Archived <span segmented="count">@list.Archived.Value.ToString("N0", CultureInfo.CurrentCulture)</span></a>
-            <a segmented="segment" asp-page="./Index" asp-all-route-data="Model.RouteValues(status: RecordStatus.All)"
+            <a segmented="segment" id="organization-status-all" asp-page="./Index" asp-all-route-data="Model.RouteValues(status: RecordStatus.All)"
                aria-current="@(current.Status == RecordStatus.All ? "page" : null)">All <span segmented="count">@list.All.Value.ToString("N0", CultureInfo.CurrentCulture)</span></a>
         </nav>
     </div>
@@ -86,20 +87,21 @@
         <div grid="scroll">
             <table grid>
                 <caption class="sr-only">Organizations, @current.Status.ToString().ToLowerInvariant(), sorted by @current.Sort.ToString().ToLowerInvariant(), @current.Direction.ToString().ToLowerInvariant()</caption>
+                @* Each sort link has an id, so HTMX puts the keyboard back on the one pressed in the new card. *@
                 <thead>
                     <tr>
                         <th scope="col" aria-sort="@Model.AriaSort(OrganizationSortColumn.Name)">
-                            <a grid="sort" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(OrganizationSortColumn.Name)">Name <partial name="_SortIcon" model="Model.AriaSort(OrganizationSortColumn.Name)" /></a>
+                            <a grid="sort" id="organization-sort-name" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(OrganizationSortColumn.Name)">Name <partial name="_SortIcon" model="Model.AriaSort(OrganizationSortColumn.Name)" /></a>
                         </th>
                         <th scope="col" aria-sort="@Model.AriaSort(OrganizationSortColumn.Industry)">
-                            <a grid="sort" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(OrganizationSortColumn.Industry)">Industry <partial name="_SortIcon" model="Model.AriaSort(OrganizationSortColumn.Industry)" /></a>
+                            <a grid="sort" id="organization-sort-industry" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(OrganizationSortColumn.Industry)">Industry <partial name="_SortIcon" model="Model.AriaSort(OrganizationSortColumn.Industry)" /></a>
                         </th>
                         <th scope="col" grid="number" aria-sort="@Model.AriaSort(OrganizationSortColumn.Contacts)">
-                            <a grid="sort" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(OrganizationSortColumn.Contacts)">Contacts <partial name="_SortIcon" model="Model.AriaSort(OrganizationSortColumn.Contacts)" /></a>
+                            <a grid="sort" id="organization-sort-contacts" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(OrganizationSortColumn.Contacts)">Contacts <partial name="_SortIcon" model="Model.AriaSort(OrganizationSortColumn.Contacts)" /></a>
                         </th>
                         <th scope="col">Status</th>
                         <th scope="col" aria-sort="@Model.AriaSort(OrganizationSortColumn.Updated)">
-                            <a grid="sort" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(OrganizationSortColumn.Updated)">Updated <partial name="_SortIcon" model="Model.AriaSort(OrganizationSortColumn.Updated)" /></a>
+                            <a grid="sort" id="organization-sort-updated" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(OrganizationSortColumn.Updated)">Updated <partial name="_SortIcon" model="Model.AriaSort(OrganizationSortColumn.Updated)" /></a>
                         </th>
                         <th scope="col"><span class="sr-only">Actions</span></th>
                     </tr>
