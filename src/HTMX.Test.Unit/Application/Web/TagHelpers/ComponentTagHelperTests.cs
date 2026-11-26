@@ -13,7 +13,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// drawn with it that are still in <c>TagHelpers</c>: that an attribute with no value draws the component itself and a
 /// value one of its parts, that each component gives a part its own utilities, that a part a component does not have is
 /// refused, and that an attribute Razor left out draws nothing. A component with a page of its own is tested in its
-/// page's folder, the card's among them.
+/// page's folder, the card's and the dialog's among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -35,8 +35,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("breadcrumbs", null, "[&_li+li]:before:content-['/']", DisplayName = "Breadcrumbs")]
     [DataRow("busy-bar", null, "in-busy:visible", DisplayName = "Busy bar")]
     [DataRow("busy-bar", null, "forced-colors:before:bg-[color:Highlight]", DisplayName = "Busy bar, in forced colors")]
-    [DataRow("dialog", "confirm", "w-[min(420px,calc(100vw_-_2_*_var(--space-4)))]", DisplayName = "Dialog, confirm")]
-    [DataRow("dialog", "icon-warning", "bg-warning-subtle", DisplayName = "Dialog, warning icon")]
     [DataRow("empty-state", null, "[&>svg]:size-10", DisplayName = "Empty state")]
     [DataRow("empty-state", null, "[&>:is(h2,h3)]:text-lg", DisplayName = "Empty state, its heading at any level")]
     [DataRow("field", null, "[&>legend]:mb-1", DisplayName = "Field, its legend")]
@@ -109,7 +107,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("alert", DisplayName = "Alert")]
     [DataRow("breadcrumbs", DisplayName = "Breadcrumbs")]
     [DataRow("busy-bar", DisplayName = "Busy bar")]
-    [DataRow("dialog", DisplayName = "Dialog")]
     [DataRow("empty-state", DisplayName = "Empty state")]
     [DataRow("field", DisplayName = "Field")]
     [DataRow("fields", DisplayName = "Fields")]
@@ -217,8 +214,6 @@ public sealed class ComponentTagHelperTests
                 new BreadcrumbsTagHelper(),
             "busy-bar" =>
                 new BusyBarTagHelper(),
-            "dialog" =>
-                new DialogTagHelper(),
             "empty-state" =>
                 new EmptyStateTagHelper(),
             "field" =>
