@@ -1,0 +1,197 @@
+@page "/components/grid"
+@model HTMX.Application.Web.Pages.Components.Grid.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.Grid
+@{
+    ViewData["Title"] = "Grid";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Grid component is this folder: GridTagHelper.cs holds the utilities of the table and each of its parts, and a
+    view names them in the grid attribute on the elements it writes, so changing them there changes every grid in the
+    application. The page shows the three grids the brand draws (brand-htmlx-pages, Grid): one that sorts, with every
+    part a row can have; one with a selection column; and one that is read-only. The samples are invented people,
+    GridSamples.cs, with no record pages.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Grid</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Grid</h1>
+    </div>
+    <p class="text-fg-muted">
+        A table of records, drawn by one tag helper, which sits beside this page. The first grid sorts by its column
+        headers, as a record list does; the row menus' items do nothing when pressed.
+    </p>
+</header>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The grid's parts, with the attribute that names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The grid</td>
+                    <td class="whitespace-nowrap"><code>grid</code></td>
+                    <td>
+                        The table. Its header cells are 40px high in small, strong, muted text; its body cells are at
+                        least a row high, with a line under each row but the last. A row is tinted under the pointer,
+                        and the rows fade while the card around them waits for an answer. The cells are plain HTML.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Scroll box</td>
+                    <td class="whitespace-nowrap"><code>grid="scroll"</code></td>
+                    <td>
+                        The element around the table, which scrolls sideways when the card is too narrow, and keeps the
+                        table's labels for screen readers inside it.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Sort header</td>
+                    <td class="whitespace-nowrap"><code>grid="sort"</code></td>
+                    <td>
+                        A sortable column's header link, then its arrow. The sorted column's header says
+                        <code>aria-sort</code> and shows its arrow; the others show theirs only under the pointer or
+                        the keyboard.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Title</td>
+                    <td class="whitespace-nowrap"><code>grid="title"</code></td>
+                    <td>
+                        The first cell after any selection column: a link to the record, or its name in a
+                        <code>&lt;strong&gt;</code> where it has no page, then an optional second line. Beside a
+                        selection column, the label of its box.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Number</td>
+                    <td class="whitespace-nowrap"><code>grid="number"</code></td>
+                    <td>A header or cell in a column of numbers, aligned right, in figures of equal width.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Actions</td>
+                    <td class="whitespace-nowrap"><code>grid="actions"</code></td>
+                    <td>The last cell, no wider than its content, which holds the row's menu button.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Archived row</td>
+                    <td class="whitespace-nowrap"><code>grid="archived"</code></td>
+                    <td>A row whose record is archived, among rows that are not, muted, with a neutral Archived chip.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Selection</td>
+                    <td class="whitespace-nowrap"><code>grid="select"</code></td>
+                    <td>
+                        A header or cell of the selection column, first in each row, which holds a checkbox, or a radio
+                        in a picker. A row whose box is checked is tinted.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@* The sample grid is a partial: the page draws it here, and a sort's answer draws it alone. *@
+<partial name="_SampleGrid" model="Model" />
+
+<section card aria-labelledby="selection-heading">
+    <header card="header"><h2 id="selection-heading">A selection column</h2></header>
+    <div card="body">
+        <p>
+            Each box's label is its row's title, so a click on a name checks it, and a checked row is tinted, with no
+            script. Nothing here acts on the boxes; the bulk bar would.
+        </p>
+    </div>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">Active sample people, each with a box that selects them</caption>
+            <thead>
+                <tr>
+                    <th scope="col" grid="select"><span class="sr-only">Selected</span></th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Group</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int index = 0; index < Model.ActiveSamples.Count; index++)
+                {
+                    GridSample sample = Model.ActiveSamples[index];
+                    string box = $"select-{sample.Id}";
+
+                    @* Every other box starts checked, so that the grid shows a checked row beside one that is not. *@
+                    <tr>
+                        <td grid="select"><input type="checkbox" id="@box" checked="@(index % 2 == 0)" /></td>
+                        <td grid="title"><label for="@box">@sample.Name</label><span>@sample.Email</span></td>
+                        <td>@sample.Group</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="read-only-heading">
+    <header card="header"><h2 id="read-only-heading">A read-only grid</h2></header>
+    <div card="body">
+        <p>
+            For records the user may see but not change, and for reports: no selection column and no row actions.
+        </p>
+    </div>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">Active sample people, with their group and how many items each has</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Group</th>
+                    <th scope="col" grid="number">Items</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (GridSample sample in Model.ActiveSamples)
+                {
+                    <tr>
+                        <td grid="title"><strong>@sample.Name</strong><span>@sample.Email</span></td>
+                        <td>@sample.Group</td>
+                        <td grid="number">@sample.Items.ToString("N0", CultureInfo.CurrentCulture)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                Each grid has a caption, out of sight, that says what it holds and how it is sorted, and the sorted
+                column's header says <code>aria-sort</code>, so a screen reader reads the order with the column.
+            </li>
+            <li>
+                A sort keeps the keyboard on the header that was pressed: its link has an id, and HTMX puts the keyboard
+                back on the link with that id in the new card.
+            </li>
+            <li>
+                Each row's menu button shows only an icon, so its label names its row, as in "Actions for Pat Example",
+                and the actions column's header is there for screen readers alone.
+            </li>
+            <li>
+                The brand puts a select-all box in the selection column's header, which needs script. The application
+                has none yet, so that header names the column for screen readers alone.
+            </li>
+        </ul>
+    </div>
+</section>

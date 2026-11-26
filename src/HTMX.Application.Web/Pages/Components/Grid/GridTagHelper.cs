@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Grid;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -13,8 +14,8 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// color;</description></item>
 /// <item><description><c>sort</c>, a sortable column's header link, whose arrow shows on the sorted column, the one
 /// whose header says <c>aria-sort</c>, and under the pointer or the keyboard;</description></item>
-/// <item><description><c>title</c>, the title cell: a link to the record and an optional second line, or, beside a
-/// selection column, the label of its box;</description></item>
+/// <item><description><c>title</c>, the title cell: a link to the record, or its name in a <c>strong</c> where it has
+/// no page, and an optional second line, or, beside a selection column, the label of its box;</description></item>
 /// <item><description><c>number</c>, a header or cell in a column of numbers;</description></item>
 /// <item><description><c>actions</c>, the last cell, which holds the row's menu button;</description></item>
 /// <item><description><c>archived</c>, a row whose record is archived, among rows that are not.</description></item>
@@ -24,7 +25,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Tailwind finds the class names it generates by reading this file, so each is written out whole.
+/// Tailwind finds the class names it generates by reading this file, so each is written out whole. It sits beside the
+/// Grid page, which shows each part, so that the component is one folder; the base class it shares with the other
+/// components stays in TagHelpers.
 /// </para>
 /// <para>
 /// The cells' look is written inside <c>:where()</c>, which weighs nothing, so that a part on a cell, such as
@@ -65,8 +68,9 @@ public sealed class GridTagHelper : ComponentTagHelper
         + "[[aria-sort]>&>svg]:opacity-100";
 
     private const string Title =
-        "[&>a]:block [&>a]:font-strong [&>a]:text-(--grid-title) [&>label]:block [&>label]:cursor-pointer "
-        + "[&>label]:font-strong [&>span]:block [&>span]:text-sm [&>span]:text-fg-muted";
+        "[&>a]:block [&>a]:font-strong [&>a]:text-(--grid-title) [&>strong]:block [&>strong]:font-strong "
+        + "[&>label]:block [&>label]:cursor-pointer [&>label]:font-strong [&>span]:block [&>span]:text-sm "
+        + "[&>span]:text-fg-muted";
 
     private const string Number = "text-right tabular-nums";
 

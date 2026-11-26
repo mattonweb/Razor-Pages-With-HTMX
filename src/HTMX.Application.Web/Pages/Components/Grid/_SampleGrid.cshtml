@@ -1,0 +1,83 @@
+@model HTMX.Application.Web.Pages.Components.Grid.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.Grid
+@*
+    The sample grid, in its card, which sorts as a record list does: each sort header is a link to this page sorted by
+    its column, with the sort in the query string. The card declares the swap once for the links inside it, so HTMX
+    asks for the card alone, replaces it and pushes the address; the card shows its busy bar and its rows fade while
+    the answer is on its way, and a newer sort replaces one still running. Each sort link has an id, so HTMX puts the
+    keyboard back on it in the new card. Without HTMX each link loads the page, sorted.
+
+    Each row's menu is a popover, which opens with no script. Its items are buttons of type button outside any form,
+    so pressing one does nothing.
+*@
+<section card id="sample-grid" aria-labelledby="sample-grid-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#sample-grid" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="sample-grid-heading">A grid</h2></header>
+    <div card="body">
+        <p>
+            Name, Updated and Items sort: each header is a link to this page sorted by its column, and pressed again
+            it turns the order round. The samples have no record pages, so their titles are not links.
+        </p>
+    </div>
+    <div busy-bar></div>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">Sample people, sorted by @ListQuery.Name(Model.SortedBy), @ListQuery.Name(Model.Direction)</caption>
+            <thead>
+                <tr>
+                    <th scope="col" aria-sort="@Model.AriaSort(GridSampleColumn.Name)">
+                        <a grid="sort" id="sort-name" asp-page="/Components/Grid/Index" asp-all-route-data="Model.SortRouteValues(GridSampleColumn.Name)">Name <partial name="_SortIcon" model="Model.AriaSort(GridSampleColumn.Name)" /></a>
+                    </th>
+                    <th scope="col">Group</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" aria-sort="@Model.AriaSort(GridSampleColumn.Updated)">
+                        <a grid="sort" id="sort-updated" asp-page="/Components/Grid/Index" asp-all-route-data="Model.SortRouteValues(GridSampleColumn.Updated)">Updated <partial name="_SortIcon" model="Model.AriaSort(GridSampleColumn.Updated)" /></a>
+                    </th>
+                    <th scope="col" grid="number" aria-sort="@Model.AriaSort(GridSampleColumn.Items)">
+                        <a grid="sort" id="sort-items" asp-page="/Components/Grid/Index" asp-all-route-data="Model.SortRouteValues(GridSampleColumn.Items)">Items <partial name="_SortIcon" model="Model.AriaSort(GridSampleColumn.Items)" /></a>
+                    </th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (GridSample sample in Model.Rows)
+                {
+                    string menu = $"sample-{sample.Id}-menu";
+                    bool archived = sample.Status == GridSampleStatus.Archived;
+                    string tone = sample.Status switch
+                    {
+                        GridSampleStatus.Active =>
+                            "success",
+                        GridSampleStatus.Pending =>
+                            "warning",
+                        _ =>
+                            "neutral",
+                    };
+                    <tr grid="@(archived ? "archived" : null)">
+                        <td grid="title"><strong>@sample.Name</strong><span>@sample.Email</span></td>
+                        <td>@sample.Group</td>
+                        <td><span chip="@tone">@sample.Status</span></td>
+                        <td><time datetime="@sample.Updated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@sample.Updated.ToString("d MMM yyyy", CultureInfo.CurrentCulture)</time></td>
+                        <td grid="number">@sample.Items.ToString("N0", CultureInfo.CurrentCulture)</td>
+                        <td grid="actions">
+                            <button button="icon" type="button" popovertarget="@menu" aria-label="Actions for @sample.Name"><icon name="more" /></button>
+                            <div menu id="@menu" popover>
+                                <button menu="item" type="button"><icon name="edit" />Edit</button>
+                                @if (archived)
+                                {
+                                    <button menu="item" type="button"><icon name="restore" />Restore</button>
+                                }
+                                else
+                                {
+                                    <button menu="item" type="button"><icon name="archive" />Archive</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
