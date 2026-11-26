@@ -12,7 +12,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains integration tests for the organizations list, at /organizations, run through the whole application:
-/// which answer each kind of request gets, and what an archive from a row answers, antiforgery check included.
+/// which answer each kind of request gets, what an archive from a row answers, antiforgery check included, that the
+/// newest filter's answer is the one shown, and that a sort or a status keeps the keyboard where it was.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
@@ -184,6 +185,41 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Browser test to verify, in Edge, that a sort link and a status segment pressed from the keyboard keep the
+    /// keyboard on themselves once HTMX has drawn the card again: each has an id, and HTMX puts the keyboard back on
+    /// the element with the same id in the new card, where without one it was left on the page's body.
+    /// </summary>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task SortAndStatus_PressedFromTheKeyboard_KeepTheKeyboardOnTheLink()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync("/organizations").ConfigureAwait(false);
+
+            // Act (When)
+            string sorted = await PressAsync(page, "organization-sort-contacts", "sort=contacts")
+                .ConfigureAwait(false);
+            string shown = await PressAsync(page, "organization-status-archived", "status=archived")
+                .ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("organization-sort-contacts", "organization-status-archived"),
+                (sorted, shown),
+                "The keyboard should stay on the sort link and the segment that were pressed.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
     /// Stops the application and deletes its database.
     /// </summary>
     public void Dispose()
@@ -194,6 +230,27 @@ public sealed class IndexTests : IDisposable
     #endregion Public Methods
 
     #region Private Methods
+
+    /// <summary>
+    /// Presses Enter on a link in the list's card, waits for HTMX to draw the card again, and reads which element then
+    /// has the keyboard.
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <param name="id">The link's id.</param>
+    /// <param name="address">A part of the address the link asks for.</param>
+    /// <returns>The id of the element that has the keyboard, empty when none has one.</returns>
+    private static async Task<string> PressAsync(IPage page, string id, string address)
+    {
+        await page.EvaluateAsync("() => document.getElementById('organization-list').dataset.old = 'true'")
+            .ConfigureAwait(false);
+        Task<IResponse> answer = page.WaitForResponseAsync(
+            response => response.Url.Contains(address, StringComparison.Ordinal));
+        await page.Locator("#" + id).PressAsync("Enter").ConfigureAwait(false);
+        await answer.ConfigureAwait(false);
+        await page.WaitForSelectorAsync("#organization-list:not([data-old])").ConfigureAwait(false);
+        await Task.Delay(TimeSpan.FromMilliseconds(300)).ConfigureAwait(false);
+        return await page.EvaluateAsync<string>("() => document.activeElement?.id ?? ''").ConfigureAwait(false);
+    }
 
     /// <summary>
     /// Says whether an address is the list filtered by the first filter the test types.
