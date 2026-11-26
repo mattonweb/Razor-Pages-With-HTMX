@@ -243,6 +243,10 @@ out any class no page uses.
   info for one that removes nothing; and a preview dialog with a diff. Each button opens its dialog with `commandfor`,
   with no script, and each dialog's form says `method="dialog"`, so nothing is sent. Its folder,
   `Pages/Components/Dialog/`, also holds `DialogTagHelper.cs`, which draws every dialog in the application.
+- **`/components/alert`** — the alert, a banner about a state that lasts, in each tone (neutral, info, warning,
+  success and danger), standing between the page header and the content as an alert does, with its tones, its parts
+  and its roles. Its folder, `Pages/Components/Alert/`, also holds `AlertTagHelper.cs`, which draws every alert in the
+  application.
 
 ## Sample data
 
@@ -320,7 +324,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   Each of the brand's components is drawn by a tag helper, which keeps its utilities in one place: in `TagHelpers/`,
   or, for a component with a page of its own in the Components section, in that page's folder, as the button's
   `ButtonTagHelper.cs` is in `Pages/Components/Button/`, the icon's in `Pages/Components/Icon/`, the chip's in
-  `Pages/Components/Chip/`, the card's in `Pages/Components/Card/` and the dialog's in `Pages/Components/Dialog/`.
+  `Pages/Components/Chip/`, the card's in `Pages/Components/Card/`, the dialog's in `Pages/Components/Dialog/` and
+  the alert's in `Pages/Components/Alert/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
