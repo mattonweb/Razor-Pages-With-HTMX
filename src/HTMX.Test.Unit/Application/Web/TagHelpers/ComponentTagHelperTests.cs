@@ -13,7 +13,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// drawn with it that are still in <c>TagHelpers</c>: that an attribute with no value draws the component itself and a
 /// value one of its parts, that each component gives a part its own utilities, that a part a component does not have is
 /// refused, and that an attribute Razor left out draws nothing. A component with a page of its own is tested in its
-/// page's folder, the card's and the dialog's among them.
+/// page's folder, the card's, the dialog's and the alert's among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -30,8 +30,6 @@ public sealed class ComponentTagHelperTests
     /// </param>
     /// <param name="utility">A utility that belongs to that part alone.</param>
     [TestMethod]
-    [DataRow("alert", "warning", "bg-warning-subtle", DisplayName = "Alert, warning tone")]
-    [DataRow("alert", "content", "flex-[1_1_280px]", DisplayName = "Alert, content")]
     [DataRow("breadcrumbs", null, "[&_li+li]:before:content-['/']", DisplayName = "Breadcrumbs")]
     [DataRow("busy-bar", null, "in-busy:visible", DisplayName = "Busy bar")]
     [DataRow("busy-bar", null, "forced-colors:before:bg-[color:Highlight]", DisplayName = "Busy bar, in forced colors")]
@@ -104,7 +102,6 @@ public sealed class ComponentTagHelperTests
     /// </summary>
     /// <param name="name">The component's attribute.</param>
     [TestMethod]
-    [DataRow("alert", DisplayName = "Alert")]
     [DataRow("breadcrumbs", DisplayName = "Breadcrumbs")]
     [DataRow("busy-bar", DisplayName = "Busy bar")]
     [DataRow("empty-state", DisplayName = "Empty state")]
@@ -208,8 +205,6 @@ public sealed class ComponentTagHelperTests
     {
         return name switch
         {
-            "alert" =>
-                new AlertTagHelper(),
             "breadcrumbs" =>
                 new BreadcrumbsTagHelper(),
             "busy-bar" =>
