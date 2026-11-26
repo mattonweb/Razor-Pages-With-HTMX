@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Dialog;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -10,7 +11,8 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <list type="bullet">
 /// <item><description><c>header</c>, which holds the h2 title and any close button;</description></item>
 /// <item><description><c>body</c>, which scrolls on its own; <c>confirm-body</c>, a confirm dialog's, which sets its
-/// icon beside its message; or <c>preview-body</c>, a preview dialog's, whose parts stand 12px apart;</description></item>
+/// icon beside its message; or <c>preview-body</c>, a preview dialog's, whose parts stand 12px
+/// apart;</description></item>
 /// <item><description><c>icon</c>, a confirm dialog's icon in a circle of its tone, danger, or <c>icon-warning</c> or
 /// <c>icon-info</c> for another;</description></item>
 /// <item><description><c>message</c>, a confirm dialog's message, whose paragraphs and list stand 8px
@@ -20,7 +22,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// </summary>
 /// <remarks>
 /// Tailwind finds the class names it generates by reading this file, so each is written out whole. A form inside the
-/// dialog adds no box of its own, so the header, body and footer lay out as the dialog's own.
+/// dialog adds no box of its own, so the header, body and footer lay out as the dialog's own. It sits beside the
+/// Dialog page, which opens each kind, so that the component is one folder; the base class it shares with the other
+/// components stays in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class DialogTagHelper : ComponentTagHelper

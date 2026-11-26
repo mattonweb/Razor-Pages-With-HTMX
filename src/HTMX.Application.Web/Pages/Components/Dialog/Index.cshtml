@@ -1,0 +1,300 @@
+@page "/components/dialog"
+@model HTMX.Application.Web.Pages.Components.Dialog.IndexModel
+@{
+    ViewData["Title"] = "Dialog";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Dialog component is this folder: DialogTagHelper.cs holds the utilities of the dialog, the confirm dialog and
+    each of their parts, and a view names them in the dialog attribute on the elements it writes, so changing them
+    there changes every dialog in the application. Each kind the brand gives (brand-htmlx-pages, Dialog, Confirm dialog
+    and Preview dialog) has a card here, with a button that opens one; each dialog follows the button that opens it.
+
+    A button opens its dialog with commandfor and command="show-modal", and Cancel closes it with command="close", as
+    on the record pages: invoker commands, which need no script. Nothing on this page is saved, so each dialog's form
+    says method="dialog", whose submit button closes the dialog and sends nothing, and which HTMX leaves alone. A
+    record page's dialog posts its form instead, with HTMX or without it.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Dialog</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Dialog</h1>
+    </div>
+    <p class="text-fg-muted">
+        A modal box for a short task that must finish before the page goes on, and its two variants, the confirm
+        dialog and the preview dialog, drawn by one tag helper, which sits beside this page. Each button below opens
+        one, with no script.
+    </p>
+</header>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The dialog's parts, with the attribute that names each and what each holds</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The dialog</td>
+                    <td class="whitespace-nowrap"><code>dialog</code></td>
+                    <td>
+                        A modal <code>&lt;dialog&gt;</code> over a scrim, 560px wide and never nearer than 16px to the
+                        window's sides, at most the window's height less 64px. A form inside it adds no box of its own,
+                        so its parts lay out as the dialog's.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Confirm dialog</td>
+                    <td class="whitespace-nowrap"><code>dialog="confirm"</code></td>
+                    <td>The dialog itself, 420px wide, for an action that cannot be undone.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Header</td>
+                    <td class="whitespace-nowrap"><code>dialog="header"</code></td>
+                    <td>The title, an h2, and any close button at its right, with a line below.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Body</td>
+                    <td class="whitespace-nowrap"><code>dialog="body"</code></td>
+                    <td>16px of padding around what the dialog holds. It scrolls on its own when the dialog is full.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Confirm body</td>
+                    <td class="whitespace-nowrap"><code>dialog="confirm-body"</code></td>
+                    <td>A confirm dialog's body: its icon beside its message, 12px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Preview body</td>
+                    <td class="whitespace-nowrap"><code>dialog="preview-body"</code></td>
+                    <td>A preview dialog's body, whose parts, such as what will happen and the diff, stand 12px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Icon</td>
+                    <td class="whitespace-nowrap"><code>dialog="icon"</code></td>
+                    <td>A confirm dialog's icon in a 40px circle of the danger tone.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Warning icon</td>
+                    <td class="whitespace-nowrap"><code>dialog="icon-warning"</code></td>
+                    <td>The icon in the warning tone, for an action that is not allowed.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Info icon</td>
+                    <td class="whitespace-nowrap"><code>dialog="icon-info"</code></td>
+                    <td>The icon in the info tone, for an action that cannot be undone and removes nothing.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Message</td>
+                    <td class="whitespace-nowrap"><code>dialog="message"</code></td>
+                    <td>A confirm dialog's message, whose paragraphs and list stand 8px apart, the list indented 20px.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Footer</td>
+                    <td class="whitespace-nowrap"><code>dialog="footer"</code></td>
+                    <td>
+                        The buttons at the right, 8px apart and wrapping, with a line above, ending with the one primary
+                        or danger action.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="dialog-heading">
+    <header card="header"><h2 id="dialog-heading">A dialog</h2></header>
+    <div card="body">
+        <p>
+            For a short task that must finish before the page goes on, such as a short form or a picker: a title with
+            a close button, a body, and the buttons at the foot.
+        </p>
+        <div class="mt-3">
+            <button button="secondary" type="button" commandfor="name-dialog" command="show-modal"><icon name="edit" />Change the display name</button>
+        </div>
+    </div>
+    <dialog dialog id="name-dialog" aria-labelledby="name-dialog-title">
+        <form method="dialog">
+            <header dialog="header">
+                <h2 id="name-dialog-title">Change the display name</h2>
+                <button button="icon" type="button" commandfor="name-dialog" command="close" aria-label="Close"><icon name="x" /></button>
+            </header>
+            <div dialog="body">
+                <div field>
+                    <label for="display-name">Display name</label>
+                    <input id="display-name" name="name" value="Pat Example" required autofocus />
+                </div>
+            </div>
+            <footer dialog="footer">
+                <button button="secondary" type="button" commandfor="name-dialog" command="close">Cancel</button>
+                <button button="primary" type="submit">Save display name</button>
+            </footer>
+        </form>
+    </dialog>
+</section>
+
+<section card aria-labelledby="confirm-heading">
+    <header card="header"><h2 id="confirm-heading">A confirm dialog</h2></header>
+    <div card="body">
+        <p>
+            Only for an action that cannot be undone. Its title asks the question and names the record, and its
+            message, beside an icon in the dialog's tone, says what will happen. The safe choice comes first. The
+            buttons below the tones open one in each: a delete, a delete that is not allowed, and an invitation.
+        </p>
+    </div>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The confirm dialog's tones, with the attribute of each one's icon and what it is for</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Tone</th>
+                    <th scope="col">Icon</th>
+                    <th scope="col">Use it for</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">Danger</td>
+                    <td class="whitespace-nowrap"><code>dialog="icon"</code></td>
+                    <td>An action that cannot be undone, such as a permanent delete. Its last button is a danger button.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Warning</td>
+                    <td class="whitespace-nowrap"><code>dialog="icon-warning"</code></td>
+                    <td>An action that cannot be done at all. It says why and what to do instead, with one OK button.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Info</td>
+                    <td class="whitespace-nowrap"><code>dialog="icon-info"</code></td>
+                    <td>An action that cannot be undone and removes nothing, such as sending a message.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div card="body" class="flex flex-wrap gap-2">
+        <button button="danger" type="button" commandfor="delete-dialog" command="show-modal"><icon name="trash" />Delete Pat Example</button>
+        <button button="danger" type="button" commandfor="blocked-dialog" command="show-modal"><icon name="trash" />Delete Sample Organization</button>
+        <button button="secondary" type="button" commandfor="send-dialog" command="show-modal">Send Pat Example an invitation</button>
+    </div>
+    <dialog dialog="confirm" id="delete-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-text">
+        <form method="dialog">
+            <header dialog="header"><h2 id="delete-dialog-title">Delete Pat Example permanently?</h2></header>
+            <div dialog="confirm-body">
+                <span dialog="icon"><icon name="trash" /></span>
+                <div dialog="message" id="delete-dialog-text"><p>This removes Pat Example and their history. It cannot be undone.</p></div>
+            </div>
+            <footer dialog="footer">
+                <button button="secondary" type="button" commandfor="delete-dialog" command="close" autofocus>Cancel</button>
+                <button button="danger" type="submit">Delete permanently</button>
+            </footer>
+        </form>
+    </dialog>
+    <dialog dialog="confirm" id="blocked-dialog" aria-labelledby="blocked-dialog-title" aria-describedby="blocked-dialog-text">
+        <form method="dialog">
+            <header dialog="header"><h2 id="blocked-dialog-title">Sample Organization can't be deleted</h2></header>
+            <div dialog="confirm-body">
+                <span dialog="icon-warning"><icon name="alert" /></span>
+                <div dialog="message" id="blocked-dialog-text">
+                    <p>These contacts still belong to it, and would be left without an organization:</p>
+                    <ul>
+                        <li>Pat Example</li>
+                        <li>Sam Sample, archived</li>
+                    </ul>
+                    <p>Move them to another organization first.</p>
+                </div>
+            </div>
+            <footer dialog="footer">
+                <button button="primary" type="submit" autofocus>OK</button>
+            </footer>
+        </form>
+    </dialog>
+    <dialog dialog="confirm" id="send-dialog" aria-labelledby="send-dialog-title" aria-describedby="send-dialog-text">
+        <form method="dialog">
+            <header dialog="header"><h2 id="send-dialog-title">Send Pat Example an invitation?</h2></header>
+            <div dialog="confirm-body">
+                <span dialog="icon-info"><icon name="info" /></span>
+                <div dialog="message" id="send-dialog-text"><p>An email goes to pat@example.com with a link to sign in. Once it is sent, it cannot be taken back.</p></div>
+            </div>
+            <footer dialog="footer">
+                <button button="secondary" type="button" commandfor="send-dialog" command="close" autofocus>Cancel</button>
+                <button button="primary" type="submit">Send invitation</button>
+            </footer>
+        </form>
+    </dialog>
+</section>
+
+<section card aria-labelledby="preview-heading">
+    <header card="header"><h2 id="preview-heading">A preview dialog</h2></header>
+    <div card="body">
+        <p>
+            Shows the result of a change before it is made: what will happen, and the diff from now to the result. What
+            it previews can be undone, so its last button is primary, not danger.
+        </p>
+        <div class="mt-3">
+            <button button="secondary" type="button" commandfor="preview-dialog" command="show-modal"><icon name="restore" />Roll back to version 2</button>
+        </div>
+    </div>
+    <dialog dialog id="preview-dialog" aria-labelledby="preview-dialog-title">
+        <form method="dialog">
+            <header dialog="header">
+                <h2 id="preview-dialog-title">Roll back to version 2?</h2>
+                <button button="icon" type="button" commandfor="preview-dialog" command="close" aria-label="Close"><icon name="x" /></button>
+            </header>
+            <div dialog="preview-body">
+                <p>Pat Example goes back to the values of version 2, as a new version, v4. Every version stays in the history, so this can be undone.</p>
+                <partial name="_Diff" model="Model.RollBack" />
+            </div>
+            <footer dialog="footer">
+                <button button="secondary" type="button" commandfor="preview-dialog" command="close" autofocus>Cancel</button>
+                <button button="primary" type="submit"><icon name="restore" />Roll back to version 2</button>
+            </footer>
+        </form>
+    </dialog>
+</section>
+
+<section card aria-labelledby="opening-heading">
+    <header card="header"><h2 id="opening-heading">Opening and closing</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                A button opens its dialog with <code>commandfor</code>, which names the dialog's id, and
+                <code>command="show-modal"</code>. Cancel and the close button say <code>command="close"</code>. These
+                are invoker commands, which every current browser has had since December 2025, so no script opens or
+                closes a dialog.
+            </li>
+            <li>
+                <p>
+                    Nothing on this page is saved, so each dialog's form says <code>method="dialog"</code>: its submit
+                    button closes the dialog and sends nothing. A record page's dialog posts its form instead, with HTMX
+                    or without it, as the <a asp-page="/Components/ConfirmationPage">Confirmation page</a> shows.
+                </p>
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                A dialog is named by its title through <code>aria-labelledby</code>, and a confirm dialog is described
+                by its message through <code>aria-describedby</code>, so a screen reader reads both as it opens.
+            </li>
+            <li>
+                As it opens, the page behind it can no longer be used and the keyboard moves to the control that says
+                <code>autofocus</code>: the field, the safe choice, or OK. Escape closes it, and the keyboard goes back
+                to the button that opened it.
+            </li>
+            <li>A confirm dialog's safe choice comes first and takes the keyboard, so a key pressed at once does no harm.</li>
+            <li>The close button shows only an icon, so <code>aria-label="Close"</code> names it.</li>
+        </ul>
+    </div>
+</section>
