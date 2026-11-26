@@ -1,7 +1,6 @@
 namespace HTMX.Test.Unit.Application.Web.TagHelpers;
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Html;
@@ -11,9 +10,9 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// <summary>
 /// Contains unit tests for verifying the behavior of the <see cref="ComponentTagHelper"/> class and the components
 /// drawn with it that are still in <c>TagHelpers</c>: that an attribute with no value draws the component itself and a
-/// value one of its parts, that each component gives a part its own utilities, that a part a component does not have is
-/// refused, and that an attribute Razor left out draws nothing. A component with a page of its own is tested in its
-/// page's folder, the card's, the dialog's and the alert's among them.
+/// value one of its parts, that each component gives a part its own utilities, and that a part a component does not
+/// have is refused. A component with a page of its own is tested in its page's folder, the card's, the dialog's, the
+/// alert's and the grid's among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -43,10 +42,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("filter-box", null, "[&>input]:pl-9", DisplayName = "Filter box")]
     [DataRow("filter-box", null, "min-w-0", DisplayName = "Filter box, narrower than its input and Apply")]
     [DataRow("form-actions", "end", "ml-auto", DisplayName = "Form action bar, end")]
-    [DataRow("grid", "number", "tabular-nums", DisplayName = "Grid, number")]
-    [DataRow("grid", "archived", "[--grid-title:var(--text-muted)]", DisplayName = "Grid, archived row")]
-    [DataRow("grid", "select", "pr-0", DisplayName = "Grid, selection column")]
-    [DataRow("grid", "scroll", "relative", DisplayName = "Grid, scroll box, which places its hidden labels")]
     [DataRow("hero", "art", "@max-card:size-[120px]", DisplayName = "Hero, illustration")]
     [DataRow("menu", "danger", "text-danger", DisplayName = "Menu, danger item")]
     [DataRow("page-header", "title-row", "justify-between", DisplayName = "Page header, title row")]
@@ -110,7 +105,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("field-rows", DisplayName = "Rows")]
     [DataRow("filter-box", DisplayName = "Filter box")]
     [DataRow("form-actions", DisplayName = "Form action bar")]
-    [DataRow("grid", DisplayName = "Grid")]
     [DataRow("hero", DisplayName = "Hero")]
     [DataRow("menu", DisplayName = "Menu")]
     [DataRow("page-header", DisplayName = "Page header")]
@@ -167,31 +161,6 @@ public sealed class ComponentTagHelperTests
             "An empty value should draw a version badge that is not the current one.");
     }
 
-    /// <summary>
-    /// Unit test to verify that an element whose attribute Razor left out, as it does when the view's value is null,
-    /// gets no utilities.
-    /// </summary>
-    [TestMethod]
-    public void Process_AttributeLeftOut_AddsNothing()
-    {
-        // Arrange (Given)
-        TagHelperContext context = new TagHelperContext(
-            new TagHelperAttributeList(),
-            new Dictionary<object, object>(),
-            "grid");
-        TagHelperOutput output = ComponentRuns.CreateOutput(new TagHelperAttributeList());
-
-        // Act (When)
-        new GridTagHelper().Process(context, output);
-        int classes = ComponentRuns.ClassesOf(output).Length;
-
-        // Assert (Then)
-        Assert.AreEqual(
-            0,
-            classes,
-            "A row whose grid attribute was left out should get no utilities.");
-    }
-
     #endregion Public Methods
 
     #region Private Methods
@@ -221,8 +190,6 @@ public sealed class ComponentTagHelperTests
                 new FilterBoxTagHelper(),
             "form-actions" =>
                 new FormActionsTagHelper(),
-            "grid" =>
-                new GridTagHelper(),
             "hero" =>
                 new HeroTagHelper(),
             "menu" =>
