@@ -12,7 +12,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// drawn with it that are still in <c>TagHelpers</c>: that an attribute with no value draws the component itself and a
 /// value one of its parts, that each component gives a part its own utilities, and that a part a component does not
 /// have is refused. A component with a page of its own is tested in its page's folder, the card's, the dialog's, the
-/// alert's, the grid's and the menu's among them.
+/// alert's, the grid's, the menu's and the segmented control's among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -51,14 +51,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("related", "archived", "text-fg-muted", DisplayName = "Related-record link, archived")]
     [DataRow("related", null, "no-underline", DisplayName = "Related-record link, not underlined in a sentence")]
     [DataRow("relation", null, "[&>button]:[border-width:0_0_0_1px]", DisplayName = "Relation field's box")]
-    [DataRow("segmented", "segment", "aria-[current=page]:bg-surface", DisplayName = "Segmented control, segment")]
-    [DataRow(
-        "segmented",
-        "segment",
-        "forced-colors:aria-[current=page]:forced-color-adjust-none",
-        DisplayName = "Segmented control, segment in forced colors")]
-    [DataRow("segmented", null, "flex-wrap", DisplayName = "Segmented control, wrapping on a narrow space")]
-    [DataRow("segmented", "segment", "grow", DisplayName = "Segmented control, segment sharing its line")]
     [DataRow("tabs", "tab", "aria-[current=page]:text-accent", DisplayName = "Tabs, tab")]
     [DataRow(
         "tabs",
@@ -109,7 +101,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("pager", DisplayName = "Pager")]
     [DataRow("related", DisplayName = "Related-record link")]
     [DataRow("relation", DisplayName = "Relation field's box")]
-    [DataRow("segmented", DisplayName = "Segmented control")]
     [DataRow("tabs", DisplayName = "Tabs")]
     [DataRow("toolbar", DisplayName = "Toolbar")]
     [DataRow("version", DisplayName = "Version badge")]
@@ -198,8 +189,6 @@ public sealed class ComponentTagHelperTests
                 new RelatedTagHelper(),
             "relation" =>
                 new RelationTagHelper(),
-            "segmented" =>
-                new SegmentedTagHelper(),
             "tabs" =>
                 new TabsTagHelper(),
             "toolbar" =>
