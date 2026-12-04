@@ -303,6 +303,13 @@ out any class no page uses.
   Pager pages, whose lists are not empty, and the missing order is one past the Pager's last. Its folder,
   `Pages/Components/EmptyState/`, also holds `EmptyStateTagHelper.cs`, which draws every empty state in the
   application.
+- **`/components/toolbar`** — the toolbar and what it holds: a list of eight invented projects under a filter box at
+  the left and a status filter at the right end, both in the query string under the record lists' keys. Each keeps
+  the other's choice: the box sends its form, which holds the view, and each segment's link holds the filter, whose
+  matches it counts. HTMX replaces the list's card alone; a filter that matches nothing in the view says so, with a
+  Clear filter that keeps the view. On a narrow window the status filter wraps under the box. Its folder,
+  `Pages/Components/Toolbar/`, also holds `ToolbarTagHelper.cs`, which draws every toolbar in the application, and
+  the projects it shows, `ToolbarSamples.cs`.
 
 ## Sample data
 
@@ -385,8 +392,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `Pages/Components/Menu/`, the segmented control's in `Pages/Components/Segmented/`, the tabs' in
   `Pages/Components/Tabs/`, the pager's in `Pages/Components/Pager/`, the breadcrumbs' in
   `Pages/Components/Breadcrumbs/`, the page header's in `Pages/Components/PageHeader/`, the filter box's in
-  `Pages/Components/FilterBox/`, the busy bar's in `Pages/Components/BusyBar/` and the empty state's in
-  `Pages/Components/EmptyState/`.
+  `Pages/Components/FilterBox/`, the busy bar's in `Pages/Components/BusyBar/`, the empty state's in
+  `Pages/Components/EmptyState/` and the toolbar's in `Pages/Components/Toolbar/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
