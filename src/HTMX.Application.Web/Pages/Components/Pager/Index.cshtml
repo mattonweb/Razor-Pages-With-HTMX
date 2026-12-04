@@ -1,0 +1,205 @@
+@page "/components/pager"
+@model HTMX.Application.Web.Pages.Components.Pager.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.Pager
+@{
+    ViewData["Title"] = "Pager";
+    ViewData["Section"] = "Components";
+    PagerSamplePage orders = Model.Orders;
+    string shown = orders.Items.Count.ToString("N0", CultureInfo.CurrentCulture);
+    string total = PagerSamples.All.Count.ToString("N0", CultureInfo.CurrentCulture);
+}
+@*
+    The Pager component is this folder: PagerTagHelper.cs holds the utilities of the pager and its parts, and a view
+    names them in the pager attribute on the elements it writes, so changing them there changes every pager in the
+    application. The sample is the foot of a list's card the brand draws (brand-htmlx-pages, Pager), under invented
+    orders, PagerSamples.cs, with no record pages. It pages for real, by key, as the record lists do.
+
+    Previous, Next and Rows per page take the page's main content rather than the sample's card alone, so the page has
+    no partial: HTMX asks for the whole page and keeps its main content, and the heading takes the keyboard.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Pager</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Pager</h1>
+    </div>
+    <p class="text-fg-muted">
+        The foot of a list's card: how many rows show, Previous and Next, and Rows per page, drawn by one tag helper,
+        which sits beside this page. The sample pages its orders by key, as the record lists do, and each page has an
+        address of its own.
+    </p>
+</header>
+
+@*
+    Every request in the card joins one queue on the card, and the newest replaces the one running, so a slow answer
+    never lands after a newer one; the card shows its busy bar while an answer is on its way. Previous, Next and Rows
+    per page each say hx-target="#main" hx-select="#main" hx-swap="outerHTML": HTMX asks for the whole page, since
+    hx-select makes the request HX-Request-Type: full, and swaps the layout's main element for the new one. The page
+    marks its heading autofocus when HTMX asked for it, so the keyboard and the window start the new page at its top,
+    as a page loaded without HTMX would. Without HTMX they are a plain link and a GET form.
+*@
+<section card id="sample-orders" aria-labelledby="sample-orders-heading"
+         hx-indicator:inherited="#sample-orders" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="sample-orders-heading">A list paged by key</h2></header>
+    <div busy-bar></div>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">Sample orders, in order of number</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Placed</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (PagerSample order in orders.Items)
+                {
+                    string iso = order.PlacedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                    string day = order.PlacedOn.ToString("d MMM yyyy", CultureInfo.CurrentCulture);
+                    <tr>
+                        <td grid="title"><strong>Order @order.Number</strong><span>Placed by @order.PlacedBy</span></td>
+                        <td class="whitespace-nowrap"><time datetime="@iso">@day</time></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @* Key-based paging knows how many rows its page holds and how many there are, not where in the list its page
+       starts, so the summary gives the count shown and the total. *@
+    <footer pager>
+        <p pager="summary">Showing <strong>@shown</strong> of <strong>@total</strong></p>
+        <nav pager="pages" aria-label="Pages">
+            @if (orders.Previous is PagerSampleCursor previous)
+            {
+                <a button="secondary" rel="prev" asp-page="/Components/Pager/Index"
+                   asp-all-route-data="Model.RouteValues(previous)"
+                   hx-target="#main" hx-select="#main" hx-swap="outerHTML"><icon name="chevron-left" />Previous</a>
+            }
+            else
+            {
+                <span button="secondary" aria-disabled="true"><icon name="chevron-left" />Previous</span>
+            }
+            @if (orders.Next is PagerSampleCursor next)
+            {
+                <a button="secondary" rel="next" asp-page="/Components/Pager/Index"
+                   asp-all-route-data="Model.RouteValues(next)"
+                   hx-target="#main" hx-select="#main" hx-swap="outerHTML">Next<icon name="chevron-right" /></a>
+            }
+            else
+            {
+                <span button="secondary" aria-disabled="true">Next<icon name="chevron-right" /></span>
+            }
+        </nav>
+        @* HTMX sends the form when the select changes; without HTMX its Apply button, which htmx:hidden shows only
+           then, sends it. A new page size keeps the page where it is: the cursor rides along. *@
+        <form pager="size" method="get" hx-get="@Url.Page("/Components/Pager/Index")" hx-trigger="change"
+              hx-push-url="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML">
+            @if (Model.Cursor is PagerSampleCursor cursor)
+            {
+                <input type="hidden" name="@IndexModel.CursorKey(cursor)" value="@ListQuery.Number(cursor.Number)">
+            }
+            <label for="page-size">Rows per page</label>
+            <select id="page-size" name="@ListQuery.PageSizeKey">
+                @foreach (int size in ListQuery.PageSizes)
+                {
+                    <option value="@size" selected="@(size == Model.PageSize)">@size</option>
+                }
+            </select>
+            <button button="secondary" class="htmx:hidden" type="submit">Apply</button>
+        </form>
+    </footer>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The pager's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The pager</td>
+                    <td class="whitespace-nowrap"><code>pager</code></td>
+                    <td>
+                        The foot of a list's card, under a line, in three columns: the range, Previous and Next,
+                        and Rows per page. On a card narrower than 560px the range and Rows per page share the first
+                        line, and Previous and Next take the second, centered.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">At the head</td>
+                    <td class="whitespace-nowrap"><code>pager="head"</code></td>
+                    <td>
+                        A pager at the head of its card instead, with its line below it, over a list that grows as
+                        its last row comes into view, as <a asp-page="/Components/LoadOnScroll">Load on scroll</a>
+                        shows. Anything under such a list would move away with each load.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Range</td>
+                    <td class="whitespace-nowrap"><code>pager="summary"</code></td>
+                    <td>
+                        How many rows show, of how many, in muted text at the left. A list paged by key knows how many
+                        rows its page holds and how many there are, but not where its page starts, so it says "Showing
+                        10 of 128" where the brand's image says "Showing 1–10 of 128".
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Previous and Next</td>
+                    <td class="whitespace-nowrap"><code>pager="pages"</code></td>
+                    <td>
+                        A <code>&lt;nav&gt;</code> in the middle, labelled "Pages", which holds Previous and Next,
+                        secondary buttons 8px apart. One with nowhere to go is not a link: it is drawn as a disabled
+                        button and says <code>aria-disabled="true"</code>. A list that grows has Load more here instead,
+                        as <a asp-page="/Components/LoadMore">Load more</a> shows.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Rows per page</td>
+                    <td class="whitespace-nowrap"><code>pager="size"</code></td>
+                    <td>
+                        A GET form at the right: its label and a select of 10, 25, 50 and 100 in figures of equal width,
+                        and an Apply button for when HTMX is not there.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                Previous and Next are in a navigation landmark labelled "Pages", so a screen reader names it and can go
+                straight to it.
+            </li>
+            <li>
+                A Previous or Next with nowhere to go is not a link, so the keyboard passes over it and a click does
+                nothing, and it says <code>aria-disabled="true"</code>.
+            </li>
+            <li>
+                After Previous, Next or a new page size, the page's heading takes the keyboard: the control pressed may
+                not be on the new page, as Next is not on the last, and a screen reader reads the heading out, so the
+                user hears that the page changed.
+            </li>
+            <li>
+                Each page has an address of its own, so Back and a bookmark both return to it.
+            </li>
+            <li>
+                Rows per page's label names its select. With HTMX the select applies as it changes; without HTMX its
+                Apply button sends it.
+            </li>
+        </ul>
+    </div>
+</section>

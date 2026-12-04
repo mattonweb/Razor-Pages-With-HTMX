@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Pager;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -17,6 +18,10 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <para>
 /// Tailwind finds the class names it generates by reading this file, so each is written out whole. The view hides the
 /// Rows per page form's Apply button with <c>htmx:hidden</c>, as the filter box's.
+/// </para>
+/// <para>
+/// It sits beside the Pager page, which shows a list paged by key, so that the component is one folder; the base class
+/// it shares with the other components stays in TagHelpers.
 /// </para>
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
