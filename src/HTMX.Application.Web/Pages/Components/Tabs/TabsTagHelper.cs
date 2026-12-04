@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Tabs;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -10,7 +11,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// </summary>
 /// <remarks>
 /// Tailwind finds the class names it generates by reading this file, so each is written out whole. The current tab
-/// keeps its accent under the pointer.
+/// keeps its accent under the pointer. It sits beside the Tabs page, which shows a record's tabs, each section with its
+/// own address, so that the component is one folder; the base class it shares with the other components stays in
+/// TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class TabsTagHelper : ComponentTagHelper

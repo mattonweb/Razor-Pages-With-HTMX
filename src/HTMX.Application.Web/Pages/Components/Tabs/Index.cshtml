@@ -1,0 +1,98 @@
+@page "/components/tabs"
+@model HTMX.Application.Web.Pages.Components.Tabs.IndexModel
+@{
+    ViewData["Title"] = "Tabs";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Tabs component is this folder: TabsTagHelper.cs holds the utilities of the tabs' row, each tab and its count,
+    and a view names them in the tabs attribute on the elements it writes, so changing them there changes every set of
+    tabs in the application. The sample is the record the brand draws (brand-htmlx-pages, Tabs): an invented contact,
+    Pat Example, with Details, History and Notes, whose entries are in TabsSamples.cs. Its tabs switch its section for
+    real, each section with its own address, as a record page's tabs do.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Tabs</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Tabs</h1>
+    </div>
+    <p class="text-fg-muted">
+        Links to the sections of one page, each section with its own address, drawn by one tag helper, which sits beside
+        this page. The sample record's tabs each show one of its sections, and a tab's count says how many its section
+        holds.
+    </p>
+</header>
+
+@* The sample record is a partial: the page draws it here, and a tab's answer draws it alone. *@
+<partial name="_SampleRecord" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The tabs' parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The tabs</td>
+                    <td class="whitespace-nowrap"><code>tabs</code></td>
+                    <td>
+                        A <code>&lt;nav&gt;</code> with a label, which holds the tabs 4px apart in a row that wraps,
+                        over a line, with 16px below it before the section.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Tab</td>
+                    <td class="whitespace-nowrap"><code>tabs="tab"</code></td>
+                    <td>
+                        A link to one section, in strong muted text that darkens under the pointer, over a bar that
+                        covers the row's line. The current section's tab says <code>aria-current="page"</code>, which
+                        gives its text and its bar the accent.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Count</td>
+                    <td class="whitespace-nowrap"><code>tabs="count"</code></td>
+                    <td>
+                        Optional: how many the tab's section holds, 8px after its label, in a pill of small muted
+                        figures of equal width.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The tabs are a navigation landmark labelled by what they belong to, "Contact" here, so a screen reader
+                names them and can go straight to them.
+            </li>
+            <li>
+                Each tab is a link, not an ARIA tab, and the current one says <code>aria-current="page"</code>, so a
+                screen reader reads it as the current one; its accent says the same to the eye. A tab's count is part
+                of its name, as in "Notes 4".
+            </li>
+            <li>
+                Each section has an address of its own, so Back and a bookmark both return to it. A tab pressed here
+                keeps the keyboard: its link has an id, and HTMX puts the keyboard back on the link with that id in the
+                new card. On a record's page each tab is a page of its own, and the keyboard goes to the record's name.
+            </li>
+            <li>
+                In forced colors the current tab's bar takes the theme's highlight, and the other tabs have none, since
+                a bar that is not there would take the text's color.
+            </li>
+        </ul>
+    </div>
+</section>

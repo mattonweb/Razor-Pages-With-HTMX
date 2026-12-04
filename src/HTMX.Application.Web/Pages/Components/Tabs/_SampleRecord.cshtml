@@ -1,0 +1,92 @@
+@model HTMX.Application.Web.Pages.Components.Tabs.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.Tabs
+@{
+    string versions = TabsSamples.History.Count.ToString("N0", CultureInfo.CurrentCulture);
+    string notes = TabsSamples.Notes.Count.ToString("N0", CultureInfo.CurrentCulture);
+}
+@*
+    The sample record, in its card: an invented contact whose tabs each show one section, with the section in the
+    query string, so each has its own address. The card declares the swap once for the links inside it, so HTMX asks
+    for the card alone, replaces it and pushes the address; the card shows its busy bar while the answer is on its
+    way, and a newer tab replaces one still running. Each tab has an id, so HTMX puts the keyboard back on the one
+    pressed in the new card. Without HTMX each tab loads the page, with its section.
+
+    History's count is how many versions the record has, and Notes' how many notes; each section lists them, the
+    newest first.
+*@
+<section card id="sample-record" aria-labelledby="sample-record-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#sample-record" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="sample-record-heading">Pat Example</h2></header>
+    <div busy-bar></div>
+    <div card="body">
+        <nav tabs aria-label="Contact">
+            <a tabs="tab" id="tab-details" asp-page="/Components/Tabs/Index"
+               asp-all-route-data="IndexModel.SectionRouteValues(TabsSection.Details)"
+               aria-current="@Model.AriaCurrent(TabsSection.Details)">Details</a>
+            <a tabs="tab" id="tab-history" asp-page="/Components/Tabs/Index"
+               asp-all-route-data="IndexModel.SectionRouteValues(TabsSection.History)"
+               aria-current="@Model.AriaCurrent(TabsSection.History)">
+                History <span tabs="count">@versions</span>
+            </a>
+            <a tabs="tab" id="tab-notes" asp-page="/Components/Tabs/Index"
+               asp-all-route-data="IndexModel.SectionRouteValues(TabsSection.Notes)"
+               aria-current="@Model.AriaCurrent(TabsSection.Notes)">
+                Notes <span tabs="count">@notes</span>
+            </a>
+        </nav>
+        @switch (Model.Section)
+        {
+            case TabsSection.History:
+                <ol class="m-0 grid list-none gap-4 p-0">
+                    @for (int index = 0; index < TabsSamples.History.Count; index++)
+                    {
+                        TabsSampleEntry version = TabsSamples.History[index];
+                        string iso = version.WrittenOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                        string day = version.WrittenOn.ToString("d MMM yyyy", CultureInfo.CurrentCulture);
+                        <li>
+                            <p><strong>Version @(TabsSamples.History.Count - index)</strong>: @version.Text</p>
+                            <p class="text-sm text-fg-muted">
+                                Saved <time datetime="@iso">@day</time>
+                                by @version.WrittenBy
+                            </p>
+                        </li>
+                    }
+                </ol>
+                break;
+            case TabsSection.Notes:
+                <ul class="m-0 grid list-none gap-4 p-0">
+                    @foreach (TabsSampleEntry note in TabsSamples.Notes)
+                    {
+                        string iso = note.WrittenOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                        string day = note.WrittenOn.ToString("d MMM yyyy", CultureInfo.CurrentCulture);
+                        <li>
+                            <p>@note.Text</p>
+                            <p class="text-sm text-fg-muted">
+                                Written <time datetime="@iso">@day</time>
+                                by @note.WrittenBy
+                            </p>
+                        </li>
+                    }
+                </ul>
+                break;
+            default:
+                <dl fields>
+                    <div>
+                        <dt>Email</dt>
+                        <dd>pat@example.com</dd>
+                    </div>
+                    <div>
+                        <dt>Phone</dt>
+                        <dd>555-0142</dd>
+                    </div>
+                    <div>
+                        <dt>Group</dt>
+                        <dd>Group B</dd>
+                    </div>
+                </dl>
+                break;
+        }
+    </div>
+</section>
