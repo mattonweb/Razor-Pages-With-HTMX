@@ -269,6 +269,12 @@ out any class no page uses.
   query string, and HTMX replaces the record's card alone, keeping the keyboard on the tab pressed by its id; without
   HTMX each tab loads the page. Its folder, `Pages/Components/Tabs/`, also holds `TabsTagHelper.cs`, which draws
   every set of tabs in the application, and the entries it shows, `TabsSamples.cs`.
+- **`/components/pager`** — the pager and its parts: the foot of a list of 128 invented orders, with how many rows
+  show and of how many, Previous and Next, and Rows per page. It pages by key, as the record lists do, with the cursor
+  and the page size in the query string under their keys, and Previous, Next and Rows per page take the page's main
+  content, the keyboard going to its heading; without HTMX they are a link and a GET form. Its folder,
+  `Pages/Components/Pager/`, also holds `PagerTagHelper.cs`, which draws every pager in the application, and the
+  orders it shows, `PagerSamples.cs`, which also reads a page of them.
 
 ## Sample data
 
@@ -348,8 +354,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `ButtonTagHelper.cs` is in `Pages/Components/Button/`, the icon's in `Pages/Components/Icon/`, the chip's in
   `Pages/Components/Chip/`, the card's in `Pages/Components/Card/`, the dialog's in `Pages/Components/Dialog/`, the
   alert's in `Pages/Components/Alert/`, the grid's in `Pages/Components/Grid/`, the menu's in
-  `Pages/Components/Menu/`, the segmented control's in `Pages/Components/Segmented/` and the tabs' in
-  `Pages/Components/Tabs/`.
+  `Pages/Components/Menu/`, the segmented control's in `Pages/Components/Segmented/`, the tabs' in
+  `Pages/Components/Tabs/` and the pager's in `Pages/Components/Pager/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
