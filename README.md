@@ -297,6 +297,12 @@ out any class no page uses.
   still running, and the keyboard stays on it by its id. Without HTMX the link loads the page once the answer is
   ready. Its folder, `Pages/Components/BusyBar/`, also holds `BusyBarTagHelper.cs`, which draws every busy bar in
   the application.
+- **`/components/empty-state`** — the empty state and its parts: one of each kind the application has, a list with
+  nothing in it yet, a filter that matches nothing, with Clear filter, and an address that names nothing, with Back
+  to orders, each in a card, so its heading is an `h3` under the card's. The two actions lead to the Filter box and
+  Pager pages, whose lists are not empty, and the missing order is one past the Pager's last. Its folder,
+  `Pages/Components/EmptyState/`, also holds `EmptyStateTagHelper.cs`, which draws every empty state in the
+  application.
 
 ## Sample data
 
@@ -379,7 +385,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `Pages/Components/Menu/`, the segmented control's in `Pages/Components/Segmented/`, the tabs' in
   `Pages/Components/Tabs/`, the pager's in `Pages/Components/Pager/`, the breadcrumbs' in
   `Pages/Components/Breadcrumbs/`, the page header's in `Pages/Components/PageHeader/`, the filter box's in
-  `Pages/Components/FilterBox/` and the busy bar's in `Pages/Components/BusyBar/`.
+  `Pages/Components/FilterBox/`, the busy bar's in `Pages/Components/BusyBar/` and the empty state's in
+  `Pages/Components/EmptyState/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
