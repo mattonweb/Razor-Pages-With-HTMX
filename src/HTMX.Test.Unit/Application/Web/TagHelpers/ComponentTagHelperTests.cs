@@ -12,7 +12,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// drawn with it that are still in <c>TagHelpers</c>: that an attribute with no value draws the component itself and a
 /// value one of its parts, that each component gives a part its own utilities, and that a part a component does not
 /// have is refused. A component with a page of its own is tested in its page's folder, the card's, the dialog's, the
-/// alert's and the grid's among them.
+/// alert's, the grid's and the menu's among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -43,7 +43,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("filter-box", null, "min-w-0", DisplayName = "Filter box, narrower than its input and Apply")]
     [DataRow("form-actions", "end", "ml-auto", DisplayName = "Form action bar, end")]
     [DataRow("hero", "art", "@max-card:size-[120px]", DisplayName = "Hero, illustration")]
-    [DataRow("menu", "danger", "text-danger", DisplayName = "Menu, danger item")]
     [DataRow("page-header", "title-row", "justify-between", DisplayName = "Page header, title row")]
     [DataRow("pager", null, "border-t", DisplayName = "Pager, at the foot")]
     [DataRow("pager", "head", "border-b", DisplayName = "Pager, at the head")]
@@ -106,7 +105,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("filter-box", DisplayName = "Filter box")]
     [DataRow("form-actions", DisplayName = "Form action bar")]
     [DataRow("hero", DisplayName = "Hero")]
-    [DataRow("menu", DisplayName = "Menu")]
     [DataRow("page-header", DisplayName = "Page header")]
     [DataRow("pager", DisplayName = "Pager")]
     [DataRow("related", DisplayName = "Related-record link")]
@@ -192,8 +190,6 @@ public sealed class ComponentTagHelperTests
                 new FormActionsTagHelper(),
             "hero" =>
                 new HeroTagHelper(),
-            "menu" =>
-                new MenuTagHelper(),
             "page-header" =>
                 new PageHeaderTagHelper(),
             "pager" =>
