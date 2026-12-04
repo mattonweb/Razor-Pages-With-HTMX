@@ -280,6 +280,11 @@ out any class no page uses.
   application draws, from a list to a contact's edit form. The "/" between items has empty alternative text, so a
   screen reader does not read it. Its folder, `Pages/Components/Breadcrumbs/`, also holds
   `BreadcrumbsTagHelper.cs`, which draws every trail in the application.
+- **`/components/page-header`** — the page header and its parts: the page's own header, with its trail, its title
+  and a muted line, and a sample of the header a record's page draws, an invented contact with its status chip, its
+  version badge, and Archive and Edit, whose buttons do nothing. The sample sits in a card, so its heading is an `h2`
+  and it has no trail, which keeps the page's one `h1` and one trail. Its folder, `Pages/Components/PageHeader/`,
+  also holds `PageHeaderTagHelper.cs`, which draws every page's header in the application.
 
 ## Sample data
 
@@ -360,8 +365,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `Pages/Components/Chip/`, the card's in `Pages/Components/Card/`, the dialog's in `Pages/Components/Dialog/`, the
   alert's in `Pages/Components/Alert/`, the grid's in `Pages/Components/Grid/`, the menu's in
   `Pages/Components/Menu/`, the segmented control's in `Pages/Components/Segmented/`, the tabs' in
-  `Pages/Components/Tabs/`, the pager's in `Pages/Components/Pager/` and the breadcrumbs' in
-  `Pages/Components/Breadcrumbs/`.
+  `Pages/Components/Tabs/`, the pager's in `Pages/Components/Pager/`, the breadcrumbs' in
+  `Pages/Components/Breadcrumbs/` and the page header's in `Pages/Components/PageHeader/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
