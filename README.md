@@ -291,6 +291,12 @@ out any class no page uses.
   id; a filter that matches nothing says so, with Clear filter. Without HTMX, Enter or Apply sends the form. Its
   folder, `Pages/Components/FilterBox/`, also holds `FilterBoxTagHelper.cs`, which draws every filter box in the
   application, and the projects it shows, `FilterBoxSamples.cs`.
+- **`/components/busy-bar`** — the busy bar and what runs it: a card whose Ask again the server answers only after
+  two seconds, on purpose, so the line along the card's toolbar has time to cross it while HTMX marks the card
+  `htmx-request`. HTMX replaces the card alone and keeps the address, Ask again pressed again replaces the request
+  still running, and the keyboard stays on it by its id. Without HTMX the link loads the page once the answer is
+  ready. Its folder, `Pages/Components/BusyBar/`, also holds `BusyBarTagHelper.cs`, which draws every busy bar in
+  the application.
 
 ## Sample data
 
@@ -372,8 +378,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   alert's in `Pages/Components/Alert/`, the grid's in `Pages/Components/Grid/`, the menu's in
   `Pages/Components/Menu/`, the segmented control's in `Pages/Components/Segmented/`, the tabs' in
   `Pages/Components/Tabs/`, the pager's in `Pages/Components/Pager/`, the breadcrumbs' in
-  `Pages/Components/Breadcrumbs/`, the page header's in `Pages/Components/PageHeader/` and the filter box's in
-  `Pages/Components/FilterBox/`.
+  `Pages/Components/Breadcrumbs/`, the page header's in `Pages/Components/PageHeader/`, the filter box's in
+  `Pages/Components/FilterBox/` and the busy bar's in `Pages/Components/BusyBar/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
