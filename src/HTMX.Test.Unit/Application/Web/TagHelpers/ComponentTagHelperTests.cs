@@ -13,7 +13,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// value one of its parts, that each component gives a part its own utilities, and that a part a component does not
 /// have is refused. A component with a page of its own is tested in its page's folder, the card's, the dialog's, the
 /// alert's, the grid's, the menu's, the segmented control's, the tabs', the pager's, the breadcrumbs', the page
-/// header's, the filter box's and the busy bar's among them.
+/// header's, the filter box's, the busy bar's and the empty state's among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -30,8 +30,6 @@ public sealed class ComponentTagHelperTests
     /// </param>
     /// <param name="utility">A utility that belongs to that part alone.</param>
     [TestMethod]
-    [DataRow("empty-state", null, "[&>svg]:size-10", DisplayName = "Empty state")]
-    [DataRow("empty-state", null, "[&>:is(h2,h3)]:text-lg", DisplayName = "Empty state, its heading at any level")]
     [DataRow("field", null, "[&>legend]:mb-1", DisplayName = "Field, its legend")]
     [DataRow("field", "message", "empty:hidden", DisplayName = "Field, message")]
     [DataRow("field-rows", null, "[&>li]:flex", DisplayName = "Rows")]
@@ -72,7 +70,6 @@ public sealed class ComponentTagHelperTests
     /// </summary>
     /// <param name="name">The component's attribute.</param>
     [TestMethod]
-    [DataRow("empty-state", DisplayName = "Empty state")]
     [DataRow("field", DisplayName = "Field")]
     [DataRow("fields", DisplayName = "Fields")]
     [DataRow("field-rows", DisplayName = "Rows")]
@@ -141,8 +138,6 @@ public sealed class ComponentTagHelperTests
     {
         return name switch
         {
-            "empty-state" =>
-                new EmptyStateTagHelper(),
             "field" =>
                 new FieldTagHelper(),
             "fields" =>
