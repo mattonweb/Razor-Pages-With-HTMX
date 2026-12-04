@@ -1,0 +1,71 @@
+@model HTMX.Application.Web.Pages.Components.Segmented.IndexModel
+@using System.Globalization
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Components.Segmented
+@{
+    string active = IndexModel.CountIn(RecordStatus.Active).ToString("N0", CultureInfo.CurrentCulture);
+    string archived = IndexModel.CountIn(RecordStatus.Archived).ToString("N0", CultureInfo.CurrentCulture);
+    string all = IndexModel.CountIn(RecordStatus.All).ToString("N0", CultureInfo.CurrentCulture);
+}
+@*
+    The sample list, in its card, filtered by status as a record list is: each segment is a link to this page showing
+    its view, with the view in the query string. The card declares the swap once for the links inside it, so HTMX asks
+    for the card alone, replaces it and pushes the address; the card shows its busy bar and its rows fade while the
+    answer is on its way, and a newer view replaces one still running. Each segment has an id, so HTMX puts the
+    keyboard back on the one pressed in the new card. Without HTMX each link loads the page, in its view.
+*@
+<section card id="sample-list" aria-labelledby="sample-list-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#sample-list" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="sample-list-heading">A status filter</h2></header>
+    <div toolbar>
+        <nav segmented aria-label="Show">
+            <a segmented="segment" id="segment-active" asp-page="/Components/Segmented/Index"
+               asp-all-route-data="IndexModel.StatusRouteValues(RecordStatus.Active)"
+               aria-current="@Model.AriaCurrent(RecordStatus.Active)">
+                Active <span segmented="count">@active</span>
+            </a>
+            <a segmented="segment" id="segment-archived" asp-page="/Components/Segmented/Index"
+               asp-all-route-data="IndexModel.StatusRouteValues(RecordStatus.Archived)"
+               aria-current="@Model.AriaCurrent(RecordStatus.Archived)">
+                Archived <span segmented="count">@archived</span>
+            </a>
+            <a segmented="segment" id="segment-all" asp-page="/Components/Segmented/Index"
+               asp-all-route-data="IndexModel.StatusRouteValues(RecordStatus.All)"
+               aria-current="@Model.AriaCurrent(RecordStatus.All)">
+                All <span segmented="count">@all</span>
+            </a>
+        </nav>
+    </div>
+    <div busy-bar></div>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">Sample projects, @ListQuery.Name(Model.Status)</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Project</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (SegmentedSample sample in Model.Rows)
+                {
+                    @* Archived rows are muted only among active ones, in the All view. *@
+                    <tr grid="@(Model.Status == RecordStatus.All && sample.Archived ? "archived" : null)">
+                        <td grid="title"><strong>@sample.Name</strong><span>Led by @sample.Lead</span></td>
+                        <td>
+                            @if (sample.Archived)
+                            {
+                                <span chip="neutral">Archived</span>
+                            }
+                            else
+                            {
+                                <span chip="success">Active</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

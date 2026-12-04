@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Segmented;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -9,7 +10,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <c>aria-current="page"</c>; and <c>segmented="count"</c> on an optional count after a segment's label.
 /// </summary>
 /// <remarks>
-/// Tailwind finds the class names it generates by reading this file, so each is written out whole.
+/// Tailwind finds the class names it generates by reading this file, so each is written out whole. It sits beside the
+/// Segmented control page, which shows a status filter that switches its list, so that the component is one folder;
+/// the base class it shares with the other components stays in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class SegmentedTagHelper : ComponentTagHelper

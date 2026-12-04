@@ -1,0 +1,97 @@
+@page "/components/segmented"
+@model HTMX.Application.Web.Pages.Components.Segmented.IndexModel
+@{
+    ViewData["Title"] = "Segmented control";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Segmented control component is this folder: SegmentedTagHelper.cs holds the utilities of the track, each
+    segment and its count, and a view names them in the segmented attribute on the elements it writes, so changing them
+    there changes every segmented control in the application. The sample is the status filter the brand draws
+    (brand-htmlx-pages, Segmented control), at the right end of a list's toolbar, over invented projects,
+    SegmentedSamples.cs, with no record pages. It switches its list for real, as a record list's does.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Segmented control</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Segmented control</h1>
+    </div>
+    <p class="text-fg-muted">
+        A few views of the same content, one of which shows at a time, drawn by one tag helper, which sits beside this
+        page. The sample filters its projects by status, as a record list does, and each segment says how many its view
+        holds.
+    </p>
+</header>
+
+@* The sample list is a partial: the page draws it here, and a segment's answer draws it alone. *@
+<partial name="_SampleList" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The segmented control's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The track</td>
+                    <td class="whitespace-nowrap"><code>segmented</code></td>
+                    <td>
+                        A <code>&lt;nav&gt;</code> with a label, which holds the segments 2px apart on a muted fill. In
+                        a toolbar it stands at the right end. Where it does not fit, as in a list's card on a phone, its
+                        segments wrap onto more lines and share each line's width, so every view stays in sight.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Segment</td>
+                    <td class="whitespace-nowrap"><code>segmented="segment"</code></td>
+                    <td>
+                        A link to one view, 28px high, in strong muted text that darkens under the pointer. The current
+                        view's says <code>aria-current="page"</code>, which gives it the surface's face and a shadow.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Count</td>
+                    <td class="whitespace-nowrap"><code>segmented="count"</code></td>
+                    <td>
+                        Optional: how many the segment's view holds, 8px after its label, in small regular figures of
+                        equal width.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The track is a navigation landmark labelled "Show", so a screen reader names it and can go straight to
+                it.
+            </li>
+            <li>
+                The current segment says <code>aria-current="page"</code>, so a screen reader reads it as the current
+                one; its face says the same to the eye. A segment's count is part of its name, as in "Archived 2".
+            </li>
+            <li>
+                Each view has an address of its own, so Back and a bookmark both return to it. A segment pressed keeps
+                the keyboard: its link has an id, and HTMX puts the keyboard back on the link with that id in the new
+                card.
+            </li>
+            <li>
+                In forced colors the current segment takes the theme's highlight, since its face and shadow are
+                gone.
+            </li>
+        </ul>
+    </div>
+</section>
