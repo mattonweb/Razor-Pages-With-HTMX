@@ -1,0 +1,130 @@
+@page "/components/menu"
+@model HTMX.Application.Web.Pages.Components.Menu.IndexModel
+@{
+    ViewData["Title"] = "Menu";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Menu component is this folder: MenuTagHelper.cs holds the utilities of the menu and of its items, and a view
+    names them in the menu attribute on the elements it writes, so changing them there changes every menu in the
+    application. The sample is the menu the brand draws (brand-htmlx-pages, Menu): the actions on an invented contact,
+    opened by the ghost button at the right of its card's header, with the one that cannot be undone last, after a
+    line. The menu is a popover, which its button opens with popovertarget and Escape or a click outside closes, with
+    no script. Its items are buttons of type button outside any form, so pressing one does nothing; a record list's
+    menu holds a form that posts instead.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Menu</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Menu</h1>
+    </div>
+    <p class="text-fg-muted">
+        A short list of actions on one thing, opened by a button, drawn by one tag helper, which sits beside this page.
+        The button at the right of the sample's header opens one with no script; its items do nothing when pressed.
+    </p>
+</header>
+
+<section card aria-labelledby="sample-heading">
+    <header card="header">
+        <h2 id="sample-heading">Pat Example</h2>
+        <button button="icon" type="button" popovertarget="sample-menu" aria-label="Actions for Pat Example">
+            <icon name="more" />
+        </button>
+        <div menu id="sample-menu" popover>
+            <button menu="item" type="button"><icon name="eye" />View</button>
+            <button menu="item" type="button"><icon name="edit" />Edit</button>
+            <button menu="item" type="button"><icon name="copy" />Duplicate</button>
+            <hr />
+            <button menu="danger" type="button"><icon name="trash" />Delete permanently</button>
+        </div>
+    </header>
+    <div card="body">
+        <p>
+            An invented contact, whose actions are in the menu at the right of this header, as a record's actions are
+            at the right of its row in a list. The menu opens below its button, its right edge on the button's; scroll
+            until the button is near the foot of the window and it opens above instead.
+        </p>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The menu's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The menu</td>
+                    <td class="whitespace-nowrap"><code>menu</code></td>
+                    <td>
+                        A popover that follows its button, at least 180px wide, with 4px of padding, a line, rounded
+                        corners and a shadow. The browser places it 4px below the button, their right edges in line, or
+                        above when there is no room below; a browser that cannot place it by its button shows it in the
+                        middle of the window.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Item</td>
+                    <td class="whitespace-nowrap"><code>menu="item"</code></td>
+                    <td>
+                        A link or a button, a control's height and the menu's width: its 18px icon, then its label,
+                        8px apart and aligned left, on a wash under the pointer. A link drawn as an item is not
+                        underlined.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Danger item</td>
+                    <td class="whitespace-nowrap"><code>menu="danger"</code></td>
+                    <td>An action that cannot be undone, last in the menu, its icon and label in the danger color.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Group line</td>
+                    <td class="whitespace-nowrap"><code>&lt;hr /&gt;</code></td>
+                    <td>A line between two groups of items, with 4px above and below it, drawn by the menu.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Its button</td>
+                    <td class="whitespace-nowrap"><code>button="icon"</code></td>
+                    <td>
+                        The ghost button that opens the menu, just before it, showing only the more icon. It names the
+                        menu's id in <code>popovertarget</code>, and its label says whose actions they are.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The button shows only an icon, so its label says whose actions the menu holds, as in "Actions for Pat
+                Example". On a list each row has its own, and its label names its row.
+            </li>
+            <li>
+                The button opens the menu with <code>popovertarget</code>, so the browser says whether the menu is open,
+                with no script. Escape or a click outside closes it, and Escape leaves the keyboard on the button.
+            </li>
+            <li>
+                The menu follows its button in the page, so Tab goes from the button into the menu, an item at a time.
+                It is a list of plain buttons and links, not an ARIA menu, so it needs no script for the arrow keys.
+            </li>
+            <li>
+                The danger color is never the only sign: the label says what the action does, as in "Delete
+                permanently".
+            </li>
+            <li>In forced colors its shadow goes and its line stays, so the menu keeps its edge.</li>
+        </ul>
+    </div>
+</section>

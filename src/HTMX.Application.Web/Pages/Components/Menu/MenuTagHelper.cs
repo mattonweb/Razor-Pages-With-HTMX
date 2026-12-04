@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Menu;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -11,7 +12,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// </summary>
 /// <remarks>
 /// Tailwind finds the class names it generates by reading this file, so each is written out whole. A browser that
-/// cannot place the menu by its button shows it in the middle of the window.
+/// cannot place the menu by its button shows it in the middle of the window. It sits beside the Menu page, which shows
+/// a menu and its parts, so that the component is one folder; the base class it shares with the other components stays
+/// in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class MenuTagHelper : ComponentTagHelper
