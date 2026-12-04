@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Hero;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -11,7 +12,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// and moves above the text.
 /// </summary>
 /// <remarks>
-/// Tailwind finds the class names it generates by reading this file, so each is written out whole.
+/// Tailwind finds the class names it generates by reading this file, so each is written out whole. It sits beside the
+/// Hero page, which shows the opening of a landing page for invented projects, so that the component is one folder;
+/// the base class it shares with the other components stays in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class HeroTagHelper : ComponentTagHelper

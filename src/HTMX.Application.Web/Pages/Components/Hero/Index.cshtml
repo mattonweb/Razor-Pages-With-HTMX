@@ -1,0 +1,123 @@
+@page "/components/hero"
+@model HTMX.Application.Web.Pages.Components.Hero.IndexModel
+@using HTMX.Adapter.Customers.Contracts
+@{
+    ViewData["Title"] = "Hero";
+    ViewData["Section"] = "Components";
+    string archived = ListQuery.Name(RecordStatus.Archived);
+}
+@*
+    The Hero component is this folder: HeroTagHelper.cs holds the utilities of the hero, its illustration, its text and
+    its actions, and a view names them in the hero attribute on the elements it writes, so changing them there changes
+    every hero in the application. The sample is the hero the brand draws (brand-htmlx-pages, Hero), the one on this
+    page, as a landing page has one: it opens a landing page for the invented projects the Toolbar page lists, and its
+    actions lead there. Its illustration is the home page's, wwwroot/images/robot.svg, which only decorates, so its
+    alternative text is empty.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Hero</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Hero</h1>
+    </div>
+    <p class="text-fg-muted">
+        The opening of a landing page, one per page and never on a list or a record's page, drawn by one tag helper,
+        which sits beside this page: an illustration beside a heading, a sentence that says what the application is
+        for, and its main actions. The application's own opens the home page; the sample opens a landing page for
+        invented projects. On a narrow window the illustration moves above the text.
+    </p>
+</header>
+
+<section card aria-labelledby="sample-heading">
+    <div hero>
+        <img hero="art" src="~/images/robot.svg" asp-append-version="true" alt="" width="180" height="180" />
+        <div hero="text">
+            <h2 id="sample-heading">Every project, and who leads it</h2>
+            <p>
+                A landing page for the invented projects the Toolbar page lists, each led by an invented person. Find
+                one by its name or its lead, or look back at the projects that are archived.
+            </p>
+            <div hero="actions">
+                <a button="primary" asp-page="/Components/Toolbar/Index"><icon name="list" />Projects</a>
+                <a button="secondary" asp-page="/Components/Toolbar/Index"
+                   asp-route-status="@archived"><icon name="archive" />Archived projects</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The hero's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The element</td>
+                    <td class="whitespace-nowrap"><code>hero</code></td>
+                    <td>
+                        In a card, the illustration beside the text, centered on it, 24px apart, with 24px of padding.
+                        On a card narrower than 560px, the illustration above the text, aligned left, with 16px of gap
+                        and padding.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Illustration</td>
+                    <td class="whitespace-nowrap"><code>hero="art"</code></td>
+                    <td>
+                        An image 180px square, or 120px on a narrow card, with colors of its own: the one place a color
+                        that is not one of the brand's appears, so it must read on the card in light and dark mode.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Text</td>
+                    <td class="whitespace-nowrap"><code>hero="text"</code></td>
+                    <td>
+                        An h2, a sentence in muted text that says what the application is for, and the actions, 12px
+                        apart.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Actions</td>
+                    <td class="whitespace-nowrap"><code>hero="actions"</code></td>
+                    <td>
+                        The page's main actions, 8px further down and 8px apart, the primary one first: links drawn as
+                        buttons, which wrap on a narrow card.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The illustration is for the eye alone, so its alternative text is empty: the heading says what the page
+                is about. An illustration that carries meaning gets alternative text that says it.
+            </li>
+            <li>
+                The heading is an h2 under the page's h1, and it names the card, which says
+                <code>aria-labelledby</code>, so a screen reader announces the card by it.
+            </li>
+            <li>
+                The actions are links, since each goes to an address, and the primary one comes first, so the keyboard
+                reaches it first.
+            </li>
+            <li>
+                On a narrow card the illustration moves above the text, where it already is in the page's order, so a
+                screen reader and the keyboard meet the same order at any width.
+            </li>
+        </ul>
+    </div>
+</section>
