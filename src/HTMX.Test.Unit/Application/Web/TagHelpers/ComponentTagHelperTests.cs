@@ -13,7 +13,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// value one of its parts, that each component gives a part its own utilities, and that a part a component does not
 /// have is refused. A component with a page of its own is tested in its page's folder, the card's, the dialog's, the
 /// alert's, the grid's, the menu's, the segmented control's, the tabs', the pager's, the breadcrumbs', the page
-/// header's, the filter box's, the busy bar's, the empty state's, the toolbar's and the hero's among them.
+/// header's, the filter box's, the busy bar's, the empty state's, the toolbar's, the hero's and the version
+/// badge's among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -39,13 +40,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("related", "archived", "text-fg-muted", DisplayName = "Related-record link, archived")]
     [DataRow("related", null, "no-underline", DisplayName = "Related-record link, not underlined in a sentence")]
     [DataRow("relation", null, "[&>button]:[border-width:0_0_0_1px]", DisplayName = "Relation field's box")]
-    [DataRow("version", "current", "bg-brand", DisplayName = "Version badge, current")]
-    [DataRow("version", null, "forced-colors:border", DisplayName = "Version badge, in forced colors")]
-    [DataRow(
-        "version",
-        "current",
-        "forced-colors:forced-color-adjust-none",
-        DisplayName = "Version badge, current in forced colors")]
     public void Process_PartNamed_AddsThePartsUtilities(string name, string? part, string utility)
     {
         // Arrange (Given)
@@ -74,7 +68,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("form-actions", DisplayName = "Form action bar")]
     [DataRow("related", DisplayName = "Related-record link")]
     [DataRow("relation", DisplayName = "Relation field's box")]
-    [DataRow("version", DisplayName = "Version badge")]
     public void Process_UnknownPart_ThrowsInvalidOperationException(string name)
     {
         // Arrange (Given)
@@ -96,29 +89,6 @@ public sealed class ComponentTagHelperTests
         Assert.IsTrue(
             exceptionThrown,
             "A part the component does not have should be refused.");
-    }
-
-    /// <summary>
-    /// Unit test to verify that an attribute with an empty value, as a view writes for a version that is not the
-    /// current one, draws the component itself.
-    /// </summary>
-    [TestMethod]
-    public void Process_EmptyValue_DrawsTheComponent()
-    {
-        // Arrange (Given)
-        TagHelperAttribute attribute = new TagHelperAttribute("version", string.Empty);
-
-        // Act (When)
-        TagHelperOutput output = ComponentRuns.Process(new VersionTagHelper(), attribute);
-        string[] classes = ComponentRuns.ClassesOf(output);
-        bool version = classes.Contains("bg-brand-subtle");
-        bool current = classes.Contains("bg-brand");
-
-        // Assert (Then)
-        Assert.AreEqual(
-            (true, false),
-            (version, current),
-            "An empty value should draw a version badge that is not the current one.");
     }
 
     #endregion Public Methods
@@ -146,8 +116,6 @@ public sealed class ComponentTagHelperTests
                 new RelatedTagHelper(),
             "relation" =>
                 new RelationTagHelper(),
-            "version" =>
-                new VersionTagHelper(),
             _ =>
                 throw new ArgumentOutOfRangeException(nameof(name), name, "No component has that attribute."),
         };
