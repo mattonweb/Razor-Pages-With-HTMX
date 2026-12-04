@@ -285,6 +285,12 @@ out any class no page uses.
   version badge, and Archive and Edit, whose buttons do nothing. The sample sits in a card, so its heading is an `h2`
   and it has no trail, which keeps the page's one `h1` and one trail. Its folder, `Pages/Components/PageHeader/`,
   also holds `PageHeaderTagHelper.cs`, which draws every page's header in the application.
+- **`/components/filter-box`** — the filter box and its parts: a list of twelve invented projects that narrows as
+  you type, by a project's name or by who leads it, 300ms after the last key. The filter is in the query string under
+  the record lists' key, and HTMX replaces the list's card alone, keeping the keyboard and the caret in the box by its
+  id; a filter that matches nothing says so, with Clear filter. Without HTMX, Enter or Apply sends the form. Its
+  folder, `Pages/Components/FilterBox/`, also holds `FilterBoxTagHelper.cs`, which draws every filter box in the
+  application, and the projects it shows, `FilterBoxSamples.cs`.
 
 ## Sample data
 
@@ -366,7 +372,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   alert's in `Pages/Components/Alert/`, the grid's in `Pages/Components/Grid/`, the menu's in
   `Pages/Components/Menu/`, the segmented control's in `Pages/Components/Segmented/`, the tabs' in
   `Pages/Components/Tabs/`, the pager's in `Pages/Components/Pager/`, the breadcrumbs' in
-  `Pages/Components/Breadcrumbs/` and the page header's in `Pages/Components/PageHeader/`.
+  `Pages/Components/Breadcrumbs/`, the page header's in `Pages/Components/PageHeader/` and the filter box's in
+  `Pages/Components/FilterBox/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
