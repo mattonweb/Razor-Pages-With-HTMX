@@ -310,6 +310,11 @@ out any class no page uses.
   Clear filter that keeps the view. On a narrow window the status filter wraps under the box. Its folder,
   `Pages/Components/Toolbar/`, also holds `ToolbarTagHelper.cs`, which draws every toolbar in the application, and
   the projects it shows, `ToolbarSamples.cs`.
+- **`/components/hero`** — the hero and its parts: the page's one hero, which opens a landing page for the invented
+  projects, with the home page's illustration, whose alternative text is empty since it only decorates, and two
+  actions, Projects and Archived projects, which lead to the Toolbar page's views. On a card narrower than 560px the
+  illustration shrinks and moves above the text. Its folder, `Pages/Components/Hero/`, also holds
+  `HeroTagHelper.cs`, which draws every hero in the application, the home page's too.
 
 ## Sample data
 
@@ -393,7 +398,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `Pages/Components/Tabs/`, the pager's in `Pages/Components/Pager/`, the breadcrumbs' in
   `Pages/Components/Breadcrumbs/`, the page header's in `Pages/Components/PageHeader/`, the filter box's in
   `Pages/Components/FilterBox/`, the busy bar's in `Pages/Components/BusyBar/`, the empty state's in
-  `Pages/Components/EmptyState/` and the toolbar's in `Pages/Components/Toolbar/`.
+  `Pages/Components/EmptyState/`, the toolbar's in `Pages/Components/Toolbar/` and the hero's in
+  `Pages/Components/Hero/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
