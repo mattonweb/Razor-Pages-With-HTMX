@@ -264,6 +264,11 @@ out any class no page uses.
   replaces the list's card alone, keeping the keyboard on the segment pressed by its id; without HTMX each segment
   loads the page. Its folder, `Pages/Components/Segmented/`, also holds `SegmentedTagHelper.cs`, which draws every
   segmented control in the application, and the projects it shows, `SegmentedSamples.cs`.
+- **`/components/tabs`** — the tabs and their parts: an invented contact, Pat Example, with Details, History and
+  Notes, the last two each with a count of its entries. Each tab shows one section, at an address of its own in the
+  query string, and HTMX replaces the record's card alone, keeping the keyboard on the tab pressed by its id; without
+  HTMX each tab loads the page. Its folder, `Pages/Components/Tabs/`, also holds `TabsTagHelper.cs`, which draws
+  every set of tabs in the application, and the entries it shows, `TabsSamples.cs`.
 
 ## Sample data
 
@@ -343,7 +348,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `ButtonTagHelper.cs` is in `Pages/Components/Button/`, the icon's in `Pages/Components/Icon/`, the chip's in
   `Pages/Components/Chip/`, the card's in `Pages/Components/Card/`, the dialog's in `Pages/Components/Dialog/`, the
   alert's in `Pages/Components/Alert/`, the grid's in `Pages/Components/Grid/`, the menu's in
-  `Pages/Components/Menu/` and the segmented control's in `Pages/Components/Segmented/`.
+  `Pages/Components/Menu/`, the segmented control's in `Pages/Components/Segmented/` and the tabs' in
+  `Pages/Components/Tabs/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
