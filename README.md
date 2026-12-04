@@ -253,6 +253,11 @@ out any class no page uses.
   record list does, its sort in the query string, and HTMX replaces its card alone. Its folder,
   `Pages/Components/Grid/`, also holds `GridTagHelper.cs`, which draws every grid in the application, and the samples
   it shows, `GridSamples.cs`.
+- **`/components/menu`** — the menu and its parts: an invented contact's actions (View, Edit, Duplicate and, after a
+  line, Delete permanently in the danger color), opened by the ghost button at the right of its card's header. The
+  menu is a popover, which its button opens with `popovertarget` and Escape or a click outside closes, with no script,
+  and the browser places it below the button, or above when there is no room below. Its items do nothing when pressed.
+  Its folder, `Pages/Components/Menu/`, also holds `MenuTagHelper.cs`, which draws every menu in the application.
 
 ## Sample data
 
@@ -331,7 +336,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   or, for a component with a page of its own in the Components section, in that page's folder, as the button's
   `ButtonTagHelper.cs` is in `Pages/Components/Button/`, the icon's in `Pages/Components/Icon/`, the chip's in
   `Pages/Components/Chip/`, the card's in `Pages/Components/Card/`, the dialog's in `Pages/Components/Dialog/`, the
-  alert's in `Pages/Components/Alert/` and the grid's in `Pages/Components/Grid/`.
+  alert's in `Pages/Components/Alert/`, the grid's in `Pages/Components/Grid/` and the menu's in
+  `Pages/Components/Menu/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
