@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.PageHeader;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -11,7 +12,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// primary action last.
 /// </summary>
 /// <remarks>
-/// Tailwind finds the class names it generates by reading this file, so each is written out whole.
+/// Tailwind finds the class names it generates by reading this file, so each is written out whole. It sits beside the
+/// Page header page, which shows a record's header, so that the component is one folder; the base class it shares
+/// with the other components stays in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class PageHeaderTagHelper : ComponentTagHelper

@@ -1,0 +1,131 @@
+@page "/components/page-header"
+@model HTMX.Application.Web.Pages.Components.PageHeader.IndexModel
+@{
+    ViewData["Title"] = "Page header";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Page header component is this folder: PageHeaderTagHelper.cs holds the utilities of the header, its title row,
+    a record's title and the page's actions, and a view names them in the page-header attribute on the elements it
+    writes, so changing them there changes every page's header. This page's own header is one, with no actions. The
+    sample is the header the brand draws for one record (brand-htmlx-pages, Page header): an invented contact with its
+    status, its version and its actions, whose buttons do nothing when pressed. It sits in a card, so its heading is an
+    h2 drawn at the h1's size, which keeps the page's one h1, and it leaves out the breadcrumbs, which keeps the page's
+    one trail.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Page header</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Page header</h1>
+    </div>
+    <p class="text-fg-muted">
+        The top of the main area: where the page sits, its title with its actions, and a muted line, drawn by one tag
+        helper, which sits beside this page. This header is one; the sample below is a record's, whose buttons do
+        nothing when pressed.
+    </p>
+</header>
+
+<section card aria-labelledby="sample-heading">
+    <div card="body">
+        <div page-header>
+            <div page-header="title-row">
+                <div page-header="title">
+                    <h2 id="sample-heading" class="text-2xl">Pat Example</h2>
+                    <span chip="success">Active</span>
+                    <span version="current">v3</span>
+                </div>
+                <div page-header="actions">
+                    <button button="secondary" type="button"><icon name="archive" />Archive</button>
+                    <button button="primary" type="button"><icon name="edit" />Edit</button>
+                </div>
+            </div>
+            <p class="text-fg-muted">Updated <time datetime="2026-11-25">25 Nov 2026</time> by Sam Sample</p>
+        </div>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The page header's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The header</td>
+                    <td class="whitespace-nowrap"><code>page-header</code></td>
+                    <td>
+                        A <code>&lt;header&gt;</code> at the top of the main area, which holds the breadcrumbs, the
+                        title row and an optional muted line, 8px apart, with 24px below it.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Title row</td>
+                    <td class="whitespace-nowrap"><code>page-header="title-row"</code></td>
+                    <td>
+                        The row that holds the page's title at the left and its actions at the right, centered on one
+                        another, 12px apart. Where they do not fit, the actions wrap onto a line of their own.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Title</td>
+                    <td class="whitespace-nowrap"><code>page-header="title"</code></td>
+                    <td>
+                        On a page about one record, its name with its status chip, and its version badge if it has
+                        one, 12px apart and wrapping. A page that is not about one record puts its heading in the title
+                        row alone, as this page does.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Actions</td>
+                    <td class="whitespace-nowrap"><code>page-header="actions"</code></td>
+                    <td>
+                        The page's actions when it has more than one, 8px apart and wrapping, the one primary action
+                        last, as a record's Archive and Edit are. A page with one action puts it in the title row
+                        alone, as the <a asp-page="/Organizations/Index">organizations list</a> does New organization.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Muted line</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>
+                        Optional: a plain <code>&lt;p&gt;</code> in muted text that says what the page is for, or, on a
+                        page about one record, who changed the record last and when.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The page's title is its one <code>h1</code>, so a screen reader can go straight to it. When HTMX loads
+                the page, the heading takes the keyboard, so a screen reader reads it out and the keyboard starts at the
+                top, as it would on a page the browser loaded.
+            </li>
+            <li>
+                A record's status chip and version badge sit beside its heading, not in it, so the heading reads as the
+                record's name alone.
+            </li>
+            <li>
+                The actions come after the title in the page's order, the primary one last, so the keyboard reaches
+                them in the order they show.
+            </li>
+            <li>
+                On a narrow window the title row wraps, and the actions move under the title rather than off the side.
+            </li>
+        </ul>
+    </div>
+</section>
