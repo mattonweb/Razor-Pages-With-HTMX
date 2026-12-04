@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Breadcrumbs;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -10,7 +11,10 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// the landmark, so the view writes them as plain HTML.
 /// </summary>
 /// <remarks>
-/// Tailwind finds the class names it generates by reading this file, so each is written out whole.
+/// The "/" is drawn, not written: its alternative text is empty, so a screen reader, which already says where each
+/// item of the list starts, does not read it out. Tailwind finds the class names it generates by reading this file,
+/// so each is written out whole. It sits beside the Breadcrumbs page, so that the component is one folder; the base
+/// class it shares with the other components stays in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class BreadcrumbsTagHelper : ComponentTagHelper
@@ -20,7 +24,7 @@ public sealed class BreadcrumbsTagHelper : ComponentTagHelper
     private const string Breadcrumbs =
         "[&>ol]:m-0 [&>ol]:flex [&>ol]:list-none [&>ol]:flex-wrap [&>ol]:gap-2 [&>ol]:p-0 [&>ol]:text-sm "
         + "[&>ol]:text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:text-fg-disabled "
-        + "[&_li+li]:before:content-['/'] [&_[aria-current=page]]:text-fg";
+        + "[&_li+li]:before:content-['/'_/_''] [&_[aria-current=page]]:text-fg";
 
     /// <inheritdoc/>
     protected override string AttributeName => Name;

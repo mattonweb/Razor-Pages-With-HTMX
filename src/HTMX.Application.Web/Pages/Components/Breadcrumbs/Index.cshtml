@@ -1,0 +1,147 @@
+@page "/components/breadcrumbs"
+@model HTMX.Application.Web.Pages.Components.Breadcrumbs.IndexModel
+@{
+    ViewData["Title"] = "Breadcrumbs";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Breadcrumbs component is this folder: BreadcrumbsTagHelper.cs holds the utilities of the trail, which reach its
+    list and its items, and a view names it in the breadcrumbs attribute on the nav it writes, so changing them there
+    changes every page's trail. The sample is this page's own trail, at the top of its header, where every page has one
+    (brand-htmlx-pages, Breadcrumbs): a second trail on the page would be a second landmark with the same label. The
+    first card lists the trail each kind of page in the application draws.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Breadcrumbs</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Breadcrumbs</h1>
+    </div>
+    <p class="text-fg-muted">
+        Where a page sits, from Home down to the page itself, drawn by one tag helper, which sits beside this page. The
+        trail above this page's heading is the sample: Home and Components are links, and Breadcrumbs, the page itself,
+        is not.
+    </p>
+</header>
+
+<section card aria-labelledby="trails-heading">
+    <header card="header"><h2 id="trails-heading">Trails in the application</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The trail each kind of page in the application draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Page</th>
+                    <th scope="col">Its trail</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>A list, such as <a asp-page="/Organizations/Index">Organizations</a></td>
+                    <td>Home / Organizations</td>
+                </tr>
+                <tr>
+                    <td>A new record's form, such as <a asp-page="/Organizations/Create">a new organization</a></td>
+                    <td>Home / Organizations / New</td>
+                </tr>
+                <tr>
+                    <td>A record, such as an organization, on any of its tabs</td>
+                    <td>Home / Organizations / <em>its name</em></td>
+                </tr>
+                <tr>
+                    <td>A record's edit form</td>
+                    <td>Home / Organizations / <em>its name</em> / Edit</td>
+                </tr>
+                <tr>
+                    <td>A contact, under its organization</td>
+                    <td>Home / Organizations / <em>its organization</em> / Contacts / <em>its name</em></td>
+                </tr>
+                <tr>
+                    <td>A contact's edit form</td>
+                    <td>Home / Organizations / <em>its organization</em> / Contacts / <em>its name</em> / Edit</td>
+                </tr>
+                <tr>
+                    <td>A record that is not there</td>
+                    <td>Home / Organizations / Not found</td>
+                </tr>
+                <tr>
+                    <td>A page in the <a asp-page="/Components/Index">Components</a> section, such as this one</td>
+                    <td>Home / Components / Breadcrumbs</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The breadcrumbs' parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The trail</td>
+                    <td class="whitespace-nowrap"><code>breadcrumbs</code></td>
+                    <td>
+                        A <code>&lt;nav&gt;</code> labelled "Breadcrumb", at the top of the page's header, which holds
+                        an ordered list in small muted text, its items 8px apart. Where the list does not fit, it wraps
+                        onto more lines.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">An item</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>
+                        A plain <code>&lt;li&gt;</code> that holds a link to a page above this one, in the accent
+                        color. Each item after the first has a "/" 8px before it, in the lightest text, which the
+                        trail draws and a screen reader does not read.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">The current page</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>
+                        The last item, the page itself: text in the full text color rather than a link, in a
+                        <code>&lt;span&gt;</code> that says <code>aria-current="page"</code>.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The trail is a navigation landmark labelled "Breadcrumb", so a screen reader names it and can go
+                straight to it. A page has one.
+            </li>
+            <li>
+                It is an ordered list, so a screen reader says how many items it holds and where each is. The "/"
+                between them has empty alternative text, so it is seen and not read.
+            </li>
+            <li>
+                The current page is not a link, which would lead where the reader already is, and it says
+                <code>aria-current="page"</code>, so a screen reader reads it as the current page.
+            </li>
+            <li>
+                A link in the trail loads its page over HTMX, as every link in the application does, and that page's
+                heading takes the keyboard.
+            </li>
+            <li>
+                On a narrow window the trail wraps onto more lines rather than running off the side, so every item
+                stays in sight.
+            </li>
+        </ul>
+    </div>
+</section>
