@@ -12,7 +12,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// drawn with it that are still in <c>TagHelpers</c>: that an attribute with no value draws the component itself and a
 /// value one of its parts, that each component gives a part its own utilities, and that a part a component does not
 /// have is refused. A component with a page of its own is tested in its page's folder, the card's, the dialog's, the
-/// alert's, the grid's, the menu's, the segmented control's, the tabs', the pager's and the breadcrumbs' among them.
+/// alert's, the grid's, the menu's, the segmented control's, the tabs', the pager's, the breadcrumbs' and the page
+/// header's among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -42,7 +43,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("filter-box", null, "min-w-0", DisplayName = "Filter box, narrower than its input and Apply")]
     [DataRow("form-actions", "end", "ml-auto", DisplayName = "Form action bar, end")]
     [DataRow("hero", "art", "@max-card:size-[120px]", DisplayName = "Hero, illustration")]
-    [DataRow("page-header", "title-row", "justify-between", DisplayName = "Page header, title row")]
     [DataRow("related", "archived", "text-fg-muted", DisplayName = "Related-record link, archived")]
     [DataRow("related", null, "no-underline", DisplayName = "Related-record link, not underlined in a sentence")]
     [DataRow("relation", null, "[&>button]:[border-width:0_0_0_1px]", DisplayName = "Relation field's box")]
@@ -84,7 +84,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("filter-box", DisplayName = "Filter box")]
     [DataRow("form-actions", DisplayName = "Form action bar")]
     [DataRow("hero", DisplayName = "Hero")]
-    [DataRow("page-header", DisplayName = "Page header")]
     [DataRow("related", DisplayName = "Related-record link")]
     [DataRow("relation", DisplayName = "Relation field's box")]
     [DataRow("toolbar", DisplayName = "Toolbar")]
@@ -164,8 +163,6 @@ public sealed class ComponentTagHelperTests
                 new FormActionsTagHelper(),
             "hero" =>
                 new HeroTagHelper(),
-            "page-header" =>
-                new PageHeaderTagHelper(),
             "related" =>
                 new RelatedTagHelper(),
             "relation" =>
