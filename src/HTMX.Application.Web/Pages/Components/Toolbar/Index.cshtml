@@ -1,0 +1,94 @@
+@page "/components/toolbar"
+@model HTMX.Application.Web.Pages.Components.Toolbar.IndexModel
+@{
+    ViewData["Title"] = "Toolbar";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Toolbar component is this folder: ToolbarTagHelper.cs holds the utilities of the row, and a view names it in
+    the toolbar attribute on the element it writes, so changing them there changes every toolbar in the application.
+    The sample is the toolbar the brand draws (brand-htmlx-pages, Toolbar), a filter box at the left and a segmented
+    control at the right end, over invented projects, ToolbarSamples.cs, with no record pages. Both narrow the list
+    for real, as a record list's do, and each keeps the other's choice.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Toolbar</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Toolbar</h1>
+    </div>
+    <p class="text-fg-muted">
+        The row at the top of a list's card, drawn by one tag helper, which sits beside this page: a filter box at the
+        left and a status filter at the right end. The sample narrows its projects by both at once, as a record list
+        does, and on a narrow window the status filter wraps under the box.
+    </p>
+</header>
+
+@* The sample list is a partial: the page draws it here, and the filter box's and the segments' answers draw it
+   alone. *@
+<partial name="_SampleList" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The toolbar and what it holds, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The row</td>
+                    <td class="whitespace-nowrap"><code>toolbar</code></td>
+                    <td>
+                        The top of a list's card, over a bottom border, with 12px of room above and below and 16px at
+                        the sides. What it holds sits 12px apart and wraps onto a second line when the card is too
+                        narrow for both.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Filter box</td>
+                    <td class="whitespace-nowrap"><code>filter-box</code></td>
+                    <td>
+                        At the left: a GET form with the search role that narrows the list as you type. It carries the
+                        view in a hidden input, so that a filter keeps it.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Status filter</td>
+                    <td class="whitespace-nowrap"><code>segmented</code></td>
+                    <td>
+                        At the right end, where the row pushes its navigation landmark: links to the list's views, each
+                        keeping the filter and counting the projects it would show.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The row has no role of its own. What it holds are landmarks already, a search and a navigation landmark
+                labelled "Show", and the toolbar role would promise the arrow keys a way between them that the row does
+                not give: Tab reaches each control in turn.
+            </li>
+            <li>
+                The two controls come in the order the keyboard reaches them, the box first, on one line or two, so a
+                narrow window moves nothing out of order.
+            </li>
+            <li>
+                The address holds the filter and the view together, so Back and a bookmark return to both, and neither
+                control undoes the other.
+            </li>
+        </ul>
+    </div>
+</section>

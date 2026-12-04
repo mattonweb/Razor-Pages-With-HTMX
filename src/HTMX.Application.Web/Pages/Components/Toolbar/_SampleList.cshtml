@@ -1,0 +1,107 @@
+@model HTMX.Application.Web.Pages.Components.Toolbar.IndexModel
+@using System.Globalization
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Components.Toolbar
+@{
+    string view = ListQuery.Name(Model.Status);
+    string caption = Model.Filter is FilterText shown
+        ? $"Sample projects, {view}, filtered by {shown.Value}"
+        : $"Sample projects, {view}";
+    string active = Model.CountIn(RecordStatus.Active).ToString("N0", CultureInfo.CurrentCulture);
+    string archived = Model.CountIn(RecordStatus.Archived).ToString("N0", CultureInfo.CurrentCulture);
+    string all = Model.CountIn(RecordStatus.All).ToString("N0", CultureInfo.CurrentCulture);
+}
+@*
+    The sample list, in its card, under the toolbar a record list has: a filter box at the left and a status filter at
+    the right end, each keeping the other's choice, so that the address holds both. The card declares the swap once for
+    what is inside it, so HTMX asks for the card alone, replaces it and pushes the address; the card shows its busy bar
+    while the answer is on its way, and a newer request replaces one still running. Without HTMX the box is a GET form
+    that Enter or Apply sends, and each segment is a link that loads the page.
+*@
+<section card id="sample-list" aria-labelledby="sample-list-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#sample-list" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="sample-list-heading">A list with both of the toolbar's controls</h2></header>
+    <div toolbar>
+        @* The box sends its form, with hx-include="closest form", so the view goes with the filter: the form holds it
+           in a hidden input, which the default view leaves out, so that it keeps one address. The id lets HTMX put the
+           keyboard and the caret back in the new copy of the box. Apply shows only without HTMX, for a pointer. *@
+        <form filter-box role="search" method="get">
+            <icon name="filter" />
+            <input type="search" id="sample-filter" name="@ListQuery.FilterKey" value="@Model.Filter?.Value"
+                   placeholder="Filter projects" aria-label="Filter projects"
+                   hx-get="@Url.Page("/Components/Toolbar/Index")" hx-trigger="input changed delay:300ms, search"
+                   hx-include="closest form" hx-push-url="true">
+            @if (Model.Status != RecordStatus.Active)
+            {
+                <input type="hidden" name="@ListQuery.StatusKey" value="@view">
+            }
+            <button button="secondary" class="htmx:hidden" type="submit">Apply</button>
+        </form>
+        @* Each segment's link keeps the filter, and has an id, so HTMX puts the keyboard back on the one pressed. *@
+        <nav segmented aria-label="Show">
+            <a segmented="segment" id="segment-active" asp-page="/Components/Toolbar/Index"
+               asp-all-route-data="Model.SegmentRouteValues(RecordStatus.Active)"
+               aria-current="@Model.AriaCurrent(RecordStatus.Active)">
+                Active <span segmented="count">@active</span>
+            </a>
+            <a segmented="segment" id="segment-archived" asp-page="/Components/Toolbar/Index"
+               asp-all-route-data="Model.SegmentRouteValues(RecordStatus.Archived)"
+               aria-current="@Model.AriaCurrent(RecordStatus.Archived)">
+                Archived <span segmented="count">@archived</span>
+            </a>
+            <a segmented="segment" id="segment-all" asp-page="/Components/Toolbar/Index"
+               asp-all-route-data="Model.SegmentRouteValues(RecordStatus.All)"
+               aria-current="@Model.AriaCurrent(RecordStatus.All)">
+                All <span segmented="count">@all</span>
+            </a>
+        </nav>
+    </div>
+    <div busy-bar></div>
+    @if (Model.Filter is FilterText filter && Model.Rows.Count == 0)
+    {
+        @* A filter that matches nothing in the view says so, naming the view, and offers the way back, which keeps
+           the view. *@
+        string which = Model.Status == RecordStatus.All ? "projects" : $"{view} projects";
+        <div empty-state>
+            <icon name="filter" />
+            <h3>No @which match “@filter.Value”</h3>
+            <p>Check the spelling, filter by another word, or look in another view.</p>
+            <a button="secondary" asp-page="/Components/Toolbar/Index"
+               asp-all-route-data="Model.ClearFilterRouteValues()">Clear filter</a>
+        </div>
+    }
+    else
+    {
+        <div grid="scroll">
+            <table grid>
+                <caption class="sr-only">@caption</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Project</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (ToolbarSample sample in Model.Rows)
+                    {
+                        @* Archived rows are muted only among active ones, in the All view. *@
+                        <tr grid="@(Model.Status == RecordStatus.All && sample.Archived ? "archived" : null)">
+                            <td grid="title"><strong>@sample.Name</strong><span>Led by @sample.Lead</span></td>
+                            <td>
+                                @if (sample.Archived)
+                                {
+                                    <span chip="neutral">Archived</span>
+                                }
+                                else
+                                {
+                                    <span chip="success">Active</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
