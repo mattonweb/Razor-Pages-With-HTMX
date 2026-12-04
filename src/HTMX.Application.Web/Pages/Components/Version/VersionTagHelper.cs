@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Version;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -10,7 +11,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <remarks>
 /// Tailwind finds the class names it generates by reading this file, so each is written out whole. A view that
 /// chooses at run time writes an empty value for a badge that is not the current version, since a null one would
-/// leave the attribute, and so the badge's look, out.
+/// leave the attribute, and so the badge's look, out. It sits beside the Version badge page, which shows a record's
+/// versions and longer numbers, so that the component is one folder; the base class it shares with the other
+/// components stays in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class VersionTagHelper : ComponentTagHelper

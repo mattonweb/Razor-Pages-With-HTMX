@@ -1,0 +1,117 @@
+@page "/components/version"
+@model HTMX.Application.Web.Pages.Components.Version.IndexModel
+@using HTMX.Application.Web.Pages.Components.Version
+@{
+    ViewData["Title"] = "Version badge";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Version badge component is this folder: VersionTagHelper.cs holds the utilities of the badge and of the current
+    version's, and a view names them in the version attribute on the element it writes, so changing them there changes
+    every version badge in the application. The samples are the badges the brand draws (brand-htmlx-pages, Version
+    badge): an invented record's versions, newest first, each badge's look chosen as the page is drawn, as a record's
+    history chooses it, and three numbers of different lengths.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Version badge</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Version badge</h1>
+    </div>
+    <p class="text-fg-muted">
+        A version number in the brand violet, drawn by one tag helper, which sits beside this page. A record's current
+        version is filled, beside its name in its header and its edit form and at the top of its history; the versions
+        before it are not.
+    </p>
+</header>
+
+<section card aria-labelledby="versions-heading">
+    <header card="header"><h2 id="versions-heading">A record's versions</h2></header>
+    <div card="body" class="grid gap-3">
+        <p class="text-fg-muted">
+            An invented record at version @IndexModel.CurrentVersion, newest first: the current version is filled, and
+            the versions before it are not.
+        </p>
+        @* Each badge's look is chosen as the page is drawn, as a record's history chooses it: "current", or an empty
+           value, which still draws the badge. *@
+        <ol class="m-0 flex list-none flex-wrap gap-2 p-0" reversed>
+            @foreach (int number in IndexModel.Versions)
+            {
+                <li><span version="@IndexModel.LookOf(number)">v@(number)</span></li>
+            }
+        </ol>
+    </div>
+</section>
+
+<section card aria-labelledby="lengths-heading">
+    <header card="header"><h2 id="lengths-heading">Longer numbers</h2></header>
+    <div card="body" class="grid gap-3">
+        <p class="text-fg-muted">At least 32px wide, and as wide as a longer number needs.</p>
+        <div class="flex flex-wrap gap-2">
+            <span version>v3</span>
+            <span version>v12</span>
+            <span version>v128</span>
+        </div>
+    </div>
+</section>
+
+<section card aria-labelledby="looks-heading">
+    <header card="header"><h2 id="looks-heading">Looks</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The version badge's looks, with what names each and when each is used</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Look</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">A version</td>
+                    <td class="whitespace-nowrap"><code>version</code></td>
+                    <td>
+                        A version the record was at before: violet figures on a pale violet fill, 22px high, in small
+                        strong monospace.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">The current version</td>
+                    <td class="whitespace-nowrap"><code>version="current"</code></td>
+                    <td>The version the record is at now, filled with the violet, its figures light.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Chosen as drawn</td>
+                    <td class="whitespace-nowrap"><code>version=""</code></td>
+                    <td>
+                        A version too: a view that chooses as it draws writes an empty value for it, since a null one
+                        would leave the attribute out, and the badge undrawn.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The badge is text, so a screen reader reads the number it shows. It needs no role or label of its own.
+            </li>
+            <li>
+                Which version is current is said in words wherever it matters, never by the fill alone: a record's
+                header shows only its current version, its history says "This is the current version." under the
+                newest entry, and the sample above says so in its sentence.
+            </li>
+            <li>
+                In forced colors, where the fill would vanish, every badge has a border that keeps its shape, and the
+                current version's takes the theme's highlight, drawn by the badge itself, so that the browser puts no
+                plate behind its figures.
+            </li>
+        </ul>
+    </div>
+</section>
