@@ -201,11 +201,15 @@ public sealed class IndexTests : IDisposable
         {
             IPage page = edge.Page;
             await page.GotoAsync("/organizations").ConfigureAwait(false);
+            LocatorGetByRoleOptions contacts = new LocatorGetByRoleOptions { Name = "Contacts" };
+            LocatorGetByRoleOptions archived = new LocatorGetByRoleOptions { Name = "Archived" };
+            ILocator sortLink = page.Locator("#organization-list thead").GetByRole(AriaRole.Link, contacts);
+            ILocator segment = page.Locator("#organization-list nav").GetByRole(AriaRole.Link, archived);
 
             // Act (When)
-            string sorted = await PressAsync(page, "organization-sort-contacts", "sort=contacts")
+            string sorted = await PressAsync(page, sortLink, "organization-sort-contacts", "sort=contacts")
                 .ConfigureAwait(false);
-            string shown = await PressAsync(page, "organization-status-archived", "status=archived")
+            string shown = await PressAsync(page, segment, "organization-status-archived", "status=archived")
                 .ConfigureAwait(false);
 
             // Assert (Then)
@@ -232,23 +236,36 @@ public sealed class IndexTests : IDisposable
     #region Private Methods
 
     /// <summary>
-    /// Presses Enter on a link in the list's card, waits for HTMX to draw the card again, and reads which element then
-    /// has the keyboard.
+    /// Presses Enter on a link in the list's card, found by its name, waits for HTMX to draw the card again and for the
+    /// keyboard to come to the link's id, for five seconds at most, and reads which element then has the keyboard.
     /// </summary>
     /// <param name="page">The page.</param>
-    /// <param name="id">The link's id.</param>
+    /// <param name="link">
+    /// The link, found by its name rather than its id, so that a link without one is still pressed.
+    /// </param>
+    /// <param name="id">The id the link should have.</param>
     /// <param name="address">A part of the address the link asks for.</param>
     /// <returns>The id of the element that has the keyboard, empty when none has one.</returns>
-    private static async Task<string> PressAsync(IPage page, string id, string address)
+    private static async Task<string> PressAsync(IPage page, ILocator link, string id, string address)
     {
         await page.EvaluateAsync("() => document.getElementById('organization-list').dataset.old = 'true'")
             .ConfigureAwait(false);
         Task<IResponse> answer = page.WaitForResponseAsync(
             response => response.Url.Contains(address, StringComparison.Ordinal));
-        await page.Locator("#" + id).PressAsync("Enter").ConfigureAwait(false);
+        await link.PressAsync("Enter").ConfigureAwait(false);
         await answer.ConfigureAwait(false);
         await page.WaitForSelectorAsync("#organization-list:not([data-old])").ConfigureAwait(false);
-        await Task.Delay(TimeSpan.FromMilliseconds(300)).ConfigureAwait(false);
+        try
+        {
+            PageWaitForFunctionOptions fiveSeconds = new PageWaitForFunctionOptions { Timeout = 5000 };
+            await page.WaitForFunctionAsync("id => document.activeElement?.id === id", id, fiveSeconds)
+                .ConfigureAwait(false);
+        }
+        catch (TimeoutException)
+        {
+            // The keyboard went somewhere else, which the test reads below and reports.
+        }
+
         return await page.EvaluateAsync<string>("() => document.activeElement?.id ?? ''").ConfigureAwait(false);
     }
 
