@@ -275,6 +275,11 @@ out any class no page uses.
   content, the keyboard going to its heading; without HTMX they are a link and a GET form. Its folder,
   `Pages/Components/Pager/`, also holds `PagerTagHelper.cs`, which draws every pager in the application, and the
   orders it shows, `PagerSamples.cs`, which also reads a page of them.
+- **`/components/breadcrumbs`** — the breadcrumbs and their parts: the page's own trail is the sample, since a
+  second trail would be a second landmark with the same label, and a table gives the trail each kind of page in the
+  application draws, from a list to a contact's edit form. The "/" between items has empty alternative text, so a
+  screen reader does not read it. Its folder, `Pages/Components/Breadcrumbs/`, also holds
+  `BreadcrumbsTagHelper.cs`, which draws every trail in the application.
 
 ## Sample data
 
@@ -355,7 +360,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `Pages/Components/Chip/`, the card's in `Pages/Components/Card/`, the dialog's in `Pages/Components/Dialog/`, the
   alert's in `Pages/Components/Alert/`, the grid's in `Pages/Components/Grid/`, the menu's in
   `Pages/Components/Menu/`, the segmented control's in `Pages/Components/Segmented/`, the tabs' in
-  `Pages/Components/Tabs/` and the pager's in `Pages/Components/Pager/`.
+  `Pages/Components/Tabs/`, the pager's in `Pages/Components/Pager/` and the breadcrumbs' in
+  `Pages/Components/Breadcrumbs/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
