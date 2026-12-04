@@ -12,7 +12,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// drawn with it that are still in <c>TagHelpers</c>: that an attribute with no value draws the component itself and a
 /// value one of its parts, that each component gives a part its own utilities, and that a part a component does not
 /// have is refused. A component with a page of its own is tested in its page's folder, the card's, the dialog's, the
-/// alert's, the grid's, the menu's, the segmented control's, the tabs' and the pager's among them.
+/// alert's, the grid's, the menu's, the segmented control's, the tabs', the pager's and the breadcrumbs' among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -29,7 +29,6 @@ public sealed class ComponentTagHelperTests
     /// </param>
     /// <param name="utility">A utility that belongs to that part alone.</param>
     [TestMethod]
-    [DataRow("breadcrumbs", null, "[&_li+li]:before:content-['/']", DisplayName = "Breadcrumbs")]
     [DataRow("busy-bar", null, "in-busy:visible", DisplayName = "Busy bar")]
     [DataRow("busy-bar", null, "forced-colors:before:bg-[color:Highlight]", DisplayName = "Busy bar, in forced colors")]
     [DataRow("empty-state", null, "[&>svg]:size-10", DisplayName = "Empty state")]
@@ -77,7 +76,6 @@ public sealed class ComponentTagHelperTests
     /// </summary>
     /// <param name="name">The component's attribute.</param>
     [TestMethod]
-    [DataRow("breadcrumbs", DisplayName = "Breadcrumbs")]
     [DataRow("busy-bar", DisplayName = "Busy bar")]
     [DataRow("empty-state", DisplayName = "Empty state")]
     [DataRow("field", DisplayName = "Field")]
@@ -150,8 +148,6 @@ public sealed class ComponentTagHelperTests
     {
         return name switch
         {
-            "breadcrumbs" =>
-                new BreadcrumbsTagHelper(),
             "busy-bar" =>
                 new BusyBarTagHelper(),
             "empty-state" =>
