@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.FilterBox;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -12,7 +13,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// Tailwind finds the class names it generates by reading this file, so each is written out whole. The view hides the
 /// Apply button with <c>htmx:hidden</c>, so the page says on the button itself when it shows. The form may be narrower
 /// than its input's own width and the button together, so that on a narrow card the input gives up the room the button
-/// takes rather than make the window scroll sideways.
+/// takes rather than make the window scroll sideways. It sits beside the Filter box page, which shows a list that
+/// narrows as you type, so that the component is one folder; the base class it shares with the other components stays
+/// in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class FilterBoxTagHelper : ComponentTagHelper

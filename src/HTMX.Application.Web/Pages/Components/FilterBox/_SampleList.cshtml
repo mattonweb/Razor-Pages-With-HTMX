@@ -1,0 +1,65 @@
+@model HTMX.Application.Web.Pages.Components.FilterBox.IndexModel
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Components.FilterBox
+@{
+    string caption = Model.Filter is FilterText shown
+        ? $"Sample projects, filtered by {shown.Value}"
+        : "Sample projects";
+}
+@*
+    The sample list, in its card, narrowed by its filter box as a record list is. The card declares the swap once for
+    what is inside it, so HTMX asks for the card alone, replaces it and pushes the address; the card shows its busy bar
+    while the answer is on its way, and a newer filter replaces one still running. Without HTMX the box is a GET form
+    that Enter or Apply sends, and the page loads with the filter in its address.
+*@
+<section card id="sample-list" aria-labelledby="sample-list-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#sample-list" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="sample-list-heading">A list that narrows as you type</h2></header>
+    <div toolbar>
+        @* HTMX sends the box 300ms after the last key, and on search, which its clear button fires. The box is the
+           list's whole state, so it sends its own value alone; a list with more to keep, as a record list has, adds
+           its form's hidden inputs with hx-include="closest form". The id lets HTMX put the keyboard and the caret
+           back in the new copy of the box. Apply shows only without HTMX, for a pointer. *@
+        <form filter-box role="search" method="get">
+            <icon name="filter" />
+            <input type="search" id="sample-filter" name="@ListQuery.FilterKey" value="@Model.Filter?.Value"
+                   placeholder="Filter projects" aria-label="Filter projects"
+                   hx-get="@Url.Page("/Components/FilterBox/Index")" hx-trigger="input changed delay:300ms, search"
+                   hx-push-url="true">
+            <button button="secondary" class="htmx:hidden" type="submit">Apply</button>
+        </form>
+    </div>
+    <div busy-bar></div>
+    @if (Model.Filter is FilterText filter && Model.Rows.Count == 0)
+    {
+        @* A filter that matches nothing says so, rather than leave an empty table, and offers the way back. *@
+        <div empty-state>
+            <icon name="filter" />
+            <h3>No projects match “@filter.Value”</h3>
+            <p>Check the spelling, or filter by another word.</p>
+            <a button="secondary" asp-page="/Components/FilterBox/Index">Clear filter</a>
+        </div>
+    }
+    else
+    {
+        <div grid="scroll">
+            <table grid>
+                <caption class="sr-only">@caption</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Project</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (FilterBoxSample sample in Model.Rows)
+                    {
+                        <tr>
+                            <td grid="title"><strong>@sample.Name</strong><span>Led by @sample.Lead</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

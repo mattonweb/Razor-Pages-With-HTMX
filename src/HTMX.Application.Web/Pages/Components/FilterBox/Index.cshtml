@@ -1,0 +1,108 @@
+@page "/components/filter-box"
+@model HTMX.Application.Web.Pages.Components.FilterBox.IndexModel
+@{
+    ViewData["Title"] = "Filter box";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Filter box component is this folder: FilterBoxTagHelper.cs holds the utilities of the form, which reach its
+    icon and its input, and a view names it in the filter-box attribute on the form it writes, so changing them there
+    changes every filter box in the application. The sample is the filter the brand draws (brand-htmlx-pages, Filter
+    box), at the left of a list's toolbar, over invented projects, FilterBoxSamples.cs, with no record pages. It
+    narrows its list for real as you type, as a record list's does.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Filter box</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Filter box</h1>
+    </div>
+    <p class="text-fg-muted">
+        A search form that narrows a list as you type, drawn by one tag helper, which sits beside this page. The
+        sample's box filters its projects by name or by who leads them, and each filter has an address of its own.
+    </p>
+</header>
+
+@* The sample list is a partial: the page draws it here, and the filter's answer draws it alone. *@
+<partial name="_SampleList" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The filter box's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The form</td>
+                    <td class="whitespace-nowrap"><code>filter-box</code></td>
+                    <td>
+                        A GET form with the search role, at the left of a list's toolbar, which holds the icon, the
+                        input and Apply. It grows from 240px and stops at 360px, Apply included. On a narrow card the
+                        input gives up room rather than make the window scroll sideways.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Icon</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>
+                        The 18px <code>filter</code> icon, never <code>search</code>, drawn inside the input, 10px from
+                        its left, in muted text.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Input</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>
+                        A search input with an accessible name and 36px of padding at its left to clear the icon. Its
+                        placeholder reads "Filter …", never "Search …".
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Apply</td>
+                    <td class="whitespace-nowrap"><code>button="secondary"</code></td>
+                    <td>
+                        A secondary button 8px after the input, which sends the form when it cannot send itself as you
+                        type. The view hides it with <code>htmx:hidden</code>, so it shows only without HTMX.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The form has the search role, so a screen reader names it as a search landmark and can go straight to
+                it.
+            </li>
+            <li>
+                The input is named "Filter projects", since its placeholder goes as soon as you type.
+            </li>
+            <li>
+                With HTMX the list narrows 300ms after the last key, and the keyboard and the caret stay in the box: it
+                has an id, and HTMX puts them back in the new copy of the box.
+            </li>
+            <li>
+                Enter sends the filter with HTMX or without it, and Apply, which shows only without HTMX, sends it for a
+                pointer.
+            </li>
+            <li>
+                A filter that matches nothing says so, with Clear filter, rather than leave an empty table.
+            </li>
+            <li>
+                Each filter has an address of its own, so Back and a bookmark both return to it.
+            </li>
+        </ul>
+    </div>
+</section>
