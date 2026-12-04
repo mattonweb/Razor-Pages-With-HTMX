@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.BusyBar;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -10,7 +11,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// seconds, more slowly when the user asks for less motion.
 /// </summary>
 /// <remarks>
-/// Tailwind finds the class names it generates by reading this file, so each is written out whole.
+/// Tailwind finds the class names it generates by reading this file, so each is written out whole. It sits beside the
+/// Busy bar page, which shows a card waiting for a slow answer, so that the component is one folder; the base class it
+/// shares with the other components stays in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class BusyBarTagHelper : ComponentTagHelper

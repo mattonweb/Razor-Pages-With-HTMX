@@ -1,0 +1,32 @@
+@model HTMX.Application.Web.Pages.Components.BusyBar.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.BusyBar
+@{
+    string? answer = Url.Page("/Components/BusyBar/Index", "Answer");
+    string wait = IndexModel.AnswerDelay.TotalSeconds.ToString("N0", CultureInfo.CurrentCulture);
+    string iso = Model.AnsweredAt.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    string time = Model.AnsweredAt.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+}
+@*
+    The sample card, which waits for a slow answer. Ask again says hx-get with the Answer handler's address and takes
+    the card's target, swap, indicator and queue, which the card declares once for what is inside it. While the answer
+    is on its way HTMX marks the card htmx-request, which runs the busy bar along the bottom of the toolbar, and then
+    replaces the card with the answer. hx-get pushes no address, so the page keeps its own. Ask again pressed while an
+    answer is on its way replaces the request still running, and it has an id, so HTMX puts the keyboard back on it in
+    the new card. Without HTMX it is a plain link, which loads the page once the answer is ready.
+*@
+<section card id="sample-answer" aria-labelledby="sample-answer-heading"
+         hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#sample-answer" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="sample-answer-heading">A card that waits for a slow answer</h2></header>
+    <div toolbar>
+        <a button="secondary" id="sample-ask" href="@answer" hx-get="@answer">Ask again</a>
+    </div>
+    <div busy-bar></div>
+    <div card="body">
+        <p>
+            The server answered at <time datetime="@iso">@time UTC</time>. Ask again, and it waits @wait seconds before
+            it answers, on purpose, so that the bar has time to cross the card.
+        </p>
+    </div>
+</section>

@@ -1,0 +1,132 @@
+@page "/components/busy-bar"
+@model HTMX.Application.Web.Pages.Components.BusyBar.IndexModel
+@{
+    ViewData["Title"] = "Busy bar";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Busy bar component is this folder: BusyBarTagHelper.cs holds the utilities of the bar, and a view names it in
+    the busy-bar attribute on the empty element it writes along the bottom of a card's toolbar or header, so changing
+    them there changes every busy bar in the application. The sample is the bar the brand draws (brand-htmlx-pages,
+    Busy bar), in a card whose answers the server holds back, so that the bar has time to show.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Busy bar</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Busy bar</h1>
+    </div>
+    <p class="text-fg-muted">
+        A line along the bottom of a card's toolbar that runs while the card waits for an answer, drawn by one tag
+        helper, which sits beside this page. The sample's server waits before it answers, so the bar has time to show.
+        A button that sent a request of its own shows its spinner instead.
+    </p>
+</header>
+
+@* The sample card is a partial: the page draws it here, and the answer to Ask again draws it alone. *@
+<partial name="_SampleAnswer" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The busy bar's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The bar</td>
+                    <td class="whitespace-nowrap"><code>busy-bar</code></td>
+                    <td>
+                        An empty element along the bottom edge of a card's toolbar or header, as wide as the card and
+                        2px high, over the toolbar's border, so it takes no room of its own. A segment 30% of its width,
+                        in the accent color, crosses it from left to right.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="states-heading">
+    <header card="header"><h2 id="states-heading">States</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The busy bar's states, with what gives each and what shows</caption>
+            <thead>
+                <tr>
+                    <th scope="col">State</th>
+                    <th scope="col">What gives it</th>
+                    <th scope="col">What shows</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">Idle</td>
+                    <td>Nothing</td>
+                    <td>Nothing.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Waiting, with HTMX</td>
+                    <td>
+                        <code>htmx-request</code>, which HTMX puts on the element that <code>hx-indicator</code> names,
+                        here the card, while its request runs
+                    </td>
+                    <td>The segment crosses the bar every 1.1 seconds, easing in and out.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Busy as drawn</td>
+                    <td>
+                        <code>aria-busy="true"</code> on the card or the bar, which a view writes while the card is
+                        busy as it is drawn, as the <a asp-page="/Components/LongJob">Long job</a> page's card is while
+                        its job runs
+                    </td>
+                    <td>The same, with HTMX or without it.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Less motion</td>
+                    <td>The user's setting for less motion, <code>prefers-reduced-motion</code></td>
+                    <td>The segment crosses in 3 seconds rather than 1.1, so the wait still shows.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Forced colors</td>
+                    <td>A high-contrast theme, <code>forced-colors</code></td>
+                    <td>The segment is the system's highlight color.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The bar is an empty element drawn with CSS: it has no role and no text, so a screen reader passes over
+                it, and it shows the wait to the eye alone.
+            </li>
+            <li>
+                A card drawn busy says <code>aria-busy="true"</code>, which runs the bar without HTMX and tells a
+                screen reader that the card is still changing.
+            </li>
+            <li>
+                With less motion asked for, the segment slows down rather than stop, so the wait still shows.
+            </li>
+            <li>
+                The toolbar stays usable while the card waits: Ask again, pressed again, replaces the request still
+                running, and the keyboard stays on it, since it keeps its id when HTMX replaces the card.
+            </li>
+            <li>
+                Without HTMX, Ask again loads the page once the answer is ready, and the browser shows its own
+                progress meanwhile.
+            </li>
+        </ul>
+    </div>
+</section>
