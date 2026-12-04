@@ -13,7 +13,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// value one of its parts, that each component gives a part its own utilities, and that a part a component does not
 /// have is refused. A component with a page of its own is tested in its page's folder, the card's, the dialog's, the
 /// alert's, the grid's, the menu's, the segmented control's, the tabs', the pager's, the breadcrumbs', the page
-/// header's, the filter box's, the busy bar's and the empty state's among them.
+/// header's, the filter box's, the busy bar's, the empty state's and the toolbar's among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -40,7 +40,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("related", "archived", "text-fg-muted", DisplayName = "Related-record link, archived")]
     [DataRow("related", null, "no-underline", DisplayName = "Related-record link, not underlined in a sentence")]
     [DataRow("relation", null, "[&>button]:[border-width:0_0_0_1px]", DisplayName = "Relation field's box")]
-    [DataRow("toolbar", null, "[&>nav]:ml-auto", DisplayName = "Toolbar")]
     [DataRow("version", "current", "bg-brand", DisplayName = "Version badge, current")]
     [DataRow("version", null, "forced-colors:border", DisplayName = "Version badge, in forced colors")]
     [DataRow(
@@ -77,7 +76,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("hero", DisplayName = "Hero")]
     [DataRow("related", DisplayName = "Related-record link")]
     [DataRow("relation", DisplayName = "Relation field's box")]
-    [DataRow("toolbar", DisplayName = "Toolbar")]
     [DataRow("version", DisplayName = "Version badge")]
     public void Process_UnknownPart_ThrowsInvalidOperationException(string name)
     {
@@ -152,8 +150,6 @@ public sealed class ComponentTagHelperTests
                 new RelatedTagHelper(),
             "relation" =>
                 new RelationTagHelper(),
-            "toolbar" =>
-                new ToolbarTagHelper(),
             "version" =>
                 new VersionTagHelper(),
             _ =>
