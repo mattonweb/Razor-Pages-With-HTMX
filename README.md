@@ -315,6 +315,11 @@ out any class no page uses.
   actions, Projects and Archived projects, which lead to the Toolbar page's views. On a card narrower than 560px the
   illustration shrinks and moves above the text. Its folder, `Pages/Components/Hero/`, also holds
   `HeroTagHelper.cs`, which draws every hero in the application, the home page's too.
+- **`/components/version`** — the version badge and its two looks: an invented record's five versions, newest first,
+  each badge's look chosen as the page is drawn, as a record's history chooses it, so that the current version is
+  filled, and three numbers of different lengths. A view that chooses writes `current` or an empty value, since a
+  null one would leave the badge undrawn. Its folder, `Pages/Components/Version/`, also holds `VersionTagHelper.cs`,
+  which draws every version badge in the application.
 
 ## Sample data
 
@@ -398,8 +403,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `Pages/Components/Tabs/`, the pager's in `Pages/Components/Pager/`, the breadcrumbs' in
   `Pages/Components/Breadcrumbs/`, the page header's in `Pages/Components/PageHeader/`, the filter box's in
   `Pages/Components/FilterBox/`, the busy bar's in `Pages/Components/BusyBar/`, the empty state's in
-  `Pages/Components/EmptyState/`, the toolbar's in `Pages/Components/Toolbar/` and the hero's in
-  `Pages/Components/Hero/`.
+  `Pages/Components/EmptyState/`, the toolbar's in `Pages/Components/Toolbar/`, the hero's in
+  `Pages/Components/Hero/` and the version badge's in `Pages/Components/Version/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
