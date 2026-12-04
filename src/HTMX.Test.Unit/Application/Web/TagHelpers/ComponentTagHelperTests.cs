@@ -12,8 +12,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// drawn with it that are still in <c>TagHelpers</c>: that an attribute with no value draws the component itself and a
 /// value one of its parts, that each component gives a part its own utilities, and that a part a component does not
 /// have is refused. A component with a page of its own is tested in its page's folder, the card's, the dialog's, the
-/// alert's, the grid's, the menu's, the segmented control's, the tabs', the pager's, the breadcrumbs' and the page
-/// header's among them.
+/// alert's, the grid's, the menu's, the segmented control's, the tabs', the pager's, the breadcrumbs', the page
+/// header's and the filter box's among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -39,8 +39,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("field-rows", null, "[&>li]:flex", DisplayName = "Rows")]
     [DataRow("field", "summary", "[&.validation-summary-valid]:hidden", DisplayName = "Field, summary")]
     [DataRow("fields", null, "gap-x-6", DisplayName = "Fields")]
-    [DataRow("filter-box", null, "[&>input]:pl-9", DisplayName = "Filter box")]
-    [DataRow("filter-box", null, "min-w-0", DisplayName = "Filter box, narrower than its input and Apply")]
     [DataRow("form-actions", "end", "ml-auto", DisplayName = "Form action bar, end")]
     [DataRow("hero", "art", "@max-card:size-[120px]", DisplayName = "Hero, illustration")]
     [DataRow("related", "archived", "text-fg-muted", DisplayName = "Related-record link, archived")]
@@ -81,7 +79,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("field", DisplayName = "Field")]
     [DataRow("fields", DisplayName = "Fields")]
     [DataRow("field-rows", DisplayName = "Rows")]
-    [DataRow("filter-box", DisplayName = "Filter box")]
     [DataRow("form-actions", DisplayName = "Form action bar")]
     [DataRow("hero", DisplayName = "Hero")]
     [DataRow("related", DisplayName = "Related-record link")]
@@ -157,8 +154,6 @@ public sealed class ComponentTagHelperTests
                 new FieldsTagHelper(),
             "field-rows" =>
                 new FieldRowsTagHelper(),
-            "filter-box" =>
-                new FilterBoxTagHelper(),
             "form-actions" =>
                 new FormActionsTagHelper(),
             "hero" =>
