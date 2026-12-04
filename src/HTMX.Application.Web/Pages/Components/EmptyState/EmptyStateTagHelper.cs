@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.EmptyState;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -11,7 +12,8 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <remarks>
 /// Tailwind finds the class names it generates by reading this file, so each is written out whole. The heading is
 /// the level the page's outline needs, an h2 under the page's heading and an h3 under a card's, and the same size
-/// whichever it is.
+/// whichever it is. It sits beside the Empty state page, which shows one of each kind the application has, so that
+/// the component is one folder; the base class it shares with the other components stays in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class EmptyStateTagHelper : ComponentTagHelper

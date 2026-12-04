@@ -1,0 +1,137 @@
+@page "/components/empty-state"
+@model HTMX.Application.Web.Pages.Components.EmptyState.IndexModel
+@using HTMX.Application.Web.Pages.Components.EmptyState
+@{
+    ViewData["Title"] = "Empty state";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Empty state component is this folder: EmptyStateTagHelper.cs holds the utilities of the element, which reach
+    its icon, its heading, its sentence and its action, and a view names it in the empty-state attribute on the element
+    it writes, so changing them there changes every empty state in the application. The samples are the empty state
+    the brand draws (brand-htmlx-pages, Empty state), one of each kind the application has, each in a card, so each
+    heading is an h3 under the card's h2. Their actions lead to the Filter box and Pager pages, whose lists are not
+    empty.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Empty state</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Empty state</h1>
+    </div>
+    <p class="text-fg-muted">
+        What a list shows when it has nothing to show, drawn by one tag helper, which sits beside this page: an icon, a
+        heading that says what is missing, a sentence that says why, and at most one action. The samples are the three
+        kinds the application has.
+    </p>
+</header>
+
+<section card aria-labelledby="nothing-yet-heading">
+    <header card="header"><h2 id="nothing-yet-heading">A list with nothing in it yet</h2></header>
+    <div empty-state>
+        <icon name="inbox" />
+        <h3>No notes yet</h3>
+        <p>Notes written about the Atlas project show here.</p>
+    </div>
+</section>
+
+<section card aria-labelledby="no-match-heading">
+    <header card="header"><h2 id="no-match-heading">A filter that matches nothing</h2></header>
+    <div empty-state>
+        <icon name="filter" />
+        <h3>No projects match “Zephyr”</h3>
+        <p>Check the spelling, or filter by another word.</p>
+        <a button="secondary" asp-page="/Components/FilterBox/Index">Clear filter</a>
+    </div>
+</section>
+
+<section card aria-labelledby="not-found-heading">
+    <header card="header"><h2 id="not-found-heading">An address that names nothing</h2></header>
+    <div empty-state>
+        <icon name="search" />
+        <h3>No order has the number @IndexModel.MissingOrder</h3>
+        <p>It may have been deleted, or the link may be mistyped.</p>
+        <a button="secondary" asp-page="/Components/Pager/Index">Back to orders</a>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The empty state's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The element</td>
+                    <td class="whitespace-nowrap"><code>empty-state</code></td>
+                    <td>
+                        What takes the list's place, its parts centered and 8px apart, with 32px of room above and below
+                        them and 16px at the sides.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Icon</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>
+                        One 40px icon, drawn with a thinner line than elsewhere, in the color of disabled text: the
+                        type of record the list would hold, or what came up empty.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Heading</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>
+                        What is missing, in large strong text, at whatever level the page's outline needs: an h3 under a
+                        card's h2, an h2 under the page's h1.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Sentence</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>One sentence in muted text that says why, and what would fill the list.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Action</td>
+                    <td class="whitespace-nowrap"><code>button="secondary"</code></td>
+                    <td>
+                        At most one, 8px further down: a link drawn as a button, such as Clear filter for a filter that
+                        matched nothing. A list with nothing in it yet may have none.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The heading says what is missing, so a screen reader's list of headings finds it, at the level the
+                outline needs: under a card's heading here, and under the page's when it is all the page shows, as a
+                record that is not found is.
+            </li>
+            <li>
+                The icon is for the eye alone: it says <code>aria-hidden="true"</code>, so the heading and the sentence
+                carry the meaning.
+            </li>
+            <li>
+                The empty state takes the table's place, rather than leave a table of headings with no rows under
+                them.
+            </li>
+            <li>
+                The action is a link, since it goes to another address, and its words say where: the list without its
+                filter, or the list the record was looked for in.
+            </li>
+        </ul>
+    </div>
+</section>
