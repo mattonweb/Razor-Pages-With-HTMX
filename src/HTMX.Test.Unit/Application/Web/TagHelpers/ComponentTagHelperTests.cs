@@ -14,7 +14,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// have is refused. A component with a page of its own is tested in its page's folder, the card's, the dialog's, the
 /// alert's, the grid's, the menu's, the segmented control's, the tabs', the pager's, the breadcrumbs', the page
 /// header's, the filter box's, the busy bar's, the empty state's, the toolbar's, the hero's, the version badge's,
-/// the related-record link's and the relation field's among them.
+/// the related-record link's, the relation field's and the field's among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -31,10 +31,7 @@ public sealed class ComponentTagHelperTests
     /// </param>
     /// <param name="utility">A utility that belongs to that part alone.</param>
     [TestMethod]
-    [DataRow("field", null, "[&>legend]:mb-1", DisplayName = "Field, its legend")]
-    [DataRow("field", "message", "empty:hidden", DisplayName = "Field, message")]
     [DataRow("field-rows", null, "[&>li]:flex", DisplayName = "Rows")]
-    [DataRow("field", "summary", "[&.validation-summary-valid]:hidden", DisplayName = "Field, summary")]
     [DataRow("fields", null, "gap-x-6", DisplayName = "Fields")]
     [DataRow("form-actions", "end", "ml-auto", DisplayName = "Form action bar, end")]
     public void Process_PartNamed_AddsThePartsUtilities(string name, string? part, string utility)
@@ -59,7 +56,6 @@ public sealed class ComponentTagHelperTests
     /// </summary>
     /// <param name="name">The component's attribute.</param>
     [TestMethod]
-    [DataRow("field", DisplayName = "Field")]
     [DataRow("fields", DisplayName = "Fields")]
     [DataRow("field-rows", DisplayName = "Rows")]
     [DataRow("form-actions", DisplayName = "Form action bar")]
@@ -99,8 +95,6 @@ public sealed class ComponentTagHelperTests
     {
         return name switch
         {
-            "field" =>
-                new FieldTagHelper(),
             "fields" =>
                 new FieldsTagHelper(),
             "field-rows" =>
