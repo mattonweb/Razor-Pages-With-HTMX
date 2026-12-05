@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// Draws a pager as the brand gives it, in three columns: <c>pager</c> on the pager itself, at the foot of a list's
 /// card, or <c>pager="head"</c> on one at the head of the card, between its header and a list that grows as its last
 /// row comes into view; <c>pager="summary"</c> on the range shown, at the left; <c>pager="pages"</c> on Previous and
-/// Next, in the middle; and <c>pager="size"</c> on the Rows per page form, at the right. On a card narrower than 560px
+/// Next, in the middle; and <c>pager="size"</c> on the Rows per page form, at the right. On a card narrower than 576px
 /// the range and Rows per page share the first line and Previous and Next take the second, centered.
 /// </summary>
 /// <remarks>
@@ -34,8 +34,8 @@ public sealed class PagerTagHelper : ComponentTagHelper
     // the middle, as a list that grows has, ends with its first line.
     private const string Columns =
         "grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 border-line px-4 py-3 text-sm "
-        + "[grid-template-areas:'summary_pages_size'] @max-card:grid-cols-[1fr_auto] "
-        + "@max-card:[grid-template-areas:'summary_size'_'pages_pages']";
+        + "[grid-template-areas:'summary_pages_size'] @max-xl:grid-cols-[1fr_auto] "
+        + "@max-xl:[grid-template-areas:'summary_size'_'pages_pages']";
 
     // At the foot, the pager's border is above it, between it and the list; at the head, below it.
     private const string Foot = "border-t " + Columns;
@@ -44,7 +44,7 @@ public sealed class PagerTagHelper : ComponentTagHelper
 
     private const string Summary = "text-fg-muted [grid-area:summary]";
 
-    private const string Pages = "flex gap-2 [grid-area:pages] @max-card:mt-3 @max-card:justify-self-center";
+    private const string Pages = "flex gap-2 [grid-area:pages] @max-xl:mt-3 @max-xl:justify-self-center";
 
     private const string Size =
         "flex items-center gap-2 justify-self-end text-fg-muted [grid-area:size] [&>select]:tabular-nums";

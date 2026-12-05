@@ -75,7 +75,8 @@
                     <td class="whitespace-nowrap">Sticking</td>
                     <td>
                         While the form's end is below the window, the bar sticks 16px above the window's bottom, over
-                        the fields. Scroll to the end of the form and it settles under the card.
+                        the fields. Scroll to the end of the form and it settles under the card. In a window narrower
+                        than 768px it does not stick, since it wraps there and would cover too much of the window.
                     </td>
                 </tr>
                 <tr>
@@ -108,8 +109,8 @@
             </li>
             <li>
                 When the keyboard moves to a control of the form, the window keeps room above a bar of one row, so the
-                bar does not cover the control in use. The bar's own buttons ask for no room, so the page does not jump
-                when one of them has the keyboard.
+                bar does not cover the control in use; below 768px, where the bar wraps, it does not stick at all. The
+                bar's own buttons ask for no room, so the page does not jump when one of them has the keyboard.
             </li>
             <li>After a button's answer the keyboard is back on that button.</li>
         </ul>

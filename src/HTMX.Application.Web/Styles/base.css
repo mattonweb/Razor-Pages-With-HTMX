@@ -41,7 +41,8 @@ code, kbd { font-family: var(--font-mono); font-size: 0.93em; }
    scroll margin, not the window's scroll padding, so that what stays where it is while the page scrolls asks for
    none, since scrolling to it would only move the page under it: the header and the side nav are outside main, and
    the action bar takes its own elements' margins away. A dialog or a popover scrolls on its own, with no bar over
-   it, so its elements ask for none either. */
+   it, so its elements ask for none either. Below 768px the action bar does not stick, and the room under an element
+   only stops it a little higher up the window. */
 main *:not(dialog *, [popover] *) {
   scroll-margin-top: calc(var(--header-height) + var(--space-6));
   scroll-margin-bottom: calc(var(--control-height) + 2px + var(--space-3) * 2 + var(--space-4) * 2);

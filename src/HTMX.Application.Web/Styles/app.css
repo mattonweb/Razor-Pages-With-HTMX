@@ -32,8 +32,10 @@
   are the brand's names already, such as --text-sm and --radius-sm, and would point at themselves.
 
   A few colors take a shorter name, so that a utility does not say its kind twice: --text is fg (text-fg, not
-  text-text), --bg is page, and --border is line. The window's breakpoint and the card's width have to be written
-  out, since a media or container query cannot read a variable.
+  text-text), --bg is page, and --border is line. The breakpoints are the brand's, which are Tailwind's own, under
+  its names and at its values: md and lg for the window, and xl for a card's width. Each is written out, here, in
+  the rail: and menu: variants below and in the application's script, since a media or container query cannot
+  read a variable.
 */
 @theme inline reference {
   --color-*: initial;
@@ -116,10 +118,11 @@
   --shadow-popup: var(--shadow-popup);
 
   --breakpoint-*: initial;
-  --breakpoint-md: 900px;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
 
   --container-*: initial;
-  --container-card: 560px;
+  --container-xl: 36rem;
 
   --animate-*: initial;
   --animate-spin: spin 0.7s linear infinite;
@@ -141,9 +144,10 @@
   state rather than the selector.
     busy:   the element itself is waiting for an answer: HTMX marks the element that sent a request .htmx-request,
             and aria-busy="true" shows the same state without HTMX.
-    rail:   the side nav is an icon rail: the menu button chose it, or the window is narrower than 900px and the
-            button did not choose the full nav. It applies to the shell that carries data-nav and everything in it.
-    menu:   the side nav fills the window under the header, hiding the page: the window is narrower than 900px and
+    rail:   the side nav is an icon rail: the menu button chose it, or the window is narrower than lg (64rem) and
+            the button did not choose the full nav. It applies to the shell that carries data-nav and everything
+            in it.
+    menu:   the side nav fills the window under the header, hiding the page: the window is narrower than lg and
             the menu button chose the full nav. It applies to the shell, everything in it, and the root, whose scroll
             it stops.
     htmx:  HTMX runs on the page: script is on, and the application's script did not find HTMX missing. A form that
@@ -152,10 +156,10 @@
 @custom-variant busy (&:is(.htmx-request, [aria-busy="true"]));
 @custom-variant rail {
   &:where([data-nav="rail"], [data-nav="rail"] *) { @slot; }
-  @media (width < 900px) { &:where(:root:not(:has([data-nav="full"])) *) { @slot; } }
+  @media (width < 64rem) { &:where(:root:not(:has([data-nav="full"])) *) { @slot; } }
 }
 @custom-variant menu {
-  @media (width < 900px) { &:where([data-nav="full"], [data-nav="full"] *, :root:has([data-nav="full"])) { @slot; } }
+  @media (width < 64rem) { &:where([data-nav="full"], [data-nav="full"] *, :root:has([data-nav="full"])) { @slot; } }
 }
 @custom-variant htmx {
   @media (scripting: enabled) { &:where(:root:not([data-htmx="absent"]) *) { @slot; } }

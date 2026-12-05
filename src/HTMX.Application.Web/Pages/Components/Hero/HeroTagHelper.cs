@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// Draws a hero as the brand gives it, the opening of a landing page, inside a card: <c>hero</c> on the element that
 /// holds the illustration beside the text; <c>hero="art"</c> on the illustration, 180px square; <c>hero="text"</c> on
 /// the text, an h2 and a muted paragraph that says what the application is for; and <c>hero="actions"</c> on the row
-/// of the page's main actions, the primary one first. On a card narrower than 560px the illustration shrinks to 120px
+/// of the page's main actions, the primary one first. On a card narrower than 576px the illustration shrinks to 120px
 /// and moves above the text.
 /// </summary>
 /// <remarks>
@@ -22,9 +22,9 @@ public sealed class HeroTagHelper : ComponentTagHelper
     private const string Name = "hero";
 
     private const string Hero =
-        "flex items-center gap-6 p-6 @max-card:flex-col @max-card:items-start @max-card:gap-4 @max-card:p-4";
+        "flex items-center gap-6 p-6 @max-xl:flex-col @max-xl:items-start @max-xl:gap-4 @max-xl:p-4";
 
-    private const string Art = "size-[180px] flex-none @max-card:size-[120px]";
+    private const string Art = "size-[180px] flex-none @max-xl:size-[120px]";
 
     private const string Text = "grid min-w-0 justify-items-start gap-3 [&>p]:text-fg-muted";
 

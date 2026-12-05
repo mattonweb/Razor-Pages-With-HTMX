@@ -30,9 +30,10 @@
   document.addEventListener("DOMContentLoaded", describeButton);
   document.addEventListener("htmx:after:swap", describeButton);
 
-  // Below 900px the full nav fills the window and hides the page, so Escape closes it as the menu button does, and
-  // gives the keyboard to the button when it was in the nav. A link needs nothing here: its page comes with a new nav.
-  const narrow = window.matchMedia("(width < 900px)");
+  // Below Tailwind's lg, 64rem, as app.css has it, the full nav fills the window and hides the page, so Escape
+  // closes it as the menu button does, and gives the keyboard to the button when it was in the nav. A link needs
+  // nothing here: its page comes with a new nav.
+  const narrow = window.matchMedia("(width < 64rem)");
   document.addEventListener("keydown", (event) => {
     const button = document.querySelector(toggleSelector);
     if (event.key !== "Escape" || !button || !narrow.matches || !navIsFull()) {
