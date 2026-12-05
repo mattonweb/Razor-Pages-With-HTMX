@@ -1,6 +1,14 @@
 ﻿@using HTMX.Application.Web.Security
 <!DOCTYPE html>
-<html lang="en" class="menu:overflow-hidden">
+@*
+    The header sticks to the top of the window, and a form's action bar 16px above its bottom, so the window keeps
+    clear of both when it brings an element into view, as it does when the keyboard moves to a field above or below
+    what shows: otherwise the field could land behind one of them, out of sight. The top keeps the header's height
+    and 24px more, room for a field's label; the bottom keeps a bar of one row of buttons, the 16px under it and 16px
+    over it. A page with no action bar keeps that space too, which only stops an element it scrolls to a little
+    higher up the window.
+*@
+<html lang="en" class="menu:overflow-hidden scroll-pt-[calc(var(--header-height)_+_var(--space-6))] scroll-pb-[calc(var(--control-height)_+_2px_+_var(--space-3)_*_2_+_var(--space-4)_*_2)]">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
