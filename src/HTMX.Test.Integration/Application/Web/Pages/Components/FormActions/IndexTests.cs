@@ -39,6 +39,10 @@ public sealed class IndexTests : IDisposable
         + " const bar = document.getElementById('sample-duplicate').parentElement.getBoundingClientRect();"
         + " return [Math.round(bar.right - save.right), Math.round(save.top - duplicate.top)]; }";
 
+    // How the bar is placed: sticky, or static where it stays after the fields.
+    private const string BarPosition =
+        "() => getComputedStyle(document.getElementById('sample-duplicate').parentElement).position";
+
     // How much wider than the window the page is: more than nothing, and the window scrolls sideways.
     private const string WiderThanTheWindow =
         "() => document.documentElement.scrollWidth - document.documentElement.clientWidth";
@@ -290,13 +294,14 @@ public sealed class IndexTests : IDisposable
     /// <summary>
     /// Browser test to verify, in Edge, that in a window 320px wide the bar's buttons wrap inside the window, which
     /// does not scroll sideways, with the end group on a row below the record actions and still at the bar's right
-    /// end, 16px of padding and the 1px border from its edge. The console reports no error.
+    /// end, 16px of padding and the 1px border from its edge, and that the bar, narrower than md, does not stick but
+    /// stays after the fields. The console reports no error.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [TestMethod]
     [TestCategory("Browser")]
     [DoNotParallelize]
-    public async Task Load_InAWindow320PixelsWide_WrapsTheBarInsideTheWindow()
+    public async Task Load_InAWindow320PixelsWide_WrapsTheBarAfterTheFields()
     {
         // Arrange (Given)
         Uri application = this._application.StartServerForBrowser();
@@ -310,12 +315,13 @@ public sealed class IndexTests : IDisposable
             await page.GotoAsync(Address).ConfigureAwait(false);
             int wider = await page.EvaluateAsync<int>(WiderThanTheWindow).ConfigureAwait(false);
             int[] edges = await page.EvaluateAsync<int[]>(BarEdges).ConfigureAwait(false);
+            string position = await page.EvaluateAsync<string>(BarPosition).ConfigureAwait(false);
 
             // Assert (Then)
             Assert.AreEqual(
-                (0, 17, true),
-                (wider, edges[0], edges[1] > 0),
-                "The bar should wrap inside the window, its end group on a lower row at the right end.");
+                (0, 17, true, "static"),
+                (wider, edges[0], edges[1] > 0, position),
+                "The bar should wrap inside the window, its end group lower at the right end, and stay after the fields.");
             Assert.IsEmpty(
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));

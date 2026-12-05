@@ -149,7 +149,7 @@ public sealed class LayoutTests : IDisposable
     }
 
     /// <summary>
-    /// Integration test to verify that the menu button switches the side nav, a rail in a window narrower than 900px,
+    /// Integration test to verify that the menu button switches the side nav, a rail in a window narrower than 1024px,
     /// to its full width and back, and says each time whether the nav is expanded. The console reports no error.
     /// </summary>
     [TestMethod]

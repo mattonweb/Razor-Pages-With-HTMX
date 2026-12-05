@@ -31,14 +31,14 @@ public sealed class PagerTagHelperTests
     [DataRow(null, "grid-cols-[1fr_auto_1fr]", DisplayName = "Pager, in three columns")]
     [DataRow(
         null,
-        "@max-card:[grid-template-areas:'summary_size'_'pages_pages']",
+        "@max-xl:[grid-template-areas:'summary_size'_'pages_pages']",
         DisplayName = "Pager, on two lines on a narrow card")]
     [DataRow("head", "border-b", DisplayName = "Pager, at the head, its line below it")]
     [DataRow("summary", "[grid-area:summary]", DisplayName = "Range, at the left")]
     [DataRow("summary", "text-fg-muted", DisplayName = "Range, muted")]
     [DataRow("pages", "[grid-area:pages]", DisplayName = "Previous and Next, in the middle")]
-    [DataRow("pages", "@max-card:justify-self-center", DisplayName = "Previous and Next, centered on a narrow card")]
-    [DataRow("pages", "@max-card:mt-3", DisplayName = "Previous and Next, 12px below the first line")]
+    [DataRow("pages", "@max-xl:justify-self-center", DisplayName = "Previous and Next, centered on a narrow card")]
+    [DataRow("pages", "@max-xl:mt-3", DisplayName = "Previous and Next, 12px below the first line")]
     [DataRow("size", "justify-self-end", DisplayName = "Rows per page, at the right")]
     [DataRow("size", "[&>select]:tabular-nums", DisplayName = "Rows per page, in figures of equal width")]
     public void Process_PartNamed_AddsThePartsUtilities(string? part, string utility)

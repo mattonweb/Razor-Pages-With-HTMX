@@ -34,6 +34,7 @@ public sealed class FormActionsTagHelperTests
     [DataRow(null, "gap-2", DisplayName = "Bar, its buttons 8px apart")]
     [DataRow(null, "shadow-popup", DisplayName = "Bar, raised")]
     [DataRow(null, "[&_*]:scroll-my-0", DisplayName = "Bar, its own elements asking for no room")]
+    [DataRow(null, "max-md:static", DisplayName = "Bar, after the fields in a window narrower than md")]
     [DataRow("end", "ml-auto", DisplayName = "End group, at the right end")]
     [DataRow("end", "flex-wrap", DisplayName = "End group, its buttons wrapping")]
     public void Process_PartNamed_AddsThePartsUtilities(string? part, string utility)
