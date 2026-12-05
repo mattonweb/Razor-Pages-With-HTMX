@@ -1,0 +1,125 @@
+@page "/components/form-actions"
+@model HTMX.Application.Web.Pages.Components.FormActions.IndexModel
+@{
+    ViewData["Title"] = "Form action bar";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Form action bar component is this folder: FormActionsTagHelper.cs holds the utilities of the bar and its end
+    group, and a view names them in the form-actions attribute on the element it writes, so changing them there changes
+    every form's bar in the application. The sample is a long form that edits an invented project, whose bar has every
+    kind of button the brand puts in one (brand-htmlx-pages, Form action bar), each of which keeps nothing.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Form action bar</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Form action bar</h1>
+    </div>
+    <p class="text-fg-muted">
+        The last thing in a form, which sticks above the bottom of the window while a long form scrolls, drawn by one
+        tag helper, which sits beside this page. Each button in the sample's bar keeps nothing and says so in a toast.
+    </p>
+</header>
+
+@* The sample form is a partial: the page draws it here, and a button pressed with HTMX gets it again. *@
+<partial name="_SampleForm" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The form action bar's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The bar</td>
+                    <td class="whitespace-nowrap"><code>form-actions</code></td>
+                    <td>A raised strip 16px below the fields, its buttons 8px apart and wrapping.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Record actions</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>Ghost buttons for the whole record, at the bar's left.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">End group</td>
+                    <td class="whitespace-nowrap"><code>form-actions="end"</code></td>
+                    <td>Cancel and the one primary action, at the bar's right end.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="states-heading">
+    <header card="header"><h2 id="states-heading">States</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The form action bar's states, and where the sample shows each</caption>
+            <thead>
+                <tr>
+                    <th scope="col">State</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">Sticking</td>
+                    <td>
+                        While the form's end is below the window, the bar sticks 16px above the window's bottom, over
+                        the fields. Scroll to the end of the form and it settles under the card.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Wrapping</td>
+                    <td>
+                        In a narrow window the buttons wrap, and the end group keeps to the right on a row of its own.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Busy</td>
+                    <td>The button that was pressed shows it is busy until the answer comes.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The bar is neither a landmark nor a toolbar: its buttons follow the fields in the keyboard's order, the
+                order they are seen in.
+            </li>
+            <li>Duplicate and Archive say what they do in words; their icons are hidden from assistive technology.</li>
+            <li>
+                Enter in a field presses Save changes, the form's default button, since the record actions belong to a
+                form of their own.
+            </li>
+            <li>
+                When the keyboard moves to a control of the form, the window keeps room above a bar of one row, so the
+                bar does not cover the control in use. The bar's own buttons ask for no room, so the page does not jump
+                when one of them has the keyboard.
+            </li>
+            <li>After a button's answer the keyboard is back on that button.</li>
+        </ul>
+    </div>
+</section>
+
+@* A button pressed without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

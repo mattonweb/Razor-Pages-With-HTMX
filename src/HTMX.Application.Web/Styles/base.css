@@ -34,6 +34,19 @@ code, kbd { font-family: var(--font-mono); font-size: 0.93em; }
    link and the current segment do, would replace a shadow ring, and forced colors take every shadow away. */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
 
+/* Room for the sticky bars. The header sticks to the top of the window and a form's action bar 16px above its
+   bottom, so when the window brings an element of a page's main content into view, as it does when the keyboard
+   moves to one, it keeps the element clear of both: the header's height and 24px more above it, room for a field's
+   label, and below it a bar of one row of buttons with 16px under it and 16px over it. The room is each element's
+   scroll margin, not the window's scroll padding, so that what stays where it is while the page scrolls asks for
+   none, since scrolling to it would only move the page under it: the header and the side nav are outside main, and
+   the action bar takes its own elements' margins away. A dialog or a popover scrolls on its own, with no bar over
+   it, so its elements ask for none either. */
+main *:not(dialog *, [popover] *) {
+  scroll-margin-top: calc(var(--header-height) + var(--space-6));
+  scroll-margin-bottom: calc(var(--control-height) + 2px + var(--space-3) * 2 + var(--space-4) * 2);
+}
+
 /* Form controls: every text-like input, select and textarea looks the same with no class at all, so the
    output of the tag helpers (<input asp-for>, <select asp-for>, <textarea asp-for>) needs nothing added. */
 input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea {

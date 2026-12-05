@@ -1,0 +1,10 @@
+@model HTMX.Application.Web.Pages.Components.FormActions.IndexModel
+@*
+    What a button answers HTMX with: the sample form drawn again as it was, since nothing was kept, and, for the
+    layout's toast region, the toast that says what the button would have done.
+*@
+<partial name="_SampleForm" model="Model" />
+@if (Model.Toast is Toast toast)
+{
+    <partial name="_ToastUpdate" model="toast" />
+}

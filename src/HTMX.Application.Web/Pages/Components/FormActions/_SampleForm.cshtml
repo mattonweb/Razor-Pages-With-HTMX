@@ -1,0 +1,72 @@
+@model HTMX.Application.Web.Pages.Components.FormActions.IndexModel
+@*
+    The Form action bar page's sample form: an invented project's fields in a card, long enough that the window
+    scrolls, then the bar below the card, which sticks above the window's bottom until the form's end comes into view.
+
+    Save changes is the edit form's own button, and the form posts to the page, with HTMX and without it. Duplicate and
+    Archive act on the whole record, not on what was typed, so they belong, by their form attribute, to the empty form
+    after this one, which carries only the antiforgery token: forms cannot nest, and a submit button of the edit form
+    that came before Save would be its default button, the one Enter in a field presses. Each names its handler in
+    formaction, which the browser follows without HTMX, and in its own hx-post, since HTMX reads formaction only for a
+    boosted form; HTMX sends the form the button belongs to. Save is named by its id in hx-indicator, since the first
+    submit button inside the edit form is Duplicate.
+
+    Each button keeps nothing. HTMX gets the form drawn again as it was, and a toast, and puts the keyboard back on the
+    pressed button by its id; hx-disable is left off, since a disabled button loses the keyboard, and pressing a button
+    twice keeps nothing twice. Without HTMX the browser is redirected back to the page, which shows the toast.
+*@
+<div id="sample-form">
+    <form method="post" action="@Model.SaveAddress" asp-antiforgery="true" novalidate
+          hx-post="@Model.SaveAddress" hx-target="#sample-form" hx-swap="outerHTML" hx-indicator="#sample-save">
+        <section card aria-labelledby="sample-form-heading">
+            <header card="header"><h2 id="sample-form-heading">Edit project</h2></header>
+            <div card="body" fields>
+                <div field>
+                    <label asp-for="Project.Name"></label>
+                    <input asp-for="Project.Name" />
+                </div>
+                <div field>
+                    <label asp-for="Project.Code"></label>
+                    <input asp-for="Project.Code" />
+                </div>
+                <div field>
+                    <label asp-for="Project.Lead"></label>
+                    <input asp-for="Project.Lead" />
+                </div>
+                <div field>
+                    <label asp-for="Project.Starts"></label>
+                    <input asp-for="Project.Starts" />
+                </div>
+                <div field>
+                    <label asp-for="Project.Ends"></label>
+                    <input asp-for="Project.Ends" />
+                </div>
+                <div field class="col-span-full">
+                    <label asp-for="Project.Summary"></label>
+                    <textarea asp-for="Project.Summary" rows="4"></textarea>
+                </div>
+                <div field class="col-span-full">
+                    <label asp-for="Project.Goals"></label>
+                    <textarea asp-for="Project.Goals" rows="4"></textarea>
+                </div>
+                <div field class="col-span-full">
+                    <label asp-for="Project.Risks"></label>
+                    <textarea asp-for="Project.Risks" rows="4"></textarea>
+                </div>
+            </div>
+        </section>
+        <div form-actions>
+            <button button="ghost" type="submit" id="sample-duplicate" form="sample-record-actions"
+                    formaction="@Model.DuplicateAddress" hx-post="@Model.DuplicateAddress"
+                    hx-target="#sample-form" hx-swap="outerHTML"><icon name="copy" />Duplicate</button>
+            <button button="ghost" type="submit" id="sample-archive" form="sample-record-actions"
+                    formaction="@Model.ArchiveAddress" hx-post="@Model.ArchiveAddress"
+                    hx-target="#sample-form" hx-swap="outerHTML"><icon name="archive" />Archive</button>
+            <div form-actions="end">
+                <a button="secondary" asp-page="/Components/Index">Cancel</a>
+                <button button="primary" type="submit" id="sample-save">Save changes</button>
+            </div>
+        </div>
+    </form>
+    <form id="sample-record-actions" method="post" asp-antiforgery="true"></form>
+</div>
