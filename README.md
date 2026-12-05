@@ -320,6 +320,12 @@ out any class no page uses.
   filled, and three numbers of different lengths. A view that chooses writes `current` or an empty value, since a
   null one would leave the badge undrawn. Its folder, `Pages/Components/Version/`, also holds `VersionTagHelper.cs`,
   which draws every version badge in the application.
+- **`/components/related`** — the related-record link and its looks: links to invented people in a record's fields,
+  one of them archived, muted and followed by its chip, and in a sentence, where it is underlined only under the
+  pointer. The people have no records of their own, so Pat Example's link leads to their sample record on the Tabs
+  page, and the others to the projects they lead, the Filter box sample filtered by their name. Its folder,
+  `Pages/Components/Related/`, also holds `RelatedTagHelper.cs`, which draws every related-record link in the
+  application.
 
 ## Sample data
 
@@ -404,7 +410,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `Pages/Components/Breadcrumbs/`, the page header's in `Pages/Components/PageHeader/`, the filter box's in
   `Pages/Components/FilterBox/`, the busy bar's in `Pages/Components/BusyBar/`, the empty state's in
   `Pages/Components/EmptyState/`, the toolbar's in `Pages/Components/Toolbar/`, the hero's in
-  `Pages/Components/Hero/` and the version badge's in `Pages/Components/Version/`.
+  `Pages/Components/Hero/`, the version badge's in `Pages/Components/Version/` and the related-record link's in
+  `Pages/Components/Related/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
