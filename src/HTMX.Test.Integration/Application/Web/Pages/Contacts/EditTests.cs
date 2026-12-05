@@ -9,8 +9,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains integration tests for the form that edits a contact, at /contacts/{id}/edit, run through the whole
-/// application: its telephone number rows, which Add posts the form to draw again, and which a save keeps in order.
-/// Hadley Handout, contact 10007, has two numbers in the seed.
+/// application: its telephone number rows, which Add posts the form to draw again, and which a save keeps in order,
+/// and its organization field, which HTMX asks for. Hadley Handout, contact 10007, has two numbers in the seed.
 /// </summary>
 [TestClass]
 public sealed class EditTests : IDisposable
@@ -20,6 +20,9 @@ public sealed class EditTests : IDisposable
     // Hadley Handout's edit page, which the form also posts to, and its Add.
     private const string EditAddress = "/contacts/10007/edit";
     private const string AddAddress = "/contacts/10007/edit?handler=AddPhoneNumber";
+
+    // The organization field, as HTMX asks for it with Mockup Media, organization 10009, which the seed archived.
+    private const string ArchivedFieldAddress = "/contacts/10007/edit?handler=OrganizationField&organization=10009";
 
     // The name every row's field has.
     private const string RowName = "name=\"Input.PhoneNumbers\"";
@@ -97,6 +100,29 @@ public sealed class EditTests : IDisposable
         Assert.IsTrue(
             first >= 0 && first < second,
             "The contact's page should list the numbers in their new order.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that the organization field HTMX asks for, with an organization archived since it
+    /// was chosen, is the field alone, the organization's muted link in its box and the Archived chip 8px after it,
+    /// by the box's own gap.
+    /// </summary>
+    [TestMethod]
+    public async Task GetOrganizationField_ArchivedOrganization_SpacesTheChipByTheBoxsGap()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer field = await Requests.GetAsync(browser, ArchivedFieldAddress, HtmxRequest.Partial)
+            .ConfigureAwait(false);
+        string chipped = string.Join("|", Html.ArchivedLinksWithTheirChip(field.Body));
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, false, "/organizations/10009"),
+            (field.Status, Html.IsWholePage(field.Body), chipped),
+            "HTMX should get the field alone, Mockup Media's link followed 8px later by the Archived chip.");
     }
 
     /// <summary>

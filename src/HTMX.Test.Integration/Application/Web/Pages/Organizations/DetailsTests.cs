@@ -9,8 +9,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains integration tests for an organization's pages, at /organizations/{id} and its tabs, run through the whole
-/// application: what an identifier that names no organization answers to each kind of request, and how the page and
-/// its history are laid out for assistive technology.
+/// application: what an identifier that names no organization answers to each kind of request, how the page names an
+/// archived user, and how the page and its history are laid out for assistive technology.
 /// </summary>
 [TestClass]
 public sealed class DetailsTests : IDisposable
@@ -84,6 +84,29 @@ public sealed class DetailsTests : IDisposable
             "<h2>No organization has the identifier 99999</h2>",
             answer.Body,
             "The empty state's heading should be an h2 under the page's h1.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that an organization's page names an archived user who created it and last changed
+    /// it, Sam Sample on Sample &amp; Sons, organization 10004, as a muted link that the Archived chip follows 8px
+    /// later, in the page's header and in its details alike.
+    /// </summary>
+    [TestMethod]
+    public async Task Get_ChangedByAnArchivedUser_FollowsTheirLinksWithTheChip()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer answer = await Requests.GetAsync(browser, "/organizations/10004", HtmxRequest.None)
+            .ConfigureAwait(false);
+        string chipped = string.Join("|", Html.ArchivedLinksWithTheirChip(answer.Body));
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, "/users/10009|/users/10009"),
+            (answer.Status, chipped),
+            "Both of Sam Sample's links should be followed 8px later by the Archived chip.");
     }
 
     /// <summary>

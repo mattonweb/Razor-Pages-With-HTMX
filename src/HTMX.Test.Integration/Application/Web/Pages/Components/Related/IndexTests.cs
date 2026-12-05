@@ -37,12 +37,6 @@ public sealed class IndexTests : IDisposable
         RegexOptions.CultureInvariant | RegexOptions.Singleline,
         TimeSpan.FromSeconds(1));
 
-    // The chip that follows a link to an archived record, with no space between them, which would add to its margin.
-    private static readonly Regex ArchivedChip = new Regex(
-        "</a><span[^>]*>Archived</span>",
-        RegexOptions.CultureInvariant,
-        TimeSpan.FromSeconds(1));
-
     // The application, started on the first request with a database of its own and stopped when the test ends.
     private readonly ApplicationFactory _application = new ApplicationFactory();
 
@@ -53,8 +47,8 @@ public sealed class IndexTests : IDisposable
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own is the whole page, with its heading
     /// left unfocused, and that the related-record link's tag helper, found by the application in its new folder, draws
-    /// each link after its hidden icon, the archived one muted and followed by its chip, leaving no element with the
-    /// attribute that names it, and that each link leads to its person's sample page.
+    /// each link after its hidden icon, the archived one muted and followed 8px later by its chip, leaving no element
+    /// with the attribute that names it, and that each link leads to its person's sample page.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [TestMethod]
@@ -70,7 +64,7 @@ public sealed class IndexTests : IDisposable
         Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
         int undrawn = UndrawnRelated.Count(page.Body);
         string links = string.Join("|", DrawnRelated.Matches(page.Body).Select(static match => Described(match)));
-        int chips = ArchivedChip.Count(page.Body);
+        string chipped = string.Join("|", Html.ArchivedLinksWithTheirChip(page.Body));
 
         // Assert (Then)
         Assert.AreEqual(
@@ -78,9 +72,9 @@ public sealed class IndexTests : IDisposable
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn),
             "The page should arrive whole, its heading unfocused, with nothing left undrawn.");
         Assert.AreEqual(
-            (expected, 1),
-            (links, chips),
-            "Each link should be drawn, the archived one muted and followed by its chip.");
+            (expected, "/components/filter-box?filter=Drew%20Stub"),
+            (links, chipped),
+            "Each link should be drawn, the archived one muted and followed 8px later by its chip.");
     }
 
     /// <summary>

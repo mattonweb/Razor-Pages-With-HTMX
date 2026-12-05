@@ -2,6 +2,7 @@ namespace HTMX.Test.Integration;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -29,6 +30,17 @@ internal static class Html
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
+    // A muted link to an archived record and the Archived chip after it, in a flex row whose 8px gap alone spaces
+    // them: only whitespace, which the row leaves out, comes between them, and the chip has no margin, which would add
+    // to the gap. Before the link the row may hold a hidden input, as a relation field's box does.
+    private static readonly Regex ArchivedLinkAndChip = new Regex(
+        "<(?:span|div)(?=[^>]*\\sclass=\"[^\"]*\\bflex\\b)(?=[^>]*\\sclass=\"[^\"]*\\bgap-2\\b)[^>]*>\\s*"
+        + "(?:<input[^>]*>\\s*)?"
+        + "<a(?=[^>]*\\sclass=\"[^\"]*\\btext-fg-muted\\b)(?=[^>]*\\shref=\"(?<href>[^\"]+)\")[^>]*>"
+        + "(?:(?!</a>).)*</a>\\s*<span(?![^>]*\\bml-)[^>]*>Archived</span>",
+        RegexOptions.CultureInvariant | RegexOptions.Singleline,
+        TimeSpan.FromSeconds(1));
+
     /// <summary>
     /// Says whether HTML is a whole page, in the application's layout, rather than a partial.
     /// </summary>
@@ -47,6 +59,19 @@ internal static class Html
     internal static bool HeadingFocused(string html)
     {
         return FocusedHeadingTag.IsMatch(html);
+    }
+
+    /// <summary>
+    /// Lists where each link to an archived record leads, when the brand's Archived chip follows it 8px later: in a
+    /// flex row whose gap alone spaces them, with no space Razor writes and no margin on the chip to add to it.
+    /// </summary>
+    /// <param name="html">The HTML.</param>
+    /// <returns>Each such link's address, in the order the HTML has them.</returns>
+    internal static string[] ArchivedLinksWithTheirChip(string html)
+    {
+        return ArchivedLinkAndChip.Matches(html)
+            .Select(static match => WebUtility.HtmlDecode(match.Groups["href"].Value))
+            .ToArray();
     }
 
     /// <summary>
