@@ -411,6 +411,47 @@ public sealed class LayoutTests : IDisposable
     }
 
     /// <summary>
+    /// Browser test to verify, in Edge, that a control of the header or the side nav given the keyboard while the page
+    /// is scrolled leaves the window where it was: both stay where they are as the page scrolls, so neither asks for
+    /// the room the window keeps clear of them, and scrolling to one would only move the page under it. The console
+    /// reports no error.
+    /// </summary>
+    /// <param name="selector">Finds the control.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow("[data-action=toggle-nav]", DisplayName = "The header's menu button")]
+    [DataRow("#app-nav a", DisplayName = "The side nav's first link")]
+    public async Task Focus_AControlOfTheHeaderOrNav_LeavesTheWindowWhereItWas(string selector)
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(FieldPage).ConfigureAwait(false);
+            await page.EvaluateAsync("() => window.scrollTo(0, 600)").ConfigureAwait(false);
+            ILocator control = page.Locator(selector).First;
+
+            // Act (When)
+            double before = await page.EvaluateAsync<double>("() => window.scrollY").ConfigureAwait(false);
+            await control.FocusAsync().ConfigureAwait(false);
+            double after = await page.EvaluateAsync<double>("() => window.scrollY").ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (600d, 600d),
+                (before, after),
+                "The window should stay where it was when the control takes the keyboard.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
     /// Integration test to verify that a toast's Dismiss takes the toast out of the page at once. The console reports
     /// no error.
     /// </summary>
