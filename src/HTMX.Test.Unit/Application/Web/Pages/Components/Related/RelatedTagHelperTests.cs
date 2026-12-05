@@ -28,7 +28,8 @@ public sealed class RelatedTagHelperTests
     /// <param name="utility">One of that look's utilities.</param>
     [TestMethod]
     [DataRow(null, "inline-flex", DisplayName = "A record, its icon and name side by side")]
-    [DataRow(null, "items-center", DisplayName = "A record, its icon centered on its name")]
+    [DataRow(null, "items-baseline", DisplayName = "A record, its name on the baseline of the words around it")]
+    [DataRow(null, "[&>svg]:self-center", DisplayName = "A record, its icon centered on its name")]
     [DataRow(null, "gap-1", DisplayName = "A record, its icon 4px before its name")]
     [DataRow(null, "no-underline", DisplayName = "A record, not underlined in a sentence")]
     [DataRow(null, "hover:underline", DisplayName = "A record, underlined under the pointer")]
