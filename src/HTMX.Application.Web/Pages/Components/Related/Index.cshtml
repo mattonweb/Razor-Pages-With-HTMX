@@ -1,0 +1,127 @@
+@page "/components/related"
+@model HTMX.Application.Web.Pages.Components.Related.IndexModel
+@{
+    ViewData["Title"] = "Related-record link";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Related-record link component is this folder: RelatedTagHelper.cs holds the utilities of the link and of an
+    archived record's, and a view names them in the related attribute on the link it writes, so changing them there
+    changes every related-record link in the application. The samples are the links the brand draws
+    (brand-htmlx-pages, Related-record link), to invented people, with no records of their own: Pat Example's leads to
+    their sample record on the Tabs page, and the others' to the projects they lead, the Filter box sample filtered by
+    their name.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Related-record link</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Related-record link</h1>
+    </div>
+    <p class="text-fg-muted">
+        Another record, named by a link led by its type's icon, drawn by one tag helper, which sits beside this page.
+        The people in the samples are invented: Pat Example's link leads to their sample record on the Tabs page, and
+        the others lead to the projects they lead, in the Filter box sample.
+    </p>
+</header>
+
+<section card aria-labelledby="fields-heading">
+    <header card="header"><h2 id="fields-heading">In a record's fields</h2></header>
+    <div card="body">
+        <dl fields>
+            <div>
+                <dt>Lead</dt>
+                <dd>
+                    <a related asp-page="/Components/Tabs/Index"><icon name="user" size="sm" />Pat Example</a>
+                </dd>
+            </div>
+            <div>
+                <dt>Previous lead</dt>
+                <dd>
+                    @* An archived record stays a link, muted, and the view follows it with the chip that says why, 8px
+                       later. The chip's tag opens right after the link's, so no space between them adds to its
+                       margin. *@
+                    <a related="archived" asp-page="/Components/FilterBox/Index"
+                       asp-route-filter="Drew Stub"><icon name="user" size="sm" />Drew Stub</a><span
+                        chip="neutral" class="ml-2">Archived</span>
+                </dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section card aria-labelledby="sentence-heading">
+    <header card="header"><h2 id="sentence-heading">In a sentence</h2></header>
+    <div card="body">
+        <p>
+            Atlas was last changed on <time datetime="2026-11-25">25 Nov 2026</time> by
+            <a related asp-page="/Components/FilterBox/Index"
+               asp-route-filter="Sam Sample"><icon name="user" size="sm" />Sam Sample</a>, whose
+            link, led by its icon, is underlined only under the pointer.
+        </p>
+    </div>
+</section>
+
+<section card aria-labelledby="looks-heading">
+    <header card="header"><h2 id="looks-heading">Looks</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The related-record link's looks, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Look</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">A record</td>
+                    <td class="whitespace-nowrap"><code>related</code></td>
+                    <td>
+                        A link led, 4px before it, by its type's 16px icon: <code>user</code> for a person,
+                        <code>users</code> for a group, <code>building</code> for an organization.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">An archived record</td>
+                    <td class="whitespace-nowrap"><code>related="archived"</code></td>
+                    <td>Still a link, in muted text, which the view follows 8px later with a neutral Archived chip.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Chosen as drawn</td>
+                    <td class="whitespace-nowrap"><code>related=""</code></td>
+                    <td>
+                        A record that is not archived: a view that chooses as it draws writes an empty value for it,
+                        since a null one would leave the attribute out, and the link undrawn.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The icon is for the eye alone: it says <code>aria-hidden="true"</code>, so the link's name is the
+                record's.
+            </li>
+            <li>
+                In a sentence the icon, not an underline, sets the link apart from the words around it, so it is not
+                told apart by its color alone.
+            </li>
+            <li>
+                An archived record says so in a word, its chip's, not by its muted color alone, and stays a link, since
+                its page is still there.
+            </li>
+            <li>
+                It never stands inside another control: a timeline entry's summary, which opens the entry, names a
+                person as text, since a link there would be a control inside a control.
+            </li>
+        </ul>
+    </div>
+</section>

@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Related;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -11,7 +12,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <remarks>
 /// Tailwind finds the class names it generates by reading this file, so each is written out whole. A view that
 /// chooses at run time writes an empty value for a record that is not archived, since a null one would leave the
-/// attribute, and so the link's look, out.
+/// attribute, and so the link's look, out. It sits beside the Related-record link page, which shows links to invented
+/// people in a record's fields and in a sentence, so that the component is one folder; the base class it shares with
+/// the other components stays in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class RelatedTagHelper : ComponentTagHelper
