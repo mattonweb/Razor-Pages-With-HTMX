@@ -312,7 +312,7 @@ out any class no page uses.
   the projects it shows, `ToolbarSamples.cs`.
 - **`/components/hero`** — the hero and its parts: the page's one hero, which opens a landing page for the invented
   projects, with the home page's illustration, whose alternative text is empty since it only decorates, and two
-  actions, Projects and Archived projects, which lead to the Toolbar page's views. On a card narrower than 560px the
+  actions, Projects and Archived projects, which lead to the Toolbar page's views. On a card narrower than 576px the
   illustration shrinks and moves above the text. Its folder, `Pages/Components/Hero/`, also holds
   `HeroTagHelper.cs`, which draws every hero in the application, the home page's too.
 - **`/components/version`** — the version badge and its two looks: an invented record's five versions, newest first,
@@ -344,11 +344,12 @@ out any class no page uses.
   holds `FieldTagHelper.cs`, which draws every field in the application, and the two tag helpers that tie each
   invalid control to its message, `InvalidControlTagHelper.cs` and `ValidationMessageIdTagHelper.cs`.
 - **`/components/form-actions`** — the form action bar: a long form that edits an invented project, Atlas, and
-  ends with the bar, which sticks above the bottom of the window until the form's end comes into view. Duplicate
-  and Archive, at its left, act on the whole record, so they belong to an empty form of their own by their `form`
-  attribute, and Enter in a field presses Save changes. Each button keeps nothing and says so in a toast: with HTMX
-  the form comes back as it was and the keyboard goes back to the button; without HTMX the browser is redirected
-  back to the page, which shows the toast. Its folder, `Pages/Components/FormActions/`, also holds
+  ends with the bar, which sticks above the bottom of the window until the form's end comes into view, except
+  in a window narrower than 768px, where it wraps and would cover too much of the window. Duplicate and
+  Archive, at its left, act on the whole record, so they belong to an empty form of their own by their `form`
+  attribute, and Enter in a field presses Save changes. Each button keeps nothing and says so in a toast: with
+  HTMX the form comes back as it was and the keyboard goes back to the button; without HTMX the browser is
+  redirected back to the page, which shows the toast. Its folder, `Pages/Components/FormActions/`, also holds
   `FormActionsTagHelper.cs`, which draws every form's bar in the application.
 
 ## Sample data
@@ -423,7 +424,7 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   In a Windows contrast theme the browser draws every page in the theme's colors, and what a fill or a shadow showed,
   such as focus or the current link, is kept in the theme's own system colors, as the brand's Forced colors gives it.
   Every page fits a window 320px wide, a phone's or a 1280px window's at 400% zoom, without scrolling sideways, and
-  below 900px the full side nav fills the window, over the page, until the menu button, Escape or a link closes it.
+  below 1024px the full side nav fills the window, over the page, until the menu button, Escape or a link closes it.
   Each of the brand's components is drawn by a tag helper, which keeps its utilities in one place: in `TagHelpers/`,
   or, for a component with a page of its own in the Components section, in that page's folder, as the button's
   `ButtonTagHelper.cs` is in `Pages/Components/Button/`, the icon's in `Pages/Components/Icon/`, the chip's in
