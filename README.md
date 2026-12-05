@@ -326,6 +326,14 @@ out any class no page uses.
   page, and the others to the projects they lead, the Filter box sample filtered by their name. Its folder,
   `Pages/Components/Related/`, also holds `RelatedTagHelper.cs`, which draws every related-record link in the
   application.
+- **`/components/relation`** — the relation field and its looks: an invented project's lead, chosen from five
+  invented people in a picker, a dialog that lists them as radios, sorted by name. The lead is in the query string,
+  so each choice has its own address: with HTMX, Choose replaces the sample's card alone, which closes the picker,
+  pushes the address and puts the keyboard back on Change; without HTMX the browser sends the picker's form and loads
+  the page. A sixth person is archived, so the picker leaves them out, and only the address names them, muted and
+  followed by their chip. Its folder, `Pages/Components/Relation/`, also holds `RelationTagHelper.cs`, which draws
+  every relation field's box in the application, the contact form's too, and the people it lists,
+  `RelationSamples.cs`.
 
 ## Sample data
 
@@ -410,8 +418,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `Pages/Components/Breadcrumbs/`, the page header's in `Pages/Components/PageHeader/`, the filter box's in
   `Pages/Components/FilterBox/`, the busy bar's in `Pages/Components/BusyBar/`, the empty state's in
   `Pages/Components/EmptyState/`, the toolbar's in `Pages/Components/Toolbar/`, the hero's in
-  `Pages/Components/Hero/`, the version badge's in `Pages/Components/Version/` and the related-record link's in
-  `Pages/Components/Related/`.
+  `Pages/Components/Hero/`, the version badge's in `Pages/Components/Version/`, the related-record link's in
+  `Pages/Components/Related/` and the relation field's in `Pages/Components/Relation/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
