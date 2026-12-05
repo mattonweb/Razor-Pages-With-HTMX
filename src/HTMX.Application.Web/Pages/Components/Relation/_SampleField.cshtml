@@ -1,0 +1,90 @@
+@model HTMX.Application.Web.Pages.Components.Relation.IndexModel
+@using HTMX.Application.Web.Pages.Components.Relation
+@*
+    The sample field, in its card: an invented project's lead, chosen in a picker, with the lead in the query string,
+    so each choice has its own address. The field's button, Choose while nobody is chosen and Change after, opens the
+    picker with commandfor and command, which need no script. The picker follows the field, inside the card, so the
+    card's answer replaces it too, which closes it.
+
+    The picker's form is a GET form, so without HTMX Choose loads the page with the lead in its address. With HTMX the
+    form says so itself, rather than the card for everything inside it, since the lead's link leads to another page:
+    Choose asks for the card alone, replaces it and pushes the address; the card shows its busy bar while the answer
+    is on its way, and a second Choose replaces one still running. The radios are required, and HTMX 4 checks a form
+    before it sends it, so Choose with no radio checked says so. In the new card the field's button says autofocus,
+    so HTMX puts the keyboard back on it, where it was before the picker opened.
+*@
+<section card id="sample-field" aria-labelledby="sample-field-heading">
+    <header card="header"><h2 id="sample-field-heading">A project's lead</h2></header>
+    <div busy-bar></div>
+    <div card="body">
+        <fieldset field>
+            <legend>Lead</legend>
+            <div relation>
+                @if (Model.Lead is RelationSample lead)
+                {
+                    @* The box's own gap puts the chip 8px after the link, so the chip takes no margin. *@
+                    <a related="@(lead.Archived ? "archived" : string.Empty)" asp-page="/Components/FilterBox/Index"
+                       asp-route-filter="@lead.Name"><icon name="user" size="sm" />@lead.Name</a>
+                    @if (lead.Archived)
+                    {
+                        <span chip="neutral">Archived</span>
+                    }
+                    <button button="secondary" type="button" commandfor="lead-picker" command="show-modal"
+                            aria-label="Change lead" autofocus="@Model.ButtonFocused">Change</button>
+                }
+                else
+                {
+                    <span class="text-fg-muted">No lead</span>
+                    <button button="secondary" type="button" commandfor="lead-picker" command="show-modal"
+                            aria-label="Choose a lead" autofocus="@Model.ButtonFocused">Choose</button>
+                }
+            </div>
+        </fieldset>
+    </div>
+    <dialog dialog id="lead-picker" aria-labelledby="lead-picker-title">
+        <form method="get" asp-page="/Components/Relation/Index"
+              hx-get="@Url.Page("/Components/Relation/Index")" hx-target="#sample-field" hx-swap="outerHTML"
+              hx-push-url="true" hx-indicator="#sample-field" hx-sync="this:replace">
+            <header dialog="header">
+                <h2 id="lead-picker-title">Choose a lead</h2>
+                <button button="icon" type="button" commandfor="lead-picker" command="close"
+                        aria-label="Close"><icon name="x" /></button>
+            </header>
+            <div dialog="body">
+                <div card>
+                    <div grid="scroll">
+                        <table grid>
+                            <caption class="sr-only">People who can lead a project, sorted by name</caption>
+                            <thead>
+                                <tr>
+                                    <th grid="select" scope="col"><span class="sr-only">Choose</span></th>
+                                    <th scope="col">Person</th>
+                                    <th scope="col">Group</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @* Each radio's label is the person's name, so a click on the name chooses the row. *@
+                                @foreach (RelationSample person in RelationSamples.Choices)
+                                {
+                                    string choiceId = $"lead-{person.Id}";
+                                    <tr>
+                                        <td grid="select"><input type="radio" name="@IndexModel.LeadKey"
+                                                                 id="@choiceId" value="@person.Id" required
+                                                                 checked="@Model.IsChosen(person)"
+                                                                 autofocus="@Model.OpensOn(person)"></td>
+                                        <td grid="title"><label for="@choiceId">@person.Name</label></td>
+                                        <td>@person.Group</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <footer dialog="footer">
+                <button button="secondary" type="button" commandfor="lead-picker" command="close">Cancel</button>
+                <button button="primary" type="submit">Choose lead</button>
+            </footer>
+        </form>
+    </dialog>
+</section>

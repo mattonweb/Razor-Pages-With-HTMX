@@ -1,0 +1,144 @@
+@page "/components/relation"
+@model HTMX.Application.Web.Pages.Components.Relation.IndexModel
+@using HTMX.Application.Web.Pages.Components.Relation
+@{
+    ViewData["Title"] = "Relation field";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Relation field component is this folder: RelationTagHelper.cs holds the utilities of the box, which reach the
+    button at its end, and a view names it in the relation attribute on the element it writes, so changing them there
+    changes every relation field in the application. The sample is the field the brand draws (brand-htmlx-pages,
+    Relation field): an invented project's lead, chosen from invented people, RelationSamples.cs, in a picker that
+    works, with each choice in the address. The contact form's organization field is the same box, enhanced from a
+    select, with a filter box in its picker for a list too long to read.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Relation field</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Relation field</h1>
+    </div>
+    <p class="text-fg-muted">
+        Another record as a value, in a box that looks like a control, drawn by one tag helper, which sits beside this
+        page. The sample's button opens a picker of invented people, and each choice has an address of its own.
+    </p>
+</header>
+
+@* The sample field is a partial: the page draws it here, and the picker's answer draws it alone. *@
+<partial name="_SampleField" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The relation field's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The field</td>
+                    <td class="whitespace-nowrap"><code>field</code></td>
+                    <td>
+                        A <code>&lt;fieldset&gt;</code> whose legend looks like a label, 4px above the box. In a form
+                        that saves, a hidden input in the box holds the chosen record's identifier.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">The box</td>
+                    <td class="whitespace-nowrap"><code>relation</code></td>
+                    <td>
+                        Looks like a control: at least a control's height, an input's border, a small radius and 12px
+                        of padding at its left. It holds the chosen record's link, or muted words that say none is
+                        chosen, and then the button, 8px apart.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Button</td>
+                    <td class="whitespace-nowrap"><code>button="secondary"</code></td>
+                    <td>
+                        Change, or Choose while none is chosen, joined to the box's right end: no border of its own but
+                        a line at its left, square on the left, filling the box's height. It opens the picker.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Picker</td>
+                    <td class="whitespace-nowrap"><code>dialog</code></td>
+                    <td>
+                        A dialog listing only the records that can be chosen, in a grid whose first column holds radios.
+                        A long list adds a filter box above it.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="looks-heading">
+    <header card="header"><h2 id="looks-heading">Looks</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The relation field's looks, and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Look</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">None chosen</td>
+                    <td>"No" and what is missing, such as "No lead", in muted text, then Choose.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">A record chosen</td>
+                    <td>The record's related-record link, led by its type's icon, then Change.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Archived since chosen</td>
+                    <td>
+                        The link muted, the Archived chip 8px after it, then Change. The picker no longer lists the
+                        record, so only a field that chose it before holds it:
+                        <a asp-page="/Components/Relation/Index" asp-route-lead="@RelationSamples.DrewStub.Id">show
+                        Drew Stub as the lead</a>.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The box is in a fieldset whose legend names the field, so a screen reader reads its link and its button
+                as the lead's.
+            </li>
+            <li>
+                The button's name says what it changes, "Change lead" or "Choose a lead", starting with the word on
+                the screen, so voice control finds it by that word.
+            </li>
+            <li>
+                The picker is a modal dialog named by its heading. It opens on the lead's radio, or on the first when
+                the lead is not listed, and Escape, Cancel and Close shut it. Each radio's label is the person's name,
+                so a click on the name chooses the row.
+            </li>
+            <li>
+                With HTMX, Choose replaces the card, which closes the picker, and the keyboard goes back to the field's
+                button. Without HTMX the page loads with the lead in its address, and the keyboard starts at the top,
+                as on any page that loads. Each choice has its own address, so Back returns to the one before.
+            </li>
+            <li>
+                An archived lead says so in a word, its chip's, not by its muted color alone.
+            </li>
+        </ul>
+    </div>
+</section>

@@ -1,17 +1,21 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Relation;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
 /// Draws the box of a relation field as the brand gives it, another record as a value: <c>relation</c> on the element,
-/// inside the field's fieldset, that holds the chosen record as a related-record link, or "Not set" in muted text, and
-/// then the secondary button that opens the picker. The box looks like a control, and the button is joined to its right
-/// end: no border of its own but a line at its left, square on the left and rounded on the right.
+/// inside the field's fieldset, that holds the chosen record as a related-record link, or muted words that say none is
+/// chosen, such as "No lead", and then the secondary button that opens the picker. The box looks like a control, and
+/// the button is joined to its right end: no border of its own but a line at its left, square on the left and rounded
+/// on the right.
 /// </summary>
 /// <remarks>
 /// Tailwind finds the class names it generates by reading this file, so each is written out whole. The button's
-/// joined shape is written from the box, as <c>[&amp;&gt;button]:</c>, which outweighs the button's own look.
+/// joined shape is written from the box, as <c>[&amp;&gt;button]:</c>, which outweighs the button's own look. It sits
+/// beside the Relation field page, whose sample chooses an invented project's lead in a picker, so that the component
+/// is one folder; the base class it shares with the other components stays in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class RelationTagHelper : ComponentTagHelper
