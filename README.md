@@ -343,6 +343,13 @@ out any class no page uses.
   toast, or, without HTMX, redirects back to the page, which shows it. Its folder, `Pages/Components/Field/`, also
   holds `FieldTagHelper.cs`, which draws every field in the application, and the two tag helpers that tie each
   invalid control to its message, `InvalidControlTagHelper.cs` and `ValidationMessageIdTagHelper.cs`.
+- **`/components/form-actions`** — the form action bar: a long form that edits an invented project, Atlas, and
+  ends with the bar, which sticks above the bottom of the window until the form's end comes into view. Duplicate
+  and Archive, at its left, act on the whole record, so they belong to an empty form of their own by their `form`
+  attribute, and Enter in a field presses Save changes. Each button keeps nothing and says so in a toast: with HTMX
+  the form comes back as it was and the keyboard goes back to the button; without HTMX the browser is redirected
+  back to the page, which shows the toast. Its folder, `Pages/Components/FormActions/`, also holds
+  `FormActionsTagHelper.cs`, which draws every form's bar in the application.
 
 ## Sample data
 
@@ -428,8 +435,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `Pages/Components/FilterBox/`, the busy bar's in `Pages/Components/BusyBar/`, the empty state's in
   `Pages/Components/EmptyState/`, the toolbar's in `Pages/Components/Toolbar/`, the hero's in
   `Pages/Components/Hero/`, the version badge's in `Pages/Components/Version/`, the related-record link's in
-  `Pages/Components/Related/`, the relation field's in `Pages/Components/Relation/` and the field's in
-  `Pages/Components/Field/`.
+  `Pages/Components/Related/`, the relation field's in `Pages/Components/Relation/`, the field's in
+  `Pages/Components/Field/` and the form action bar's in `Pages/Components/FormActions/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
