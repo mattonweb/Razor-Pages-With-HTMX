@@ -22,8 +22,10 @@ public sealed class RelatedTagHelper : ComponentTagHelper
     private const string Name = "related";
 
     // Its icon sets it apart from the words around it, so it takes no underline from a paragraph it stands in, only
-    // under the pointer, as a link that stands on its own does.
-    private const string Related = "inline-flex items-center gap-1 no-underline hover:underline";
+    // under the pointer, as a link that stands on its own does. Its words sit on the baseline of the line around it,
+    // and its icon is centered on them: a row that centered both would take its baseline from the icon's bottom edge,
+    // which lifts the words 3px above the sentence's.
+    private const string Related = "inline-flex items-baseline gap-1 no-underline hover:underline [&>svg]:self-center";
 
     private const string Archived = Related + " text-fg-muted";
 
