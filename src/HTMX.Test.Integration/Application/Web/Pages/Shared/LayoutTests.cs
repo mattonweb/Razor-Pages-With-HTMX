@@ -11,7 +11,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains tests for what every page of the layout has: the brand's favicon, which the head names and the
-/// application serves, and what the application's script does, in a browser: the menu button that switches the side
+/// application serves; the room the window keeps clear of the sticky header and a form's action bar when it brings a
+/// control into view; and what the application's script does, in a browser: the menu button that switches the side
 /// nav between full and an icon rail, and a toast that goes when Dismiss is pressed or once it has faded. The script
 /// finds each by an id or a data- attribute, never by the classes that style it, so these tests hold while those
 /// classes change.
@@ -23,6 +24,27 @@ public sealed class LayoutTests : IDisposable
 
     // A page that raises a toast with no Undo: saving a row of the Stock table says so in one.
     private const string StockTable = "/components/stock-table";
+
+    // A page that scrolls, with a form at its top whose action bar sticks above the window's bottom.
+    private const string FieldPage = "/components/field";
+
+    // How far the header's bottom comes below a control's top: more than nothing, and the header covers the control.
+    private const string HeaderOverControl =
+        "c => document.querySelector('#app-shell > header').getBoundingClientRect().bottom"
+        + " - c.getBoundingClientRect().top";
+
+    // How far a control's bottom comes below the top of its form's action bar, the one element in the form that
+    // sticks: more than nothing, and the bar covers the control.
+    private const string ActionBarOverControl =
+        "c => c.getBoundingClientRect().bottom - [...c.form.querySelectorAll('*')]"
+        + ".find(e => getComputedStyle(e).position === 'sticky').getBoundingClientRect().top";
+
+    // Scrolls the window until a control's top is 8px below the window's top, under the header.
+    private const string ControlToTheTop = "c => window.scrollBy(0, c.getBoundingClientRect().top - 8)";
+
+    // Scrolls the window until a control's bottom is 8px above the window's bottom, under a form's action bar.
+    private const string ControlToTheBottom =
+        "c => window.scrollBy(0, c.getBoundingClientRect().bottom - (window.innerHeight - 8))";
 
     // How much wider than the window the page is: more than nothing, and the window scrolls sideways.
     private const string WiderThanTheWindow =
@@ -348,6 +370,47 @@ public sealed class LayoutTests : IDisposable
     }
 
     /// <summary>
+    /// Browser test to verify, in Edge, that a control given the keyboard while a sticky bar covers it, as autofocus
+    /// gives it after a swap, comes out from under the bar: the header, across the window's top, or a form's action
+    /// bar, which sticks above its bottom. In a window 400px high, where the Field page's form starts in view and ends
+    /// out of it, the page is scrolled until the header covers the form's Name, which then takes the keyboard, and
+    /// until the action bar covers its Ends, which then takes it. The console reports no error.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Focus_AControlUnderAStickyBar_BringsItOutFromUnder()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.SetViewportSizeAsync(800, 400).ConfigureAwait(false);
+            await page.GotoAsync(FieldPage).ConfigureAwait(false);
+            ILocator name = page.Locator("#Input_Name");
+            ILocator ends = page.Locator("#Input_Ends");
+
+            // Act (When)
+            (double Before, double After) header =
+                await FocusUnderABarAsync(name, ControlToTheTop, HeaderOverControl).ConfigureAwait(false);
+            (double Before, double After) actionBar =
+                await FocusUnderABarAsync(ends, ControlToTheBottom, ActionBarOverControl).ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (true, true, true, true),
+                (header.Before > 0, header.After <= 0, actionBar.Before > 0, actionBar.After <= 0),
+                $"Each bar should cover its control until the control has the keyboard: {header}, {actionBar}.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
     /// Integration test to verify that a toast's Dismiss takes the toast out of the page at once. The console reports
     /// no error.
     /// </summary>
@@ -452,6 +515,26 @@ public sealed class LayoutTests : IDisposable
             + "return e.matches(selector) && e.matches(':focus-visible') "
             + "? `${s.outlineStyle} ${s.outlineWidth}` : 'not focused'; }",
             selector).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Scrolls the window until a sticky bar covers a control, then gives the control the keyboard, as autofocus does
+    /// after a swap, and measures how far the bar comes over it before and after.
+    /// </summary>
+    /// <param name="control">The control.</param>
+    /// <param name="moveUnder">Scrolls the window until the bar covers the control.</param>
+    /// <param name="covered">Measures how far the bar comes over the control.</param>
+    /// <returns>How far the bar came over the control before it had the keyboard, and after.</returns>
+    private static async Task<(double Before, double After)> FocusUnderABarAsync(
+        ILocator control,
+        string moveUnder,
+        string covered)
+    {
+        await control.EvaluateAsync(moveUnder).ConfigureAwait(false);
+        double before = await control.EvaluateAsync<double>(covered).ConfigureAwait(false);
+        await control.FocusAsync().ConfigureAwait(false);
+        double after = await control.EvaluateAsync<double>(covered).ConfigureAwait(false);
+        return (before, after);
     }
 
     /// <summary>
