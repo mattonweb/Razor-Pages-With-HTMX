@@ -334,6 +334,15 @@ out any class no page uses.
   followed by their chip. Its folder, `Pages/Components/Relation/`, also holds `RelationTagHelper.cs`, which draws
   every relation field's box in the application, the contact form's too, and the people it lists,
   `RelationSamples.cs`.
+- **`/components/field`** — the field and its states: a form that starts an invented project, checks it and keeps
+  nothing. Name, Kind and Starts are required, Code and Ends have hints, Owner is read-only and Status disabled. A
+  refused form comes back with 422, each invalid control marked and naming its message, and the keyboard on the
+  first: the form's card alone with HTMX, the whole page without it. An end before the start belongs to neither day,
+  so it goes in the summary at the top, which takes the keyboard when no control is invalid. The name is checked as
+  it is typed: Atlas, one of the Filter box sample's projects, is taken. A form that passes comes back empty with a
+  toast, or, without HTMX, redirects back to the page, which shows it. Its folder, `Pages/Components/Field/`, also
+  holds `FieldTagHelper.cs`, which draws every field in the application, and the two tag helpers that tie each
+  invalid control to its message, `InvalidControlTagHelper.cs` and `ValidationMessageIdTagHelper.cs`.
 
 ## Sample data
 
@@ -419,7 +428,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `Pages/Components/FilterBox/`, the busy bar's in `Pages/Components/BusyBar/`, the empty state's in
   `Pages/Components/EmptyState/`, the toolbar's in `Pages/Components/Toolbar/`, the hero's in
   `Pages/Components/Hero/`, the version badge's in `Pages/Components/Version/`, the related-record link's in
-  `Pages/Components/Related/` and the relation field's in `Pages/Components/Relation/`.
+  `Pages/Components/Related/`, the relation field's in `Pages/Components/Relation/` and the field's in
+  `Pages/Components/Field/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
