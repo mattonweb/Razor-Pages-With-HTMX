@@ -21,11 +21,15 @@
                 <div>
                     <dt>Organization</dt>
                     <dd>
-                        <a related="@(organization.ArchivedOn is null ? string.Empty : "archived")" asp-page="/Organizations/Details" asp-route-id="@organization.Id.Value"><icon name="building" size="sm" />@organization.Name.Value</a>
-                        @if (organization.ArchivedOn is not null)
-                        {
-                            <span chip="neutral" class="ml-2">Archived</span>
-                        }
+                        @* The link and its chip share a flex row, whose gap puts the chip 8px after the link: a flex
+                           container leaves out the space Razor writes between them, which would add to it. *@
+                        <span class="inline-flex items-center gap-2">
+                            <a related="@(organization.ArchivedOn is null ? string.Empty : "archived")" asp-page="/Organizations/Details" asp-route-id="@organization.Id.Value"><icon name="building" size="sm" />@organization.Name.Value</a>
+                            @if (organization.ArchivedOn is not null)
+                            {
+                                <span chip="neutral">Archived</span>
+                            }
+                        </span>
                     </dd>
                 </div>
                 <div>

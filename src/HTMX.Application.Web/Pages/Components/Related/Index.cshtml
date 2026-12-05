@@ -39,12 +39,14 @@
             <div>
                 <dt>Previous lead</dt>
                 <dd>
-                    @* An archived record stays a link, muted, and the view follows it with the chip that says why, 8px
-                       later. The chip's tag opens right after the link's, so no space between them adds to its
-                       margin. *@
-                    <a related="archived" asp-page="/Components/FilterBox/Index"
-                       asp-route-filter="Drew Stub"><icon name="user" size="sm" />Drew Stub</a><span
-                        chip="neutral" class="ml-2">Archived</span>
+                    @* An archived record stays a link, muted, and the view follows it with the chip that says why. The
+                       two share a flex row, whose gap puts the chip 8px after the link: a flex container leaves out
+                       the space between them, which would add to it. *@
+                    <span class="inline-flex items-center gap-2">
+                        <a related="archived" asp-page="/Components/FilterBox/Index"
+                           asp-route-filter="Drew Stub"><icon name="user" size="sm" />Drew Stub</a>
+                        <span chip="neutral">Archived</span>
+                    </span>
                 </dd>
             </div>
         </dl>

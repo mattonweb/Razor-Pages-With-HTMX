@@ -6,7 +6,8 @@
     It replaces the select that HTMX enhances, keeping its id, so a choice in the picker replaces it in turn. After a
     choice, Change says autofocus: once the swap is done, HTMX focuses it, where the keyboard was before the picker
     opened. An organization archived since it was chosen is muted and followed by a chip, as the brand shows a link to
-    an archived record; saving refuses it.
+    an archived record; saving refuses it. The box's own gap puts the chip 8px after the link, so the chip takes no
+    margin, which would add to it.
 *@
 @{
     string? describedBy = Model.Saved is null ? null : "organization-saved";
@@ -20,7 +21,7 @@
             <a related="@(chosen.ArchivedOn is null ? string.Empty : "archived")" asp-page="/Organizations/Details" asp-route-id="@chosen.Id.Value"><icon name="building" size="sm" />@chosen.Name.Value</a>
             @if (chosen.ArchivedOn is not null)
             {
-                <span chip="neutral" class="ml-2">Archived</span>
+                <span chip="neutral">Archived</span>
             }
             <button button="secondary" type="button" commandfor="organization-picker" command="show-modal"
                     aria-label="Change organization" aria-describedby="@describedBy" autofocus="@Model.Focus">Change</button>
