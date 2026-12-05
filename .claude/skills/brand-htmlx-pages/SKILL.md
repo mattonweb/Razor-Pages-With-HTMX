@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion) taken from the DevExtreme UI Template Gallery and MudBlazor, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and reference images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 2.2.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion) taken from the DevExtreme UI Template Gallery and MudBlazor, Tailwind CSS's breakpoints, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and reference images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 2.3.0
 visibility: public
 ---
 
@@ -17,9 +17,10 @@ The brand assumes the web platform (HTML elements, ARIA roles and states, CSS cu
 it.
 
 The layout patterns come from the [DevExtreme UI Template Gallery](https://github.com/DevExpress/devextreme-ui-template-gallery)
-(MIT), and the component names and color roles from [MudBlazor](https://github.com/MudBlazor/MudBlazor) (MIT). No
-code, CSS or artwork is copied from either: the gallery runs on DevExtreme, which has its own commercial license.
-Everything here was written for this brand.
+(MIT), the component names and color roles from [MudBlazor](https://github.com/MudBlazor/MudBlazor) (MIT), and the
+breakpoints from [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) (MIT), whose own they are, so that an
+application styled with it uses them as they are. No code, CSS or artwork is copied from any of them: the gallery
+runs on DevExtreme, which has its own commercial license. Everything here was written for this brand.
 
 ## Adopting the brand
 
@@ -132,10 +133,15 @@ any shadow, which forcing would have taken away.
 
 - `--header-height` 56px; `--nav-width` 250px and `--nav-rail-width` 48px; `--control-height` 32px, every button,
   input and select; `--row-height` 44px, a grid row.
-- **The window breakpoint is 900px.** From 900px the side nav is full; below it, a rail, and the main area's padding
-  shrinks.
-- **The card breakpoint is 560px.** A component inside a card adapts to the card's width, not the window's: on a card
-  narrower than 560px the pager and the hero take their narrow layouts.
+- **The breakpoints are Tailwind CSS's**, under its names and at its values, in rem: 16px to the rem at the
+  browser's default text size, so that a reader who sets a larger one gets the narrower layout sooner. The brand
+  uses three of them, and no width of its own.
+- **The window breakpoints are `md`, 48rem (768px), and `lg`, 64rem (1024px).** From `lg` the side nav is full;
+  below it, a rail, and the main area's padding shrinks. From `md` a form's action bar sticks to the bottom of the
+  window; below it, the bar stays after the fields.
+- **The card breakpoint is `xl`, 36rem (576px)**, Tailwind's container size of that name. A component inside a card
+  adapts to the card's width, not the window's: on a card narrower than 576px the pager and the hero take their
+  narrow layouts.
 
 ### Motion
 
@@ -278,14 +284,14 @@ main content beside it.
   28px `logo` and the product's name in `--text-lg` strong `--text`, 8px apart, never underlined. At the right end,
   whatever belongs to the whole application, ending with the avatar.
 - **Side nav**: `--nav-width` wide, or `--nav-rail-width` as a rail; it sticks below the header, fills the rest of
-  the window's height and scrolls on its own. Full from 900px and a rail below that; the menu button switches
+  the window's height and scrolls on its own. Full from `lg` and a rail below that; the menu button switches
   between the two and says whether the nav is expanded, and an application may pin either. The menu button needs
   script, so without it the nav stays at its default.
-- **Full nav below 900px**: opened from the rail, the full nav fills the window's width under the header, without
+- **Full nav below `lg`**: opened from the rail, the full nav fills the window's width under the header, without
   its right border, rather than leave the main area too narrow for its content. The main area keeps its place under
   it, hidden, and the window does not scroll, until the nav closes: by the menu button; by Escape, which gives the
   keyboard to the menu button when it was in the nav; or by a link, whose page opens with the rail.
-- **Main**: 24px of padding at the top and 32px at the sides and bottom; 16px all round below 900px.
+- **Main**: 24px of padding at the top and 32px at the sides and bottom; 16px all round below `lg`.
 
 #### Avatar
 
@@ -314,7 +320,7 @@ The surface every list, form and panel sits on: `--surface`, a 1px `--border`, `
   12px by 16px of padding and a bottom `--border`.
 - **Body**: 16px of padding.
 - Cards in a column stand 16px apart. A component inside a card adapts to the card's width, at the card breakpoint
-  (560px), not to the window's.
+  (`xl`, 576px), not to the window's.
 
 #### Hero
 
@@ -323,7 +329,7 @@ Images: [light](references/images/layout/hero-light.png), [dark](references/imag
 The opening of a landing page, such as the home page, and nowhere else: never on a list or a record's page; one per
 page. In a card, an illustration 180px square beside the text and centered on it, 24px apart, with 24px of padding.
 The text is an h2, a `--text-muted` paragraph that says what the application is for, and a row of the page's main
-actions, the primary one first, 12px apart with 8px more above the actions. On a card narrower than 560px the
+actions, the primary one first, 12px apart with 8px more above the actions. On a card narrower than 576px the
 illustration shrinks to 120px and moves above the text, everything aligned left, with 16px of gap and padding. The
 illustration is an image with colors of its own, the one place a color that is not a token appears; it must read on
 `--surface` in light and dark mode, and it sets no color the page uses. Its alternative text is empty when the
@@ -427,11 +433,11 @@ The foot of a list's card: a top `--border`, 12px by 16px of padding, `--text-sm
   link (Buttons).
 - **Right**, Rows per page: its `--text-muted` label and a select of 10, 25, 50 and 100 in figures of equal width,
   8px apart, as a form that applies as it changes, with an Apply button for when it cannot (Conventions).
-- On a card narrower than 560px the range and Rows per page share the first line and Previous and Next take the
+- On a card narrower than 576px the range and Rows per page share the first line and Previous and Next take the
   second, centered.
 - **A list that grows**, by Load more rather than by pages, has two parts: on the left how many rows show, of how
   many ("Showing 20 of 946"), and in the middle Load more, a secondary button, with nothing on the right. On a card
-  narrower than 560px Load more stays on the first line, at the right. A list that stops short of every record says
+  narrower than 576px Load more stays on the first line, at the right. A list that stops short of every record says
   so in Load more's place once it gets there, in `--text-muted`, with a link to where the rest can be seen; on a
   narrow card that takes the second line, centered.
 - **At the head.** A list that grows as its last row comes into view has its pager at the head of its card instead,
@@ -671,6 +677,11 @@ The last thing in a form, 16px below the fields, sticking 16px above the bottom 
 scrolls: `--surface`, a 1px `--border`, `--radius-md`, `--shadow-popup`, 12px by 16px of padding, buttons 8px apart
 and wrapping. Actions on the whole record sit at the left as ghost buttons; Cancel and the one primary action sit at
 the right end.
+- **Below `md`** the bar does not stick and stays after the fields: there a bar with actions at its left wraps, to
+  three rows in a window 320px wide, and stuck it would take a quarter of the window.
+- When the keyboard moves to a control of the form, the window brings it into view clear of the stuck bar and of
+  the header, room for one row of the bar below it and for its label above it; the bar's own buttons move
+  nothing, since the bar stays where it is while the form scrolls.
 
 ### Feedback
 
