@@ -1,0 +1,165 @@
+@page "/components/field"
+@model HTMX.Application.Web.Pages.Components.Field.IndexModel
+@{
+    ViewData["Title"] = "Field";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Field component is this folder: FieldTagHelper.cs holds the utilities of a field and its parts, and a view
+    names them in the field attribute on the element it writes, so changing them there changes every field in the
+    application. InvalidControlTagHelper.cs and ValidationMessageIdTagHelper.cs tie an invalid control to its message,
+    as the brand asks (brand-htmlx-pages, Field), on every control drawn with asp-for. The sample is a form that
+    starts an invented project and keeps nothing, with one field in each of the brand's states.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Field</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Field</h1>
+    </div>
+    <p class="text-fg-muted">
+        One value in a form, with its label, hint and message, drawn by one tag helper, which sits beside this page
+        with the two that tie an invalid control to its message. The sample form checks what it is given and keeps
+        nothing.
+    </p>
+</header>
+
+@* The sample form is a partial: the page draws it here, and a refused form that HTMX sent gets it alone. *@
+<partial name="_SampleForm" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The field's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The field</td>
+                    <td class="whitespace-nowrap"><code>field</code></td>
+                    <td>
+                        The label, the control at the field's full width, a hint and the message, 4px apart. A
+                        required control's label ends in a red asterisk.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Hint</td>
+                    <td class="whitespace-nowrap"><code>field="hint"</code></td>
+                    <td>Muted words under the control, which the control names in its description.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Message</td>
+                    <td class="whitespace-nowrap"><code>field="message"</code></td>
+                    <td>
+                        What is wrong, in red, on the framework's <code>asp-validation-for</code>, which also gives it
+                        an id. It takes no space while there is none.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Summary</td>
+                    <td class="whitespace-nowrap"><code>field="summary"</code></td>
+                    <td>
+                        A list of what belongs to no single field, at the top of the form. It takes no space while
+                        there is none.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Invalid control</td>
+                    <td class="whitespace-nowrap"><code>asp-for</code></td>
+                    <td>
+                        Marked invalid, its message added to its description, and the first in the answer focused.
+                        No attribute of its own: every control drawn with <code>asp-for</code> gets it.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="states-heading">
+    <header card="header"><h2 id="states-heading">States</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The field's states, and where the sample shows each</caption>
+            <thead>
+                <tr>
+                    <th scope="col">State</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">Required</td>
+                    <td>The label ends in a red asterisk, as Name's, Kind's and Starts' do.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">With a hint</td>
+                    <td>Muted words under the control, as under Code and Ends.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Invalid</td>
+                    <td>
+                        A red border and the message under the control. Press Start project with the form empty to see
+                        each required field's.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Checked as you type</td>
+                    <td>
+                        Name, whose message comes and goes as you type. Atlas, one of the Filter box sample's projects,
+                        is taken.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Summary</td>
+                    <td>An end before the start, which neither day is wrong for alone.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Read-only and disabled</td>
+                    <td>Owner, which cannot be changed here, and Status, which cannot be changed yet.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>Each label names its control, so a click on it puts the cursor in the control.</li>
+            <li>
+                A required control says so, and the asterisk is only its look. A hint is part of its control's
+                description, read after its name.
+            </li>
+            <li>
+                An invalid control says it is invalid, adds its message to its description, after any hint, and is not
+                marked by its red border alone. The first in a refused form takes the keyboard, so the next key
+                fixes it.
+            </li>
+            <li>
+                The summary is an alert, so a screen reader reads it as it appears, and it takes the keyboard when no
+                control is invalid.
+            </li>
+            <li>
+                The name's message is a polite live region: a screen reader reads it when it changes while you are still
+                typing, and the check never moves the keyboard.
+            </li>
+        </ul>
+    </div>
+</section>
+
+@* A form that passed without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

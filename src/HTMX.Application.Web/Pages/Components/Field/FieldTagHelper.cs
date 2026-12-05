@@ -1,6 +1,7 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Field;
 
 using System;
+using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
@@ -20,6 +21,11 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// that the framework's tag helpers write for <c>[Required]</c>. The framework's validation summary tag helper marks a
 /// summary with no errors <c>.validation-summary-valid</c>, and that is how the summary knows to hide. An invalid
 /// control's own look is an element default, in Styles/base.css.
+/// </para>
+/// <para>
+/// It sits beside the Field page, whose sample form starts an invented project, and beside the two tag helpers that
+/// tie an invalid control to its message, so that the component is one folder; the base class it shares with the
+/// other components stays in TagHelpers.
 /// </para>
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]

@@ -1,4 +1,4 @@
-namespace HTMX.Application.Web.TagHelpers;
+namespace HTMX.Application.Web.Pages.Components.Field;
 
 using System;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -11,8 +11,14 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// tag helper for <c>asp-validation-for</c>, which writes the message itself.
 /// </summary>
 /// <remarks>
+/// <para>
 /// A tag helper's bound attributes are public settable properties because Razor sets them; that is the framework's
 /// shape, as a page model's bound property is.
+/// </para>
+/// <para>
+/// It is the other half of what the brand's field asks of an invalid control, so it sits beside the field's tag
+/// helper and the Field page, whose sample form shows it.
+/// </para>
 /// </remarks>
 [HtmlTargetElement("span", Attributes = ForAttributeName)]
 public sealed class ValidationMessageIdTagHelper : TagHelper

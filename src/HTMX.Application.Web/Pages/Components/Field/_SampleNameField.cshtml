@@ -1,0 +1,21 @@
+@model HTMX.Application.Web.Pages.Components.Field.IndexModel
+@*
+    The sample form's Name field, which is checked as it is typed: 500 ms after the last key, and at once when the
+    user leaves the field. The form draws it, and the name check answers with it alone. A post from an input sends its
+    whole form, the antiforgery token among it, so the handler binds and checks the name as the form's own post does,
+    and answers 200 with this field. Each check replaces the one still running (hx-sync="this:replace"), so the newest
+    name wins, and leaving the field sends one more, so a check sent before the last keys were typed never lands once
+    the user has left.
+
+    hx-swap="outerMorph" updates the field in place: the input keeps the keyboard, its caret and whatever was typed
+    after the check was sent, and only its invalid look and the message change. The message is a polite live region,
+    so a screen reader reads it when it changes. The check's answer gives no control autofocus, so the keyboard stays
+    wherever the user is by then. The check is advice: without HTMX the form's own post is the only check.
+*@
+<div field data-field>
+    <label asp-for="Input.Name"></label>
+    <input asp-for="Input.Name" autofocus="@Model.NameFocused"
+           hx-post="@Model.CheckNameAddress" hx-trigger="input changed delay:500ms, change"
+           hx-target="closest [data-field]" hx-swap="outerMorph" hx-sync="this:replace" />
+    <span asp-validation-for="Input.Name" field="message" aria-live="polite"></span>
+</div>

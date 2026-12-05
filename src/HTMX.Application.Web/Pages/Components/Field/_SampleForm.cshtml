@@ -1,0 +1,71 @@
+@model HTMX.Application.Web.Pages.Components.Field.IndexModel
+@using HTMX.Application.Web.Pages.Components.Field
+@*
+    The Field page's sample form, in its card: one field in each of the brand's states. Name, Kind and Starts are
+    required, so their labels end in a red asterisk; Code and Ends have hints, which their controls name in
+    aria-describedby; Owner is read-only and Status disabled, and neither is posted. Name is checked as it is typed
+    (_SampleNameField says how).
+
+    The form posts to the page with HTMX and without it. HTMX replaces the card (outerHTML) with what the post answers:
+    the card again with 422 when the form is refused, or the empty card and a toast when it passed. Start project is
+    busy and disabled while the request runs. A refused form marks each invalid control and names its message in the
+    control's description, and the first takes the keyboard, by autofocus, which HTMX follows after the swap and a
+    browser as the page loads. An end before the start is wrong for neither day alone, so its message goes in the
+    summary at the top of the form, which takes the keyboard itself when no control is invalid.
+*@
+@{
+    string? action = Url.Page("/Components/Field/Index");
+}
+<section card id="sample-form" aria-labelledby="sample-form-heading">
+    <header card="header"><h2 id="sample-form-heading">Start a project</h2></header>
+    <form method="post" action="@action" asp-antiforgery="true" novalidate
+          hx-post="@action" hx-target="#sample-form" hx-swap="outerHTML"
+          hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+        <div card="body">
+            <div asp-validation-summary="ModelOnly" field="summary" role="alert" tabindex="-1"
+                 autofocus="@Model.SummaryFocused"></div>
+            <div fields>
+                <partial name="_SampleNameField" model="Model" />
+                <div field>
+                    <label asp-for="Input.Code"></label>
+                    <input asp-for="Input.Code" aria-describedby="code-hint" />
+                    <p field="hint" id="code-hint">Three capital letters, such as ABC.</p>
+                    <span asp-validation-for="Input.Code" field="message"></span>
+                </div>
+                <div field>
+                    <label asp-for="Input.Kind"></label>
+                    <select asp-for="Input.Kind" asp-items="Html.GetEnumSelectList<FieldSampleKind>()">
+                        <option value="">Choose a kind</option>
+                    </select>
+                    <span asp-validation-for="Input.Kind" field="message"></span>
+                </div>
+                <div field>
+                    <label asp-for="Input.Starts"></label>
+                    <input asp-for="Input.Starts" />
+                    <span asp-validation-for="Input.Starts" field="message"></span>
+                </div>
+                <div field>
+                    <label asp-for="Input.Ends"></label>
+                    <input asp-for="Input.Ends" aria-describedby="ends-hint" />
+                    <p field="hint" id="ends-hint">Leave it empty while the end is not known.</p>
+                    <span asp-validation-for="Input.Ends" field="message"></span>
+                </div>
+                <div field>
+                    <label for="sample-owner">Owner</label>
+                    <input id="sample-owner" value="Pat Example" readonly aria-describedby="owner-hint" />
+                    <p field="hint" id="owner-hint">Whoever starts a project owns it.</p>
+                </div>
+                <div field>
+                    <label for="sample-status">Status</label>
+                    <input id="sample-status" value="Draft" disabled aria-describedby="status-hint" />
+                    <p field="hint" id="status-hint">A project stays a draft until it is approved.</p>
+                </div>
+            </div>
+        </div>
+        <div form-actions>
+            <div form-actions="end">
+                <button button="primary" type="submit">Start project</button>
+            </div>
+        </div>
+    </form>
+</section>

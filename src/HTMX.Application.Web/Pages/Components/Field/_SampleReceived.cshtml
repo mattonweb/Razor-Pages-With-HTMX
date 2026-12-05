@@ -1,0 +1,10 @@
+@model HTMX.Application.Web.Pages.Components.Field.IndexModel
+@*
+    What a form that passed answers HTMX with: the form's card, empty again with the Name field ready for the next
+    project, and, for the layout's toast region, the toast that says nothing was saved.
+*@
+<partial name="_SampleForm" model="Model" />
+@if (Model.Toast is Toast toast)
+{
+    <partial name="_ToastUpdate" model="toast" />
+}
