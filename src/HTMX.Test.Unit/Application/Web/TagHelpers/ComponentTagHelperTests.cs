@@ -13,8 +13,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// value one of its parts, that each component gives a part its own utilities, and that a part a component does not
 /// have is refused. A component with a page of its own is tested in its page's folder, the card's, the dialog's, the
 /// alert's, the grid's, the menu's, the segmented control's, the tabs', the pager's, the breadcrumbs', the page
-/// header's, the filter box's, the busy bar's, the empty state's, the toolbar's, the hero's and the version
-/// badge's among them.
+/// header's, the filter box's, the busy bar's, the empty state's, the toolbar's, the hero's, the version badge's
+/// and the related-record link's among them.
 /// </summary>
 [TestClass]
 public sealed class ComponentTagHelperTests
@@ -37,8 +37,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("field", "summary", "[&.validation-summary-valid]:hidden", DisplayName = "Field, summary")]
     [DataRow("fields", null, "gap-x-6", DisplayName = "Fields")]
     [DataRow("form-actions", "end", "ml-auto", DisplayName = "Form action bar, end")]
-    [DataRow("related", "archived", "text-fg-muted", DisplayName = "Related-record link, archived")]
-    [DataRow("related", null, "no-underline", DisplayName = "Related-record link, not underlined in a sentence")]
     [DataRow("relation", null, "[&>button]:[border-width:0_0_0_1px]", DisplayName = "Relation field's box")]
     public void Process_PartNamed_AddsThePartsUtilities(string name, string? part, string utility)
     {
@@ -66,7 +64,6 @@ public sealed class ComponentTagHelperTests
     [DataRow("fields", DisplayName = "Fields")]
     [DataRow("field-rows", DisplayName = "Rows")]
     [DataRow("form-actions", DisplayName = "Form action bar")]
-    [DataRow("related", DisplayName = "Related-record link")]
     [DataRow("relation", DisplayName = "Relation field's box")]
     public void Process_UnknownPart_ThrowsInvalidOperationException(string name)
     {
@@ -112,8 +109,6 @@ public sealed class ComponentTagHelperTests
                 new FieldRowsTagHelper(),
             "form-actions" =>
                 new FormActionsTagHelper(),
-            "related" =>
-                new RelatedTagHelper(),
             "relation" =>
                 new RelationTagHelper(),
             _ =>
