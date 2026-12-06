@@ -342,14 +342,16 @@ out any class no page uses.
   every relation field's box in the application, the contact form's too, and the people it lists,
   `RelationSamples.cs`.
 - **`/components/field`** — the field and its states: a form that starts an invented project, checks it and keeps
-  nothing. Name, Kind and Starts are required, Code and Ends have hints, Owner is read-only and Status disabled. A
-  refused form comes back with 422, each invalid control marked and naming its message, and the keyboard on the
-  first: the form's card alone with HTMX, the whole page without it. An end before the start belongs to neither day,
-  so it goes in the summary at the top, which takes the keyboard when no control is invalid. The name is checked as
-  it is typed: Atlas, one of the Filter box sample's projects, is taken. A form that passes comes back empty with a
-  toast, or, without HTMX, redirects back to the page, which shows it. Its folder, `Pages/Components/Field/`, also
-  holds `FieldTagHelper.cs`, which draws every field in the application, and the two tag helpers that tie each
-  invalid control to its message, `InvalidControlTagHelper.cs` and `ValidationMessageIdTagHelper.cs`.
+  nothing. Name, Kind and Starts are required, each saying so to a screen reader with `aria-required`, the red asterisk
+  after its label for sight alone; Code and Ends have hints, Owner is read-only and Status disabled. A refused form
+  comes back with 422, each invalid control marked and naming its message, and the keyboard on the first: the form's
+  card alone with HTMX, the whole page without it. An end before the start belongs to neither day, so it goes in the
+  summary at the top, which takes the keyboard when no control is invalid. The name is checked as it is typed: Atlas,
+  one of the Filter box sample's projects, is taken. A form that passes comes back empty with a toast, or, without HTMX,
+  redirects back to the page, which shows it. Its folder, `Pages/Components/Field/`, also holds `FieldTagHelper.cs`,
+  which draws every field in the application, and the two tag helpers that tie each invalid control to its message,
+  `InvalidControlTagHelper.cs` and `ValidationMessageIdTagHelper.cs`, and the one that has a required control say so,
+  `RequiredControlTagHelper.cs`.
 - **`/components/form-actions`** — the form action bar: a long form that edits an invented project, Atlas, and
   ends with the bar, which sticks above the bottom of the window until the form's end comes into view, except
   in a window narrower than 768px, where it wraps and would cover too much of the window. Duplicate and
@@ -438,10 +440,10 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   it until Escape, a toast leaving on Dismiss and once it has faded, Edge drawing the favicon from its SVG, the
   keyboard's focus drawn as an outline on each kind of control, in the page's own colors and in the forced colors of a
   Windows contrast theme, a link in a paragraph underlined and a grid's title not, the Grid page's Parts table stacking
-  its rows in a window 320px wide and keeping its table, rows, headers and cells for a screen reader, and pages that
-  grew too wide fitting a window 320px wide without scrolling sideways. They find what they check by role, text, id or a
-  `data-` attribute, never by a class, so restyling a page cannot break one; the application's script finds what it
-  works on the same way.
+  its rows in a window 320px wide and keeping its table, rows, headers and cells for a screen reader, a required field
+  named without its asterisk and said to be required, and pages that grew too wide fitting a window 320px wide without
+  scrolling sideways. They find what they check by role, text, id or a `data-` attribute, never by a class, so restyling
+  a page cannot break one; the application's script finds what it works on the same way.
 - **Look:** the HTMLX Pages brand, `.claude/skills/brand-htmlx-pages`. Its icon sprite was copied from the skill's
   `assets/` into `wwwroot`, and its tokens into `Styles/tokens.css`. Tailwind's theme in `Styles/app.css` is those
   tokens and nothing else, so `bg-accent` is the brand's accent and there is no `bg-red-500`, and each utility reads
