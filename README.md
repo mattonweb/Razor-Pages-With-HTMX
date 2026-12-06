@@ -420,7 +420,10 @@ The seed is written without logging its SQL, so the console shows only the SQL e
 - **Look:** the HTMLX Pages brand, `.claude/skills/brand-htmlx-pages`. Its icon sprite was copied from the skill's
   `assets/` into `wwwroot`, and its tokens into `Styles/tokens.css`. Tailwind's theme in `Styles/app.css` is those
   tokens and nothing else, so `bg-accent` is the brand's accent and there is no `bg-red-500`, and each utility reads
-  the token itself, which is already right in light and dark. `Styles/base.css` holds the brand's element defaults.
+  the token itself, which is already right in light and dark. The brand's type sizes, weights, radii, spinner and
+  breakpoints are Tailwind's own, under its names and at its values, so `text-sm`, `font-semibold`, `rounded-lg`,
+  `animate-spin` and `max-lg:` mean here what they mean in Tailwind's documentation. `Styles/base.css` holds the
+  brand's element defaults.
   In a Windows contrast theme the browser draws every page in the theme's colors, and what a fill or a shadow showed,
   such as focus or the current link, is kept in the theme's own system colors, as the brand's Forced colors gives it.
   Every page fits a window 320px wide, a phone's or a 1280px window's at 400% zoom, without scrolling sideways, and
