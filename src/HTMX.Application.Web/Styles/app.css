@@ -81,23 +81,27 @@
   --color-scrim: var(--scrim);
 
   --font-*: initial;
-  --font-sans: var(--font);
+  --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 
   --text-*: initial;
   --text-xs: var(--text-xs);
+  --text-xs--line-height: var(--text-xs--line-height);
   --text-sm: var(--text-sm);
-  --text-md: var(--text-md);
+  --text-sm--line-height: var(--text-sm--line-height);
+  --text-base: var(--text-base);
+  --text-base--line-height: var(--text-base--line-height);
   --text-lg: var(--text-lg);
-  --text-xl: var(--text-xl);
+  --text-lg--line-height: var(--text-lg--line-height);
   --text-2xl: var(--text-2xl);
+  --text-2xl--line-height: var(--text-2xl--line-height);
 
   --font-weight-*: initial;
-  --font-weight-regular: var(--weight-regular);
-  --font-weight-strong: var(--weight-strong);
+  --font-weight-normal: var(--font-weight-normal);
+  --font-weight-semibold: var(--font-weight-semibold);
 
   --leading-*: initial;
-  --leading-body: var(--leading);
+  --leading-tight: var(--leading-tight);
 
   /* The brand's 4px grid: p-1 is --space-1, p-2 --space-2 and so on. The named sizes give h-control, top-header,
      w-nav and the like. */
@@ -110,7 +114,7 @@
 
   --radius-*: initial;
   --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
   --radius-full: var(--radius-full);
 
   --shadow-*: initial;
@@ -125,7 +129,7 @@
   --container-xl: 36rem;
 
   --animate-*: initial;
-  --animate-spin: spin 0.7s linear infinite;
+  --animate-spin: spin 1s linear infinite;
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* A toast rises 8px as it fades in, and fades away by itself after 8 seconds; the application's script removes it

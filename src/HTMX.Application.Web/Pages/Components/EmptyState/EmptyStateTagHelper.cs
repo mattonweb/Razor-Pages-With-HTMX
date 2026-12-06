@@ -21,8 +21,8 @@ public sealed class EmptyStateTagHelper : ComponentTagHelper
     private const string Name = "empty-state";
 
     private const string EmptyState =
-        "grid justify-items-center gap-2 px-4 py-8 text-center [&>:is(h2,h3)]:text-lg [&>a]:mt-2 [&>p]:text-fg-muted "
-        + "[&>svg]:size-10 [&>svg]:stroke-[1.5] [&>svg]:text-fg-disabled";
+        "grid justify-items-center gap-2 px-4 py-8 text-center [&>:is(h2,h3)]:text-base [&>:is(h2,h3)]:leading-tight "
+        + "[&>a]:mt-2 [&>p]:text-fg-muted [&>svg]:size-10 [&>svg]:stroke-[1.5] [&>svg]:text-fg-disabled";
 
     /// <inheritdoc/>
     protected override string AttributeName => Name;

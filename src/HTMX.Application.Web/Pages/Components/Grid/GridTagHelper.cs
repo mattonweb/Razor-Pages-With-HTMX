@@ -49,8 +49,8 @@ public sealed class GridTagHelper : ComponentTagHelper
     private const string Grid =
         "w-full border-collapse [--grid-title:var(--accent)] "
         + "[:where(&_th)]:h-10 [:where(&_th)]:border-b [:where(&_th)]:border-line [:where(&_th)]:px-4 "
-        + "[:where(&_th)]:text-left [:where(&_th)]:text-sm [:where(&_th)]:font-strong [:where(&_th)]:whitespace-nowrap "
-        + "[:where(&_th)]:text-fg-muted "
+        + "[:where(&_th)]:text-left [:where(&_th)]:text-sm [:where(&_th)]:font-semibold "
+        + "[:where(&_th)]:whitespace-nowrap [:where(&_th)]:text-fg-muted "
         + "[:where(&_td)]:h-row [:where(&_td)]:border-b [:where(&_td)]:border-line [:where(&_td)]:px-4 "
         + "[:where(&_td)]:py-2 [:where(&_td)]:align-middle "
         + "[&_tbody_tr:last-child_td]:border-b-0 [&_tbody_tr:hover]:bg-surface-hover "
@@ -68,8 +68,8 @@ public sealed class GridTagHelper : ComponentTagHelper
         + "[[aria-sort]>&>svg]:opacity-100";
 
     private const string Title =
-        "[&>a]:block [&>a]:font-strong [&>a]:text-(--grid-title) [&>strong]:block [&>strong]:font-strong "
-        + "[&>label]:block [&>label]:cursor-pointer [&>label]:font-strong [&>span]:block [&>span]:text-sm "
+        "[&>a]:block [&>a]:font-semibold [&>a]:text-(--grid-title) [&>strong]:block [&>strong]:font-semibold "
+        + "[&>label]:block [&>label]:cursor-pointer [&>label]:font-semibold [&>span]:block [&>span]:text-sm "
         + "[&>span]:text-fg-muted";
 
     private const string Number = "text-right tabular-nums";

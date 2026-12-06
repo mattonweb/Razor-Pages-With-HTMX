@@ -22,7 +22,7 @@ public sealed class MenuTagHelper : ComponentTagHelper
     private const string Name = "menu";
 
     private const string Menu =
-        "inset-auto mx-0 mt-1 mb-0 min-w-[180px] rounded-md border border-line bg-surface p-1 text-fg shadow-popup "
+        "inset-auto mx-0 mt-1 mb-0 min-w-[180px] rounded-lg border border-line bg-surface p-1 text-fg shadow-popup "
         + "[position-area:bottom_span-left] [position-try-fallbacks:flip-block] "
         + "not-supports-[position-area:bottom]:inset-0 not-supports-[position-area:bottom]:m-auto "
         + "not-supports-[position-area:bottom]:h-fit [&>hr]:my-1 [&>hr]:border-t [&>hr]:border-line";

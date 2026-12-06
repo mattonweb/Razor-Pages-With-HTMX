@@ -28,13 +28,13 @@ public sealed class SegmentedTagHelper : ComponentTagHelper
     // browser would draw a plate in the window's color behind its text, hiding it, unless the segment adjusts no
     // colors, which would bring its shadow back, so that goes.
     private const string Segment =
-        "inline-flex h-7 grow items-center justify-center gap-2 rounded-[3px] px-3 font-strong text-fg-muted "
+        "inline-flex h-7 grow items-center justify-center gap-2 rounded-[3px] px-3 font-semibold text-fg-muted "
         + "hover:text-fg hover:no-underline aria-[current=page]:bg-surface aria-[current=page]:text-fg "
         + "aria-[current=page]:shadow-card forced-colors:aria-[current=page]:bg-[color:Highlight] "
         + "forced-colors:aria-[current=page]:text-[color:HighlightText] "
         + "forced-colors:aria-[current=page]:forced-color-adjust-none forced-colors:aria-[current=page]:shadow-none";
 
-    private const string Count = "text-xs font-regular tabular-nums";
+    private const string Count = "text-xs font-normal tabular-nums";
 
     /// <inheritdoc/>
     protected override string AttributeName => Name;

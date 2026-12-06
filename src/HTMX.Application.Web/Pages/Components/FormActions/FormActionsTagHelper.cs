@@ -34,7 +34,7 @@ public sealed class FormActionsTagHelper : ComponentTagHelper
     private const string Name = "form-actions";
 
     private const string FormActions =
-        "sticky bottom-4 z-5 mt-4 flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface px-4 "
+        "sticky bottom-4 z-5 mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface px-4 "
         + "py-3 shadow-popup [&_*]:scroll-my-0 max-md:static";
 
     private const string End = "ml-auto flex flex-wrap gap-2";

@@ -34,7 +34,7 @@ public sealed class FieldTagHelper : ComponentTagHelper
     private const string Name = "field";
 
     private const string Field =
-        "grid min-w-0 content-start gap-1 [&>:is(label,legend)]:text-sm [&>:is(label,legend)]:font-strong "
+        "grid min-w-0 content-start gap-1 [&>:is(label,legend)]:text-sm [&>:is(label,legend)]:font-semibold "
         + "[&>:is(label,legend)]:text-fg [&>legend]:mb-1 "
         + "[&_:is(input:not([type=checkbox],[type=radio]),select,textarea)]:w-full "
         + "has-[:is([aria-required=true],[data-val-required])]:[&>:is(label,legend)]:after:text-danger "
@@ -45,7 +45,7 @@ public sealed class FieldTagHelper : ComponentTagHelper
     private const string Message = "text-sm text-danger empty:hidden";
 
     private const string Summary =
-        "mb-4 rounded-md border border-danger-line bg-danger-subtle px-4 py-3 text-danger [&_ul]:m-0 "
+        "mb-4 rounded-lg border border-danger-line bg-danger-subtle px-4 py-3 text-danger [&_ul]:m-0 "
         + "[&_ul]:list-disc [&_ul]:pl-5 [&.validation-summary-valid]:hidden";
 
     /// <inheritdoc/>

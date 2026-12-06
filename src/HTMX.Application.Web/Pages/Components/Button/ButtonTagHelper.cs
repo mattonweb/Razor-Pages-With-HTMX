@@ -40,7 +40,7 @@ public sealed class ButtonTagHelper : TagHelper
     // own colors, which the browser leaves as they are.
     private const string Shared =
         "inline-flex h-control cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-sm border "
-        + "font-strong no-underline hover:no-underline [&_svg]:size-[18px] "
+        + "font-semibold no-underline hover:no-underline [&_svg]:size-[18px] "
         + "disabled:cursor-not-allowed disabled:border-neutral-subtle disabled:bg-neutral-subtle "
         + "disabled:text-fg-disabled aria-disabled:cursor-not-allowed aria-disabled:border-neutral-subtle "
         + "aria-disabled:bg-neutral-subtle aria-disabled:text-fg-disabled "

@@ -21,7 +21,7 @@ public sealed class AlertTagHelper : ComponentTagHelper
     private const string Name = "alert";
 
     // What every tone shares: the banner's shape, 16px above the content, and its icon 1px lower than the text's top.
-    private const string Shared = "mb-4 flex flex-wrap items-start gap-3 rounded-md border px-4 py-3 [&>svg]:mt-px";
+    private const string Shared = "mb-4 flex flex-wrap items-start gap-3 rounded-lg border px-4 py-3 [&>svg]:mt-px";
 
     // The tones: a line, a subtle fill and the icon's color each.
     private const string Neutral = Shared + " border-neutral-line bg-neutral-subtle [&>svg]:text-neutral";

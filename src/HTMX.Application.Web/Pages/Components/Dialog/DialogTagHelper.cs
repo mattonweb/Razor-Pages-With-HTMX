@@ -34,15 +34,15 @@ public sealed class DialogTagHelper : ComponentTagHelper
     // What every dialog shares: the surface, never nearer than 64px to the window's top and bottom, a column of parts
     // once it is open, and the scrim behind it.
     private const string Shared =
-        "max-h-[calc(100dvh_-_2_*_var(--space-8))] rounded-md border border-line bg-surface p-0 text-fg shadow-popup "
+        "max-h-[calc(100dvh_-_2_*_var(--space-8))] rounded-lg border border-line bg-surface p-0 text-fg shadow-popup "
         + "backdrop:bg-scrim open:flex open:flex-col [&>form]:contents";
 
-    private const string Dialog = Shared + " w-[min(560px,calc(100vw_-_2_*_var(--space-4)))]";
+    private const string Dialog = Shared + " w-xl max-w-[calc(100vw_-_2_*_var(--space-4))]";
 
     private const string Confirm = Shared + " w-[min(420px,calc(100vw_-_2_*_var(--space-4)))]";
 
     private const string Header =
-        "flex items-center justify-between gap-3 border-b border-line px-4 py-3 [&>h2]:text-lg";
+        "flex items-center justify-between gap-3 border-b border-line px-4 py-3 [&>h2]:text-base [&>h2]:leading-tight";
 
     private const string Body = "flex-1 overflow-y-auto p-4";
 

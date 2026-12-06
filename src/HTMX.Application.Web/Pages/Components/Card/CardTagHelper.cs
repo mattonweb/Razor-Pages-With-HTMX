@@ -23,10 +23,10 @@ public sealed class CardTagHelper : ComponentTagHelper
     // A card that follows another card in a column stands 16px below it. The variant's selector is the utility's own
     // class twice, so it matches only a card after a card, and never adds to a gap the card's container already sets.
     private const string Card =
-        "relative @container rounded-md border border-line bg-surface shadow-card [&+&]:mt-4";
+        "relative @container rounded-lg border border-line bg-surface shadow-card [&+&]:mt-4";
 
     private const string Header =
-        "flex items-center justify-between gap-3 border-b border-line px-4 py-3 [&>h2]:text-lg";
+        "flex items-center justify-between gap-3 border-b border-line px-4 py-3 [&>h2]:text-base [&>h2]:leading-tight";
 
     private const string Body = "p-4";
 

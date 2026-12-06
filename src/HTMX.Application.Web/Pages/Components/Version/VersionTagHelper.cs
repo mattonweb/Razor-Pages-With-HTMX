@@ -23,7 +23,7 @@ public sealed class VersionTagHelper : ComponentTagHelper
     // What every badge shares: its size, shape and type, and in forced colors, where its fill would take the window's
     // color, a border to keep its shape.
     private const string Shared =
-        "inline-grid h-[22px] min-w-8 place-items-center rounded-sm px-1.5 font-mono text-xs font-strong "
+        "inline-grid h-[22px] min-w-8 place-items-center rounded-sm px-1.5 font-mono text-xs font-semibold "
         + "forced-colors:border";
 
     private const string Version = Shared + " bg-brand-subtle text-brand-text";

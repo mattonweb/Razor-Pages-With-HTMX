@@ -54,12 +54,12 @@
             <button button="icon" type="button" data-action="toggle-nav" aria-label="Main menu" aria-controls="app-nav">
                 <icon name="menu" />
             </button>
-            <a class="inline-flex items-center gap-2 text-lg font-strong text-fg hover:no-underline" asp-page="/Index">
+            <a class="inline-flex items-center gap-2 text-base font-semibold text-fg hover:no-underline" asp-page="/Index">
                 <svg class="size-7 flex-none" aria-hidden="true"><use href="/icons.svg#logo"></use></svg>
                 HTMLX Pages
             </a>
             <div class="ml-auto flex items-center gap-2">
-                <span class="inline-grid size-8 flex-none place-items-center rounded-full bg-brand-subtle text-xs font-strong uppercase text-brand-text forced-colors:border" role="img" aria-label="Signed in as Demo User">DU</span>
+                <span class="inline-grid size-8 flex-none place-items-center rounded-full bg-brand-subtle text-xs font-semibold uppercase text-brand-text forced-colors:border" role="img" aria-label="Signed in as Demo User">DU</span>
             </div>
         </header>
 
@@ -72,7 +72,7 @@
             otherwise draw a plate in the window's color behind its text; its bar, which that brings back, goes.
         *@
         @{
-            string navLink = "group flex h-10 items-center gap-3 whitespace-nowrap px-[14px] text-fg hover:bg-surface-hover hover:no-underline aria-[current=page]:bg-accent-subtle aria-[current=page]:font-strong aria-[current=page]:text-accent aria-[current=page]:shadow-[inset_3px_0_0_var(--accent)] forced-colors:aria-[current=page]:bg-[color:Highlight] forced-colors:aria-[current=page]:text-[color:HighlightText] forced-colors:aria-[current=page]:forced-color-adjust-none forced-colors:aria-[current=page]:shadow-none";
+            string navLink = "group flex h-10 items-center gap-3 whitespace-nowrap px-[14px] text-fg hover:bg-surface-hover hover:no-underline aria-[current=page]:bg-accent-subtle aria-[current=page]:font-semibold aria-[current=page]:text-accent aria-[current=page]:shadow-[inset_3px_0_0_var(--accent)] forced-colors:aria-[current=page]:bg-[color:Highlight] forced-colors:aria-[current=page]:text-[color:HighlightText] forced-colors:aria-[current=page]:forced-color-adjust-none forced-colors:aria-[current=page]:shadow-none";
             string navIcon = "text-icon group-aria-[current=page]:text-accent";
         }
         <nav id="app-nav" class="sticky top-header flex h-[calc(100vh-var(--header-height))] flex-col gap-0.5 overflow-x-hidden overflow-y-auto border-r border-line bg-surface py-2 menu:fixed menu:inset-x-0 menu:border-r-0" aria-label="Main">
