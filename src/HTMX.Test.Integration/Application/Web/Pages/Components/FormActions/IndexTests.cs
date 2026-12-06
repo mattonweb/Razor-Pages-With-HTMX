@@ -14,8 +14,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// Contains integration tests for the Form action bar page, at /components/form-actions, run through the whole
 /// application: a long form that edits an invented project and ends with the bar, drawn by the bar's tag helper in
 /// the page's own folder, whose Save changes, Duplicate and Archive each keep nothing and say so in a toast, with HTMX
-/// and without it, and, in Edge, where the keyboard and the window are left, what Enter in a field presses, and the
-/// bar in a narrow window.
+/// and without it, and, in Edge, where the keyboard and the window are left, where the toast sits against the bar,
+/// what Enter in a field presses, and the bar in a narrow window.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
@@ -39,6 +39,17 @@ public sealed class IndexTests : IDisposable
         + " const bar = document.getElementById('sample-duplicate').parentElement.getBoundingClientRect();"
         + " return [Math.round(bar.right - save.right), Math.round(save.top - duplicate.top)]; }";
 
+    // How far the toast region's bottom is above the bar's top while the bar sticks, and above the window's bottom
+    // once the page has scrolled to its end, the bar far above; each read two frames on, by when the region is placed.
+    private const string ToastClearance =
+        "async () => { const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));"
+        + " const bar = document.getElementById('sample-duplicate').parentElement;"
+        + " const toasts = document.getElementById('toasts'); await frames();"
+        + " const aboveBar = bar.getBoundingClientRect().top - toasts.getBoundingClientRect().bottom;"
+        + " window.scrollTo(0, document.documentElement.scrollHeight); await frames();"
+        + " const aboveBottom = document.documentElement.clientHeight - toasts.getBoundingClientRect().bottom;"
+        + " return [Math.round(aboveBar), Math.round(aboveBottom)]; }";
+
     // How the bar is placed: sticky, or static where it stays after the fields.
     private const string BarPosition =
         "() => getComputedStyle(document.getElementById('sample-duplicate').parentElement).position";
@@ -57,6 +68,12 @@ public sealed class IndexTests : IDisposable
     // A bar the tag helper drew, by the utilities it starts with.
     private static readonly Regex DrawnBar = new Regex(
         "\\sclass=\"sticky bottom-4 ",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
+    // A bar the tag helper marked as a bar at the bottom of the window, which the toasts rise above.
+    private static readonly Regex MarkedBar = new Regex(
+        "<div(?=[^>]*\\sclass=\"sticky bottom-4 )(?=[^>]*\\sdata-bottom-bar[\\s>])[^>]*>",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -88,9 +105,9 @@ public sealed class IndexTests : IDisposable
 
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own is the whole page, with its heading
-    /// left unfocused, and that the bar's tag helper, found by the application in its new folder, draws the bar and its
-    /// end group, leaving no element with the attribute; and that Duplicate and Archive belong to a form of their own,
-    /// which holds the antiforgery token and nothing else.
+    /// left unfocused, and that the bar's tag helper, found by the application in its new folder, draws the bar, marked
+    /// as a bar at the bottom of the window, and its end group, leaving no element with the attribute; and that
+    /// Duplicate and Archive belong to a form of their own, which holds the antiforgery token and nothing else.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [TestMethod]
@@ -111,9 +128,13 @@ public sealed class IndexTests : IDisposable
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), UndrawnBar.Count(page.Body)),
             "The page should arrive whole, its heading unfocused, with nothing left undrawn.");
         Assert.AreEqual(
-            (1, 1, "sample-duplicate sample-archive", true),
-            (DrawnBar.Count(page.Body), DrawnEnd.Count(page.Body), recordActions, RecordActionsForm.IsMatch(page.Body)),
-            "The bar and its end group should be drawn, and the record actions belong to a form of their own.");
+            (1, 1, 1),
+            (DrawnBar.Count(page.Body), MarkedBar.Count(page.Body), DrawnEnd.Count(page.Body)),
+            "The bar, marked as a bar at the bottom of the window, and its end group should be drawn once each.");
+        Assert.AreEqual(
+            ("sample-duplicate sample-archive", true),
+            (recordActions, RecordActionsForm.IsMatch(page.Body)),
+            "Duplicate and Archive should belong to a form of their own.");
     }
 
     /// <summary>
@@ -246,6 +267,44 @@ public sealed class IndexTests : IDisposable
                 (true, focused, "0"),
                 (said.Contains(message, StringComparison.Ordinal), left[0], left[1]),
                 $"The toast should say what {button} would have done, the keyboard and the window where expected.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that a toast never covers the bar: Duplicate, pressed while the bar sticks
+    /// above the window's bottom, has its toast rise to sit 8px above the bar, and once the page has scrolled to its
+    /// end, the bar far above, the toast is back 24px above the window's bottom. The console reports no error.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Press_AButtonWhileTheBarSticks_RaisesTheToastAboveTheBar()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            ILocator duplicate = page.GetByRole(
+                AriaRole.Button,
+                new PageGetByRoleOptions { Name = "Duplicate", Exact = true });
+
+            // Act (When)
+            await duplicate.ClickAsync().ConfigureAwait(false);
+            await edge.Toast.WaitForAsync().ConfigureAwait(false);
+            int[] clearance = await page.EvaluateAsync<int[]>(ToastClearance).ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (8, 24),
+                (clearance[0], clearance[1]),
+                "The toast should sit 8px above the stuck bar, then 24px above the window's bottom once clear of it.");
             Assert.IsEmpty(
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));

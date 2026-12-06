@@ -10,8 +10,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains unit tests for verifying the behavior of the <see cref="FormActionsTagHelper"/> class: the utilities the
-/// form action bar and its end group get, that a class the view wrote is kept and the attribute taken away, and that
-/// a part the bar does not have is refused.
+/// form action bar and its end group get, that a class the view wrote is kept and the attribute taken away, that the
+/// bar alone is marked as a bar at the bottom of the window, and that a part the bar does not have is refused.
 /// </summary>
 [TestClass]
 public sealed class FormActionsTagHelperTests
@@ -78,6 +78,37 @@ public sealed class FormActionsTagHelperTests
             (true, true, false, false),
             (bar, kept, end, attributeLeft),
             "The bar should be drawn with no end group's look, keep the view's class, and lose its attribute.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the bar itself is marked as a bar at the bottom of the window, by which the
+    /// application's script keeps the toasts from covering it, with no value, and that its end group is not.
+    /// </summary>
+    /// <param name="part">
+    /// The part the attribute names, or <see langword="null"/> for an attribute with no value.
+    /// </param>
+    /// <param name="marked">Whether the part should be marked.</param>
+    [TestMethod]
+    [DataRow(null, true, DisplayName = "Bar")]
+    [DataRow("", true, DisplayName = "Bar, its attribute empty")]
+    [DataRow("end", false, DisplayName = "End group")]
+    public void Process_PartNamed_MarksTheBarAloneAsABottomBar(string? part, bool marked)
+    {
+        // Arrange (Given)
+        TagHelperAttribute attribute = part is null
+            ? new TagHelperAttribute("form-actions")
+            : new TagHelperAttribute("form-actions", new HtmlString(part));
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(new FormActionsTagHelper(), attribute);
+        TagHelperAttribute? bottomBar = output.Attributes["data-bottom-bar"];
+        bool valueless = bottomBar?.ValueStyle == HtmlAttributeValueStyle.Minimized;
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (marked, marked),
+            (bottomBar is not null, valueless),
+            "The bar alone should be marked data-bottom-bar, with no value.");
     }
 
     /// <summary>
