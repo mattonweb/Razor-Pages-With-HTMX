@@ -21,7 +21,8 @@ public sealed class CardTagHelper : ComponentTagHelper
     private const string Name = "card";
 
     // A card that follows another card in a column stands 16px below it. The variant's selector is the utility's own
-    // class twice, so it matches only a card after a card, and never adds to a gap the card's container already sets.
+    // class twice, so it matches only a card after a card. The margin adds to any gap the cards' container sets, so
+    // cards in a column sit in a container that sets none: two cards in a grid with gap-4 would stand 32px apart.
     private const string Card =
         "relative @container rounded-lg border border-line bg-surface shadow-card [&+&]:mt-4";
 
