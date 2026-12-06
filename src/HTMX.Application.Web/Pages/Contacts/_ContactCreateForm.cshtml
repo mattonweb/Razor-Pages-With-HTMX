@@ -8,6 +8,13 @@
     The form's address keeps the organization it was opened from, so a refused save still leads back to that
     organization's Contacts tab; the organization chosen is a field of its own. As on the edit form, the picker sits
     after the form, not in it, and is an empty placeholder until HTMX loads the relation field.
+
+    Enter in a field presses the form's default button, its first submit button, which would be the phone numbers'
+    Add or a row's Remove. So the form starts with a hidden button that does what Create contact does: it posts to the
+    form's own address, and HTMX sends it as the form's hx-post. It is neither shown nor in the keyboard's order, and
+    assistive technology passes over it. Create contact is named by its id in hx-indicator, so it shows the spinner
+    whichever of the two sent the form, and hx-disable turns off every submit button in the form while the save runs,
+    the hidden one too, so a second Enter sends nothing.
 *@
 @{
     ContactFields fields = Model.Fields
@@ -18,7 +25,8 @@
 <div id="contact-create">
     <form method="post" action="@action" asp-antiforgery="true" novalidate
           hx-post="@action" hx-target="#contact-create" hx-swap="outerHTML"
-          hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+          hx-indicator="#contact-save" hx-disable="findAll button[type=submit]">
+        <button type="submit" hidden></button>
         <partial name="_ContactFields" model="fields" />
 
         <div form-actions>
@@ -31,7 +39,7 @@
                 {
                     <a button="secondary" asp-page="/Organizations/Index">Cancel</a>
                 }
-                <button button="primary" type="submit">Create contact</button>
+                <button button="primary" type="submit" id="contact-save">Create contact</button>
             </div>
         </div>
     </form>

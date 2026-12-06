@@ -3,6 +3,13 @@
     The order form, in its card. HTMX replaces the card (outerHTML) with what Send answers: the card with 422 when a
     line is wrong, each wrong field marked and the first taking the keyboard, or a new card and a toast once the order
     is received. The lines are a partial of their own, which Add and Remove answer HTMX with (_OrderLines).
+
+    Enter in a field presses the form's default button, its first submit button, which would be a line's Remove or
+    Add. So the form starts with a hidden button that does what Send does: it posts to the form's own address, and HTMX
+    sends it as the form's hx-post. It is neither shown nor in the keyboard's order, and assistive technology passes
+    over it. Send is named by its id in hx-indicator, so it shows the spinner whichever of the two sent the form, and
+    hx-disable turns off every submit button in the form while the order goes, the hidden one too, so a second Enter
+    sends nothing.
 *@
 @{
     string? action = Url.Page("./OrderLines");
@@ -11,7 +18,8 @@
     <header card="header"><h2 id="order-form-heading">An order</h2></header>
     <form method="post" action="@action" asp-antiforgery="true" novalidate
           hx-post="@action" hx-target="#order-form" hx-swap="outerHTML"
-          hx-indicator="#order-send" hx-disable="#order-send">
+          hx-indicator="#order-send" hx-disable="findAll button[type=submit]">
+        <button type="submit" hidden></button>
         <div card="body" fields>
             <partial name="_OrderLines" model="Model" />
         </div>
