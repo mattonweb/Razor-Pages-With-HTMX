@@ -7,12 +7,14 @@ using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using HTMX.Application.Web.Pages.Components.BusyBar;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains integration tests for the Busy bar page, at /components/busy-bar, run through the whole application: a card
 /// whose busy bar, drawn by the busy bar's tag helper, which sits in the page's own folder, runs while the card waits
-/// for an answer the server holds back, and which HTMX gets alone.
+/// for an answer the server holds back, and which HTMX gets alone; and, in Edge, the card saying aria-busy while HTMX
+/// marks it waiting, which the application's script adds and takes away again.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
@@ -118,6 +120,135 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Browser test to verify, in Edge, that the card says <c>aria-busy="true"</c> while HTMX marks it waiting for Ask
+    /// again's answer, so that a screen reader is told what the busy bar shows, and that the card the answer brings
+    /// says nothing of the kind. The console reports no error.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task AskAgain_WhileTheAnswerIsOnItsWay_SaysTheCardIsBusy()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            string[] idle = await ReadBusyAsync(page).ConfigureAwait(false);
+            await page.EvaluateAsync("() => document.getElementById('sample-answer').dataset.old = 'true'")
+                .ConfigureAwait(false);
+
+            // Act (When)
+            await page.Locator("#sample-ask").PressAsync("Enter").ConfigureAwait(false);
+            await page.WaitForSelectorAsync("#sample-answer.htmx-request").ConfigureAwait(false);
+            string[] waiting = await ReadBusyAsync(page).ConfigureAwait(false);
+            await page.WaitForSelectorAsync("#sample-answer:not([data-old])").ConfigureAwait(false);
+            string[] answered = await ReadBusyAsync(page).ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (string.Empty, "true", "true", string.Empty, "false"),
+                (idle[0], waiting[0], waiting[1], answered[0], answered[1]),
+                "The card should say it is busy for as long as HTMX marks it, and the answer's card should not.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that Ask again pressed again while its answer is on its way, which gives up
+    /// the request still running for a new one, leaves the card saying <c>aria-busy="true"</c> after the first request
+    /// has ended, since HTMX still marks it for the second, and that the card the second answer brings says nothing
+    /// of the kind.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task AskAgain_PressedAgainBeforeTheAnswer_KeepsTheCardBusyUntilTheLastAnswer()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await page.EvaluateAsync(
+                    "() => { window.endedRequests = 0; document.getElementById('sample-answer').dataset.old = 'true'; "
+                    + "document.addEventListener('htmx:finally:request', () => { window.endedRequests += 1; }); }")
+                .ConfigureAwait(false);
+            ILocator ask = page.Locator("#sample-ask");
+            await ask.PressAsync("Enter").ConfigureAwait(false);
+            await page.WaitForSelectorAsync("#sample-answer.htmx-request").ConfigureAwait(false);
+
+            // Act (When)
+            await ask.PressAsync("Enter").ConfigureAwait(false);
+            await page.WaitForFunctionAsync("() => window.endedRequests >= 1").ConfigureAwait(false);
+            string[] givenUp = await ReadBusyAsync(page).ConfigureAwait(false);
+            await page.WaitForSelectorAsync("#sample-answer:not([data-old])").ConfigureAwait(false);
+            string[] answered = await ReadBusyAsync(page).ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("true", "true", string.Empty, "false"),
+                (givenUp[0], givenUp[1], answered[0], answered[1]),
+                "The card should stay busy after the first request ends, and the last answer's card should not be.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that the application's script takes away only the <c>aria-busy</c> it set: a
+    /// card a view drew busy, which HTMX marks while a request it sends runs and lets go once the request has ended,
+    /// leaving the card in place, still says <c>aria-busy="true"</c>, as its view drew it.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Request_FromACardDrawnBusy_LeavesTheCardItsOwnAriaBusy()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await page.EvaluateAsync("() => document.getElementById('sample-answer').setAttribute('aria-busy', 'true')")
+                .ConfigureAwait(false);
+
+            // Act (When)
+            string[] states = await page.EvaluateAsync<string[]>(
+                    "async (address) => { const card = document.getElementById('sample-answer'); "
+                    + "const read = () => [card.getAttribute('aria-busy') ?? '', "
+                    + "String(card.classList.contains('htmx-request'))]; "
+                    + "const sent = htmx.ajax('GET', address, { source: card, target: card, swap: 'none' }); "
+                    + "await new Promise((resolve) => setTimeout(resolve)); const waiting = read(); "
+                    + "await sent; await new Promise((resolve) => setTimeout(resolve)); "
+                    + "return [...waiting, ...read()]; }",
+                    AnswerAddress)
+                .ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("true", "true", "true", "false"),
+                (states[0], states[1], states[2], states[3]),
+                "The card drawn busy should still say so once HTMX has let it go.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
     /// Stops the application and deletes its database.
     /// </summary>
     public void Dispose()
@@ -126,4 +257,22 @@ public sealed class IndexTests : IDisposable
     }
 
     #endregion Public Methods
+
+    #region Private Methods
+
+    /// <summary>
+    /// Reads what the sample card says of a wait: its <c>aria-busy</c>, and whether HTMX marks it waiting.
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The card's <c>aria-busy</c>, or an empty string when it has none, and "true" when HTMX marks it
+    /// <c>htmx-request</c>, or "false".</returns>
+    private static async Task<string[]> ReadBusyAsync(IPage page)
+    {
+        return await page.EvaluateAsync<string[]>(
+                "() => { const card = document.getElementById('sample-answer'); "
+                + "return [card.getAttribute('aria-busy') ?? '', String(card.classList.contains('htmx-request'))]; }")
+            .ConfigureAwait(false);
+    }
+
+    #endregion Private Methods
 }
