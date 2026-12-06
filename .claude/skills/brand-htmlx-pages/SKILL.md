@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion) taken from the DevExtreme UI Template Gallery and MudBlazor, Tailwind CSS's breakpoints, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and reference images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 2.3.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and reference images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.0.0
 visibility: public
 ---
 
@@ -18,17 +18,18 @@ it.
 
 The layout patterns come from the [DevExtreme UI Template Gallery](https://github.com/DevExpress/devextreme-ui-template-gallery)
 (MIT), the component names and color roles from [MudBlazor](https://github.com/MudBlazor/MudBlazor) (MIT), and the
-breakpoints from [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) (MIT), whose own they are, so that an
-application styled with it uses them as they are. No code, CSS or artwork is copied from any of them: the gallery
-runs on DevExtreme, which has its own commercial license. Everything here was written for this brand.
+type scale, weights, radii and breakpoints from [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) (MIT),
+under its names and at its values, so that an application styled with it uses them as they are. No code, CSS or
+artwork is copied from any of them: the gallery runs on DevExtreme, which has its own commercial license. Everything
+here was written for this brand.
 
 ## Adopting the brand
 
 - Copy `assets/tokens.css`, `assets/icons.svg` and the three favicon files into the application, unchanged. The
   tokens file sets every token as a CSS custom property on the root element. An application uses the properties
-  directly, or maps them into its styling framework's theme under that framework's names; the brand's names stay as
-  they are. Nothing links a copy to this folder: a later change here reaches an application only when it copies the
-  file again.
+  directly, or maps them into its styling framework's theme under that framework's names, most of which, for
+  Tailwind CSS, are the brand's own; the brand's names stay as they are. Nothing links a copy to this folder: a
+  later change here reaches an application only when it copies the file again.
 - Build each component to its spec. A measurement that has a token is that token; one that has none is the value the
   spec gives.
 - Compare the result with the component's reference images, by eye. They were drawn at 1x in a 1280px window with
@@ -107,32 +108,35 @@ any shadow, which forcing would have taken away.
 
 ### Type
 
-- **Families.** `--font` for everything, and `--font-mono` for identifiers, code, numbers shown as values and
+The sizes, each with its line height, the weights and the headings' leading are Tailwind CSS's, under its names and
+at its values.
+- **Families.** `--font-sans` for everything, and `--font-mono` for identifiers, code, numbers shown as values and
   version badges, at 0.93 of the surrounding size (a version badge sets its own). A column of numbers keeps the body
   font, in figures of equal width.
-- **Sizes.** `--text-xs` 12px (chips, badges, counts, the avatar, nav group labels); `--text-sm` 13px (breadcrumbs,
-  table headers, labels, hints, validation messages, second lines, the pager, the diff); `--text-md` 14px, the body;
-  `--text-lg` 16px (the product name, card and dialog titles, h3); `--text-xl` 18px (h2); `--text-2xl` 22px (h1, the
-  page title). An h4 is `--text-md`.
-- **Leading.** `--leading` (1.43, 20px on 14px) for text; 1.25 for headings.
-- **Weights.** `--weight-regular` and `--weight-strong` (600), nothing else. Strong is for headings, labels, buttons,
-  table headers, title links, chips, tabs, the segments of a segmented control, and the current link in the side
-  nav.
+- **Sizes**, each on its own line height: `--text-xs` 12px on 16px (chips, badges, counts, the avatar, nav group
+  labels); `--text-sm` 14px on 20px, the body, and also breadcrumbs, table headers, labels, hints, validation
+  messages, second lines, the pager and the diff; `--text-base` 16px on 24px (the product name, card and dialog
+  titles, h3); `--text-lg` 18px on 28px (h2); `--text-2xl` 24px on 32px (h1, the page title). An h4 is `--text-sm`.
+- **Leading.** A heading's is `--leading-tight` (1.25), whatever its size.
+- **Weights.** `--font-weight-normal` (400) and `--font-weight-semibold` (600), nothing else. Semibold is for
+  headings, labels, buttons, table headers, title links, chips, tabs, the segments of a segmented control, and the
+  current link in the side nav.
 - **Headings and paragraphs** carry no margins of their own: the container that holds them sets the space between.
 
 ### Space, shape and depth
 
-- **Space.** A 4px grid: `--space-1` 4px, `-2` 8px, `-3` 12px, `-4` 16px, `-5` 20px, `-6` 24px, `-8` 32px.
-- **Radius.** Controls round to `--radius-sm` (4px); cards, menus, dialogs, alerts, toasts and bars to `--radius-md`
-  (8px); chips, pills, counts and the avatar are `--radius-full`.
+- **Space.** A 4px grid, on Tailwind CSS's spacing scale, whose step N is N times 4px: `--space-1` 4px, `-2` 8px,
+  `-3` 12px, `-4` 16px, `-5` 20px, `-6` 24px, `-8` 32px.
+- **Radius**, on Tailwind CSS's scale. Controls round to `--radius-sm` (4px); cards, menus, dialogs, alerts, toasts
+  and bars to `--radius-lg` (8px); chips, pills, counts and the avatar are `--radius-full`.
 - **Depth.** A card at rest has `--shadow-card`, and so does the current segment of a segmented control; the header
   and the side nav have no shadow. Anything that floats over the page (a menu, the side panel, a dialog, a toast,
   the bulk bar, the form action bar) has `--shadow-popup`. Lines are 1px of `--border`.
 
 ### Sizes and breakpoints
 
-- `--header-height` 56px; `--nav-width` 250px and `--nav-rail-width` 48px; `--control-height` 32px, every button,
-  input and select; `--row-height` 44px, a grid row.
+- `--header-height` 56px; `--nav-width` 256px and `--nav-rail-width` 48px; `--control-height` 32px, every button,
+  input and select; `--row-height` 44px, a grid row. Each is a step of the spacing scale: 14, 64, 12, 8 and 11.
 - **The breakpoints are Tailwind CSS's**, under its names and at its values, in rem: 16px to the rem at the
   browser's default text size, so that a reader who sets a larger one gets the narrower layout sooner. The brand
   uses three of them, and no width of its own.
@@ -145,11 +149,11 @@ any shadow, which forcing would have taken away.
 
 ### Motion
 
-A button's spinner turns once every 0.7s, steadily; the busy bar crosses in 1.1s, easing in and out; the side panel
-slides in and out over 0.2s, easing out; a switch and a timeline's chevron move in 0.15s; a toast rises 8px as it
-fades in over 0.2s, easing out, and fades out over 0.3s, easing in. When the user asks for reduced motion,
-transitions stop (the side panel, a switch, a chevron, a grid's fading rows), and busy indicators slow down (the
-spinner to 2s, the busy bar to 3s) rather than vanish, so the state stays visible.
+A button's spinner turns once a second, steadily, as Tailwind CSS's spin does; the busy bar crosses in 1.1s, easing
+in and out; the side panel slides in and out over 0.2s, easing out; a switch and a timeline's chevron move in 0.15s;
+a toast rises 8px as it fades in over 0.2s, easing out, and fades out over 0.3s, easing in. When the user asks for
+reduced motion, transitions stop (the side panel, a switch, a chevron, a grid's fading rows), and busy indicators
+slow down (the spinner to 2s, the busy bar to 3s) rather than vanish, so the state stays visible.
 
 ### Focus
 
@@ -188,7 +192,7 @@ full ring (Inputs). Focus is never hidden without that replacement.
 
 Images: [light](references/images/foundations/button-light.png), [dark](references/images/foundations/button-dark.png).
 
-- **Measure.** `--control-height` high, 12px of padding at each side, `--radius-sm`, a 1px border, strong text that
+- **Measure.** `--control-height` high, 12px of padding at each side, `--radius-sm`, a 1px border, semibold text that
   never wraps, and an 18px icon 8px before the label.
 - **Secondary**, the default: a `--surface` face, a `--border-input` border and `--text`; `--surface-hover` under the
   pointer.
@@ -222,13 +226,13 @@ Images: [light](references/images/foundations/button-light.png), [dark](referenc
 
 ### Page
 
-The page is `--bg`, with `--text` in `--font` at `--text-md` and `--leading`. Links are `--accent`. A link among the
-words of a paragraph is always underlined, since its color alone does not set it apart from the text around it: the
-accent and the muted text are 1.15:1 apart, and some readers cannot tell the two apart at all. A link that stands on
-its own, such as a grid's title or a related record's, has no underline until it is under the pointer; a link drawn as
-something else (a button, a nav link, a menu item, a tab, a segment, the product name, a sort header) is never
-underlined. A skip link to the main content comes first in the page, out of sight until it has focus; then it shows
-8px from the top left corner, on `--surface` at `--radius-sm`, with 8px by 12px of padding.
+The page is `--bg`, with `--text` in `--font-sans` at `--text-sm`, on its line height. Links are `--accent`. A link
+among the words of a paragraph is always underlined, since its color alone does not set it apart from the text around
+it: the accent and the muted text are 1.15:1 apart, and some readers cannot tell the two apart at all. A link that
+stands on its own, such as a grid's title or a related record's, has no underline until it is under the pointer; a
+link drawn as something else (a button, a nav link, a menu item, a tab, a segment, the product name, a sort header)
+is never underlined. A skip link to the main content comes first in the page, out of sight until it has focus; then
+it shows 8px from the top left corner, on `--surface` at `--radius-sm`, with 8px by 12px of padding.
 
 ## Conventions
 
@@ -281,8 +285,8 @@ The frame of every page, at least the window's height: a header across the top, 
 main content beside it.
 - **Header**: `--header-height` high, sticking to the top, `--surface` with a bottom `--border`, 8px of padding at
   each side and 8px between items. At the left, the menu button (ghost, icon-only, `menu`), then the product: the
-  28px `logo` and the product's name in `--text-lg` strong `--text`, 8px apart, never underlined. At the right end,
-  whatever belongs to the whole application, ending with the avatar.
+  28px `logo` and the product's name in `--text-base` semibold `--text`, 8px apart, never underlined. At the right
+  end, whatever belongs to the whole application, ending with the avatar.
 - **Side nav**: `--nav-width` wide, or `--nav-rail-width` as a rail; it sticks below the header, fills the rest of
   the window's height and scrolls on its own. Full from `lg` and a rail below that; the menu button switches
   between the two and says whether the nav is expanded, and an application may pin either. The menu button needs
@@ -298,8 +302,8 @@ main content beside it.
 Images: [light](references/images/layout/avatar-light.png), [dark](references/images/layout/avatar-dark.png).
 
 The signed-in user's initials at the right end of the header: a 32px circle of `--brand-subtle` with the initials in
-`--brand-text`, `--text-xs` strong capitals. It is an image to assistive technology, named "Signed in as …". It is the
-only avatar: grids, panels and histories show names.
+`--brand-text`, `--text-xs` semibold capitals. It is an image to assistive technology, named "Signed in as …". It is
+the only avatar: grids, panels and histories show names.
 
 #### Page header
 
@@ -315,8 +319,8 @@ muted line says who changed the record last and when.
 
 Images: [light](references/images/layout/card-light.png), [dark](references/images/layout/card-dark.png).
 
-The surface every list, form and panel sits on: `--surface`, a 1px `--border`, `--radius-md` and `--shadow-card`.
-- **Header** (optional): the card's title, an h2 at `--text-lg`, and at most one action at the right, 12px apart;
+The surface every list, form and panel sits on: `--surface`, a 1px `--border`, `--radius-lg` and `--shadow-card`.
+- **Header** (optional): the card's title, an h2 at `--text-base`, and at most one action at the right, 12px apart;
   12px by 16px of padding and a bottom `--border`.
 - **Body**: 16px of padding.
 - Cards in a column stand 16px apart. A component inside a card adapts to the card's width, at the card breakpoint
@@ -349,7 +353,7 @@ Images: [light](references/images/layout/tabs-light.png), [dark](references/imag
 
 Links to the sections of one page, each section with its own address, in a navigation landmark with a label.
 - The tabs sit 4px apart in a row that wraps, over a bottom `--border`, with 16px below.
-- **A tab**: 8px by 12px of padding, `--text-muted` strong, over a 2px bar that covers the row's border, transparent
+- **A tab**: 8px by 12px of padding, `--text-muted` semibold, over a 2px bar that covers the row's border, transparent
   until the tab is current. `--text` under the pointer.
 - **Current**, `aria-current="page"`: `--accent` text and an `--accent` bar.
 - **Count** (optional), after the label, 8px away: a pill at least 20px wide, 6px of padding at each side,
@@ -368,9 +372,9 @@ above and below, links 2px apart.
 - **A link**: 40px high, 14px of padding at each side (which centers a 20px icon in the 48px rail), its icon in
   `--icon` and its label in `--text` 12px after it, never wrapping; `--surface-hover` under the pointer. Each link has
   a tooltip with its label, for the rail.
-- **Current**, `aria-current="page"`: `--accent-subtle`, `--accent` text and icon, strong, and a 3px `--accent` bar
+- **Current**, `aria-current="page"`: `--accent-subtle`, `--accent` text and icon, semibold, and a 3px `--accent` bar
   along its inner left edge.
-- **Group label** (optional), over a group of links: `--text-xs` strong capitals in `--text-muted`, spaced 0.04em,
+- **Group label** (optional), over a group of links: `--text-xs` semibold capitals in `--text-muted`, spaced 0.04em,
   with 16px of padding above, 4px below and 14px at the sides.
 - **Rail**: the labels and group labels leave the screen but stay in the accessibility tree.
 - **Foot**: links that leave the application, such as to its source repository, pinned to the bottom of the nav under
@@ -395,7 +399,7 @@ A short list of actions on one thing, opened by a button.
 - **Placement**: 4px below its button, with its right edge on the button's, as a menu at the right end of a row or a
   header needs; above the button when there is no room below. If it cannot be placed by its button, it shows in the
   middle of the window.
-- **The menu**: at least 180px wide, 4px of padding, `--surface`, a 1px `--border`, `--radius-md` and
+- **The menu**: at least 180px wide, 4px of padding, `--surface`, a 1px `--border`, `--radius-lg` and
   `--shadow-popup`.
 - **An item**, a link or a button: `--control-height` high, the menu's full width, 8px of padding at each side,
   `--radius-sm`, an 18px icon in `--icon` and the label in `--text`, 8px apart, aligned left; `--surface-hover` under
@@ -414,7 +418,7 @@ Images: [light](references/images/navigation/segmented-control-light.png),
 A few mutually exclusive views of the same content, such as a status filter: links in a navigation landmark with a
 label.
 - **The track**: `--neutral-subtle`, `--radius-sm`, 2px of padding and 2px between segments.
-- **A segment**: 28px high, 12px of padding at each side, rounded 3px, `--text-muted` strong; `--text` under the
+- **A segment**: 28px high, 12px of padding at each side, rounded 3px, `--text-muted` semibold; `--text` under the
   pointer. An optional count follows 8px after the label, in `--text-xs` regular figures of equal width.
 - **Current**, `aria-current="page"`: a `--surface` face, `--text` and `--shadow-card`.
 - **Narrow**: on a space too narrow for the track, as a list's card is on a phone, the segments wrap onto more lines,
@@ -452,11 +456,11 @@ Images: [light](references/images/data-display/grid-light.png), [dark](reference
 
 A table of records, filling its card's width and scrolling sideways when the card is too narrow, with a caption
 (visually hidden if need be) that says what the table holds and how it is sorted.
-- **Header cells**: 40px high, 16px of padding at each side, a bottom `--border`, `--text-sm` strong `--text-muted`,
+- **Header cells**: 40px high, 16px of padding at each side, a bottom `--border`, `--text-sm` semibold `--text-muted`,
   aligned left, never wrapping.
 - **Body cells**: at least `--row-height`, 8px by 16px of padding, a bottom `--border` (none under the last row),
   centered vertically. A row is `--surface-hover` under the pointer, unless it is selected or checked.
-- **Title cell**, the first column after any selection column: a link to the record, strong, on its own line, then a
+- **Title cell**, the first column after any selection column: a link to the record, semibold, on its own line, then a
   second line in `--text-sm` `--text-muted`.
 - **Sort header**: a sortable column's header is a link to the list sorted by it, followed 4px later by a 16px arrow.
   The sorted column says `aria-sort="ascending"` or `"descending"`, is `--text`, and shows its arrow; the others show
@@ -469,7 +473,7 @@ A table of records, filling its card's width and scrolling sideways when the car
   actions, its title link too, with a neutral "Archived" chip; its other links keep their color.
 - **Selected row**: the row the side panel shows says `aria-selected="true"` and is `--accent-subtle`.
 - **Selection column**: first in each row, no wider than its content, with no padding on its right; a checkbox, or a
-  radio in a picker, whose label is the row's title (strong, the whole title cell), so a click on the name selects
+  radio in a picker, whose label is the row's title (semibold, the whole title cell), so a click on the name selects
   the row. A checked row is `--accent-subtle`. The header cell holds a select-all checkbox with an accessible name,
   which needs script (Conventions). The bulk bar acts on the selection.
 - **Read-only**: for records the user may see but not change, and for reports: no selection column and no row
@@ -482,7 +486,7 @@ A table of records, filling its card's width and scrolling sideways when the car
 Images: [light](references/images/data-display/chip-light.png), [dark](references/images/data-display/chip-dark.png).
 
 A status label with a dot, never a button: 24px high, 10px of padding at each side, `--radius-full`, a 1px border in
-the tone's line, the tone's subtle fill and text, `--text-xs` strong, never wrapping, with an 8px dot in the tone's
+the tone's line, the tone's subtle fill and text, `--text-xs` semibold, never wrapping, with an 8px dot in the tone's
 text color 6px before the label. Tones `success`, `danger`, `warning`, `info` and `brand` (`--brand-text` on
 `--brand-subtle`, with a `--brand-subtle` line); neutral is the default.
 
@@ -493,8 +497,8 @@ Images: [light](references/images/data-display/empty-state-light.png),
 
 What a list shows when it has nothing to show, centered, its parts 8px apart, with 32px of padding above and below
 and 16px at the sides: one 40px icon in `--text-disabled`, one heading, one sentence in `--text-muted` saying why, and
-at most one action, 8px further down, such as clearing a filter that matched nothing. The heading is `--text-lg`
-strong at whatever level the page's outline needs: one under the heading above it, the page's or the card's.
+at most one action, 8px further down, such as clearing a filter that matched nothing. The heading is `--text-base`
+semibold at whatever level the page's outline needs: one under the heading above it, the page's or the card's.
 
 #### Fields
 
@@ -544,8 +548,8 @@ Images: [light](references/images/data-display/version-badge-light.png),
 [dark](references/images/data-display/version-badge-dark.png).
 
 A version number in the brand violet, "v4": at least 32px wide, 22px high, 6px of padding at each side,
-`--radius-sm`, `--brand-subtle` with `--brand-text`, `--font-mono` `--text-xs` strong, centered. The current version,
-the one a record is at now, is filled: `--brand` with `--on-brand`.
+`--radius-sm`, `--brand-subtle` with `--brand-text`, `--font-mono` `--text-xs` semibold, centered. The current
+version, the one a record is at now, is filled: `--brand` with `--on-brand`.
 
 #### Timeline
 
@@ -568,10 +572,10 @@ A record's versions, newest first, as an ordered list numbered in reverse, so th
 Images: [light](references/images/data-display/diff-light.png), [dark](references/images/data-display/diff-dark.png).
 
 Changed values before and after: a table with the columns Field, Before and After, listing only the fields that
-changed, framed by a 1px `--border` at `--radius-md` that scrolls sideways when narrower than 440px.
+changed, framed by a 1px `--border` at `--radius-lg` that scrolls sideways when narrower than 440px.
 - `--text-sm`. Field is 120px wide; Before and After share the rest equally. Every cell has 8px by 12px of padding
   and a bottom `--border` (none under the last row), aligned top, breaking anywhere rather than overflowing.
-- The column headers are strong `--text-muted`; each field's name heads its row, strong.
+- The column headers are semibold `--text-muted`; each field's name heads its row, semibold.
 - **The old value** is marked as a deletion: `--danger-subtle` behind `--text`, struck through in `--danger`. **The
   new value** is marked as an insertion: `--success-subtle` behind `--text`, not underlined.
 - A missing value reads "Not set". The column headers carry the meaning; the colors only reinforce it.
@@ -593,13 +597,13 @@ Images: [light](references/images/inputs/field-light.png), [dark](references/ima
 
 One value in a form: the label, the control at the field's full width, an optional hint, then the validation
 message, 4px apart.
-- **Label**: `--text-sm` strong `--text`.
+- **Label**: `--text-sm` semibold `--text`.
 - **Hint**: `--text-sm` `--text-muted` under the control, which names it in its description.
 - **Required**: the control says it is required, and its label is followed by " *" in `--danger`.
-- **Invalid**: the control says `aria-invalid="true"`, takes the invalid look (Form controls), and names its message in
-  its description. The message is `--text-sm` `--danger`, and takes no space when there is none.
+- **Invalid**: the control says `aria-invalid="true"`, takes the invalid look (Form controls), and names its message
+  in its description. The message is `--text-sm` `--danger`, and takes no space when there is none.
 - **Summary**: an error that belongs to no single field goes at the top of the form, 16px above it: `--danger-subtle`
-  with `--danger` text, a 1px `--danger-line` border, `--radius-md`, 12px by 16px of padding, a list indented 20px.
+  with `--danger` text, a 1px `--danger-line` border, `--radius-lg`, 12px by 16px of padding, a list indented 20px.
   It takes no space when there are no errors.
 - **Checked as you type**: the message is a polite live region, so a screen reader reads a message that appears or
   changes while the user is still in the field. Nothing else changes: the control and the message look as in any
@@ -674,7 +678,7 @@ Images: [light](references/images/inputs/form-action-bar-light.png),
 [dark](references/images/inputs/form-action-bar-dark.png).
 
 The last thing in a form, 16px below the fields, sticking 16px above the bottom of the window while a long form
-scrolls: `--surface`, a 1px `--border`, `--radius-md`, `--shadow-popup`, 12px by 16px of padding, buttons 8px apart
+scrolls: `--surface`, a 1px `--border`, `--radius-lg`, `--shadow-popup`, 12px by 16px of padding, buttons 8px apart
 and wrapping. Actions on the whole record sit at the left as ghost buttons; Cancel and the one primary action sit at
 the right end.
 - **Below `md`** the bar does not stick and stays after the fields: there a bar with actions at its left wraps, to
@@ -693,10 +697,11 @@ first, in a confirm dialog. A state that lasts is an alert on the page.
 Images: closed [light](references/images/feedback/dialog-light.png), [dark](references/images/feedback/dialog-dark.png);
 open [light](references/images/feedback/dialog-open-light.png), [dark](references/images/feedback/dialog-open-dark.png).
 
-A modal dialog, 560px wide and never nearer than 16px to the window's sides, at most the window's height less 64px:
-`--surface`, a 1px `--border`, `--radius-md` and `--shadow-popup`, over a `--scrim`.
-- **Header**: the title, an h2 at `--text-lg`, and a close button (ghost, icon-only, `x`) at the right; 12px by 16px of
-  padding and a bottom `--border`.
+A modal dialog, 576px wide (`xl`, Tailwind's container size) and never nearer than 16px to the window's sides, at
+most the window's height less 64px: `--surface`, a 1px `--border`, `--radius-lg` and `--shadow-popup`, over a
+`--scrim`.
+- **Header**: the title, an h2 at `--text-base`, and a close button (ghost, icon-only, `x`) at the right; 12px by
+  16px of padding and a bottom `--border`.
 - **Body**: 16px of padding; it scrolls on its own.
 - **Footer**: the buttons, at the right, 8px apart and wrapping, ending with the one primary action; 12px by 16px of
   padding and a top `--border`.
@@ -769,9 +774,9 @@ Images: [light](references/images/feedback/bulk-bar-light.png), [dark](reference
 
 What can be done to the rows checked in a grid's selection column: a labelled region after the grid, in its card,
 centered and as wide as its content (at most the card's width less 32px), 12px from what is above and below, sticking
-16px above the bottom of the window. `--surface`, a 1px `--border`, `--radius-md`, `--shadow-popup`, 8px of padding
+16px above the bottom of the window. `--surface`, a 1px `--border`, `--radius-lg`, `--shadow-popup`, 8px of padding
 (16px at the left), its parts 8px apart and wrapping.
-- It appears with the first checked row and leads with the count, strong, in figures of equal width ("2 selected").
+- It appears with the first checked row and leads with the count, semibold, in figures of equal width ("2 selected").
 - Then Clear, which unchecks every row, and the actions, each sending the checked rows; one that cannot be undone is
   danger and comes last.
 
@@ -780,7 +785,7 @@ centered and as wide as its content (at most the card's width less 32px), 12px f
 Images: [light](references/images/feedback/alert-light.png), [dark](references/images/feedback/alert-dark.png).
 
 A banner between the page header and the content about a state that lasts, 16px above the content: the tone's subtle
-fill, a 1px border in the tone's line, `--radius-md`, 12px by 16px of padding, its parts 12px apart and wrapping.
+fill, a 1px border in the tone's line, `--radius-lg`, 12px by 16px of padding, its parts 12px apart and wrapping.
 - A 20px icon in the tone's text color, 1px lower than the text's top; the content, taking the room (at least 280px
   before it wraps), its title and text 2px apart; then at most one or two buttons, 8px apart.
 - Tones `info`, `success`, `warning` and `danger`; neutral is the default. The text keeps `--text`; the tone colors
@@ -795,7 +800,7 @@ A short message about an action that just ran.
 - **Where**: toasts appear in one polite live region with the status role, which sits empty in every page until a
   toast arrives. It is fixed 24px above the bottom of the window, centered, never nearer than 16px to the
   window's sides, and stacks its toasts 8px apart. It lets clicks through around its toasts.
-- **A toast**: at least 44px high, `--inverse` with `--on-inverse` text, `--radius-md`, `--shadow-popup`,
+- **A toast**: at least 44px high, `--inverse` with `--on-inverse` text, `--radius-lg`, `--shadow-popup`,
   8px of padding (16px at the left), its parts 12px apart. The message takes the room. Undo, when the action can be
   undone, is a ghost button in `--accent-on-inverse`, washed with `--on-inverse` at 12% under the pointer; like every
   action it works without script (Conventions). Dismiss is ghost and icon-only with the `x` icon in `--on-inverse`,
