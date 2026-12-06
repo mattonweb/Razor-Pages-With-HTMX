@@ -29,7 +29,7 @@
 <section card aria-labelledby="parts-heading">
     <header card="header"><h2 id="parts-heading">Parts</h2></header>
     <div grid="scroll">
-        <table grid>
+        <table grid="stack">
             <caption class="sr-only">The grid's parts, with the attribute that names each and what each is</caption>
             <thead>
                 <tr>
@@ -46,6 +46,15 @@
                         The table. Its header cells are 40px high in semibold muted text; its body cells are at
                         least a row high, with a line under each row but the last. A row is tinted under the pointer,
                         and the rows fade while the card around them waits for an answer. The cells are plain HTML.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Stacking grid</td>
+                    <td class="whitespace-nowrap"><code>grid="stack"</code></td>
+                    <td>
+                        A grid whose rows are each read on their own, as this one's are. On a card narrower than 576px
+                        each row stacks: its cells but the last on one line, and the last under them, across the row.
+                        The column headers are hidden from sight then, and a screen reader still names them.
                     </td>
                 </tr>
                 <tr>

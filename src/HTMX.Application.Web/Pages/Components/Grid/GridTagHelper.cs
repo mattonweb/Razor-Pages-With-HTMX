@@ -5,7 +5,8 @@ using HTMX.Application.Web.TagHelpers;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
-/// Draws a grid as the brand gives it, a table of records: <c>grid</c> on the table, and on its parts:
+/// Draws a grid as the brand gives it, a table of records: <c>grid</c> on the table, or <c>grid="stack"</c> on a table
+/// whose rows are each read on their own, such as a reference table whose last column is a sentence, and on its parts:
 /// <list type="bullet">
 /// <item><description><c>scroll</c>, the element around the table, which scrolls sideways when the card is too
 /// narrow;</description></item>
@@ -35,6 +36,13 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// title link's color is a custom property, <c>--grid-title</c>, which an archived row sets for its cells.
 /// </para>
 /// <para>
+/// A stacking grid is a grid on a card at least <c>xl</c> wide, 36rem. On a narrower card each of its rows becomes a
+/// block: the cells but the last on one line, wrapping as they need, and the last cell under them across the row, so
+/// that a sentence there is not squeezed into a column a word wide. Its header row is hidden from sight but kept, so
+/// that a screen reader still names each cell's column; the table keeps its rows and cells for assistive technology
+/// though their display changes, as browsers do today, which a browser test checks in Edge's accessibility tree.
+/// </para>
+/// <para>
 /// The scroll box is positioned, so that a visually hidden label anywhere in the table, such as the actions column's
 /// header or the name of the record a row's button acts on, which is positioned absolutely, is placed by the scroll
 /// box and stays inside it: placed by the card instead, it stood past the table's right edge and made the window
@@ -57,6 +65,16 @@ public sealed class GridTagHelper : ComponentTagHelper
         + "[&_tbody_tr:has(input:checked)]:bg-accent-subtle "
         + "in-busy:[&>tbody]:opacity-50 in-busy:[&>tbody]:transition-opacity in-busy:[&>tbody]:duration-200 "
         + "in-busy:[&>tbody]:ease-[ease]";
+
+    private const string Stack =
+        "@max-xl:block @max-xl:[&>thead]:sr-only @max-xl:[&>tbody]:block "
+        + "@max-xl:[&_tbody_tr]:flex @max-xl:[&_tbody_tr]:flex-wrap @max-xl:[&_tbody_tr]:items-center "
+        + "@max-xl:[&_tbody_tr]:gap-x-4 @max-xl:[&_tbody_tr]:gap-y-1 @max-xl:[&_tbody_tr]:px-4 "
+        + "@max-xl:[&_tbody_tr]:py-3 @max-xl:[&_tbody_tr]:border-b @max-xl:[&_tbody_tr]:border-line "
+        + "@max-xl:[&_tbody_tr:last-child]:border-b-0 @max-xl:[&_td]:h-auto @max-xl:[&_td]:border-0 "
+        + "@max-xl:[&_td]:p-0 @max-xl:[&_td]:whitespace-normal @max-xl:[&_td:last-child]:basis-full";
+
+    private const string StackingGrid = Grid + " " + Stack;
 
     private const string Scroll = "relative overflow-x-auto";
 
@@ -88,6 +106,8 @@ public sealed class GridTagHelper : ComponentTagHelper
         {
             null =>
                 Grid,
+            "stack" =>
+                StackingGrid,
             "scroll" =>
                 Scroll,
             "select" =>
@@ -105,7 +125,7 @@ public sealed class GridTagHelper : ComponentTagHelper
             _ =>
                 throw new InvalidOperationException(
                     "A grid's parts are scroll, select, sort, title, number, actions and archived, or none for "
-                    + $"the table itself, not \"{part}\"."),
+                    + $"the table itself, or stack for a table whose rows stack on a narrow card, not \"{part}\"."),
         };
     }
 }
