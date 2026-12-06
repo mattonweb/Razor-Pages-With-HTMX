@@ -292,12 +292,12 @@ out any class no page uses.
   filter that matches nothing says so, with Clear filter, which puts the keyboard back in the box. Without HTMX, Enter
   or Apply sends the form. Its folder, `Pages/Components/FilterBox/`, also holds `FilterBoxTagHelper.cs`, which draws
   every filter box in the application, and the projects it shows, `FilterBoxSamples.cs`.
-- **`/components/busy-bar`** — the busy bar and what runs it: a card whose Ask again the server answers only after
-  two seconds, on purpose, so the line along the card's toolbar has time to cross it while HTMX marks the card
-  `htmx-request`. HTMX replaces the card alone and keeps the address, Ask again pressed again replaces the request
-  still running, and the keyboard stays on it by its id. Without HTMX the link loads the page once the answer is
-  ready. Its folder, `Pages/Components/BusyBar/`, also holds `BusyBarTagHelper.cs`, which draws every busy bar in
-  the application.
+- **`/components/busy-bar`** — the busy bar and what runs it: a card whose Ask again the server answers only after two
+  seconds, on purpose, so the line along the card's toolbar has time to cross it while HTMX marks the card
+  `htmx-request`, and `app.js` marks it `aria-busy="true"` for as long, so that assistive technology is told it is busy
+  too. HTMX replaces the card alone and keeps the address, Ask again pressed again replaces the request still running,
+  and the keyboard stays on it by its id. Without HTMX the link loads the page once the answer is ready. Its folder,
+  `Pages/Components/BusyBar/`, also holds `BusyBarTagHelper.cs`, which draws every busy bar in the application.
 - **`/components/empty-state`** — the empty state and its parts: one of each kind the application has, a list with
   nothing in it yet, a filter that matches nothing, with Clear filter, and an address that names nothing, with Back
   to orders, each in a card, so its heading is an `h3` under the card's. The two actions lead to the Filter box and
