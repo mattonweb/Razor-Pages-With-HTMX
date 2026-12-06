@@ -47,7 +47,8 @@ out any class no page uses.
   the list and the keyboard goes to the row now in its place, or to the empty list's heading; Undo puts the row back
   and the keyboard on it. The toast stays while the list pages or filters, so every answer names the view it drew in
   an `HX-Replace-Url` header, and an Undo pressed after **Next** shows the page the row came back on, with the
-  address to match.
+  address to match. A filter that matches nothing offers Clear filter, whose answer with HTMX puts the keyboard in the
+  filter box, since the link goes with the empty list: the handler knows the link sent it by its id in `HX-Source`.
 - **`/organizations/create`** — a new organization: the same fields, rules and answers as the edit form below. It is
   saved at version 1, with a Created version in its history, at the next identifier (11001 on a fresh start), and
   the save goes to its page. A name another organization has, however it is capitalized, is refused with 422.
@@ -285,12 +286,12 @@ out any class no page uses.
   version badge, and Archive and Edit, whose buttons do nothing. The sample sits in a card, so its heading is an `h2`
   and it has no trail, which keeps the page's one `h1` and one trail. Its folder, `Pages/Components/PageHeader/`,
   also holds `PageHeaderTagHelper.cs`, which draws every page's header in the application.
-- **`/components/filter-box`** — the filter box and its parts: a list of twelve invented projects that narrows as
-  you type, by a project's name or by who leads it, 300ms after the last key. The filter is in the query string under
-  the record lists' key, and HTMX replaces the list's card alone, keeping the keyboard and the caret in the box by its
-  id; a filter that matches nothing says so, with Clear filter. Without HTMX, Enter or Apply sends the form. Its
-  folder, `Pages/Components/FilterBox/`, also holds `FilterBoxTagHelper.cs`, which draws every filter box in the
-  application, and the projects it shows, `FilterBoxSamples.cs`.
+- **`/components/filter-box`** — the filter box and its parts: a list of twelve invented projects that narrows as you
+  type, by a project's name or by who leads it, 300ms after the last key. The filter is in the query string under the
+  record lists' key, and HTMX replaces the list's card alone, keeping the keyboard and the caret in the box by its id; a
+  filter that matches nothing says so, with Clear filter, which puts the keyboard back in the box. Without HTMX, Enter
+  or Apply sends the form. Its folder, `Pages/Components/FilterBox/`, also holds `FilterBoxTagHelper.cs`, which draws
+  every filter box in the application, and the projects it shows, `FilterBoxSamples.cs`.
 - **`/components/busy-bar`** — the busy bar and what runs it: a card whose Ask again the server answers only after
   two seconds, on purpose, so the line along the card's toolbar has time to cross it while HTMX marks the card
   `htmx-request`. HTMX replaces the card alone and keeps the address, Ask again pressed again replaces the request
@@ -303,13 +304,13 @@ out any class no page uses.
   Pager pages, whose lists are not empty, and the missing order is one past the Pager's last. Its folder,
   `Pages/Components/EmptyState/`, also holds `EmptyStateTagHelper.cs`, which draws every empty state in the
   application.
-- **`/components/toolbar`** — the toolbar and what it holds: a list of eight invented projects under a filter box at
-  the left and a status filter at the right end, both in the query string under the record lists' keys. Each keeps
-  the other's choice: the box sends its form, which holds the view, and each segment's link holds the filter, whose
-  matches it counts. HTMX replaces the list's card alone; a filter that matches nothing in the view says so, with a
-  Clear filter that keeps the view. On a narrow window the status filter wraps under the box. Its folder,
-  `Pages/Components/Toolbar/`, also holds `ToolbarTagHelper.cs`, which draws every toolbar in the application, and
-  the projects it shows, `ToolbarSamples.cs`.
+- **`/components/toolbar`** — the toolbar and what it holds: a list of eight invented projects under a filter box at the
+  left and a status filter at the right end, both in the query string under the record lists' keys. Each keeps the
+  other's choice: the box sends its form, which holds the view, and each segment's link holds the filter, whose matches
+  it counts. HTMX replaces the list's card alone; a filter that matches nothing in the view says so, with a Clear filter
+  that keeps the view and puts the keyboard back in the box. On a narrow window the status filter wraps under the box.
+  Its folder, `Pages/Components/Toolbar/`, also holds `ToolbarTagHelper.cs`, which draws every toolbar in the
+  application, and the projects it shows, `ToolbarSamples.cs`.
 - **`/components/hero`** — the hero and its parts: the page's one hero, which opens a landing page for the invented
   projects, with the home page's illustration, whose alternative text is empty since it only decorates, and two
   actions, Projects and Archived projects, which lead to the Toolbar page's views. On a card narrower than 576px the
