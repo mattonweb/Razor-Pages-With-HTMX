@@ -42,6 +42,12 @@ internal static class Html
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
+    // A submit button's opening tag.
+    private static readonly Regex SubmitButton = new Regex(
+        "<button(?=[^>]*\\stype=\"submit\")[^>]*>",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
     // A muted link to an archived record and the Archived chip after it, in a flex row whose 8px gap alone spaces
     // them: only whitespace, which the row leaves out, comes between them, and the chip has no margin, which would add
     // to the gap. Before the link the row may hold a hidden input, as a relation field's box does.
@@ -84,6 +90,25 @@ internal static class Html
         string pattern = "<[a-z][a-z0-9]*(?=[^>]*\\sid=\"" + Regex.Escape(id) + "\")[^>]*>";
         Match tag = Regex.Match(html, pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
         return tag.Success && Autofocus.IsMatch(tag.Value);
+    }
+
+    /// <summary>
+    /// Reads the opening tag of the first submit button after the opening tag of the form that posts to an address:
+    /// the form's default button, which Enter in one of its fields presses.
+    /// </summary>
+    /// <param name="html">The HTML.</param>
+    /// <param name="action">The address the form posts to, as its action attribute writes it.</param>
+    /// <returns>The button's opening tag, or an empty string when no submit button follows.</returns>
+    internal static string DefaultButton(string html, string action)
+    {
+        string pattern = "<form(?=[^>]*\\saction=\"" + Regex.Escape(action) + "\")[^>]*>";
+        Match form = Regex.Match(html, pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        if (!form.Success)
+        {
+            throw new InvalidOperationException("The HTML has no form that posts to " + action + ".");
+        }
+
+        return SubmitButton.Match(html, form.Index + form.Length).Value;
     }
 
     /// <summary>

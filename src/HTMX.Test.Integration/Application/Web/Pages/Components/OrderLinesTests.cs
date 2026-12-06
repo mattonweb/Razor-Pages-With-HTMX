@@ -11,7 +11,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// <summary>
 /// Contains integration tests for the Order lines page, at /components/order-lines, run through the whole application:
 /// lines whose fields post with their positions in their names, which model binding reads in order, and which Remove
-/// draws again numbered afresh, each line with its own values.
+/// draws again numbered afresh, each line with its own values; and Enter in a field, which sends the order rather than
+/// pressing a line's Remove.
 /// </summary>
 [TestClass]
 public sealed class OrderLinesTests : IDisposable
@@ -21,6 +22,12 @@ public sealed class OrderLinesTests : IDisposable
     // The page's address, which its form also posts to, and its Remove.
     private const string Address = "/components/order-lines";
     private const string RemoveAddress = "/components/order-lines?handler=RemoveLine";
+
+    // The form's first submit button, which Enter in a field presses: hidden, and doing what Send the order does.
+    private const string HiddenDefaultButton = "<button type=\"submit\" hidden>";
+
+    // What the toast says once an order of two lines, of two items and three, is received.
+    private const string ReceivedTwo = "Received an order of 2 lines and 5 items.";
 
     // The application, started on the first request with a database of its own and stopped when the test ends.
     private readonly ApplicationFactory _application = new ApplicationFactory();
@@ -139,6 +146,108 @@ public sealed class OrderLinesTests : IDisposable
                 ("Placeholder pens", "5", "Product, line 2"),
                 (product, quantity, focused),
                 "The second line should hold the third's values, and the keyboard.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Integration test to verify that the order form's first submit button, the one Enter in a field presses, is the
+    /// hidden button that sends the order, ahead of the lines' Remove and Add.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_TheOrderForm_StartsWithAHiddenButtonThatSends()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, HiddenDefaultButton),
+            (page.Status, Html.DefaultButton(page.Body, Address)),
+            "The form's first submit button should be the hidden one.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that Enter in the second line's quantity sends the order rather than pressing
+    /// the first line's Remove: the toast says the order of two lines came, and a new form of one line follows, with
+    /// HTMX, without HTMX's script, and with script off. The console reports no error.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.WithoutHtmx), DisplayName = "Without HTMX's script")]
+    [DataRow(nameof(Scripting.Off), DisplayName = "With script off")]
+    public async Task Press_EnterInAQuantity_SendsTheOrder(string scripting)
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Enum.Parse<Scripting>(scripting))
+            .ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await FillLineAsync(page, 0, "Sample paper", "2").ConfigureAwait(false);
+            await AddLineAsync(page, 1).ConfigureAwait(false);
+            await FillLineAsync(page, 1, "Mock mugs", "3").ConfigureAwait(false);
+
+            // Act (When)
+            await page.Locator("#Input_Lines_1__Quantity").PressAsync("Enter").ConfigureAwait(false);
+            await edge.Toast.WaitForAsync().ConfigureAwait(false);
+            string said = await edge.Toast.InnerTextAsync().ConfigureAwait(false);
+            int secondLines = await page.Locator("#Input_Lines_1__Product").CountAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (true, 0),
+                (said.Contains(ReceivedTwo, StringComparison.Ordinal), secondLines),
+                "Enter should send the order of two lines, and a new form of one line follow.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that while the order Enter sent is held back, every submit button in the form
+    /// is disabled, the hidden one included, and Send the order alone says it is busy, so that Enter pressed again
+    /// sends nothing: the browser posts the form once.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Press_EnterAgainWhileTheOrderIsHeld_SendsOneOrder()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await FillLineAsync(page, 0, "Sample paper", "2").ConfigureAwait(false);
+            HeldForm expected = new HeldForm { Posts = 1, SubmitButtons = 3, Disabled = 3, Busy = "order-send" };
+
+            // Act (When)
+            HeldForm held = await HeldPosts
+                .PressEnterTwiceAsync(page, Address, "#order-form form", page.Locator("#Input_Lines_0__Quantity"))
+                .ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                expected,
+                held,
+                "Every submit button should be disabled and Send the order busy while it goes, and one order sent.");
             Assert.IsEmpty(
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));

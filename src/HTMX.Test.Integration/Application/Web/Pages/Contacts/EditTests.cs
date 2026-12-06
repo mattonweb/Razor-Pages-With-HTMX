@@ -5,21 +5,30 @@ using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains integration tests for the form that edits a contact, at /contacts/{id}/edit, run through the whole
 /// application: its telephone number rows, which Add posts the form to draw again, and which a save keeps in order,
-/// and its organization field, which HTMX asks for. Hadley Handout, contact 10007, has two numbers in the seed.
+/// its organization field, which HTMX asks for, and Enter in a field, which saves rather than pressing a row's Remove.
+/// Hadley Handout, contact 10007, has two numbers in the seed.
 /// </summary>
 [TestClass]
 public sealed class EditTests : IDisposable
 {
     #region Private Fields
 
-    // Hadley Handout's edit page, which the form also posts to, and its Add.
+    // Hadley Handout's edit page, which the form also posts to, its Add, and the page a save leads to.
     private const string EditAddress = "/contacts/10007/edit";
     private const string AddAddress = "/contacts/10007/edit?handler=AddPhoneNumber";
+    private const string DetailsAddress = "/contacts/10007";
+
+    // The form's first submit button, which Enter in a field presses: hidden, and doing what Save changes does.
+    private const string HiddenDefaultButton = "<button type=\"submit\" hidden>";
+
+    // A job title the seed gives no one, which a save writes.
+    private const string JobTitle = "Placeholder Planner";
 
     // The organization field, as HTMX asks for it with Mockup Media, organization 10009, which the seed archived.
     private const string ArchivedFieldAddress = "/contacts/10007/edit?handler=OrganizationField&organization=10009";
@@ -126,6 +135,113 @@ public sealed class EditTests : IDisposable
     }
 
     /// <summary>
+    /// Integration test to verify that the edit form's first submit button, the one Enter in a field presses, is the
+    /// hidden button that saves, ahead of the telephone numbers' Remove and Add.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_TheEditForm_StartsWithAHiddenButtonThatSaves()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer page = await Requests.GetAsync(browser, EditAddress, HtmxRequest.None).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, HiddenDefaultButton),
+            (page.Status, Html.DefaultButton(page.Body, EditAddress)),
+            "The form's first submit button should be the hidden one.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that Enter in a field saves the contact rather than pressing the first of the
+    /// two telephone numbers' Remove buttons: the contact's page follows, with the job title just written and both
+    /// numbers, with HTMX, without it, and with script off. The console reports no error.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.WithoutHtmx), DisplayName = "Without HTMX")]
+    [DataRow(nameof(Scripting.Off), DisplayName = "With script off")]
+    public async Task Press_EnterInAField_SavesTheContact(string scripting)
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Enum.Parse<Scripting>(scripting))
+            .ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(EditAddress).ConfigureAwait(false);
+            ILocator jobTitle = page.Locator("#Input_JobTitle");
+            await jobTitle.FillAsync(JobTitle).ConfigureAwait(false);
+
+            // Act (When)
+            await jobTitle.PressAsync("Enter").ConfigureAwait(false);
+            await page.WaitForURLAsync("**" + DetailsAddress).ConfigureAwait(false);
+            await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Hadley Handout", Exact = true })
+                .WaitForAsync()
+                .ConfigureAwait(false);
+            string details = await page.Locator("main").InnerTextAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (true, true, true),
+                (Shows(details, JobTitle), Shows(details, "555-0188"), Shows(details, "555-0189")),
+                "Enter should save the contact, whose page shows the new job title and both numbers.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that while the save Enter sent is held back, every submit button in the form
+    /// is disabled, the hidden one included, and Save changes alone says it is busy, so that Enter pressed again sends
+    /// nothing: the browser posts the form once.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Press_EnterAgainWhileTheSaveIsHeld_SendsOneSave()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(EditAddress).ConfigureAwait(false);
+
+            // The organization field HTMX loads as the page opens has come, so that its request is not running too.
+            await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Change organization" })
+                .WaitForAsync()
+                .ConfigureAwait(false);
+            HeldForm expected = new HeldForm { Posts = 1, SubmitButtons = 5, Disabled = 5, Busy = "contact-save" };
+
+            // Act (When)
+            HeldForm held = await HeldPosts
+                .PressEnterTwiceAsync(page, EditAddress, "#contact-edit form", page.Locator("#Input_Name"))
+                .ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                expected,
+                held,
+                "Every submit button should be disabled and Save changes busy while the save runs, and one save sent.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
     /// Stops the application and deletes its database.
     /// </summary>
     public void Dispose()
@@ -136,6 +252,17 @@ public sealed class EditTests : IDisposable
     #endregion Public Methods
 
     #region Private Methods
+
+    /// <summary>
+    /// Says whether a page's text holds some words.
+    /// </summary>
+    /// <param name="text">The page's text.</param>
+    /// <param name="words">The words.</param>
+    /// <returns><see langword="true"/> when the text holds them.</returns>
+    private static bool Shows(string text, string words)
+    {
+        return text.Contains(words, StringComparison.Ordinal);
+    }
 
     /// <summary>
     /// Makes one of a form's fields.
