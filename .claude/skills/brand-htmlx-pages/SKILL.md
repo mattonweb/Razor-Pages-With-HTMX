@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and reference images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.1.0
+version: 3.2.0
 visibility: public
 ---
 
@@ -670,7 +670,9 @@ A search form that narrows a list as you type: a form with the search role, hold
 name, and the 18px `filter` icon inside the input, 10px from its left, in `--text-muted`, with 36px of padding at the
 input's left to clear it. It grows from 240px and stops at 360px, Apply included. Its placeholder reads "Filter …",
 never "Search …", and its icon is `filter`, not `search`. It sends on Enter, and has an Apply button 8px after the
-input for when it cannot apply as you type (Conventions).
+input for when it cannot apply as you type (Conventions). When the list's empty state clears the filter (Empty
+state), the keyboard comes to the box, empty again: the action that was pressed goes with the empty state, and the
+box is where the user goes on from.
 
 #### Form action bar
 
