@@ -76,7 +76,8 @@
                     <td class="whitespace-nowrap">Waiting, with HTMX</td>
                     <td>
                         <code>htmx-request</code>, which HTMX puts on the element that <code>hx-indicator</code> names,
-                        here the card, while its request runs
+                        here the card, while its request runs, and <code>aria-busy="true"</code>, which the
+                        application's script adds to it for as long as it holds the class
                     </td>
                     <td>The segment crosses the bar every 1.1 seconds, easing in and out.</td>
                 </tr>
@@ -113,8 +114,9 @@
                 it, and it shows the wait to the eye alone.
             </li>
             <li>
-                A card drawn busy says <code>aria-busy="true"</code>, which runs the bar without HTMX and tells a
-                screen reader that the card is still changing.
+                A busy card says <code>aria-busy="true"</code>, which tells a screen reader that the card is still
+                changing: a card drawn busy says it as it is drawn, which runs the bar without HTMX, and a card waiting
+                for HTMX says it while HTMX marks it, since the application's script adds it to whatever HTMX marks.
             </li>
             <li>
                 With less motion asked for, the segment slows down rather than stop, so the wait still shows.

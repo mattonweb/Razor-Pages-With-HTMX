@@ -147,7 +147,8 @@
   Variants for the states HTMX and the application's script give a page, written once so that a view names the
   state rather than the selector.
     busy:   the element itself is waiting for an answer: HTMX marks the element that sent a request .htmx-request,
-            and aria-busy="true" shows the same state without HTMX.
+            and the application's script adds aria-busy="true" to it; a view writes aria-busy="true" on an element
+            it draws busy, which shows the same state without HTMX.
     rail:   the side nav is an icon rail: the menu button chose it, or the window is narrower than lg (64rem) and
             the button did not choose the full nav. It applies to the shell that carries data-nav and everything
             in it.

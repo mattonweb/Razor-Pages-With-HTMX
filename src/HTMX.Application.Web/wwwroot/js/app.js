@@ -1,15 +1,42 @@
-// The script the application keeps. The menu button switches the side nav between its full width and an icon rail,
-// and Escape closes the full nav where it fills a narrow window, a toast goes when Dismiss is pressed or when it has
-// faded out and rises above a bar it would cover, a dialog opened from a menu gives the keyboard back to the menu's
-// button, a dialog's button takes the place of the link that stands in for it where the browser can use it, a request
-// HTMX sends that fails says so in a toast, and a form that sends a file shows how much of it has gone. Every listener
-// is on the document, or on the window for its size, rather than on an element, because when the back button
-// restores a page, HTMX swaps in a new body and with it new elements.
+// The script the application keeps. What HTMX marks busy says so to assistive technology, as it shows it to the eye.
+// The menu button switches the side nav between its full width and an icon rail, and Escape closes the full nav where
+// it fills a narrow window, a toast goes when Dismiss is pressed or when it has faded out and rises above a bar it
+// would cover, a dialog opened from a menu gives the keyboard back to the menu's button, a dialog's button takes the
+// place of the link that stands in for it where the browser can use it, a request HTMX sends that fails says so in a
+// toast, and a form that sends a file shows how much of it has gone. Every listener is on the document, or on the
+// window for its size, and the observer watches the whole document, rather than an element, because when the back
+// button restores a page, HTMX swaps in a new body and with it new elements.
 (() => {
   // HTMX loads before this script. When it has not, say so on the root, so that the brand's CSS shows the Apply
   // buttons that a form HTMX would otherwise send as you go needs without it.
   if (typeof window.htmx === "undefined") {
     document.documentElement.dataset.htmx = "absent";
+  }
+
+  // While a request runs, HTMX puts the class htmx-request on the element hx-indicator names, or else on the element
+  // that sent it, which draws the busy bar, a busy button's spinner and a grid's faded rows, but sets nothing that
+  // assistive technology reads. So the element says aria-busy="true" for as long as it holds the class, as the brand
+  // asks of whatever waits for a request. The observer follows the class itself, which HTMX keeps while any request
+  // that marked the element runs, as when hx-sync's replace aborts one request for the next. An element a view drew
+  // busy, such as a running job's card, keeps its own aria-busy: the script takes away only what it set.
+  const requestClass = window.htmx?.config.requestClass;
+  const markedBusy = new WeakSet();
+  const sayWhetherBusy = (element) => {
+    const busy = element.classList.contains(requestClass);
+    if (busy && !element.hasAttribute("aria-busy")) {
+      element.setAttribute("aria-busy", "true");
+      markedBusy.add(element);
+    } else if (!busy && markedBusy.delete(element)) {
+      element.removeAttribute("aria-busy");
+    }
+  };
+
+  if (requestClass) {
+    new MutationObserver((changes) => {
+      for (const change of changes) {
+        sayWhetherBusy(change.target);
+      }
+    }).observe(document.documentElement, { subtree: true, attributeFilter: ["class"] });
   }
 
   const toggleSelector = "[data-action='toggle-nav']";
