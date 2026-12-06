@@ -257,7 +257,9 @@ out any class no page uses.
   selection column, whose checked rows are tinted with no script; and one that is read-only. The first sorts as a
   record list does, its sort in the query string, and HTMX replaces its card alone. Its folder,
   `Pages/Components/Grid/`, also holds `GridTagHelper.cs`, which draws every grid in the application, and the samples
-  it shows, `GridSamples.cs`.
+  it shows, `GridSamples.cs`. Its Parts table, like each component page's table of parts, states, tones, looks or sizes
+  and the Components page's own list, is a stacking grid, `grid="stack"`: on a card narrower than 576px each row stacks,
+  its sentence under its name, rather than squeezing the sentence into a column a word wide.
 - **`/components/menu`** — the menu and its parts: an invented contact's actions (View, Edit, Duplicate and, after a
   line, Delete permanently in the danger color), opened by the ghost button at the right of its card's header. The
   menu is a popover, which its button opens with `popovertarget` and Escape or a click outside closes, with no script,
@@ -435,10 +437,11 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   them or with script off, the menu button switching the side nav, and in a window 320px wide filling the window with
   it until Escape, a toast leaving on Dismiss and once it has faded, Edge drawing the favicon from its SVG, the
   keyboard's focus drawn as an outline on each kind of control, in the page's own colors and in the forced colors of a
-  Windows contrast theme, a link in a paragraph underlined and a grid's title not, and pages that grew too wide
-  fitting a window 320px wide without scrolling sideways. They find what they check by role, text, id or a `data-`
-  attribute, never by a class, so restyling a page cannot break one; the application's script finds what it works on
-  the same way.
+  Windows contrast theme, a link in a paragraph underlined and a grid's title not, the Grid page's Parts table stacking
+  its rows in a window 320px wide and keeping its table, rows, headers and cells for a screen reader, and pages that
+  grew too wide fitting a window 320px wide without scrolling sideways. They find what they check by role, text, id or a
+  `data-` attribute, never by a class, so restyling a page cannot break one; the application's script finds what it
+  works on the same way.
 - **Look:** the HTMLX Pages brand, `.claude/skills/brand-htmlx-pages`. Its icon sprite was copied from the skill's
   `assets/` into `wwwroot`, and its tokens into `Styles/tokens.css`. Tailwind's theme in `Styles/app.css` is those
   tokens and nothing else, so `bg-accent` is the brand's accent and there is no `bg-red-500`, and each utility reads
