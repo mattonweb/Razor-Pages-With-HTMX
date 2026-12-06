@@ -32,6 +32,12 @@ public sealed class GridTagHelperTests
     [DataRow(null, "[--grid-title:var(--accent)]", DisplayName = "Grid, its title links in the accent")]
     [DataRow(null, "[&_tbody_tr:has(input:checked)]:bg-accent-subtle", DisplayName = "Grid, a checked row tinted")]
     [DataRow(null, "in-busy:[&>tbody]:opacity-50", DisplayName = "Grid, its rows fading while busy")]
+    [DataRow("stack", "border-collapse", DisplayName = "Stacking grid, a grid")]
+    [DataRow("stack", "@max-xl:[&>thead]:sr-only", DisplayName = "Stacking grid, its headers kept for screen readers")]
+    [DataRow(
+        "stack",
+        "@max-xl:[&_td:last-child]:basis-full",
+        DisplayName = "Stacking grid, its last cell under the others on a narrow card")]
     [DataRow("scroll", "overflow-x-auto", DisplayName = "Scroll box")]
     [DataRow("scroll", "relative", DisplayName = "Scroll box, which places its hidden labels")]
     [DataRow("sort", "[[aria-sort]>&>svg]:opacity-100", DisplayName = "Sort header, its arrow on the sorted column")]
@@ -60,8 +66,8 @@ public sealed class GridTagHelperTests
     }
 
     /// <summary>
-    /// Unit test to verify that a grid with no value draws the table and none of its parts, keeps the class the view
-    /// gave it, and leaves its attribute out of the page.
+    /// Unit test to verify that a grid with no value draws the table, which does not stack, and none of its parts,
+    /// keeps the class the view gave it, and leaves its attribute out of the page.
     /// </summary>
     [TestMethod]
     public void Process_NoValue_DrawsTheTableAndKeepsTheViewsClass()
@@ -76,13 +82,14 @@ public sealed class GridTagHelperTests
         bool table = classes.Contains("border-collapse");
         bool kept = classes.Contains("mt-4");
         bool scroll = classes.Contains("overflow-x-auto");
+        bool stacks = classes.Contains("@max-xl:block");
         bool attributeLeft = output.Attributes.ContainsName("grid");
 
         // Assert (Then)
         Assert.AreEqual(
-            (true, true, false, false),
-            (table, kept, scroll, attributeLeft),
-            "The table should have its own utilities and the view's class, and lose its attribute.");
+            (true, true, false, false, false),
+            (table, kept, scroll, stacks, attributeLeft),
+            "The table should have its own utilities and the view's class, not stack, and lose its attribute.");
     }
 
     /// <summary>

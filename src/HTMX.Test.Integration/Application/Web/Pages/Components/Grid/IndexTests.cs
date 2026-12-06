@@ -7,12 +7,14 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains integration tests for the Grid page, at /components/grid, run through the whole application: its grids,
-/// drawn by the grid's tag helper, which sits in the page's own folder, and its sample grid, which sorts by the query
-/// string and answers HTMX with its card alone.
+/// drawn by the grid's tag helper, which sits in the page's own folder; its sample grid, which sorts by the query
+/// string and answers HTMX with its card alone; and its Parts table, a stacking grid, whose rows stack on a narrow
+/// card.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
@@ -21,6 +23,18 @@ public sealed class IndexTests : IDisposable
 
     // The page's address.
     private const string Address = "/components/grid";
+
+    // The Parts table's caption, which names it for assistive technology.
+    private const string PartsCaption = "The grid's parts, with the attribute that names each and what each is";
+
+    // A script that reads the Parts table as Edge drew it: how many of its rows have their last cell, the sentence,
+    // under their first, how many rows it has, and how far its frame scrolls sideways.
+    private const string PartsLayout =
+        "() => { const table = document.querySelector('[aria-labelledby=parts-heading] table'); "
+        + "const rows = Array.from(table.tBodies[0].rows); const frame = table.parentElement; "
+        + "const under = rows.filter(row => row.lastElementChild.getBoundingClientRect().top "
+        + ">= row.firstElementChild.getBoundingClientRect().bottom).length; "
+        + "return [under, rows.length, frame.scrollWidth - frame.clientWidth]; }";
 
     // An element that still carries the grid attribute, which the grid's tag helper takes away when it draws one. Each
     // attribute before it is read whole, its value too, so that a class named grid, Tailwind's, does not count.
@@ -98,6 +112,53 @@ public sealed class IndexTests : IDisposable
             "Drew Stub, Pat Example, Alex Placeholder, Casey Mockup, Jordan Demo",
             order,
             "The rows should come with the most items first.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that the Parts table, a stacking grid, keeps its columns on a wide card and
+    /// stacks its rows on a narrow one: in a window 1280px wide each row's cells sit side by side, and in a window
+    /// 320px wide each row's last cell, the sentence, sits under the others. In neither does its frame scroll
+    /// sideways, and in both Edge still gives a screen reader the table, its rows, its column headers and its cells.
+    /// The console reports no error.
+    /// </summary>
+    /// <param name="width">The window's width, in pixels.</param>
+    /// <param name="stacked">Whether the rows should stack.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(1280, false, DisplayName = "A window 1280px wide")]
+    [DataRow(320, true, DisplayName = "A window 320px wide")]
+    public async Task Load_InAWindow_StacksThePartsRowsOnANarrowCard(int width, bool stacked)
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.SetViewportSizeAsync(width, 800).ConfigureAwait(false);
+
+            // Act (When)
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            int[] measured = await page.EvaluateAsync<int[]>(PartsLayout).ConfigureAwait(false);
+            TableRoles roles = await AccessibilityTree.ReadTableAsync(page, PartsCaption).ConfigureAwait(false);
+            int rows = measured[1];
+            TableRoles expected = new TableRoles { Tables = 1, Rows = rows + 1, ColumnHeaders = 3, Cells = rows * 3 };
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (stacked ? rows : 0, 0),
+                (measured[0], measured[2]),
+                "Each row's sentence should sit under its other cells on a narrow card only, and nothing scroll.");
+            Assert.AreEqual(
+                expected,
+                roles,
+                "Edge should give a screen reader the table, its rows, column headers and cells, however drawn.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
     }
 
     /// <summary>
