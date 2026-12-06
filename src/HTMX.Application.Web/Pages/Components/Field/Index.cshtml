@@ -8,8 +8,9 @@
     The Field component is this folder: FieldTagHelper.cs holds the utilities of a field and its parts, and a view
     names them in the field attribute on the element it writes, so changing them there changes every field in the
     application. InvalidControlTagHelper.cs and ValidationMessageIdTagHelper.cs tie an invalid control to its message,
-    as the brand asks (brand-htmlx-pages, Field), on every control drawn with asp-for. The sample is a form that
-    starts an invented project and keeps nothing, with one field in each of the brand's states.
+    and RequiredControlTagHelper.cs has a required control say so, as the brand asks (brand-htmlx-pages, Field), on
+    every control drawn with asp-for. The sample is a form that starts an invented project and keeps nothing, with one
+    field in each of the brand's states.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -97,7 +98,10 @@
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap">Required</td>
-                    <td>The label ends in a red asterisk, as Name's, Kind's and Starts' do.</td>
+                    <td>
+                        The control says it is required, and the label ends in a red asterisk, as Name's, Kind's and
+                        Starts' do.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap">With a hint</td>
@@ -136,8 +140,8 @@
         <ul class="m-0 grid list-disc gap-2 pl-5">
             <li>Each label names its control, so a click on it puts the cursor in the control.</li>
             <li>
-                A required control says so, and the asterisk is only its look. A hint is part of its control's
-                description, read after its name.
+                A required control says so, with <code>aria-required</code>, and the asterisk is only its look, which
+                a screen reader does not read. A hint is part of its control's description, read after its name.
             </li>
             <li>
                 An invalid control says it is invalid, adds its message to its description, after any hint, and is not
