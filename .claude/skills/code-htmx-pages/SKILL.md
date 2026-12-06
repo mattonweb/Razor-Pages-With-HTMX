@@ -1,7 +1,7 @@
 ---
 name: code-htmx-pages
 description: How ASP.NET Core Razor Pages and HTMX 4 work together. Use whenever adding hx- attributes to a Razor page or partial view, writing a page handler that answers HTMX requests, choosing whether a handler returns a partial or the whole page, wiring history, forms, validation or antiforgery for HTMX, testing a page model against HTMX's headers, or reviewing any of those. Covers the principles the patterns share (every page works without HTMX, the address holds the view, one partial draws both answers, the smallest target, where the keyboard goes, HTMX adds no way in), the HTMX 4 changes that break HTMX 2 habits, loading HTMX and moving to a new version, one handler answering with a partial or the whole page by HX-Request-Type, list views kept in the query string with one request queue so the newest answer wins, an Apply button for when HTMX is not there, a Clear filter that puts the keyboard in the filter box by HX-Source and a busy indicator that says aria-busy, Back and Forward, testing, with unit tests, integration tests that run the whole application, and browser tests that drive Edge with Playwright three ways, forms that post and what a save answers with HTMX and without it, one answer that updates the page and a toast, and an Undo pressed after the page has moved on, actions on a row that draw the list again as it was, a field that works without HTMX and is enhanced as the page loads, an action that cannot be undone, asked for first in a dialog that works without HTMX, an action that takes its row out of a list and where the keyboard goes then and after its Undo, a field checked as you type that keeps what the user is typing and leaves the keyboard where it is, an answer the page did not plan for, or none, which changes nothing on the page and says so in a toast, a Content Security Policy with a nonce for each response and Trusted Types, which HTMX needs nothing relaxed in, and the HTMX features it rules out, every link boosted with the keyboard on each new page's heading, Back included, rows added to and removed from a form, whose Add and Remove post the form to draw the field again and which starts with a hidden default button so that Enter saves, rows that hold several fields, numbered afresh by each Add and Remove with ModelState cleared, a request with no form around it, from a field tied to a form in another table cell by the form attribute or with the antiforgery token in a header from hx-headers on a container in the page, a request whose sign-in has expired, sent to sign in with HX-Redirect and back to the page HX-Current-URL names, an action the user may no longer take, refused with 403, the target drawn as the user may now use it and a toast, a page the user may not see, sent to the access-denied page with HX-Redirect by the cookie sign-in's event, a form with a file, which keeps the chosen file across a refused save with hx-preserve and shows how much has gone, sent by the application's script through ctx.fetch, a job whose card polls its progress until it has finished, a list that grows by Load more with the address saying how many rows show, and one that grows as its last row comes into view, moving no keyboard, saying what came in a status line, with nothing under it, an element that reloads itself when an answer's HX-Trigger says something changed, and an action behind a dialog that a browser without invoker commands reaches through a confirmation page, its link swapped for the dialog's button where the browser can use it. Written against HTMX 4.0.2 and ASP.NET Core 10. Draft.
-version: 0.43.0
+version: 0.44.0
 visibility: public
 ---
 
@@ -517,6 +517,10 @@ form itself.
   made of `<hx-partial>` content alone skips the main swap, unless `swapEmpty` says otherwise (4.0.2 source,
   `#processMainSwap`; [Swap options](https://four.htmx.org/docs#swap-options)). So unless the page stops that swap
   (section 14), the form vanishes without a message, and when a form disappears on save, look for its token first.
+- **The form says `novalidate`, so that the server answers every refused save.** Without it the browser checks the
+  form's own constraints before a plain post sends it, such as the format of a `type="email"` control, and HTMX 4
+  makes the same check before it sends (section 10). The browser's message would stop the form, and the handler's
+  answer, with the messages the form is drawn with, would never come.
 - **A refused save answers 422 or 409, with the form's partial.** HTMX 4 swaps every status but 204 and 304
   (section 1), so the handler needs no `HX-Retarget` or `HX-Reswap`: 422 Unprocessable Entity when a value must change,
   409 Conflict when the record has moved on since the form was filled. A plain post gets `Page()` with the same status,
@@ -538,6 +542,17 @@ form itself.
   `id` the control names, built from the field's full name as the framework builds a control's `id`, prefix and index
   included, so that a repeated field's message has its own. An answer that must leave the keyboard alone, such as a
   check made as the user types, tells the first of these tag helpers so before the partial renders (section 13).
+- **A required control says `aria-required="true"`, not `required`.** The framework's tag helpers mark a required
+  field's control only with `data-val-required` (ASP.NET Core 10 source, `RequiredAttributeAdapter.AddValidation`),
+  which a client-side validation script reads and neither a browser nor a screen reader does, so nothing tells a
+  screen reader that the field is required. Another tag helper on the same controls, also running after the
+  framework's, adds `aria-required="true"` wherever `data-val-required` is. A screen reader announces it as it would
+  `required`, but it is no constraint, so it stops nothing, even in a form that left out `novalidate`. It leaves alone
+  a hidden input, which is not read; a checkbox, which gets `data-val-required` for a `bool` that always has a value;
+  and a radio, since what is required of radios is their group. A view that gave a control its own `aria-required`
+  keeps it. A mark after the label, such as an asterisk drawn as generated content, carries empty alternative text,
+  `content: " *" / ""`, or a screen reader reads it as part of the control's name. Tried in Edge: the accessibility
+  tree named such a control by its label's text alone and said it was required.
 - **A save that succeeds answers 204 with `HX-Location`, never a redirect.** `fetch` follows a redirect itself (4.0.2
   source, `#issueRequest` leaves `redirect` at its default), so HTMX would swap whatever the next page returns into the
   form's target. `HX-Location` makes HTMX GET the address and push it
