@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
 /// Runs a component's tag helper on an element as Razor would, and reads the classes it gave the element, for the tests
-/// of <see cref="ComponentTagHelper"/> and of each component drawn with it, wherever that component's folder is.
+/// of each component drawn with <see cref="ComponentTagHelper"/>, each in its component's folder beside its page.
 /// </summary>
 internal static class ComponentRuns
 {
