@@ -1,7 +1,7 @@
 ---
 name: code-htmx-pages
-description: How ASP.NET Core Razor Pages and HTMX 4 work together. Use whenever adding hx- attributes to a Razor page or partial view, writing a page handler that answers HTMX requests, choosing whether a handler returns a partial or the whole page, wiring history, forms, validation or antiforgery for HTMX, testing a page model against HTMX's headers, or reviewing any of those. Covers the principles the patterns share (every page works without HTMX, the address holds the view, one partial draws both answers, the smallest target, where the keyboard goes, HTMX adds no way in), the HTMX 4 changes that break HTMX 2 habits, loading HTMX and moving to a new version, one handler answering with a partial or the whole page by HX-Request-Type, list views kept in the query string with one request queue so the newest answer wins, an Apply button for when HTMX is not there, a Clear filter that puts the keyboard in the filter box by HX-Source and a busy indicator that says aria-busy, Back and Forward, testing, with unit tests, integration tests that run the whole application, and browser tests that drive Edge with Playwright three ways, forms that post and what a save answers with HTMX and without it, one answer that updates the page and a toast, and an Undo pressed after the page has moved on, actions on a row that draw the list again as it was, a field that works without HTMX and is enhanced as the page loads, an action that cannot be undone, asked for first in a dialog that works without HTMX, an action that takes its row out of a list and where the keyboard goes then and after its Undo, a field checked as you type that keeps what the user is typing and leaves the keyboard where it is, an answer the page did not plan for, or none, which changes nothing on the page and says so in a toast, a Content Security Policy with a nonce for each response and Trusted Types, which HTMX needs nothing relaxed in, and the HTMX features it rules out, every link boosted with the keyboard on each new page's heading, Back included, rows added to and removed from a form, whose Add and Remove post the form to draw the field again, rows that hold several fields, numbered afresh by each Add and Remove with ModelState cleared, a request with no form around it, from a field tied to a form in another table cell by the form attribute or with the antiforgery token in a header from hx-headers on a container in the page, a request whose sign-in has expired, sent to sign in with HX-Redirect and back to the page HX-Current-URL names, an action the user may no longer take, refused with 403, the target drawn as the user may now use it and a toast, a page the user may not see, sent to the access-denied page with HX-Redirect by the cookie sign-in's event, a form with a file, which keeps the chosen file across a refused save with hx-preserve and shows how much has gone, sent by the application's script through ctx.fetch, a job whose card polls its progress until it has finished, a list that grows by Load more with the address saying how many rows show, and one that grows as its last row comes into view, moving no keyboard, saying what came in a status line, with nothing under it, an element that reloads itself when an answer's HX-Trigger says something changed, and an action behind a dialog that a browser without invoker commands reaches through a confirmation page, its link swapped for the dialog's button where the browser can use it. Written against HTMX 4.0.2 and ASP.NET Core 10. Draft.
-version: 0.42.0
+description: How ASP.NET Core Razor Pages and HTMX 4 work together. Use whenever adding hx- attributes to a Razor page or partial view, writing a page handler that answers HTMX requests, choosing whether a handler returns a partial or the whole page, wiring history, forms, validation or antiforgery for HTMX, testing a page model against HTMX's headers, or reviewing any of those. Covers the principles the patterns share (every page works without HTMX, the address holds the view, one partial draws both answers, the smallest target, where the keyboard goes, HTMX adds no way in), the HTMX 4 changes that break HTMX 2 habits, loading HTMX and moving to a new version, one handler answering with a partial or the whole page by HX-Request-Type, list views kept in the query string with one request queue so the newest answer wins, an Apply button for when HTMX is not there, a Clear filter that puts the keyboard in the filter box by HX-Source and a busy indicator that says aria-busy, Back and Forward, testing, with unit tests, integration tests that run the whole application, and browser tests that drive Edge with Playwright three ways, forms that post and what a save answers with HTMX and without it, one answer that updates the page and a toast, and an Undo pressed after the page has moved on, actions on a row that draw the list again as it was, a field that works without HTMX and is enhanced as the page loads, an action that cannot be undone, asked for first in a dialog that works without HTMX, an action that takes its row out of a list and where the keyboard goes then and after its Undo, a field checked as you type that keeps what the user is typing and leaves the keyboard where it is, an answer the page did not plan for, or none, which changes nothing on the page and says so in a toast, a Content Security Policy with a nonce for each response and Trusted Types, which HTMX needs nothing relaxed in, and the HTMX features it rules out, every link boosted with the keyboard on each new page's heading, Back included, rows added to and removed from a form, whose Add and Remove post the form to draw the field again and which starts with a hidden default button so that Enter saves, rows that hold several fields, numbered afresh by each Add and Remove with ModelState cleared, a request with no form around it, from a field tied to a form in another table cell by the form attribute or with the antiforgery token in a header from hx-headers on a container in the page, a request whose sign-in has expired, sent to sign in with HX-Redirect and back to the page HX-Current-URL names, an action the user may no longer take, refused with 403, the target drawn as the user may now use it and a toast, a page the user may not see, sent to the access-denied page with HX-Redirect by the cookie sign-in's event, a form with a file, which keeps the chosen file across a refused save with hx-preserve and shows how much has gone, sent by the application's script through ctx.fetch, a job whose card polls its progress until it has finished, a list that grows by Load more with the address saying how many rows show, and one that grows as its last row comes into view, moving no keyboard, saying what came in a status line, with nothing under it, an element that reloads itself when an answer's HX-Trigger says something changed, and an action behind a dialog that a browser without invoker commands reaches through a confirmation page, its link swapped for the dialog's button where the browser can use it. Written against HTMX 4.0.2 and ASP.NET Core 10. Draft.
+version: 0.43.0
 visibility: public
 ---
 
@@ -586,7 +586,10 @@ form itself.
   `hx-disable="find button[type=submit]"` disables it while the request runs, which also stops Enter in a field from
   sending the form again: HTML's implicit submission does nothing when the default button is disabled. `find` is HTMX
   4's selector for the first matching descendant
-  ([Extended selectors](https://four.htmx.org/docs#targeting-with-extended-selectors)). `hx-disable` costs the focus: a
+  ([Extended selectors](https://four.htmx.org/docs#targeting-with-extended-selectors)), and `findAll` for every one. A
+  form whose rows have buttons of their own starts with a hidden default button (section 17), which `find` would find:
+  there `hx-indicator` names Save by its `id`, and `hx-disable="findAll button[type=submit]"` disables every submit
+  button in the form, the hidden one with them. `hx-disable` costs the focus: a
   disabled button loses it, and HTMX can put back only an element that had it (section 8). On a form whose answer
   sets `autofocus` that does not matter. On a one-button form whose answer replaces the button, such as Archive,
   leave `hx-disable` off so that the focus comes back by `id`, and keep a repeat harmless in other ways. A busy style
@@ -1160,6 +1163,17 @@ Remove button, and an Add button after the rows, all inside the form that saves 
   submit button sends the form to that address: to Save. With its own `hx-post`, the button sends the whole form, its
   own name and value included (`#collectFormData`), and HTMX cancels the click's submit (`#shouldCancel`). Its
   `hx-target` is the field and its `hx-swap` is `outerHTML`.
+- **The form starts with a hidden default button, so that Enter saves.** Enter in a field such as a text box presses
+  the form's default button, its first submit button in tree order (HTML,
+  [implicit submission](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission)),
+  and in a form with rows that is a row's Remove or the Add after the rows: Enter removes the first row, or adds one,
+  and saves nothing. A `<button type="submit" hidden></button>` as the form's first child is the default button
+  instead. Without HTMX it posts to the form's `action`; with HTMX it is the submitter of a submit that HTMX sends to
+  the form's `hx-post`. Being `hidden`, it is not drawn, not in the tab order and not in the accessibility tree. Since
+  `find button[type=submit]` now finds it, the form's `hx-indicator` names Save by its `id`, and
+  `hx-disable="findAll button[type=submit]"` turns off every submit button while the save runs, so a second Enter
+  sends nothing (section 7). A save that passes and draws the form again gives the keyboard to Save or a field by
+  `autofocus`, since the row Enter was pressed in has no `id` for HTMX to put it back on.
 - **The field is drawn again, not a row appended.** The workshop (Lab 5) appends a row the server renders with
   `hx-swap="beforeend"` and removes a row by removing its element. That leaves the rows' count, their positions and
   the keyboard to script on the page, and removing a row too, since a Content Security Policy rules out `hx-on`
@@ -1174,7 +1188,10 @@ Remove button, and an Add button after the rows, all inside the form that saves 
   wrong number answered 422 with only that row marked and the keyboard in it, and a save kept the rows' order and left
   out the empty ones. Without HTMX's script, Add and Remove posted natively and the whole page came back with the same
   rows and the same `autofocus`. Integration tests post Add with HTMX and without it, and save numbers in a new order
-  through the whole application (section 6). Rows that hold several fields: section 22.
+  through the whole application (section 6). In Edge 158, Enter in a field pressed the first Remove until the form
+  started with the hidden button; then it saved, with HTMX, without its script and with script off, and with the save
+  held back every submit button was disabled, Save alone said `aria-busy`, and a second Enter sent nothing. Rows that
+  hold several fields: section 22.
 
 ## 18. A form with a file
 
@@ -1344,7 +1361,8 @@ a quantity.
 - **Add, Remove and the save work as in section 17**: buttons with `formaction` and their own `hx-post`, Remove
   naming its row's position with `name` and `value`, the field's partial alone for HTMX and the whole page without it,
   and `autofocus` on the first field of the new row, or of the row now in the removed one's place. A refused save
-  answers 422 with every wrong field marked.
+  answers 422 with every wrong field marked. The form starts with section 17's hidden default button, so that Enter
+  in a row's field saves.
 - **A field that offers a list checks the posted value against it.** A `<select>` offers only its options, but a post
   can name anything, so the handler refuses a value the list does not hold, at that row's field, such as
   `ModelState.AddModelError("Input.Lines[1].Product", …)`.
