@@ -105,7 +105,10 @@ out any class no page uses.
   number** and each row's **Remove** post the form to their own handlers (`?handler=AddPhoneNumber`), which save nothing
   and draw the field again, alone for HTMX and as the whole page without it, with the keyboard in the new row or in the
   row that took the removed one's place. Every row's field is named `Input.PhoneNumbers`, so the rows bind to one list,
-  which the contact keeps in order as a JSON array in one column. Hadley Handout has two numbers.
+  which the contact keeps in order as a JSON array in one column. Hadley Handout has two numbers. Enter in a field
+  saves, here and on the create form: Enter presses a form's first submit button, which would be a row's **Remove** or
+  **Add a phone number**, so each form starts with a hidden button that does what its save does. While a save runs,
+  every submit button in the form is disabled, the hidden one too, so a second Enter sends nothing.
 - **`/contacts/{id}/history`** — the contact's History tab, in the same timeline as an organization's. A roll-back saves
   an earlier version's values, the organization among them: rolling Ainsley Archetype back to version 2 moves them back
   to Fictional Freight. A version whose organization has since been archived or deleted can't be rolled back to, and
@@ -186,7 +189,8 @@ out any class no page uses.
   `Input.Lines[1].Quantity`. **Add a line** and each line's **Remove** post the form to handlers of their own, which
   clear ModelState and draw the lines again, numbered afresh: the lines alone with HTMX, the page without it. The new
   line, or the line in the removed one's place, takes the keyboard. A refused order answers 422 with each wrong field
-  marked and its message under the lines, with its line's number.
+  marked and its message under the lines, with its line's number. Enter in a field sends the order rather than
+  pressing a line's **Remove**, by a hidden first submit button, as on the contact forms.
 - **`/components/stock-table`** — four invented items and how many of each are on hand, on one shelf shared by
   everyone, each row saving its own count from 0 to 999. A form can't hold a table row's cells, so each row's form
   sits in its last cell around **Save**, and the count's field names it with the `form` attribute; the browser and
@@ -420,8 +424,9 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   is `Customers`. The browser tests (category `Browser`) start the application on Kestrel at a port of its own and
   drive the installed Microsoft Edge, headless, with Playwright (Microsoft.Playwright 1.65.1), so no browser is
   downloaded. Each checks the console for errors and runs on its own, and some run again without HTMX's script or
-  with script off: the keyboard after Remove on Order lines, Enter in a Stock table row, notices marked seen as they
-  scroll into view, a boosted link and Back, a filter typed again while the first answer is held back, Publish
+  with script off: the keyboard after Remove on Order lines, Enter in a Stock table row, Enter in the contact forms
+  and on Order lines, notices marked seen as they scroll into view, a boosted link and Back, a filter typed again
+  while the first answer is held back, a second Enter while a save is held back, which sends nothing, Publish
   refused once the permission was withdrawn, the Visitors' room's Check again once the visitor has no pass, and an
   answer that holds a script, swapped in without running it, a boosted link whose answer holds a script from a file,
   as Visual Studio writes, loading its page without the file, a file sent over a slowed connection, whose progress bar
