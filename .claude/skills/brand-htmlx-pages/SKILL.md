@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and reference images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.2.0
+version: 3.3.0
 visibility: public
 ---
 
@@ -145,7 +145,7 @@ at its values.
   window; below it, the bar stays after the fields.
 - **The card breakpoint is `xl`, 36rem (576px)**, Tailwind's container size of that name. A component inside a card
   adapts to the card's width, not the window's: on a card narrower than 576px the pager and the hero take their
-  narrow layouts.
+  narrow layouts, and a grid of stacked rows stacks them.
 
 ### Motion
 
@@ -246,11 +246,11 @@ of text. A control may stop short (the filter box stops at 360px); text does not
 
 **No sideways scroll.** Nothing in the main area makes the window scroll sideways, at any window width down to
 320px, a narrow phone's and a 1280px window's at 400% zoom. What is too wide for its space scrolls inside its own
-frame, as the grid and the diff do, or wraps, as the toolbar, the segmented control and a row of actions do. Text kept
-for assistive technology alone, such as the hidden header of a grid's actions column or the record a row's button
-names for a screen reader, sits inside that frame too, so that it never stands past the window's edge. A frame that
-holds nothing the keyboard can reach, such as the diff's, takes the keyboard itself, named by what it holds, so that
-the arrow keys can scroll it.
+frame, as the grid and the diff do, or wraps, as the toolbar, the segmented control and a row of actions do, or stacks,
+as a grid of stacked rows does. Text kept for assistive technology alone, such as the hidden header of a grid's actions
+column or the record a row's button names for a screen reader, sits inside that frame too, so that it never stands past
+the window's edge. A frame that holds nothing the keyboard can reach, such as the diff's, takes the keyboard itself,
+named by what it holds, so that the arrow keys can scroll it.
 
 **Without script.** Every component is designed to work as plain HTML: navigation is links, filters and Rows per
 page are forms that send with GET, and actions are buttons in forms that post. An application whose pages work
@@ -480,6 +480,14 @@ A table of records, filling its card's width and scrolling sideways when the car
   actions. The title still links to the record.
 - **Busy**: while the list's request runs, its rows fade to half strength over 0.2s; they return at once when it
   ends.
+- **Stacked rows**: for a table whose rows are each read on their own rather than compared down a column, such as a
+  reference table whose last column is a sentence, which a narrow card would squeeze to a word's width. On a card at
+  least `xl` wide it is a grid like any other. On a narrower card each row is a block with 12px by 16px of padding and
+  a bottom `--border` (none under the last row): its cells but the last on one line, 16px apart and wrapping as they
+  need, and the last cell 4px under them, across the row. The header row is hidden from sight, not removed, and the
+  table keeps its table, row, header and cell semantics whatever display its parts take, so that a screen reader still
+  names each cell's column; check it in the browser's accessibility tree. A table of records keeps its columns and
+  scrolls.
 
 #### Chip
 
