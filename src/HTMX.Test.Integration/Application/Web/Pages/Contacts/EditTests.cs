@@ -183,7 +183,7 @@ public sealed class EditTests : IDisposable
 
             // Act (When)
             await jobTitle.PressAsync("Enter").ConfigureAwait(false);
-            await page.WaitForURLAsync("**" + DetailsAddress).ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, DetailsAddress).ConfigureAwait(false);
             await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Hadley Handout", Exact = true })
                 .WaitForAsync()
                 .ConfigureAwait(false);

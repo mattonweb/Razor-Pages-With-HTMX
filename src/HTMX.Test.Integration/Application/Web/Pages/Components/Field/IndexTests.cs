@@ -306,14 +306,13 @@ public sealed class IndexTests : IDisposable
             // Act (When)
             await startProject.ClickAsync().ConfigureAwait(false);
             await nameMessage.WaitForAsync().ConfigureAwait(false);
-            string[] focused = await page.EvaluateAsync<string[]>(
-                    "() => [document.activeElement.id, document.activeElement.getAttribute('aria-invalid')]")
-                .ConfigureAwait(false);
+            string focused = await PageWaits.ForFocusAsync(page, "Input_Name").ConfigureAwait(false);
+            string? invalid = await page.Locator("#Input_Name").GetAttributeAsync("aria-invalid").ConfigureAwait(false);
 
             // Assert (Then)
             Assert.AreEqual(
                 ("Input_Name", "true"),
-                (focused[0], focused[1]),
+                (focused, invalid),
                 "The keyboard should be on Name, which should say it is invalid.");
             Assert.IsEmpty(
                 edge.ConsoleErrors.Where(static error => !error.Contains("422", StringComparison.Ordinal)),

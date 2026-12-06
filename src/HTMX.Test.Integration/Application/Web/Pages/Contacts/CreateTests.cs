@@ -90,7 +90,7 @@ public sealed class CreateTests : IDisposable
 
             // Act (When)
             await name.PressAsync("Enter").ConfigureAwait(false);
-            await page.WaitForURLAsync(ContactPage).ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, ContactPage).ConfigureAwait(false);
             int headings = await page
                 .GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = Name, Exact = true, Level = 1 })
                 .CountAsync()

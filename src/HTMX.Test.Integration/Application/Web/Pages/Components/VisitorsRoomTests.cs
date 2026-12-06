@@ -157,15 +157,15 @@ public sealed class VisitorsRoomTests : IDisposable
             IPage room = edge.Page;
             await room.GotoAsync(Address).ConfigureAwait(false);
             await PressAsync(room, "Sign in with a pass").ConfigureAwait(false);
-            await room.WaitForURLAsync("**" + Address).ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(room, Address).ConfigureAwait(false);
             IPage other = await room.Context.NewPageAsync().ConfigureAwait(false);
             await other.GotoAsync(SignInPage).ConfigureAwait(false);
             await PressAsync(other, "Sign in").ConfigureAwait(false);
-            await other.WaitForURLAsync("**/components/sign-in-expiry").ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(other, "/components/sign-in-expiry").ConfigureAwait(false);
 
             // Act (When)
             await room.Locator("#room-check").ClickAsync().ConfigureAwait(false);
-            await room.WaitForURLAsync("**" + DeniedForRoom).ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(room, DeniedForRoom).ConfigureAwait(false);
             string? heading = await room.Locator("h1").TextContentAsync().ConfigureAwait(false);
             int cards = await room.Locator("#room-card").CountAsync().ConfigureAwait(false);
 

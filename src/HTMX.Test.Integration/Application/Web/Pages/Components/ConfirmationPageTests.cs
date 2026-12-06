@@ -206,11 +206,11 @@ public sealed class ConfirmationPageTests : IDisposable
             string opener = await page.Locator("#delete-10002").EvaluateAsync<string>("element => element.tagName")
                 .ConfigureAwait(false);
             await page.Locator("#delete-10002").ClickAsync().ConfigureAwait(false);
-            await page.WaitForURLAsync("**" + ContractPage).ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, ContractPage).ConfigureAwait(false);
             await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Delete permanently" })
                 .ClickAsync()
                 .ConfigureAwait(false);
-            await page.WaitForURLAsync("**" + Address).ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, Address).ConfigureAwait(false);
             string? said = await edge.Toast.TextContentAsync().ConfigureAwait(false);
             int rows = await page.Locator("#file-10002").CountAsync().ConfigureAwait(false);
 

@@ -140,7 +140,7 @@ public sealed class NotAllowedTests : IDisposable
             await toast.WaitForAsync().ConfigureAwait(false);
             string? said = await toast.TextContentAsync().ConfigureAwait(false);
             int buttons = await page.Locator("#articles button").CountAsync().ConfigureAwait(false);
-            string focused = await page.EvaluateAsync<string>("() => document.activeElement.id").ConfigureAwait(false);
+            string focused = await PageWaits.ForFocusAsync(page, "articles-heading").ConfigureAwait(false);
 
             // Assert (Then)
             ArticleDesk desk = this._application.Services.GetRequiredService<ArticleDesk>();

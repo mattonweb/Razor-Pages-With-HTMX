@@ -237,7 +237,7 @@ public sealed class IndexTests : IDisposable
             await chooseALead.ClickAsync().ConfigureAwait(false);
             await picker.GetByLabel("Casey Mockup").CheckAsync().ConfigureAwait(false);
             await chooseLead.ClickAsync().ConfigureAwait(false);
-            await page.WaitForURLAsync("**" + Address + "?lead=10004").ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, Address + "?lead=10004").ConfigureAwait(false);
             await changeLead.WaitForAsync().ConfigureAwait(false);
             string? lead = await page.Locator("#sample-field fieldset a").TextContentAsync().ConfigureAwait(false);
             bool open = await picker.EvaluateAsync<bool>("dialog => dialog.open").ConfigureAwait(false);
