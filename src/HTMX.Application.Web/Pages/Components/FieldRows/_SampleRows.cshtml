@@ -1,0 +1,60 @@
+@model HTMX.Application.Web.Pages.Components.FieldRows.IndexModel
+@using HTMX.Application.Web.Pages.Components.Field
+@*
+    The sample's telephone numbers: a row for each, in order, and Add after them. Every row's field is named
+    Input.PhoneNumbers, so the rows post as one list with no index numbers, and a row's position is only its place in
+    the list the page drew. The form draws this field, and Add and Remove answer HTMX with it alone.
+
+    Add and Remove are submit buttons that post the whole form somewhere other than Save: to the page's AddPhoneNumber
+    and RemovePhoneNumber handlers, which keep nothing and draw the field again with a row more or a row less. Without
+    HTMX, formaction sends the form there and the whole page comes back. With HTMX, the button's own hx-post sends it
+    there instead, since inside a form that says hx-post HTMX ignores formaction and would send the form to Save; the
+    field that comes back replaces this one. Either way the new row, or the row now in the place of the one removed,
+    says autofocus, so the keyboard lands in it, and formnovalidate lets the form go even when Save would refuse it.
+
+    Remove is drawn only beside two rows or more: the last number goes by emptying its field. Add is not drawn once the
+    form holds the most a person can have. After a refused Save the field's message names what is wrong, and the rows
+    whose number is wrong are marked and name it too; the first takes the keyboard.
+*@
+@{
+    string errorId = ValidationMessageIdTagHelper.IdFor("Input.PhoneNumbers");
+    string? error = Model.Error;
+    IReadOnlyList<string?> rows = Model.Rows;
+    bool several = rows.Count > 1;
+}
+<fieldset field id="sample-rows" aria-describedby="@(error is null ? null : errorId)">
+    <legend>Phone numbers</legend>
+    <ul field-rows>
+        @for (int position = 0; position < rows.Count; position++)
+        {
+            int number = position + 1;
+            bool wrong = Model.IsWrong(rows[position]);
+            bool focused = Model.FocusedRow == position || (wrong && InvalidControlTagHelper.TryTakeFocus(Context));
+            <li>
+                <input type="tel" name="Input.PhoneNumbers" value="@rows[position]" autocomplete="tel"
+                       aria-label="Phone number @number" autofocus="@focused"
+                       class="@(wrong ? "input-validation-error" : null)"
+                       aria-invalid="@(wrong ? "true" : null)"
+                       aria-describedby="@(wrong ? errorId : null)" />
+                @if (several)
+                {
+                    <button button="icon" type="submit" name="removePhoneNumber" value="@position"
+                            formaction="@Model.RemoveAddress" formnovalidate
+                            hx-post="@Model.RemoveAddress" hx-target="#sample-rows" hx-swap="outerHTML"
+                            aria-label="Remove phone number @number"><icon name="x" /></button>
+                }
+            </li>
+        }
+    </ul>
+    @if (error is not null)
+    {
+        <span field="message" id="@errorId">@error</span>
+    }
+    @if (Model.CanAdd)
+    {
+        <div>
+            <button button="ghost" type="submit" formaction="@Model.AddAddress" formnovalidate
+                    hx-post="@Model.AddAddress" hx-target="#sample-rows" hx-swap="outerHTML"><icon name="plus" />Add a phone number</button>
+        </div>
+    }
+</fieldset>

@@ -1,0 +1,142 @@
+@page "/components/field-rows"
+@model HTMX.Application.Web.Pages.Components.FieldRows.IndexModel
+@{
+    ViewData["Title"] = "Rows";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Rows component is this folder: FieldRowsTagHelper.cs holds the utilities of the list and of the rows inside
+    it, and a view names it in the field-rows attribute on the list inside a field's fieldset, so changing them there
+    changes every field of rows in the application, a contact's telephone numbers among them. The sample is the brand's
+    rows (brand-htmlx-pages, Rows): an invented person's telephone numbers, which Add, Remove and Save each post, with
+    HTMX and without it, and which nothing keeps.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Rows</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Rows</h1>
+    </div>
+    <p class="text-fg-muted">
+        Several values of one kind that the user writes, a row for each, drawn by one tag helper, which sits beside this
+        page. The sample's person is invented, and Save checks their numbers but keeps nothing.
+    </p>
+</header>
+
+@* The sample form's card is a partial: the page draws it here, and a refused Save that HTMX sent gets it alone. *@
+<partial name="_SampleForm" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The rows' parts, with the markup that gives each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Markup</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The field</td>
+                    <td class="whitespace-nowrap"><code>&lt;fieldset field&gt;</code></td>
+                    <td>A field whose legend names the values.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">The list</td>
+                    <td class="whitespace-nowrap"><code>&lt;ul field-rows&gt;</code></td>
+                    <td>A row for each value, 8px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">A row</td>
+                    <td class="whitespace-nowrap"><code>&lt;li&gt;</code></td>
+                    <td>Its control, filling the row, and its Remove button, 8px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Remove</td>
+                    <td class="whitespace-nowrap"><code>button="icon"</code></td>
+                    <td>The <code>x</code> icon, named for the row it removes.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Add</td>
+                    <td class="whitespace-nowrap"><code>button="ghost"</code></td>
+                    <td>The <code>plus</code> icon and what it adds, 4px below the list.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="states-heading">
+    <header card="header"><h2 id="states-heading">States</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The rows' states, with what gives each and what shows</caption>
+            <thead>
+                <tr>
+                    <th scope="col">State</th>
+                    <th scope="col">What gives it</th>
+                    <th scope="col">What shows</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">One row</td>
+                    <td>A single value, or none</td>
+                    <td>No Remove: the last value goes by emptying its row.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Several rows</td>
+                    <td>Two values or more</td>
+                    <td>A Remove beside each row.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Full</td>
+                    <td>The most values the field may hold, five here</td>
+                    <td>No Add.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Invalid</td>
+                    <td>A Save refused for a value that is not a telephone number</td>
+                    <td>The field's message after the list, and each wrong row marked.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                Each row's control counts it, "Phone number 2", and so does its Remove, "Remove phone number 2", so a
+                screen reader tells the rows apart.
+            </li>
+            <li>
+                Add puts the keyboard in the new row, and Remove in the row now in the removed one's place, with HTMX
+                and without it.
+            </li>
+            <li>
+                The message belongs to the whole field, which names it in <code>aria-describedby</code>; each wrong row
+                says <code>aria-invalid="true"</code> and names it too, and the first takes the keyboard.
+            </li>
+            <li>
+                Enter in a row presses Save, not a row's Remove or Add: Enter presses a form's first submit button, so
+                the form starts with a hidden one that does what Save does. After a Save that passes, the keyboard is on
+                Save.
+            </li>
+        </ul>
+    </div>
+</section>
+
+@* A Save without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

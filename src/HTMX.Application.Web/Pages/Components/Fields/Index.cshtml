@@ -1,0 +1,175 @@
+@page "/components/fields"
+@model HTMX.Application.Web.Pages.Components.Fields.IndexModel
+@{
+    ViewData["Title"] = "Fields";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Fields component is this folder: FieldsTagHelper.cs holds the utilities of the list and of the labels and
+    values inside it, and a view names it in the fields attribute on a description list, or on a form's card body, so
+    changing them there changes every record's fields and every form's columns in the application. The sample is the
+    brand's fields (brand-htmlx-pages, Fields): an invented person's details, with each kind of value the brand names,
+    as a record's Details card draws them.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Fields</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Fields</h1>
+    </div>
+    <p class="text-fg-muted">
+        Label-over-value pairs in as many columns as fit, drawn by one tag helper, which sits beside this page. The
+        person in the sample is invented, and so is their manager, whose link leads to the projects they lead.
+    </p>
+</header>
+
+<section card aria-labelledby="sample-heading">
+    <header card="header"><h2 id="sample-heading">Pat Example's details</h2></header>
+    <div card="body">
+        <dl fields>
+            <div>
+                <dt>Email</dt>
+                <dd><a href="mailto:pat@example.com">pat@example.com</a></dd>
+            </div>
+            <div>
+                @* One label, and a value for each number, in the order they were written. *@
+                <dt>Phone numbers</dt>
+                <dd>555-0142</dd>
+                <dd>555-0143</dd>
+            </div>
+            <div>
+                <dt>Manager</dt>
+                <dd>
+                    <a related asp-page="/Components/FilterBox/Index"
+                       asp-route-filter="Sam Sample"><icon name="user" size="sm" />Sam Sample</a>
+                </dd>
+            </div>
+            <div>
+                <dt>Job title</dt>
+                <dd><span class="text-fg-muted">Not set</span></dd>
+            </div>
+            <div>
+                <dt>Web page</dt>
+                <dd><a href="https://example.com/pat">https://example.com/pat</a></dd>
+            </div>
+            <div><dt>Identifier</dt><dd class="font-mono text-[0.93em]">10001</dd></div>
+            <div><dt>Joined</dt><dd><time datetime="2026-09-14">14 Sep 2026</time></dd></div>
+            <div class="col-span-full">
+                <dt>Notes</dt>
+                <dd>
+                    An invented person, whose details show each kind of value a record's fields hold. A long value such
+                    as this one has the row to itself, and every value breaks anywhere rather than overflowing.
+                </dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The fields' parts, with the markup that gives each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Markup</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The list</td>
+                    <td class="whitespace-nowrap"><code>&lt;dl fields&gt;</code></td>
+                    <td>
+                        The pairs, in as many columns at least 260px wide as fit, 16px between rows and 24px between
+                        columns.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">A pair</td>
+                    <td class="whitespace-nowrap"><code>&lt;div&gt;</code></td>
+                    <td>A label and its values, grouped, so that they share a column.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">A wide pair</td>
+                    <td class="whitespace-nowrap"><code>col-span-full</code></td>
+                    <td>A pair with a long value, such as notes, which spans the row.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Label</td>
+                    <td class="whitespace-nowrap"><code>&lt;dt&gt;</code></td>
+                    <td>Small, muted text.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Value</td>
+                    <td class="whitespace-nowrap"><code>&lt;dd&gt;</code></td>
+                    <td>2px below its label, breaking anywhere rather than overflowing.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">A form's fields</td>
+                    <td class="whitespace-nowrap"><code>&lt;div fields&gt;</code></td>
+                    <td>
+                        A form's card body, its fields in the same columns, as in the
+                        <a asp-page="/Components/Field/Index">Field</a> page's form.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="values-heading">
+    <header card="header"><h2 id="values-heading">Values</h2></header>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">The kinds of value, with how each is written</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Value</th>
+                    <th scope="col">How it is written</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>An email or web address</td>
+                    <td>A link, to <code>mailto:</code> for an email.</td>
+                </tr>
+                <tr>
+                    <td>Another record</td>
+                    <td>A <a asp-page="/Components/Related/Index">related-record link</a>, led by its type's icon.</td>
+                </tr>
+                <tr>
+                    <td>Several values</td>
+                    <td>A <code>&lt;dd&gt;</code> for each, under the one label.</td>
+                </tr>
+                <tr>
+                    <td>A value never set</td>
+                    <td>"Not set", in muted text.</td>
+                </tr>
+                <tr>
+                    <td>An identifier or a number</td>
+                    <td>In monospace, <code>font-mono</code>, at 0.93em, so that its figures line up.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The pairs are a description list, so a screen reader says each label as the term its values describe,
+                and a <code>&lt;div&gt;</code> around a pair is one HTML allows in a description list.
+            </li>
+            <li>A value never set says so in words, which a screen reader reads, rather than leaving a gap.</li>
+            <li>
+                The columns follow the width there is, down to one in a window 320px wide, and a long value breaks
+                anywhere, so nothing scrolls sideways.
+            </li>
+        </ul>
+    </div>
+</section>
