@@ -352,6 +352,22 @@ out any class no page uses.
   HTMX the form comes back as it was and the keyboard goes back to the button; without HTMX the browser is
   redirected back to the page, which shows the toast. Its folder, `Pages/Components/FormActions/`, also holds
   `FormActionsTagHelper.cs`, which draws every form's bar in the application.
+- **`/components/fields`** — the fields: an invented person's details, as a record's Details card draws them, with each
+  kind of value the brand names: an email and a web address as links, two phone numbers under one label, a manager as a
+  related-record link, a job title never set, which reads "Not set", an identifier in monospace, and notes that span the
+  row. The pairs fill as many columns at least 260px wide as fit, three in a 1280px window and one in a 320px window.
+  Its folder, `Pages/Components/Fields/`, also holds `FieldsTagHelper.cs`, which draws every record's fields in the
+  application, and every form's columns.
+- **`/components/field-rows`** — the rows: an invented person's telephone numbers, a row for each, which **Add a phone
+  number** and each row's **Remove** post to handlers of their own, which keep nothing and draw the rows again: the
+  field alone with HTMX, the page without it. The new row, or the row in the removed one's place, takes the keyboard;
+  Add goes at five rows, and Remove shows beside two or more. **Save** checks the numbers by the contact form's own rule
+  and keeps nothing: a wrong number answers 422 with the field's message and only that row marked, and a Save that
+  passes says in a toast how many numbers it would keep, the form as kept and the keyboard on Save with HTMX, or,
+  without HTMX, after a redirect back to the page. Enter in a row presses Save, not a row's Remove, since the form
+  starts with a hidden button that does what Save does, and Enter presses a form's first submit button. Its folder,
+  `Pages/Components/FieldRows/`, also holds `FieldRowsTagHelper.cs`, which draws every field of rows in the application,
+  the contact form's too.
 
 ## Sample data
 
@@ -429,19 +445,19 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   such as focus or the current link, is kept in the theme's own system colors, as the brand's Forced colors gives it.
   Every page fits a window 320px wide, a phone's or a 1280px window's at 400% zoom, without scrolling sideways, and
   below 1024px the full side nav fills the window, over the page, until the menu button, Escape or a link closes it.
-  Each of the brand's components is drawn by a tag helper, which keeps its utilities in one place: in `TagHelpers/`,
-  or, for a component with a page of its own in the Components section, in that page's folder, as the button's
-  `ButtonTagHelper.cs` is in `Pages/Components/Button/`, the icon's in `Pages/Components/Icon/`, the chip's in
-  `Pages/Components/Chip/`, the card's in `Pages/Components/Card/`, the dialog's in `Pages/Components/Dialog/`, the
-  alert's in `Pages/Components/Alert/`, the grid's in `Pages/Components/Grid/`, the menu's in
-  `Pages/Components/Menu/`, the segmented control's in `Pages/Components/Segmented/`, the tabs' in
-  `Pages/Components/Tabs/`, the pager's in `Pages/Components/Pager/`, the breadcrumbs' in
-  `Pages/Components/Breadcrumbs/`, the page header's in `Pages/Components/PageHeader/`, the filter box's in
-  `Pages/Components/FilterBox/`, the busy bar's in `Pages/Components/BusyBar/`, the empty state's in
-  `Pages/Components/EmptyState/`, the toolbar's in `Pages/Components/Toolbar/`, the hero's in
-  `Pages/Components/Hero/`, the version badge's in `Pages/Components/Version/`, the related-record link's in
-  `Pages/Components/Related/`, the relation field's in `Pages/Components/Relation/`, the field's in
-  `Pages/Components/Field/` and the form action bar's in `Pages/Components/FormActions/`.
+  Each of the brand's components is drawn by a tag helper, which keeps its utilities in one place, beside the
+  component's page in the Components section: the button's `ButtonTagHelper.cs` is in `Pages/Components/Button/`, the
+  icon's in `Pages/Components/Icon/`, the chip's in `Pages/Components/Chip/`, the card's in `Pages/Components/Card/`,
+  the dialog's in `Pages/Components/Dialog/`, the alert's in `Pages/Components/Alert/`, the grid's in
+  `Pages/Components/Grid/`, the menu's in `Pages/Components/Menu/`, the segmented control's in
+  `Pages/Components/Segmented/`, the tabs' in `Pages/Components/Tabs/`, the pager's in `Pages/Components/Pager/`, the
+  breadcrumbs' in `Pages/Components/Breadcrumbs/`, the page header's in `Pages/Components/PageHeader/`, the filter box's
+  in `Pages/Components/FilterBox/`, the busy bar's in `Pages/Components/BusyBar/`, the empty state's in
+  `Pages/Components/EmptyState/`, the toolbar's in `Pages/Components/Toolbar/`, the hero's in `Pages/Components/Hero/`,
+  the version badge's in `Pages/Components/Version/`, the related-record link's in `Pages/Components/Related/`, the
+  relation field's in `Pages/Components/Relation/`, the field's in `Pages/Components/Field/`, the form action bar's in
+  `Pages/Components/FormActions/`, the fields' in `Pages/Components/Fields/` and the rows' in
+  `Pages/Components/FieldRows/`. The base class they share, `ComponentTagHelper`, stays in `TagHelpers/`.
   An attribute names the component, or one of its parts, on the element the view writes, so the view keeps its own
   markup, ARIA and `hx-` attributes: `<a asp-page="./Edit" button="primary">`, `<icon name="edit" />`,
   `<span chip="success">Active</span>`, and `<section card>` with `<header card="header">` and
