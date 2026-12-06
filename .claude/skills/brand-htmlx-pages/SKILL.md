@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and reference images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.0.0
+version: 3.1.0
 visibility: public
 ---
 
@@ -686,6 +686,7 @@ the right end.
 - When the keyboard moves to a control of the form, the window brings it into view clear of the stuck bar and of
   the header, room for one row of the bar below it and for its label above it; the bar's own buttons move
   nothing, since the bar stays where it is while the form scrolls.
+- A toast rises above the bar rather than cover it (Toast).
 
 ### Feedback
 
@@ -800,6 +801,9 @@ A short message about an action that just ran.
 - **Where**: toasts appear in one polite live region with the status role, which sits empty in every page until a
   toast arrives. It is fixed 24px above the bottom of the window, centered, never nearer than 16px to the
   window's sides, and stacks its toasts 8px apart. It lets clicks through around its toasts.
+- **Clear of the bars**: toasts never cover a bar of actions at the bottom of the window, the form action bar or the
+  bulk bar, nor with it the button just pressed. While they would, the region rises to sit 8px above the bar, and it
+  comes back down once the bar has moved out of its way.
 - **A toast**: at least 44px high, `--inverse` with `--on-inverse` text, `--radius-lg`, `--shadow-popup`,
   8px of padding (16px at the left), its parts 12px apart. The message takes the room. Undo, when the action can be
   undone, is a ghost button in `--accent-on-inverse`, washed with `--on-inverse` at 12% under the pointer; like every
