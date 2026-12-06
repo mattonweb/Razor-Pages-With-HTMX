@@ -1,10 +1,10 @@
 // The script the application keeps. The menu button switches the side nav between its full width and an icon rail,
 // and Escape closes the full nav where it fills a narrow window, a toast goes when Dismiss is pressed or when it has
-// faded out, a dialog opened from a menu gives the keyboard back to the menu's button, a dialog's button takes the
-// place of the link that stands in for it where the browser can use it, a request HTMX sends that fails says so in a
-// toast, and a form that sends a file shows how much of it has gone. Every listener is on the document
-// rather than on an element, because when the back button restores a page, HTMX swaps in a new body and with it new
-// elements.
+// faded out and rises above a bar it would cover, a dialog opened from a menu gives the keyboard back to the menu's
+// button, a dialog's button takes the place of the link that stands in for it where the browser can use it, a request
+// HTMX sends that fails says so in a toast, and a form that sends a file shows how much of it has gone. Every listener
+// is on the document, or on the window for its size, rather than on an element, because when the back button
+// restores a page, HTMX swaps in a new body and with it new elements.
 (() => {
   // HTMX loads before this script. When it has not, say so on the root, so that the brand's CSS shows the Apply
   // buttons that a form HTMX would otherwise send as you go needs without it.
@@ -59,6 +59,40 @@
       event.target.remove();
     }
   });
+
+  // A toast never covers a bar of actions at the bottom of the window, which is marked data-bottom-bar, as the form
+  // action bar is. The toast region sits 24px above the window's bottom, so a bar stuck 16px above it would be under
+  // the toasts, and with it the button just pressed. While the region holds a toast and would cover such a bar, it
+  // rises to sit above the bar, as far from it as its toasts are from each other, and comes back down once it would
+  // not. It is placed as a toast arrives, which starts the toast's rise, and as the page scrolls or the window
+  // changes size. Without script the toasts stay where they are.
+  const placeToasts = () => {
+    const region = document.getElementById("toasts");
+    region.style.removeProperty("bottom");
+    if (!region.querySelector("[data-toast]")) {
+      return;
+    }
+
+    const toasts = region.getBoundingClientRect();
+    const covered = [...document.querySelectorAll("[data-bottom-bar]")]
+      .map((bar) => bar.getBoundingClientRect())
+      .filter((bar) => bar.top < toasts.bottom && bar.bottom > toasts.top
+        && bar.left < toasts.right && bar.right > toasts.left);
+    if (covered.length === 0) {
+      return;
+    }
+
+    const barTop = Math.min(...covered.map((bar) => bar.top));
+    const gap = parseFloat(getComputedStyle(region).rowGap);
+    region.style.bottom = `${document.documentElement.clientHeight - barTop + gap}px`;
+  };
+  document.addEventListener("animationstart", (event) => {
+    if (event.target.matches("[data-toast]")) {
+      placeToasts();
+    }
+  });
+  document.addEventListener("scroll", placeToasts, { passive: true });
+  window.addEventListener("resize", placeToasts);
 
   // A dialog gives the keyboard back, when it closes, to whatever had it when it opened. A button in a row's menu that
   // opens a dialog would leave it nowhere: the menu closes as the dialog opens, and takes that button out of reach. So

@@ -104,7 +104,8 @@
     @*
         The one region toasts appear in, as the brand asks. It is empty unless a page puts a toast in its Toasts section;
         after an action HTMX sent, the response replaces what it holds. Being a live region from the start, it has
-        screen readers announce each toast as it arrives.
+        screen readers announce each toast as it arrives. The application's script raises it above a bar of actions at
+        the bottom of the window, such as the form action bar, that its toasts would otherwise cover.
     *@
     <div id="toasts" class="pointer-events-none fixed bottom-6 left-1/2 z-50 grid w-max max-w-[calc(100vw-2*var(--space-4))] -translate-x-1/2 justify-items-center gap-2" role="status" aria-live="polite">@await RenderSectionAsync("Toasts", required: false)</div>
 

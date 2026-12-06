@@ -8,7 +8,8 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// Draws the form action bar as the brand gives it, the last thing in a form, sticking to the bottom of the window
 /// while a long form scrolls: <c>form-actions</c> on the bar, which holds any actions on the whole record at the left,
 /// and <c>form-actions="end"</c> on the group at the right end that holds Cancel and the one primary action. In a
-/// window narrower than 768px the bar does not stick, and stays after the fields.
+/// window narrower than 768px the bar does not stick, and stays after the fields. The bar is marked
+/// <c>data-bottom-bar</c>, by which the application's script finds it to keep the toasts from covering it.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -39,6 +40,9 @@ public sealed class FormActionsTagHelper : ComponentTagHelper
 
     private const string End = "ml-auto flex flex-wrap gap-2";
 
+    // What marks a bar of actions at the bottom of the window, which a toast rises above rather than covers.
+    private const string BottomBar = "data-bottom-bar";
+
     /// <inheritdoc/>
     protected override string AttributeName => Name;
 
@@ -55,5 +59,15 @@ public sealed class FormActionsTagHelper : ComponentTagHelper
                 throw new InvalidOperationException(
                     $"A form action bar's one part is end, or none for the bar itself, not \"{part}\"."),
         };
+    }
+
+    /// <inheritdoc/>
+    protected override void AddAttributesFor(string? part, TagHelperOutput output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        if (part is null)
+        {
+            output.Attributes.SetAttribute(new TagHelperAttribute(BottomBar));
+        }
     }
 }

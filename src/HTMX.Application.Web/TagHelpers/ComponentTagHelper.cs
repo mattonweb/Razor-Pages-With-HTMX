@@ -53,6 +53,8 @@ public abstract class ComponentTagHelper : TagHelper
         {
             output.AddClass(name, HtmlEncoder.Default);
         }
+
+        this.AddAttributesFor(part, output);
     }
 
     /// <summary>
@@ -65,4 +67,17 @@ public abstract class ComponentTagHelper : TagHelper
     /// <returns>The part's utilities.</returns>
     /// <exception cref="InvalidOperationException">The component has no such part.</exception>
     protected abstract string ClassesFor(string? part);
+
+    /// <summary>
+    /// Gives one part of the component any attribute it needs beside its utilities, such as a <c>data-</c> attribute
+    /// the application's script finds it by. A component needs none unless it says otherwise.
+    /// </summary>
+    /// <param name="part">
+    /// The part, as the view names it, or <see langword="null"/> for the component itself.
+    /// </param>
+    /// <param name="output">The element as it will be written.</param>
+    protected virtual void AddAttributesFor(string? part, TagHelperOutput output)
+    {
+        // Most components need nothing beside their utilities.
+    }
 }
