@@ -27,7 +27,8 @@ public sealed class DialogTagHelperTests
     /// </param>
     /// <param name="utility">A utility that belongs to that part alone.</param>
     [TestMethod]
-    [DataRow(null, "w-[min(560px,calc(100vw_-_2_*_var(--space-4)))]", DisplayName = "Dialog")]
+    [DataRow(null, "w-xl", DisplayName = "Dialog, 576px wide")]
+    [DataRow(null, "max-w-[calc(100vw_-_2_*_var(--space-4))]", DisplayName = "Dialog, 16px from the window's sides")]
     [DataRow(null, "backdrop:bg-scrim", DisplayName = "Dialog, over a scrim")]
     [DataRow(null, "[&>form]:contents", DisplayName = "Dialog, its form adding no box")]
     [DataRow("confirm", "w-[min(420px,calc(100vw_-_2_*_var(--space-4)))]", DisplayName = "Confirm dialog")]
@@ -72,7 +73,7 @@ public sealed class DialogTagHelperTests
         // Act (When)
         TagHelperOutput output = ComponentRuns.Process(new DialogTagHelper(), attribute, viewClass);
         string[] classes = ComponentRuns.ClassesOf(output);
-        bool dialog = classes.Contains("w-[min(560px,calc(100vw_-_2_*_var(--space-4)))]");
+        bool dialog = classes.Contains("w-xl");
         bool kept = classes.Contains("mt-4");
         bool confirm = classes.Contains("w-[min(420px,calc(100vw_-_2_*_var(--space-4)))]");
         bool attributeLeft = output.Attributes.ContainsName("dialog");

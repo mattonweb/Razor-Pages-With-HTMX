@@ -35,7 +35,7 @@ public sealed class VersionTagHelperTests
     [DataRow(null, "rounded-sm", DisplayName = "A version, its corners rounded")]
     [DataRow(null, "font-mono", DisplayName = "A version, in monospace")]
     [DataRow(null, "text-xs", DisplayName = "A version, in small figures")]
-    [DataRow(null, "font-strong", DisplayName = "A version, in strong figures")]
+    [DataRow(null, "font-semibold", DisplayName = "A version, in semibold figures")]
     [DataRow(null, "bg-brand-subtle", DisplayName = "A version, on a pale violet fill")]
     [DataRow(null, "text-brand-text", DisplayName = "A version, in violet figures")]
     [DataRow(null, "forced-colors:border", DisplayName = "A version in forced colors, its shape kept by a border")]

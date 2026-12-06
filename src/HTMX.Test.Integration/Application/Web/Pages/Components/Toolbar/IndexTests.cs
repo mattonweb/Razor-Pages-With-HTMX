@@ -60,7 +60,7 @@ public sealed class IndexTests : IDisposable
 
     // A segment's count, and its number.
     private static readonly Regex Count = new Regex(
-        "<span class=\"text-xs font-regular tabular-nums\">(?<count>[^<]+)</span>",
+        "<span class=\"text-xs font-normal tabular-nums\">(?<count>[^<]+)</span>",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 

@@ -36,7 +36,7 @@ public sealed class GridTagHelperTests
     [DataRow("scroll", "relative", DisplayName = "Scroll box, which places its hidden labels")]
     [DataRow("sort", "[[aria-sort]>&>svg]:opacity-100", DisplayName = "Sort header, its arrow on the sorted column")]
     [DataRow("title", "[&>a]:text-(--grid-title)", DisplayName = "Title, a link")]
-    [DataRow("title", "[&>strong]:font-strong", DisplayName = "Title, a name with no page")]
+    [DataRow("title", "[&>strong]:font-semibold", DisplayName = "Title, a name with no page")]
     [DataRow("title", "[&>label]:cursor-pointer", DisplayName = "Title, a selection box's label")]
     [DataRow("number", "tabular-nums", DisplayName = "Number")]
     [DataRow("actions", "py-0", DisplayName = "Actions")]

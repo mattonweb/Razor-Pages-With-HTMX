@@ -29,7 +29,7 @@ public sealed class FieldTagHelperTests
     [TestMethod]
     [DataRow(null, "gap-1", DisplayName = "Field, its label, control, hint and message 4px apart")]
     [DataRow(null, "[&>:is(label,legend)]:text-sm", DisplayName = "Field, its label small")]
-    [DataRow(null, "[&>:is(label,legend)]:font-strong", DisplayName = "Field, its label strong")]
+    [DataRow(null, "[&>:is(label,legend)]:font-semibold", DisplayName = "Field, its label semibold")]
     [DataRow(null, "[&>legend]:mb-1", DisplayName = "Field, a group's legend 4px above what it names")]
     [DataRow(
         null,

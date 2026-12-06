@@ -67,7 +67,7 @@ public sealed class IndexTests : IDisposable
             + $"title {Occurrences(page.Body, Title)}, actions {Occurrences(page.Body, Actions)}";
         int firstLevelHeadings = FirstLevelHeading.Count(page.Body);
         bool sample = page.Body.Contains(
-            "<h2 id=\"sample-heading\" class=\"text-2xl\">Pat Example</h2>",
+            "<h2 id=\"sample-heading\" class=\"text-2xl leading-tight\">Pat Example</h2>",
             StringComparison.Ordinal);
 
         // Assert (Then)

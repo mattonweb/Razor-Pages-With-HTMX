@@ -30,7 +30,8 @@ public sealed class EmptyStateTagHelperTests
     [DataRow("[&>svg]:size-10", DisplayName = "The icon, 40px")]
     [DataRow("[&>svg]:stroke-[1.5]", DisplayName = "The icon, drawn with a thinner line")]
     [DataRow("[&>svg]:text-fg-disabled", DisplayName = "The icon, in the color of disabled text")]
-    [DataRow("[&>:is(h2,h3)]:text-lg", DisplayName = "The heading, at either level")]
+    [DataRow("[&>:is(h2,h3)]:text-base", DisplayName = "The heading, at either level")]
+    [DataRow("[&>:is(h2,h3)]:leading-tight", DisplayName = "The heading, on a heading's leading")]
     [DataRow("[&>p]:text-fg-muted", DisplayName = "The sentence, muted")]
     [DataRow("[&>a]:mt-2", DisplayName = "The action, 8px further down")]
     public void Process_NoValue_AddsTheEmptyStatesUtilities(string utility)

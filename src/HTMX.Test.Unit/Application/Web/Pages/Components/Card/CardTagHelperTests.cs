@@ -31,7 +31,8 @@ public sealed class CardTagHelperTests
     [DataRow(null, "@container", DisplayName = "Card, a size container")]
     [DataRow(null, "[&+&]:mt-4", DisplayName = "Card, 16px below a card above it")]
     [DataRow("header", "border-b", DisplayName = "Header")]
-    [DataRow("header", "[&>h2]:text-lg", DisplayName = "Header, its title")]
+    [DataRow("header", "[&>h2]:text-base", DisplayName = "Header, its title")]
+    [DataRow("header", "[&>h2]:leading-tight", DisplayName = "Header, its title on a heading's leading")]
     [DataRow("body", "p-4", DisplayName = "Body")]
     public void Process_PartNamed_AddsThePartsUtilities(string? part, string utility)
     {
