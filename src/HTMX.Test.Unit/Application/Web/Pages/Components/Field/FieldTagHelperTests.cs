@@ -37,8 +37,8 @@ public sealed class FieldTagHelperTests
         DisplayName = "Field, its control at the field's full width")]
     [DataRow(
         null,
-        "has-[:is([aria-required=true],[data-val-required])]:[&>:is(label,legend)]:after:content-['_*']",
-        DisplayName = "Field, a required control's label followed by an asterisk")]
+        "has-[:is([aria-required=true],[data-val-required])]:[&>:is(label,legend)]:after:content-['_*'_/_'']",
+        DisplayName = "Field, a required control's label followed by an asterisk not read")]
     [DataRow(
         null,
         "has-[:is([aria-required=true],[data-val-required])]:[&>:is(label,legend)]:after:text-danger",

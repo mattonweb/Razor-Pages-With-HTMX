@@ -28,6 +28,10 @@ public sealed class IndexTests : IDisposable
     // The message the Name field shows when another project has the name.
     private const string NameTakenMessage = "Another project already has this name.";
 
+    // A script that reads what the stylesheet adds after Name's label, which is required: its asterisk.
+    private const string AfterNamesLabel =
+        "() => getComputedStyle(document.querySelector('label[for=Input_Name]'), '::after').content";
+
     // An element that still carries the field attribute, which the tag helper takes away when it draws a field or one
     // of its parts. Each attribute before it is read whole, its value too, so that no value that names it counts.
     private static readonly Regex UndrawnField = new Regex(
@@ -66,6 +70,12 @@ public sealed class IndexTests : IDisposable
     private static readonly Regex FocusedSummary = new Regex(
         "<div(?=[^>]*\\srole=\"alert\")(?=[^>]*\\sautofocus=\"autofocus\")[^>]*>"
         + "\\s*<ul>\\s*<li>(?<message>[^<]+)</li>",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
+    // A control that says it is required, and its id.
+    private static readonly Regex RequiredControl = new Regex(
+        "<(?:input|select|textarea)(?=[^>]*\\saria-required=\"true\")(?=[^>]*\\sid=\"(?<id>[^\"]+)\")[^>]*>",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -111,6 +121,27 @@ public sealed class IndexTests : IDisposable
             (7, "code-hint ends-hint owner-hint status-hint", messages, 0),
             (drawn, Joined(DrawnHint, page.Body), Joined(DrawnMessage, page.Body), invalid),
             "The seven fields, their hints and their messages should be drawn, with no control invalid.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that the form's required controls, Name, Kind and Starts, say they are required, as
+    /// a screen reader announces them, and no other control does.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_LoadedByTheBrowser_SaysWhichControlsAreRequired()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, "Input_Name Input_Kind Input_Starts"),
+            (page.Status, Joined(RequiredControl, page.Body)),
+            "Name, Kind and Starts should say they are required, and no other control.");
     }
 
     /// <summary>
@@ -354,6 +385,44 @@ public sealed class IndexTests : IDisposable
                 ("Input_Name", "Atlas", "true"),
                 (focused[0], focused[1], invalid),
                 "Name should be marked as taken, with the keyboard still in it.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that a required control's asterisk is only its look: Name's label still shows
+    /// it, and Edge gives a screen reader a text box named Name, without it, that is required, since the control itself
+    /// says so. The console reports no error.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Load_ARequiredControl_IsNamedWithoutItsAsterisk()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+
+            // Act (When)
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            string afterLabel = await page.EvaluateAsync<string>(AfterNamesLabel).ConfigureAwait(false);
+            AccessibleNode control = await AccessibilityTree.ReadNodeAsync(page, "#Input_Name").ConfigureAwait(false);
+            AccessibleNode expected = new AccessibleNode { Role = "textbox", Name = "Name", Required = true };
+
+            // Assert (Then)
+            Assert.IsTrue(
+                afterLabel.Contains('*', StringComparison.Ordinal),
+                $"The label should show the asterisk: {afterLabel}.");
+            Assert.AreEqual(
+                expected,
+                control,
+                "The control should be named without the asterisk, and say it is required.");
             Assert.IsEmpty(
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
