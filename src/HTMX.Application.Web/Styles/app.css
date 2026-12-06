@@ -7,9 +7,10 @@
     theme       Tailwind's theme variables.
     base        Tailwind's reset (preflight), the brand's tokens, copied unchanged from the brand skill, and the
                 brand's element defaults (base.css).
-    components  Empty: the views use utilities alone. Each of the brand's components is drawn by a tag helper
-                (TagHelpers/) that writes its utilities in one place: an attribute names the component, or one of
-                its parts, on the element the view writes, as in <section card> or <button button="primary">.
+    components  Empty: the views use utilities alone. Each of the brand's components is drawn by a tag helper,
+                beside the component's page in Pages/Components/, that writes its utilities in one place: an
+                attribute names the component, or one of its parts, on the element the view writes, as in
+                <section card> or <button button="primary">.
     utilities   The utilities the views use, which Tailwind generates from the class names it finds in them.
 */
 @layer theme, base, components, utilities;
@@ -18,9 +19,11 @@
 @import "./tokens.css" layer(base);
 @import "./base.css" layer(base);
 
-/* source(none) above stops Tailwind scanning the whole project, bin and obj included; it reads only these. */
+/*
+  source(none) above stops Tailwind scanning the whole project, bin and obj included; it reads only the pages, where
+  the views and the components' tag helpers are. The tag helpers' base class, in TagHelpers/, holds no utility.
+*/
 @source "../Pages";
-@source "../TagHelpers";
 
 /*
   The theme: the brand's tokens, under the names Tailwind's utilities use, and nothing else. Each namespace is

@@ -52,9 +52,9 @@
   </PropertyGroup>
 
   <!-- Everything the compiled stylesheet depends on: the stylesheets, and the files Styles/app.css says to scan for
-       class names. -->
+       class names, the views and the components' tag helpers, all in Pages. -->
   <ItemGroup>
-    <TailwindSource Include="Styles\**\*.css;Pages\**\*.cshtml;TagHelpers\**\*.cs" />
+    <TailwindSource Include="Styles\**\*.css;Pages\**\*.cshtml;Pages\**\*.cs" />
   </ItemGroup>
 
   <!-- Downloads into a folder of its own and checks the file before moving it into place, so that a download that
