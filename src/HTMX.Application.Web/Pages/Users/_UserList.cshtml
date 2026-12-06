@@ -20,11 +20,13 @@
            Apply sends it too; htmx:hidden hides it while HTMX runs, so it shows only without HTMX, for a pointer. *@
         <form filter-box role="search" method="get">
             <icon name="filter" />
-            @* As you type, 300ms after the last key; the id lets HTMX keep the cursor in the box across the swap. *@
+            @* As you type, 300ms after the last key; the id lets HTMX keep the cursor in the box across the swap. The
+               answer to Clear filter, which is not in the list it draws, marks the box autofocus, so that the keyboard
+               goes on from the box, empty again, rather than from the top of the page. *@
             <input type="search" id="user-filter" name="@ListQuery.FilterKey" value="@current.Filter?.Value"
                    placeholder="Filter users" aria-label="Filter users by name, username or email"
                    hx-get="@Url.Page("./Index")" hx-trigger="input changed delay:300ms, search" hx-include="closest form"
-                   hx-push-url="true">
+                   hx-push-url="true" autofocus="@Model.FilterFocused">
             <input type="hidden" name="@ListQuery.StatusKey" value="@ListQuery.Name(current.Status)">
             <input type="hidden" name="@ListQuery.SortKey" value="@ListQuery.Name(current.Sort)">
             <input type="hidden" name="@ListQuery.DirectionKey" value="@ListQuery.Name(current.Direction)">
@@ -49,7 +51,7 @@
             <icon name="filter" />
             <h2>No users match “@current.Filter?.Value”</h2>
             <p>Check the spelling, or filter by another word. The filter looks in names, usernames and email addresses.</p>
-            <a button="secondary" asp-page="./Index" asp-all-route-data="Model.RouteValues(withoutFilter: true)">Clear filter</a>
+            <a button="secondary" id="@IndexModel.ClearFilterId" asp-page="./Index" asp-all-route-data="Model.RouteValues(withoutFilter: true)">Clear filter</a>
         </div>
     }
     else

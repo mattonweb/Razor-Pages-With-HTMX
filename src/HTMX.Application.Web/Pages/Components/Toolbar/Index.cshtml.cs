@@ -21,11 +21,22 @@ public sealed class IndexModel : PageModel
     public const string SampleListPartial = "_SampleList";
 
     /// <summary>
+    /// The id of the empty list's Clear filter link, by which the page knows that the link sent a request.
+    /// </summary>
+    public const string ClearFilterId = "sample-clear-filter";
+
+    /// <summary>
     /// Gets a value indicating whether the page's heading takes the focus: when HTMX loaded the page, as by a boosted
     /// link, since HTMX moves the keyboard nowhere itself, and not when the browser loaded it on its own or when HTMX
     /// asked for the sample list alone, as the filter box and the segments do.
     /// </summary>
     public bool HeadingFocused { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the filter box takes the focus, as it does when HTMX sent the empty list's Clear
+    /// filter: the link is not in the list its answer draws, and the box, empty again, is where the user goes on from.
+    /// </summary>
+    public bool FilterFocused { get; private set; }
 
     /// <summary>
     /// Gets the text the list is narrowed by, or <see langword="null"/> when it shows every project in its view.
@@ -62,6 +73,7 @@ public sealed class IndexModel : PageModel
         HtmxHeaders.VaryByRequestType(this.Response);
         if (HtmxHeaders.IsPartialRequest(this.Request))
         {
+            this.FilterFocused = HtmxHeaders.IsSentBy(this.Request, ClearFilterId);
             return this.Partial(SampleListPartial, this);
         }
 

@@ -25,13 +25,15 @@
     <div toolbar>
         @* The box sends its form, with hx-include="closest form", so the view goes with the filter: the form holds it
            in a hidden input, which the default view leaves out, so that it keeps one address. The id lets HTMX put the
-           keyboard and the caret back in the new copy of the box. Apply shows only without HTMX, for a pointer. *@
+           keyboard and the caret back in the new copy of the box, and the answer to Clear filter, which is not in the
+           list it draws, marks the box autofocus, so that the keyboard goes on from there. Apply shows only without
+           HTMX, for a pointer. *@
         <form filter-box role="search" method="get">
             <icon name="filter" />
             <input type="search" id="sample-filter" name="@ListQuery.FilterKey" value="@Model.Filter?.Value"
                    placeholder="Filter projects" aria-label="Filter projects"
                    hx-get="@Url.Page("/Components/Toolbar/Index")" hx-trigger="input changed delay:300ms, search"
-                   hx-include="closest form" hx-push-url="true">
+                   hx-include="closest form" hx-push-url="true" autofocus="@Model.FilterFocused">
             @if (Model.Status != RecordStatus.Active)
             {
                 <input type="hidden" name="@ListQuery.StatusKey" value="@view">
@@ -67,7 +69,7 @@
             <icon name="filter" />
             <h3>No @which match “@filter.Value”</h3>
             <p>Check the spelling, filter by another word, or look in another view.</p>
-            <a button="secondary" asp-page="/Components/Toolbar/Index"
+            <a button="secondary" id="@IndexModel.ClearFilterId" asp-page="/Components/Toolbar/Index"
                asp-all-route-data="Model.ClearFilterRouteValues()">Clear filter</a>
         </div>
     }

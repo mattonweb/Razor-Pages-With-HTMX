@@ -6,8 +6,8 @@ using Microsoft.Net.Http.Headers;
 
 /// <summary>
 /// The HTMX 4 headers the pages read and write: whether HTMX sent a request, whether it will swap part of the page,
-/// which page it came from, how to send the browser to another page after a save or to sign in, and which address an
-/// action's answer draws.
+/// which page and which element it came from, how to send the browser to another page after a save or to sign in, and
+/// which address an action's answer draws.
 /// </summary>
 public static class HtmxHeaders
 {
@@ -39,6 +39,10 @@ public static class HtmxHeaders
     // HTMX sends this on every request: the address the browser shows, the page the request comes from.
     private const string CurrentUrl = "HX-Current-URL";
 
+    // HTMX sends this on every request: the element that sent it, written tag#id with the id URI-encoded, as
+    // a#product-clear-filter, or the tag alone for an element with no id.
+    private const string Source = "HX-Source";
+
     // Asks HTMX to load another page with a full reload, as the browser follows a link without HTMX.
     private const string Redirect = "HX-Redirect";
 
@@ -65,6 +69,30 @@ public static class HtmxHeaders
         ArgumentNullException.ThrowIfNull(request);
         IHeaderDictionary headers = request.Headers;
         return headers[RequestType] == PartialRequestType;
+    }
+
+    /// <summary>
+    /// Says whether HTMX sent a request from the element with a given id, such as a link that clears a list's filter,
+    /// so that the answer can say where the keyboard goes next. Only where the keyboard goes may depend on it: what
+    /// the page shows comes from its address, which a request without HTMX carries too.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <param name="id">The element's id.</param>
+    /// <returns><see langword="true"/> when HTMX names that element as the one that sent the request.</returns>
+    public static bool IsSentBy(HttpRequest request, string id)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        IHeaderDictionary headers = request.Headers;
+        string source = headers[Source].ToString();
+        int mark = source.IndexOf('#', StringComparison.Ordinal);
+        if (mark < 0)
+        {
+            return false;
+        }
+
+        string sender = Uri.UnescapeDataString(source.Substring(mark + 1));
+        return string.Equals(sender, id, StringComparison.Ordinal);
     }
 
     /// <summary>

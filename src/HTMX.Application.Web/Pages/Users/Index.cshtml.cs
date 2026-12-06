@@ -16,6 +16,11 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 /// </summary>
 public sealed class IndexModel : PageModel
 {
+    /// <summary>
+    /// The id of the empty list's Clear filter link, by which the page knows that the link sent a request.
+    /// </summary>
+    public const string ClearFilterId = "user-clear-filter";
+
     private const string ListPartial = "_UserList";
 
     // What the page shows before OnGetAsync has read the list: nothing, as the defaults would ask for it.
@@ -59,6 +64,12 @@ public sealed class IndexModel : PageModel
     public Toast? Toast { get; private set; }
 
     /// <summary>
+    /// Gets a value indicating whether the filter box takes the focus, as it does when HTMX sent the empty list's Clear
+    /// filter: the link is not in the list its answer draws, and the box, empty again, is where the user goes on from.
+    /// </summary>
+    public bool FilterFocused { get; private set; }
+
+    /// <summary>
     /// Gets a value indicating whether the page's heading takes the focus: when HTMX asked for the whole page, as
     /// Previous, Next and Rows per page do to take its main content, rather than the browser loading it on its own.
     /// </summary>
@@ -80,6 +91,7 @@ public sealed class IndexModel : PageModel
         HtmxHeaders.VaryByRequestType(this.Response);
         if (HtmxHeaders.IsPartialRequest(this.Request))
         {
+            this.FilterFocused = HtmxHeaders.IsSentBy(this.Request, ClearFilterId);
             return this.Partial(ListPartial, this);
         }
 

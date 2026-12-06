@@ -20,13 +20,14 @@
         @* HTMX sends the box 300ms after the last key, and on search, which its clear button fires. The box is the
            list's whole state, so it sends its own value alone; a list with more to keep, as a record list has, adds
            its form's hidden inputs with hx-include="closest form". The id lets HTMX put the keyboard and the caret
-           back in the new copy of the box. Apply shows only without HTMX, for a pointer. *@
+           back in the new copy of the box, and the answer to Clear filter, which is not in the list it draws, marks
+           the box autofocus, so that the keyboard goes on from there. Apply shows only without HTMX, for a pointer. *@
         <form filter-box role="search" method="get">
             <icon name="filter" />
             <input type="search" id="sample-filter" name="@ListQuery.FilterKey" value="@Model.Filter?.Value"
                    placeholder="Filter projects" aria-label="Filter projects"
                    hx-get="@Url.Page("/Components/FilterBox/Index")" hx-trigger="input changed delay:300ms, search"
-                   hx-push-url="true">
+                   hx-push-url="true" autofocus="@Model.FilterFocused">
             <button button="secondary" class="htmx:hidden" type="submit">Apply</button>
         </form>
     </div>
@@ -38,7 +39,7 @@
             <icon name="filter" />
             <h3>No projects match “@filter.Value”</h3>
             <p>Check the spelling, or filter by another word.</p>
-            <a button="secondary" asp-page="/Components/FilterBox/Index">Clear filter</a>
+            <a button="secondary" id="@IndexModel.ClearFilterId" asp-page="/Components/FilterBox/Index">Clear filter</a>
         </div>
     }
     else
