@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and reference images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.3.1
+version: 3.3.2
 visibility: public
 ---
 
@@ -365,7 +365,7 @@ Links to the sections of one page, each section with its own address, in a navig
 #### Side nav
 
 Images: [light](references/images/navigation/side-nav-light.png),
-[dark](references/images/navigation/side-nav-dark.png); see the app shell for the rail.
+[dark](references/images/navigation/side-nav-dark.png), full and as a rail.
 
 The application's pages, in a navigation landmark labelled "Main": `--surface` with a right `--border`, 8px of padding
 above and below, links 2px apart.
