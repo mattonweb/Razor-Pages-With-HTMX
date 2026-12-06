@@ -1,7 +1,7 @@
 ---
 name: code-htmx-pages
-description: How ASP.NET Core Razor Pages and HTMX 4 work together. Use whenever adding hx- attributes to a Razor page or partial view, writing a page handler that answers HTMX requests, choosing whether a handler returns a partial or the whole page, wiring history, forms, validation or antiforgery for HTMX, testing a page model against HTMX's headers, or reviewing any of those. Covers the principles the patterns share (every page works without HTMX, the address holds the view, one partial draws both answers, the smallest target, where the keyboard goes, HTMX adds no way in), the HTMX 4 changes that break HTMX 2 habits, loading HTMX and moving to a new version, one handler answering with a partial or the whole page by HX-Request-Type, list views kept in the query string with one request queue so the newest answer wins, an Apply button for when HTMX is not there and a Clear filter that puts the keyboard in the filter box by HX-Source, Back and Forward, testing, with unit tests, integration tests that run the whole application, and browser tests that drive Edge with Playwright three ways, forms that post and what a save answers with HTMX and without it, one answer that updates the page and a toast, and an Undo pressed after the page has moved on, actions on a row that draw the list again as it was, a field that works without HTMX and is enhanced as the page loads, an action that cannot be undone, asked for first in a dialog that works without HTMX, an action that takes its row out of a list and where the keyboard goes then and after its Undo, a field checked as you type that keeps what the user is typing and leaves the keyboard where it is, an answer the page did not plan for, or none, which changes nothing on the page and says so in a toast, a Content Security Policy with a nonce for each response and Trusted Types, which HTMX needs nothing relaxed in, and the HTMX features it rules out, every link boosted with the keyboard on each new page's heading, Back included, rows added to and removed from a form, whose Add and Remove post the form to draw the field again, rows that hold several fields, numbered afresh by each Add and Remove with ModelState cleared, a request with no form around it, from a field tied to a form in another table cell by the form attribute or with the antiforgery token in a header from hx-headers on a container in the page, a request whose sign-in has expired, sent to sign in with HX-Redirect and back to the page HX-Current-URL names, an action the user may no longer take, refused with 403, the target drawn as the user may now use it and a toast, a page the user may not see, sent to the access-denied page with HX-Redirect by the cookie sign-in's event, a form with a file, which keeps the chosen file across a refused save with hx-preserve and shows how much has gone, sent by the application's script through ctx.fetch, a job whose card polls its progress until it has finished, a list that grows by Load more with the address saying how many rows show, and one that grows as its last row comes into view, moving no keyboard, saying what came in a status line, with nothing under it, an element that reloads itself when an answer's HX-Trigger says something changed, and an action behind a dialog that a browser without invoker commands reaches through a confirmation page, its link swapped for the dialog's button where the browser can use it. Written against HTMX 4.0.2 and ASP.NET Core 10. Draft.
-version: 0.41.0
+description: How ASP.NET Core Razor Pages and HTMX 4 work together. Use whenever adding hx- attributes to a Razor page or partial view, writing a page handler that answers HTMX requests, choosing whether a handler returns a partial or the whole page, wiring history, forms, validation or antiforgery for HTMX, testing a page model against HTMX's headers, or reviewing any of those. Covers the principles the patterns share (every page works without HTMX, the address holds the view, one partial draws both answers, the smallest target, where the keyboard goes, HTMX adds no way in), the HTMX 4 changes that break HTMX 2 habits, loading HTMX and moving to a new version, one handler answering with a partial or the whole page by HX-Request-Type, list views kept in the query string with one request queue so the newest answer wins, an Apply button for when HTMX is not there, a Clear filter that puts the keyboard in the filter box by HX-Source and a busy indicator that says aria-busy, Back and Forward, testing, with unit tests, integration tests that run the whole application, and browser tests that drive Edge with Playwright three ways, forms that post and what a save answers with HTMX and without it, one answer that updates the page and a toast, and an Undo pressed after the page has moved on, actions on a row that draw the list again as it was, a field that works without HTMX and is enhanced as the page loads, an action that cannot be undone, asked for first in a dialog that works without HTMX, an action that takes its row out of a list and where the keyboard goes then and after its Undo, a field checked as you type that keeps what the user is typing and leaves the keyboard where it is, an answer the page did not plan for, or none, which changes nothing on the page and says so in a toast, a Content Security Policy with a nonce for each response and Trusted Types, which HTMX needs nothing relaxed in, and the HTMX features it rules out, every link boosted with the keyboard on each new page's heading, Back included, rows added to and removed from a form, whose Add and Remove post the form to draw the field again, rows that hold several fields, numbered afresh by each Add and Remove with ModelState cleared, a request with no form around it, from a field tied to a form in another table cell by the form attribute or with the antiforgery token in a header from hx-headers on a container in the page, a request whose sign-in has expired, sent to sign in with HX-Redirect and back to the page HX-Current-URL names, an action the user may no longer take, refused with 403, the target drawn as the user may now use it and a toast, a page the user may not see, sent to the access-denied page with HX-Redirect by the cookie sign-in's event, a form with a file, which keeps the chosen file across a refused save with hx-preserve and shows how much has gone, sent by the application's script through ctx.fetch, a job whose card polls its progress until it has finished, a list that grows by Load more with the address saying how many rows show, and one that grows as its last row comes into view, moving no keyboard, saying what came in a status line, with nothing under it, an element that reloads itself when an answer's HX-Trigger says something changed, and an action behind a dialog that a browser without invoker commands reaches through a confirmation page, its link swapped for the dialog's button where the browser can use it. Written against HTMX 4.0.2 and ASP.NET Core 10. Draft.
+version: 0.42.0
 visibility: public
 ---
 
@@ -345,6 +345,32 @@ public static class HtmxHeaders
   (section 2). The button then shows with script off and with HTMX failed to load, the two ways section 6 tries.
 - **Show that a request is running** by naming the container in `hx-indicator`. HTMX adds the class `htmx-request` to
   it while the request runs, and CSS keyed on that class dims the rows or runs a progress bar.
+- **Say so to assistive technology too.** HTMX sets nothing a screen reader reads, no `aria-busy` (4.0.2 source,
+  `#showIndicators` and `#hideIndicators`), so the application's script gives an element `aria-busy="true"` for as
+  long as it holds the class, and takes it away again only where the script set it, so that an element a view drew
+  busy keeps its own:
+
+  ```js
+  const markedBusy = new WeakSet();
+  new MutationObserver((changes) => {
+    for (const { target } of changes) {
+      const busy = target.classList.contains(htmx.config.requestClass);
+      if (busy && !target.hasAttribute("aria-busy")) {
+        target.setAttribute("aria-busy", "true");
+        markedBusy.add(target);
+      } else if (!busy && markedBusy.delete(target)) {
+        target.removeAttribute("aria-busy");
+      }
+    }
+  }).observe(document.documentElement, { subtree: true, attributeFilter: ["class"] });
+  ```
+
+  It follows the class rather than HTMX's events. HTMX counts the requests that marked an element and keeps the
+  class until the last has ended, as when `hx-sync`'s replace aborts one request for the next, and it raises
+  `htmx:finally:request` before it takes the count down (4.0.2 source, `#issueRequest`), so a listener of that event
+  cannot tell whether the element is still waiting. The observer watches the whole document, so a body that HTMX swaps
+  in on Back is watched too. Tried: an indicator said it was busy while its request ran, still said so after a
+  second request had replaced the first, and lost it with the answer, while an element drawn busy kept its own.
 
 ## 5. Back and Forward
 
@@ -574,7 +600,7 @@ form itself.
   What makes a repeat safe is the server: the action names the state it leads to, so a repeat finds the record
   already there and changes nothing, as an Archive of an archived record does, with no Undo to offer, and an action
   that would do harm twice carries the record's version (section 11). No handler counts on a
-  button being disabled.
+  button being disabled. The busy button says `aria-busy="true"` too, from the script in section 4.
 - **A button that acts on the record posts to a named handler**, named for what it does. A browser form can only GET
   or POST, so an action such as Archive is a one-button form posting to `?handler=Archive`, answered by
   `OnPostArchiveAsync`, and its opposite, Restore, is a handler of its own beside it.
