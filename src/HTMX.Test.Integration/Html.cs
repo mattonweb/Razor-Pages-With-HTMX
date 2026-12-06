@@ -30,6 +30,18 @@ internal static class Html
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
+    // The Clear filter link an empty list offers, with its id and the address it leads to, HTML-encoded.
+    private static readonly Regex ClearFilterLink = new Regex(
+        "<a(?=[^>]*\\sid=\"(?<id>[^\"]+)\")(?=[^>]*\\shref=\"(?<href>[^\"]+)\")[^>]*>Clear filter</a>",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
+    // An attribute that takes the keyboard to its element when the HTML arrives, as Razor writes a true autofocus.
+    private static readonly Regex Autofocus = new Regex(
+        "\\sautofocus\\b",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
     // A muted link to an archived record and the Archived chip after it, in a flex row whose 8px gap alone spaces
     // them: only whitespace, which the row leaves out, comes between them, and the chip has no margin, which would add
     // to the gap. Before the link the row may hold a hidden input, as a relation field's box does.
@@ -59,6 +71,39 @@ internal static class Html
     internal static bool HeadingFocused(string html)
     {
         return FocusedHeadingTag.IsMatch(html);
+    }
+
+    /// <summary>
+    /// Says whether the element with an id takes the keyboard when the HTML arrives, by the autofocus on its tag.
+    /// </summary>
+    /// <param name="html">The HTML.</param>
+    /// <param name="id">The element's id.</param>
+    /// <returns><see langword="true"/> when the element says autofocus.</returns>
+    internal static bool Focused(string html, string id)
+    {
+        string pattern = "<[a-z][a-z0-9]*(?=[^>]*\\sid=\"" + Regex.Escape(id) + "\")[^>]*>";
+        Match tag = Regex.Match(html, pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        return tag.Success && Autofocus.IsMatch(tag.Value);
+    }
+
+    /// <summary>
+    /// Reads the id of the Clear filter link an empty list offers, by which HTMX names it in HX-Source.
+    /// </summary>
+    /// <param name="html">The HTML.</param>
+    /// <returns>The link's id, or an empty string when there is no such link or it has no id.</returns>
+    internal static string ClearFilterId(string html)
+    {
+        return ClearFilterLink.Match(html).Groups["id"].Value;
+    }
+
+    /// <summary>
+    /// Reads the address the Clear filter link an empty list offers leads to, as the browser reads it.
+    /// </summary>
+    /// <param name="html">The HTML.</param>
+    /// <returns>The address, or an empty string when there is no such link.</returns>
+    internal static string ClearFilterAddress(string html)
+    {
+        return WebUtility.HtmlDecode(ClearFilterLink.Match(html).Groups["href"].Value);
     }
 
     /// <summary>

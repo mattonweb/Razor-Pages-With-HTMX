@@ -3,6 +3,7 @@ namespace HTMX.Test.Unit.Application.Web.Pages.Components.FilterBox;
 using System;
 using System.Linq;
 using HTMX.Application.Web.Pages.Components.FilterBox;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -89,6 +90,38 @@ public sealed class IndexModelTests
             expected,
             shown,
             "The list should show the projects the filter matches, or every project with no filter.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the filter box takes the focus when HTMX sent the empty list's Clear filter, which is
+    /// not in the list its answer draws, and not when another element in the card sent the request, such as
+    /// the box itself, nor when the browser followed Clear filter on its own.
+    /// </summary>
+    /// <param name="kind">What sent the request, by its name in <see cref="HtmxRequest"/>.</param>
+    /// <param name="source">The HX-Source header HTMX sent, or <see langword="null"/> for none.</param>
+    /// <param name="focused">Whether the filter box should take the focus.</param>
+    [TestMethod]
+    [DataRow(nameof(HtmxRequest.Partial), "a#sample-clear-filter", true, DisplayName = "Clear filter, with HTMX")]
+    [DataRow(nameof(HtmxRequest.Partial), "input#sample-filter", false, DisplayName = "The filter box, with HTMX")]
+    [DataRow(nameof(HtmxRequest.None), null, false, DisplayName = "Clear filter, without HTMX")]
+    public void OnGet_EachSender_FocusesTheFilterBoxAfterClearFilterAlone(
+        string kind,
+        string? source,
+        bool focused)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(Enum.Parse<HtmxRequest>(kind));
+        IHeaderDictionary headers = page.Request.Headers;
+        headers["HX-Source"] = source;
+
+        // Act (When)
+        page.OnGet(null);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            focused,
+            page.FilterFocused,
+            "Only Clear filter, sent by HTMX, should put the keyboard in the filter box.");
     }
 
     #endregion Public Methods

@@ -1,6 +1,7 @@
 namespace HTMX.Test.Integration.Application.Web.Pages.Components.Toolbar;
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -180,6 +181,33 @@ public sealed class IndexTests : IDisposable
             ("No archived projects match “atlas”", $"{Address}?status=archived", "1 0 1", 0),
             (heading, clear, counts, projects),
             "The empty state should name the view, and Clear filter keep it, while Active counts the match.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that the list a filter left empty offers Clear filter with the id HTMX names it by,
+    /// and that the card HTMX gets for that link marks the filter box autofocus: the link is not in the card it asks
+    /// for, so the keyboard goes on from the box, empty again, rather than from the page's body.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_ClearFilterSentByHtmx_FocusesTheFilterBox()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        Answer empty = await Requests.GetAsync(browser, $"{Address}?filter=zzz", HtmxRequest.Partial)
+            .ConfigureAwait(false);
+        string id = Html.ClearFilterId(empty.Body);
+        string address = Html.ClearFilterAddress(empty.Body);
+        Dictionary<string, string> sentBy = new Dictionary<string, string> { ["HX-Source"] = "a#" + id };
+
+        // Act (When)
+        Answer card = await Requests.GetAsync(browser, address, HtmxRequest.Partial, sentBy).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("sample-clear-filter", true),
+            (id, Html.Focused(card.Body, "sample-filter")),
+            "Clear filter should carry its id, and the card HTMX gets for it should put the keyboard in the box.");
     }
 
     /// <summary>

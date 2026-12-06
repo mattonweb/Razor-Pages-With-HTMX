@@ -164,5 +164,36 @@ public sealed class HtmxHeadersTests
             "The page should be the address's path and query, or nothing.");
     }
 
+    /// <summary>
+    /// Unit test to verify that a request counts as sent by an element when HTMX's HX-Source names its id, which HTMX
+    /// writes tag#id with the id URI-encoded, and not when it names another element, an element with no id, or none.
+    /// </summary>
+    /// <param name="source">The HX-Source header's value, or <see langword="null"/> for none.</param>
+    /// <param name="id">The element's id.</param>
+    /// <param name="expected">Whether the request should count as sent by the element.</param>
+    [TestMethod]
+    [DataRow("a#product-clear-filter", "product-clear-filter", true, DisplayName = "The element, by its id")]
+    [DataRow("a#clear%20filter", "clear filter", true, DisplayName = "An id the header URI-encodes")]
+    [DataRow("a#product-status-all", "product-clear-filter", false, DisplayName = "Another element")]
+    [DataRow("a", "product-clear-filter", false, DisplayName = "An element with no id")]
+    [DataRow(null, "product-clear-filter", false, DisplayName = "The browser on its own, which names none")]
+    public void IsSentBy_EachSource_FindsTheElementByItsId(string? source, string id, bool expected)
+    {
+        // Arrange (Given)
+        DefaultHttpContext http = new DefaultHttpContext();
+        HttpRequest request = http.Request;
+        IHeaderDictionary headers = request.Headers;
+        headers["HX-Source"] = source;
+
+        // Act (When)
+        bool sent = HtmxHeaders.IsSentBy(request, id);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            expected,
+            sent,
+            "The request should count as the element's only when HX-Source names its id.");
+    }
+
     #endregion Public Methods
 }

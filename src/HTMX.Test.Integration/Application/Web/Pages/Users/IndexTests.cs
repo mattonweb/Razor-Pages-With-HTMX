@@ -1,6 +1,7 @@
 namespace HTMX.Test.Integration.Application.Web.Pages.Users;
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -9,7 +10,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains integration tests for the users list, at /users, run through the whole application: that the card HTMX
-/// draws again after a sort or a status keeps each link's id, so that HTMX can put the keyboard back on it.
+/// draws again after a sort or a status keeps each link's id, so that HTMX can put the keyboard back on it, and that
+/// the card it draws for Clear filter puts the keyboard in the filter box.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
@@ -55,6 +57,32 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, false, string.Empty),
             (card.Status, Html.IsWholePage(card.Body), string.Join(", ", missing)),
             "HTMX should get the card alone, with each sort link and status segment carrying its id once.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that the list a filter left empty offers Clear filter with the id HTMX names it by,
+    /// and that the card HTMX gets for that link marks the filter box autofocus: the link is not in the card it asks
+    /// for, so the keyboard goes on from the box, empty again, rather than from the page's body.
+    /// </summary>
+    [TestMethod]
+    public async Task Get_ClearFilterSentByHtmx_FocusesTheFilterBox()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        Answer empty = await Requests.GetAsync(browser, "/users?filter=Nothing+matches", HtmxRequest.Partial)
+            .ConfigureAwait(false);
+        string id = Html.ClearFilterId(empty.Body);
+        string address = Html.ClearFilterAddress(empty.Body);
+        Dictionary<string, string> sentBy = new Dictionary<string, string> { ["HX-Source"] = "a#" + id };
+
+        // Act (When)
+        Answer card = await Requests.GetAsync(browser, address, HtmxRequest.Partial, sentBy).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("user-clear-filter", true),
+            (id, Html.Focused(card.Body, "user-filter")),
+            "Clear filter should carry its id, and the card HTMX gets for it should put the keyboard in the box.");
     }
 
     /// <summary>

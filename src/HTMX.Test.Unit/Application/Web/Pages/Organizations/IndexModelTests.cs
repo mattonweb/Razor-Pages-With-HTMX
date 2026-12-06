@@ -515,6 +515,38 @@ public sealed class IndexModelTests
             "Nothing should be sent.");
     }
 
+    /// <summary>
+    /// Unit test to verify that the filter box takes the focus when HTMX sent the empty list's Clear filter, which is
+    /// not in the list its answer draws, and not when another element in the card sent the request, such as
+    /// a segment, nor when the browser followed Clear filter on its own.
+    /// </summary>
+    /// <param name="kind">What sent the request, by its name in <see cref="HtmxRequest"/>.</param>
+    /// <param name="source">The HX-Source header HTMX sent, or <see langword="null"/> for none.</param>
+    /// <param name="focused">Whether the filter box should take the focus.</param>
+    [TestMethod]
+    [DataRow(nameof(HtmxRequest.Partial), "a#organization-clear-filter", true, DisplayName = "Clear filter, with HTMX")]
+    [DataRow(nameof(HtmxRequest.Partial), "a#organization-status-all", false, DisplayName = "A segment, with HTMX")]
+    [DataRow(nameof(HtmxRequest.None), null, false, DisplayName = "Clear filter, without HTMX")]
+    public async Task OnGetAsync_EachSender_FocusesTheFilterBoxAfterClearFilterAlone(
+        string kind,
+        string? source,
+        bool focused)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(new StubOrganizationService(), Enum.Parse<HtmxRequest>(kind));
+        IHeaderDictionary headers = page.Request.Headers;
+        headers["HX-Source"] = source;
+
+        // Act (When)
+        await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            focused,
+            page.FilterFocused,
+            "Only Clear filter, sent by HTMX, should put the keyboard in the filter box.");
+    }
+
     #endregion Public Methods
 
     #region Private Methods

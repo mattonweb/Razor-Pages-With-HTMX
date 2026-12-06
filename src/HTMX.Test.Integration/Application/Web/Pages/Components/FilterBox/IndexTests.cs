@@ -1,11 +1,13 @@
 namespace HTMX.Test.Integration.Application.Web.Pages.Components.FilterBox;
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -138,6 +140,86 @@ public sealed class IndexTests : IDisposable
             (true, true, false),
             (said, clear, table),
             "The card should say nothing matches and offer Clear filter, in place of the table.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that the list a filter left empty offers Clear filter with the id HTMX names it by,
+    /// and that the card HTMX gets for that link marks the filter box autofocus: the link is not in the card it asks
+    /// for, so the keyboard goes on from the box, empty again, rather than from the page's body.
+    /// </summary>
+    [TestMethod]
+    public async Task Get_ClearFilterSentByHtmx_FocusesTheFilterBox()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        Answer empty = await Requests.GetAsync(browser, $"{Address}?filter=zzz", HtmxRequest.Partial)
+            .ConfigureAwait(false);
+        string id = Html.ClearFilterId(empty.Body);
+        string address = Html.ClearFilterAddress(empty.Body);
+        Dictionary<string, string> sentBy = new Dictionary<string, string> { ["HX-Source"] = "a#" + id };
+
+        // Act (When)
+        Answer card = await Requests.GetAsync(browser, address, HtmxRequest.Partial, sentBy).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("sample-clear-filter", true),
+            (id, Html.Focused(card.Body, "sample-filter")),
+            "Clear filter should carry its id, and the card HTMX gets for it should put the keyboard in the box.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that Clear filter, pressed from the keyboard in the list a filter left empty,
+    /// puts the keyboard in the filter box, empty again, once HTMX has drawn the list and taken the filter out of the
+    /// address: the link is not in the list it asks for, and without the box's autofocus the keyboard was left on the
+    /// page's body. The console reports no error.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task ClearFilter_PressedFromTheKeyboard_PutsTheKeyboardInTheFilterBox()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync($"{Address}?filter=zzz").ConfigureAwait(false);
+            ILocator clear = page.GetByRole(
+                AriaRole.Link,
+                new PageGetByRoleOptions { Name = "Clear filter", Exact = true });
+            ILocator project = page.GetByRole(AriaRole.Cell).First;
+
+            // Act (When)
+            await clear.PressAsync("Enter").ConfigureAwait(false);
+            await project.WaitForAsync().ConfigureAwait(false);
+            try
+            {
+                PageWaitForFunctionOptions fiveSeconds = new PageWaitForFunctionOptions { Timeout = 5000 };
+                await page.WaitForFunctionAsync(
+                        "() => document.activeElement?.id === 'sample-filter'", null, fiveSeconds)
+                    .ConfigureAwait(false);
+            }
+            catch (TimeoutException)
+            {
+                // The keyboard went somewhere else, which the test reads below and reports.
+            }
+
+            string[] left = await page.EvaluateAsync<string[]>(
+                    "() => [document.activeElement?.id ?? '', document.activeElement?.value ?? '', location.search]")
+                .ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("sample-filter", string.Empty, string.Empty),
+                (left[0], left[1], left[2]),
+                "The keyboard should be in the filter box, empty again, and the address hold no filter.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
     }
 
     /// <summary>

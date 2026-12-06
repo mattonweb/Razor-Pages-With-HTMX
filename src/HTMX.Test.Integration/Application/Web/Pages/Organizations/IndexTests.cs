@@ -13,7 +13,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// <summary>
 /// Contains integration tests for the organizations list, at /organizations, run through the whole application:
 /// which answer each kind of request gets, what an archive from a row answers, antiforgery check included, that the
-/// newest filter's answer is the one shown, and that a sort or a status keeps the keyboard where it was.
+/// newest filter's answer is the one shown, that a sort or a status keeps the keyboard where it was, and that Clear
+/// filter puts it in the filter box.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
@@ -224,6 +225,68 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Integration test to verify that the list a filter left empty offers Clear filter with the id HTMX names it by,
+    /// and that the card HTMX gets for that link marks the filter box autofocus: the link is not in the card it asks
+    /// for, so the keyboard goes on from the box, empty again, rather than from the page's body.
+    /// </summary>
+    [TestMethod]
+    public async Task Get_ClearFilterSentByHtmx_FocusesTheFilterBox()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        Answer empty = await Requests.GetAsync(browser, "/organizations?filter=Nothing+matches", HtmxRequest.Partial)
+            .ConfigureAwait(false);
+        string id = Html.ClearFilterId(empty.Body);
+        string address = Html.ClearFilterAddress(empty.Body);
+        Dictionary<string, string> sentBy = new Dictionary<string, string> { ["HX-Source"] = "a#" + id };
+
+        // Act (When)
+        Answer card = await Requests.GetAsync(browser, address, HtmxRequest.Partial, sentBy).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("organization-clear-filter", true),
+            (id, Html.Focused(card.Body, "organization-filter")),
+            "Clear filter should carry its id, and the card HTMX gets for it should put the keyboard in the box.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that Clear filter, pressed from the keyboard in the list a filter left empty,
+    /// puts the keyboard in the filter box, empty again, once HTMX has drawn the card: the link is not in the card it
+    /// asks for, and without the box's autofocus the keyboard was left on the page's body.
+    /// </summary>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task ClearFilter_PressedFromTheKeyboard_PutsTheKeyboardInTheFilterBox()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync("/organizations?filter=Nothing+matches").ConfigureAwait(false);
+            LocatorGetByRoleOptions clear = new LocatorGetByRoleOptions { Name = "Clear filter" };
+            ILocator link = page.Locator("#organization-list").GetByRole(AriaRole.Link, clear);
+
+            // Act (When)
+            string focused = await PressAsync(page, link, "organization-filter", "/organizations")
+                .ConfigureAwait(false);
+            string filter = await page.Locator("#organization-filter").InputValueAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("organization-filter", string.Empty),
+                (focused, filter),
+                "The keyboard should be in the filter box, empty again.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
     /// Stops the application and deletes its database.
     /// </summary>
     public void Dispose()
@@ -237,13 +300,16 @@ public sealed class IndexTests : IDisposable
 
     /// <summary>
     /// Presses Enter on a link in the list's card, found by its name, waits for HTMX to draw the card again and for the
-    /// keyboard to come to the link's id, for five seconds at most, and reads which element then has the keyboard.
+    /// keyboard to come to the element with the id given, for five seconds at most, and reads which element then has
+    /// the keyboard.
     /// </summary>
     /// <param name="page">The page.</param>
     /// <param name="link">
     /// The link, found by its name rather than its id, so that a link without one is still pressed.
     /// </param>
-    /// <param name="id">The id the link should have.</param>
+    /// <param name="id">
+    /// The id of the element the keyboard should come to: the link's own, or the filter box's after Clear filter.
+    /// </param>
     /// <param name="address">A part of the address the link asks for.</param>
     /// <returns>The id of the element that has the keyboard, empty when none has one.</returns>
     private static async Task<string> PressAsync(IPage page, ILocator link, string id, string address)
