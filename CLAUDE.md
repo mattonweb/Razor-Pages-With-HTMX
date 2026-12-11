@@ -2,6 +2,10 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-10, later (attended session with Matt): the project is a comparison with SPA technologies.** The
+  purpose below now says so, and a new section, Component parity, plans a page for each of daisyUI's 68
+  components with an HTMX section on each, the 12 pattern pages to be folded into them and deleted last. The brand
+  is for demonstration only: nobody matches its images, and brand 3.4.0 no longer asks anyone to.
 - **2026-12-10 (attended session with Matt): the clones moved.** This repository is at `C:\Workspace\code\htmx`
   and Signalbox, which the junctions point into, is at `C:\Workspace\code\signalbox`. The skills section and the
   junctions' lines in `.gitignore` say so; anything else that names `C:\Source` predates this.
@@ -65,11 +69,35 @@
 - **2026-11-07 (attended session with Matt): this file was written and the repository set up.** Nothing here has
   run yet. The solution does not exist until the first session creates it; the layout section below says where.
 
-Orientation for Claude Code sessions in this repository. It is **public** and exists for one purpose: a prototype
-Razor Pages application whose create, read, update, delete and list (CRUDL) operations are made interactive with
-[HTMX](https://htmx.org/), built as the worked example for a presentation on how Razor Pages can be enhanced with
-HTMX. Everything in the tree may be shown on a screen to an audience. Build it so that it reads well that way:
-small, conventional, and explained by its own code and comments rather than by anything outside the repository.
+Orientation for Claude Code sessions in this repository. It is **public** and exists for one purpose: an
+apples-to-apples comparison with single-page application (SPA) technologies, making the case that ASP.NET Core Razor
+Pages with [HTMX](https://htmx.org/) is a viable alternative to them. It is a prototype Razor Pages application
+whose create, read, update, delete and list (CRUDL) operations are made interactive with HTMX, and a catalog of
+components with parity to what other Tailwind CSS frameworks offer, so that nothing an SPA starter has is missing
+here. HTMX is an invisible layer: the pages are Razor Pages, and HTMX makes them as interactive as an SPA's.
+Everything in the tree may be shown on a screen to an audience. Build it so that it reads well that way:
+conventional, and explained by its own code and comments rather than by anything outside the repository.
+
+## Component parity (planned 2026-12-10 with Matt)
+
+`/components` is to have a page for every component [daisyUI](https://daisyui.com/components/) lists, all 68,
+under the brand's own name where it has one (daisyUI's Modal is our dialog, Table our grid, Pagination our pager).
+Each component page ends with an **HTMX** section that says which HTMX pattern the component uses and how, or that
+it needs none. Work in this order:
+
+1. **Build every missing component**, each specified in `brand-htmlx-pages` first, as the brand requires, and drawn
+   by a tag helper beside its page. The 34 missing are Accordion, Aura, Calendar, Carousel, Chat bubble, Collapse,
+   Countdown, Divider, Dock, FAB / Speed Dial, Footer, Hover 3D Card, Hover Gallery, Indicator, Kbd, List, Mask,
+   Megamenu, the browser, code, phone and window mockups, OTP, Radial progress, Range slider, Rating, Skeleton,
+   Stack, Stat, Steps, Swap, Text Rotate, Theme Controller and Tooltip. Components the brand specifies but
+   `/components` does not show yet (the app shell, avatar, switch, choices, progress bar, toast and others) get
+   their pages too.
+2. **Move each HTMX pattern into its host component's HTMX section**, with its tests and its `README.md` entry:
+   File field to the file input; Long job to the progress bar; Load more to the pager; Load on scroll to the list;
+   Reload on event to the card; Order lines to rows; Stock table to the grid; Seen notices to the alert; Sign-in
+   expiry and Visitors' room to the app shell; Not allowed to the button; Confirmation page to the dialog. A host
+   may change when its page is built; this list says where each pattern goes until then.
+3. **Delete the 12 pattern pages last**, only once every one of them has a host that shows it.
 
 ## Working agreement — Matt commits; you never do
 
