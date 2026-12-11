@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.13.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, kbd, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.14.0
 visibility: public
 ---
 
@@ -587,6 +587,17 @@ the row.
 - **Label**: `--text-sm` `--text-muted`. **Value**: 2px below, breaking anywhere rather than overflowing.
 - Email and web addresses are links; another record is a related-record link; a value never set reads "Not set" in
   `--text-muted`; identifiers and numbers are in `--font-mono`.
+
+#### Kbd
+
+A key the user presses, shown as a keycap, such as in help that says which keys an action takes: a `kbd` element.
+- **Key**: `--font-mono` `--text-xs` in `--text`, centered, at least 20px wide and 20px high with 6px of padding at
+  each side; `--surface`, a 1px `--border` that is 2px at the bottom, and `--radius-sm`.
+- **Combination**, keys pressed together: a `kbd` around the keys' own, each key 4px from a `+` in `--text-muted`
+  between them, in `--font-sans`.
+- A key's text is its name as printed on most keyboards, such as Enter or Shift. An arrow key is drawn as its arrow
+  and named in words to a screen reader, such as "Left arrow".
+- It sits in a line of text, on the text's baseline, or in a table of keys and what they do.
 
 #### Related-record link
 
