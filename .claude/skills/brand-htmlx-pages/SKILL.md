@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.9.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.10.0
 visibility: public
 ---
 
@@ -138,13 +138,14 @@ at its values.
   input and select; `--row-height` 44px, a grid row. Each is a step of the spacing scale: 14, 64, 12, 8 and 11.
 - **The breakpoints are Tailwind CSS's**, under its names and at its values, in rem: 16px to the rem at the
   browser's default text size, so that a reader who sets a larger one gets the narrower layout sooner. The brand
-  uses three of them, and no width of its own.
+  uses four of them, and no width of its own.
 - **The window breakpoints are `md`, 48rem (768px), and `lg`, 64rem (1024px).** From `lg` the side nav is full;
   below it, a rail, and the main area's padding shrinks. From `md` a form's action bar sticks to the bottom of the
   window; below it, the bar stays after the fields.
-- **The card breakpoint is `xl`, 36rem (576px)**, Tailwind's container size of that name. A component inside a card
-  adapts to the card's width, not the window's: on a card narrower than 576px the pager and the hero take their
-  narrow layouts, and a grid of stacked rows stacks them.
+- **The card breakpoints are `xl`, 36rem (576px), and `3xl`, 48rem (768px)**, Tailwind's container sizes of those
+  names. A component inside a card adapts to the card's width, not the window's: on a card narrower than 576px the
+  pager and the hero take their narrow layouts, and a grid of stacked rows stacks them; stats go one to a row there,
+  two from 576px and four from 768px.
 
 ### Motion
 
@@ -643,6 +644,19 @@ changed, framed by a 1px `--border` at `--radius-lg` that scrolls sideways when 
 - A missing value reads "Not set". The column headers carry the meaning; the colors only reinforce it.
 - **Its frame takes the keyboard**, named by the table's caption, since nothing in the table does (No sideways
   scroll).
+
+#### Stat
+
+A few figures that sum something up, such as the head of a dashboard: tiles of a label, a figure and how it changed,
+16px apart, one to a row on a card narrower than 576px, two from there and four from 768px, so that four never leave
+one alone on a row.
+- **A tile**: a 1px `--border` at `--radius-lg`, 16px of padding. Its **label** is `--text-sm` `--text-muted`; its
+  **figure**, 4px below, is `--text-2xl` semibold, in figures of equal width; its **change**, 4px below that, is
+  `--text-sm` `--text-muted`, after a 16px `arrow-up` or `arrow-down` in `--icon`, or none when nothing changed.
+- The change is said in words, such as "Up 9 on last month", so the arrow carries nothing alone, and nothing says
+  whether the change is good: a rise in open complaints is no success.
+- The tiles are a description list: each label is a term and its figure and change are its details.
+- A figure that is loading is a skeleton (Skeleton); a figure that is not known reads "Not set".
 
 ### Inputs
 
