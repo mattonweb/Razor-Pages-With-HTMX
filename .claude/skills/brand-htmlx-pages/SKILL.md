@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.4.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.5.0
 visibility: public
 ---
 
@@ -270,7 +270,7 @@ Sam Sample, addresses at `example.com`, `example.org` or `example.net`, websites
 ## Components
 
 Each entry gives what the component is for, its parts and their measurements, its variants and states, what it needs
-for accessibility, and when to use it. Its images show it in every state.
+for accessibility, and when to use it. Most have images that show it in every state.
 
 ### Layout
 
@@ -506,6 +506,21 @@ What a list shows when it has nothing to show, centered, its parts 8px apart, wi
 and 16px at the sides: one 40px icon in `--text-disabled`, one heading, one sentence in `--text-muted` saying why, and
 at most one action, 8px further down, such as clearing a filter that matched nothing. The heading is `--text-base`
 semibold at whatever level the page's outline needs: one under the heading above it, the page's or the card's.
+
+#### List
+
+Items that are each read on their own, top to bottom, such as notes, notices or the people on a team, in a card and
+filling its width. A list has no columns to compare: when the items are records compared field by field, use a grid.
+It is a `ul`, or an `ol` when the order means something, with no bullets or numbers shown.
+- **Row**: each item, at least `--row-height`, 12px by 16px of padding, a bottom `--border` (none under the last
+  row), its slots 12px apart and centered on one another.
+- **Lead** (optional): a 20px icon in `--icon` at the row's start, saying what kind of item it is.
+- **Main**: the rest of the row's width. A title on its own line, semibold, a link when the item has a page of its
+  own; then an optional second line in `--text-sm` `--text-muted`. Both break anywhere rather than overflow.
+- **Actions** (optional): at the row's end, no wider than their content, 8px apart and wrapping: a chip, buttons or
+  links drawn as buttons. On a card narrower than `xl` they take a line of their own, 8px under the main slot and
+  starting where it starts. The row itself is not a link or a button, so that no control sits inside another.
+- A list with no items shows an empty state in its place.
 
 #### Fields
 
