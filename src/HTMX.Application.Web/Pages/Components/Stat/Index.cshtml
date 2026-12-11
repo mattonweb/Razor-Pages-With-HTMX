@@ -1,0 +1,103 @@
+@page "/components/stat"
+@model HTMX.Application.Web.Pages.Components.Stat.IndexModel
+@{
+    ViewData["Title"] = "Stat";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Stat component is this folder: StatTagHelper.cs holds the utilities of the list, its tiles and each tile's
+    parts, so changing them there changes every stat in the application. The sample is the stats the brand draws
+    (brand-htmlx-pages, Stat): invented figures, StatSamples.cs, for this week, month or year, chosen by a segmented
+    control whose links HTMX follows (code-htmx-pages, section 4).
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Stat</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Stat</h1>
+    </div>
+    <p class="text-fg-muted">
+        A few figures that sum something up, as at the head of a dashboard, drawn by one tag helper, which sits beside
+        this page. Choose a period: each is a view with its own address.
+    </p>
+</header>
+
+@* The figures' card is a partial: the page draws it here, and a period's answer draws it alone. *@
+<partial name="_Figures" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The stat's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>stat</code></td>
+                    <td>A <code>&lt;dl&gt;</code></td>
+                    <td>One tile to a row on a narrow card, two from 576px and four from 768px, 16px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>stat="tile"</code></td>
+                    <td>A <code>&lt;div&gt;</code> around each term and its details</td>
+                    <td>A bordered tile with 16px of padding.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>stat="label"</code></td>
+                    <td>The <code>&lt;dt&gt;</code></td>
+                    <td>What the figure counts, small and muted.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>stat="figure"</code></td>
+                    <td>The first <code>&lt;dd&gt;</code></td>
+                    <td>The figure, large and semibold, in figures of equal width.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>stat="change"</code></td>
+                    <td>The second <code>&lt;dd&gt;</code></td>
+                    <td>How the figure changed, in words, after an arrow when it did.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The figures are a description list, so a screen reader reads each label with its figure and its change.
+            </li>
+            <li>
+                The change is said in words, so the arrow carries nothing alone, and nothing says whether it is good.
+            </li>
+            <li>
+                The period's segments are links, the current one saying <code>aria-current="page"</code>, and the
+                keyboard stays on the segment pressed when the card is replaced.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            Each period is a link to this page with the period in its query string. The card says
+            <code>hx-boost:inherited</code>, <code>hx-target:inherited="this"</code> and
+            <code>hx-swap:inherited="outerHTML"</code>, so HTMX follows a segment's link, asks for the card alone, swaps
+            it in and pushes the address, which Back and Forward then restore. A component framework would fetch the
+            figures as JSON and keep the period in a router of its own; here the address is the state, and the server
+            draws the card with the same partial the whole page uses.
+        </p>
+        <p>Without HTMX each segment loads the whole page, in its period.</p>
+    </div>
+</section>

@@ -1,0 +1,49 @@
+@model HTMX.Application.Web.Pages.Components.Stat.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.Stat
+@*
+    The figures' card, with a segmented control that chooses the period: each segment is a link to this page showing
+    its period, with the period in the query string. The card declares the swap once for the links inside it, so HTMX
+    asks for the card alone, replaces it and pushes the address; the card shows its busy bar while the answer is on its
+    way, and a newer period replaces one still running. Each segment has an id, so HTMX puts the keyboard back on the
+    one pressed in the new card. Without HTMX each link loads the page, in its period.
+*@
+@{
+    (StatPeriod Period, string Label)[] periods =
+        [(StatPeriod.Week, "This week"), (StatPeriod.Month, "This month"), (StatPeriod.Year, "This year")];
+}
+<section card id="figures" aria-labelledby="figures-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#figures" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="figures-heading">At a glance</h2></header>
+    <div toolbar>
+        <nav segmented aria-label="Period">
+            @foreach ((StatPeriod period, string label) in periods)
+            {
+                <a segmented="segment" id="segment-@ListQuery.Name(period)" asp-page="/Components/Stat/Index"
+                   asp-all-route-data="IndexModel.PeriodRouteValues(period)"
+                   aria-current="@Model.AriaCurrent(period)">@label</a>
+            }
+        </nav>
+    </div>
+    <div busy-bar></div>
+    <div card="body">
+        <dl stat>
+            @foreach (StatSample sample in Model.Figures)
+            {
+                string? arrow = IndexModel.ArrowOf(sample);
+                <div stat="tile">
+                    <dt stat="label">@sample.Label</dt>
+                    <dd stat="figure">@sample.Figure.ToString("N0", CultureInfo.CurrentCulture)</dd>
+                    <dd stat="change">
+                        @if (arrow is not null)
+                        {
+                            <icon name="@arrow" size="sm" />
+                        }
+                        @IndexModel.ChangeOf(sample, Model.Period)
+                    </dd>
+                </div>
+            }
+        </dl>
+    </div>
+</section>
