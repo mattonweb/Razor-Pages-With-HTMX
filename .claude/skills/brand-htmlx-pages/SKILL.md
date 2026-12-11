@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, kbd, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.15.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.16.0
 visibility: public
 ---
 
@@ -603,6 +603,21 @@ the row.
 - **Label**: `--text-sm` `--text-muted`. **Value**: 2px below, breaking anywhere rather than overflowing.
 - Email and web addresses are links; another record is a related-record link; a value never set reads "Not set" in
   `--text-muted`; identifiers and numbers are in `--font-mono`.
+
+#### Countdown
+
+The time left until a moment the server set, such as the end of a hold on something the user has not yet confirmed:
+minutes and seconds, `01:00`, with a colon and two digits each, in figures of equal width, so that the digits do not
+shift as they change.
+- **Inline**: semibold, at the size of the text around it.
+- **Large**: `--text-2xl` semibold, on its own line, with a `--text-muted` line under it that says what ends and at
+  what time of day.
+- It counts a second at a time from what the page was drawn with, measured on the page's own clock rather than the
+  device's time of day. Without script it shows the time left when the page was drawn, and the time of day it ends.
+- **At zero** it stops at `00:00`, and the page asks the server what happens now: the server decides whether the
+  moment has passed, and says so in a toast.
+- It is a timer to assistive technology, which does not announce every second; the line under it, and the toast at
+  the end, say what matters in words.
 
 #### Kbd
 
