@@ -1,0 +1,126 @@
+@page "/components/kbd"
+@model HTMX.Application.Web.Pages.Components.Kbd.IndexModel
+@{
+    ViewData["Title"] = "Kbd";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Kbd component is this folder: KbdTagHelper.cs holds the utilities of a key and of a combination of keys, so
+    changing them there changes every key in the application. The sample is the keys this application answers to,
+    each one real: what the side nav, the dialogs, the tooltips, the rating and the range slider do with them.
+
+    A combination is a kbd around the keys' own, as HTML nests them. An arrow key shows its arrow and names it in
+    words to a screen reader, since an arrow's own name is read differently by each.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Kbd</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Kbd</h1>
+    </div>
+    <p class="text-fg-muted">
+        A key the user presses, shown as a keycap, drawn by one tag helper, which sits beside this page. Press
+        <kbd kbd>Tab</kbd> to move through this page, and <kbd kbd="keys"><kbd kbd>Shift</kbd>+<kbd kbd>Tab</kbd></kbd>
+        to move back.
+    </p>
+</header>
+
+<section card aria-labelledby="keys-heading">
+    <header card="header"><h2 id="keys-heading">Keys this application answers to</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The keys this application answers to and what each does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Keys</th>
+                    <th scope="col">What they do</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><kbd kbd>Tab</kbd></td>
+                    <td>Moves to the next link, button or field.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">
+                        <kbd kbd="keys"><kbd kbd>Shift</kbd>+<kbd kbd>Tab</kbd></kbd>
+                    </td>
+                    <td>Moves to the one before.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><kbd kbd>Enter</kbd></td>
+                    <td>Follows a link, presses a button, or sends the form a field is in.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><kbd kbd>Escape</kbd></td>
+                    <td>Closes a dialog, closes the side nav where it fills a narrow window, and hides a tooltip.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">
+                        <kbd kbd><span aria-hidden="true">←</span><span class="sr-only">Left arrow</span></kbd>
+                        <kbd kbd><span aria-hidden="true">→</span><span class="sr-only">Right arrow</span></kbd>
+                    </td>
+                    <td>Choose a star in a rating, and move a range slider a step.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><kbd kbd>Space</kbd></td>
+                    <td>Presses a button, or ticks a box or a switch.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The kbd's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>kbd</code></td>
+                    <td>A <code>&lt;kbd&gt;</code> holding one key's name</td>
+                    <td>A keycap in the monospaced font, its bottom border thicker, at least 20px square.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>kbd="keys"</code></td>
+                    <td>A <code>&lt;kbd&gt;</code> around the keys of a combination</td>
+                    <td>The keys 4px apart, with a muted <code>+</code> between each and the next.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                A key is read as its text, so its text is the key's name; a combination reads as the keys and "plus"
+                between them.
+            </li>
+            <li>An arrow key shows its arrow, hidden from a screen reader, which hears its name in words instead.</li>
+            <li>The keycap's border keeps it a keycap in forced colors.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p class="m-0">
+            None. A key is markup and utilities, with nothing to send or swap, so it works the same with or without
+            HTMX. A component framework would make it a component with props; here it is the HTML element made for it,
+            with one attribute, which the tag helper draws.
+        </p>
+    </div>
+</section>
