@@ -40,6 +40,11 @@ public static class IconGroups
         },
         new IconGroup
         {
+            Title = "Rating",
+            Names = ["star"],
+        },
+        new IconGroup
+        {
             Title = "Theme",
             Names = ["sun", "moon"],
         },

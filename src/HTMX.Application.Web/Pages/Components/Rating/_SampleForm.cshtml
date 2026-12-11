@@ -1,0 +1,34 @@
+@model HTMX.Application.Web.Pages.Components.Rating.IndexModel
+@using HTMX.Application.Web.Pages.Components.Rating
+@*
+    The Rating page's sample form: five radio buttons out of sight, each followed by its label, a star. The radios
+    share a name, so they are one group, which Tab reaches once and the arrow keys move along, and each is named by its
+    score in words, since its star says nothing to assistive technology. Each has an id of its own, written by hand,
+    since asp-for would give every radio the same one.
+
+    HTMX sends the form as a star is chosen (hx-trigger="change") or as it is submitted, and replaces it (outerHTML)
+    with what the post answers: the form with its stars as chosen and a toast, or the form with 422 when no star was
+    chosen. The radio with the focus has an id, so HTMX gives it the focus again in the new form, and a newer choice
+    replaces one still on its way. Without HTMX the Apply button sends the form, shown only then.
+*@
+@{
+    string? action = Url.Page("/Components/Rating/Index");
+    bool invalid = !ViewData.ModelState.IsValid;
+}
+<form id="rating-form" method="post" action="@action" asp-antiforgery="true" novalidate
+      hx-post="@action" hx-trigger="change, submit" hx-target="this" hx-swap="outerHTML" hx-sync="this:replace">
+    <fieldset field aria-describedby="@(invalid ? "Input_Score-error" : null)">
+        <legend>How useful was the Harbor Lane workshop?</legend>
+        <div rating>
+            @for (int score = 1; score <= IndexModel.MostStars; score++)
+            {
+                <input type="radio" class="sr-only" id="score-@score" name="Input.Score" value="@score"
+                       aria-label="@IndexModel.Words(score)" checked="@(Model.Input.Score == score)"
+                       autofocus="@(Model.ScoreFocused && score == 1)" />
+                <label rating="star" for="score-@score"><icon name="star" /></label>
+            }
+        </div>
+        <span asp-validation-for="Input.Score" field="message"></span>
+    </fieldset>
+    <button button="secondary" type="submit" class="mt-4 htmx:hidden">Apply</button>
+</form>

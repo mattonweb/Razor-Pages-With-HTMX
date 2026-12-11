@@ -1,0 +1,125 @@
+@page "/components/rating"
+@model HTMX.Application.Web.Pages.Components.Rating.IndexModel
+@using HTMX.Application.Web.Pages.Components.Rating
+@{
+    ViewData["Title"] = "Rating";
+    ViewData["Section"] = "Components";
+    const int shownScore = 4;
+}
+@*
+    The Rating component is this folder: RatingTagHelper.cs holds the utilities of the row, its stars and a score
+    shown, so changing them there changes every rating in the application. The samples are the ratings the brand draws
+    (brand-htmlx-pages, Rating): a form whose stars are radio buttons, which _SampleForm draws and HTMX sends as they
+    change, and a score that cannot be changed, shown as an image named by the score.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Rating</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Rating</h1>
+    </div>
+    <p class="text-fg-muted">
+        A score from one to five stars, drawn by one tag helper, which sits beside this page. Choosing a star records
+        it at once; the sample keeps nothing.
+    </p>
+</header>
+
+<section card aria-labelledby="rate-heading">
+    <header card="header"><h2 id="rate-heading">Rate a workshop</h2></header>
+    <div card="body">
+        <partial name="_SampleForm" model="Model" />
+    </div>
+</section>
+
+<section card aria-labelledby="shown-heading">
+    <header card="header"><h2 id="shown-heading">A score shown</h2></header>
+    <div card="body">
+        <p class="m-0 flex items-center gap-2">
+            <span rating="shown" role="img" aria-label="Rated @IndexModel.Words(shownScore)">
+                @for (int star = 1; star <= IndexModel.MostStars; star++)
+                {
+                    <span rating="@(star <= shownScore ? "on" : "off")"><icon name="star" /></span>
+                }
+            </span>
+            <span class="text-sm text-fg-muted">from 18 ratings</span>
+        </p>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The rating's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>rating</code></td>
+                    <td>The row that holds the radios and their labels</td>
+                    <td>Five stars 4px apart, filled up to the one whose radio is checked.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>rating="star"</code></td>
+                    <td>The <code>&lt;label&gt;</code> after each radio, which holds a <code>star</code> icon</td>
+                    <td>A 24px star, filled or an outline, with the focus ring when its radio has the keyboard.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>rating="shown"</code></td>
+                    <td>A span with the image role, named by the score</td>
+                    <td>A score that cannot be changed, in 20px stars.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>rating="on"</code>, <code>rating="off"</code></td>
+                    <td>Each star of a score shown</td>
+                    <td>A filled star, or an outline.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The stars are radio buttons in a fieldset whose legend asks the question, so Tab reaches them once and
+                the arrow keys choose a score; each is named by its score in words.
+            </li>
+            <li>The keyboard stays on the star chosen when the form comes back, and a toast says what was recorded.</li>
+            <li>A score shown is one image, named by the score, so a screen reader reads it once.</li>
+            <li>In forced colors the stars keep their shapes, filled and outlined, so the score stays without color.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The form says <code>hx-post</code> and <code>hx-trigger="change, submit"</code>, so choosing a star sends
+            it at once, and the server answers with the form again and a toast. A component framework would hold the
+            score in the browser's state and post it as JSON; here the radios hold it, and the stylesheet fills the
+            stars from them, with no script of the page's own.
+        </p>
+        <p>
+            Without HTMX nothing is sent as the score changes, so an Apply button, shown only then, sends the form, and
+            the post redirects back here with the score and the toast.
+        </p>
+    </div>
+</section>
+
+@* A score sent without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}
