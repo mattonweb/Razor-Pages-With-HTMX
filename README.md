@@ -411,6 +411,13 @@ out any class no page uses.
   the pointer move onto it; `wwwroot/js/app.js` hides it on Escape without moving the keyboard. It uses no HTMX,
   and its HTMX section says so. Its folder, `Pages/Components/Tooltip/`, also holds `TooltipTagHelper.cs`, which
   draws every tooltip in the application.
+- **`/components/stat`** — the stat and its parts: four invented figures for this week, month or year, each with
+  its change from the period before in words. A segmented control chooses the period, which is in the query string,
+  `?period=week` or `?period=year`; the card says `hx-boost:inherited`, so HTMX follows a segment's link, asks for
+  the card alone and pushes the address, and Back restores it. Without HTMX each segment loads the page. The tiles
+  go one, two or four to a row by the card's width, for which `Styles/app.css` gains Tailwind's `3xl` container
+  size. Its folder, `Pages/Components/Stat/`, also holds `StatTagHelper.cs`, which draws every stat in the
+  application.
 
 ## Sample data
 
