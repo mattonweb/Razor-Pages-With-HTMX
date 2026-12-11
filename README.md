@@ -441,6 +441,13 @@ out any class no page uses.
   as a keycap, a combination such as Shift + Tab a `kbd` around the keys' own, as HTML nests them, and an arrow key
   shown as its arrow and named in words to a screen reader. It needs no HTMX, and its page says so. Its folder,
   `Pages/Components/Kbd/`, also holds `KbdTagHelper.cs`, which draws every key in the application.
+- **`/components/indicator`** — the indicator: a badge pinned to the corner of an inbox's icon, counting the
+  invented notices shown, and a dot for a state with no number. Each notice has a Hide link that adds it to
+  `?hidden=` in the address; the card declares `hx-boost:inherited` with itself as the target, so HTMX asks for the
+  card alone and the badge is redrawn with the list it counts. The answer marks the next Hide link `autofocus`,
+  since the one pressed has gone, and Show all brings every notice back. The badge's figures are hidden from a
+  screen reader, which hears "Inbox, 3 notices" in the heading. Its folder, `Pages/Components/Indicator/`, also
+  holds `IndicatorTagHelper.cs`, which draws every indicator in the application.
 
 ## Sample data
 
