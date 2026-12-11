@@ -455,6 +455,14 @@ out any class no page uses.
   with the hold ended and a toast, or with the time really left. The countdown is a timer, which a screen reader does
   not announce every second. Without HTMX the post redirects to the hold's address. Its folder,
   `Pages/Components/Countdown/`, also holds `CountdownTagHelper.cs`, which draws every countdown in the application.
+- **`/components/radial-progress`** — the radial progress: a checklist of invented tasks before a workshop, with a
+  ring above it showing the share done, and four small rings at fixed values. Each task's link marks it done or not
+  done in `?done=` in the address; the card declares `hx-boost:inherited` with itself as the target, so HTMX asks for
+  the card alone and the ring is redrawn with the list it measures, the server working out the percentage. The link
+  pressed keeps its id, so HTMX puts the keyboard back on it. The ring is an SVG behind the figure, since the page's
+  security policy allows no inline style, and the element is a progressbar that says "2 of 5 tasks done" in words.
+  Its folder, `Pages/Components/RadialProgress/`, also holds `RadialProgressTagHelper.cs`, which draws every radial
+  progress in the application.
 
 ## Sample data
 
