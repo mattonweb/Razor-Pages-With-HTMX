@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.8.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.9.0
 visibility: public
 ---
 
@@ -893,3 +893,20 @@ A short message about an action that just ran.
   washed the same way under the pointer, and needs script (Conventions).
 - **Motion**: it rises 8px as it fades in, and fades away by itself after 8 seconds, waiting while the pointer or
   the keyboard is on it.
+
+#### Tooltip
+
+A short label for a control, most often the name of an icon-only button, shown while the pointer or the keyboard is
+on it.
+- **The tooltip**: `--inverse` with `--on-inverse` text in `--text-xs`, 4px by 8px of padding, `--radius-sm`,
+  `--shadow-popup`, as wide as its text up to 240px. It sits 6px above its control, centered, or below it where there
+  is no room above.
+- **Shows** while the pointer is over the control or the tooltip itself, so that the pointer can move onto it, and
+  while the control has the keyboard's focus; it goes when both have left. **Escape** hides it without moving the
+  keyboard, until the pointer or the keyboard leaves the control and comes back.
+- **Accessibility**: it has the tooltip role and an id. The control names it in `aria-labelledby` when it is the
+  control's only name, as an icon-only button's, and in `aria-describedby` when it adds to a name the control shows.
+  It holds text only, never a link or a button, since nothing in it can be reached.
+- In forced colors it keeps a 1px border, since its fill is taken away.
+- Nothing hovers on a touch screen, so a tooltip rarely shows there; what it says is still the control's name or
+  description to assistive technology. For more than a short phrase, use a side panel or a dialog.
