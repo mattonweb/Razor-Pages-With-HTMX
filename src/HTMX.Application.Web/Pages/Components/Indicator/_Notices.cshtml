@@ -1,0 +1,61 @@
+@model HTMX.Application.Web.Pages.Components.Indicator.IndexModel
+@using HTMX.Application.Web.Pages.Components.Indicator
+@*
+    The inbox's card. Its icon carries a badge counting the notices shown, redrawn with the card, so the count and the
+    list never disagree; with none shown, no badge is drawn. Each notice has a Hide link to this page with the notice
+    added to those hidden in the query string. The card declares the swap once for the links inside it, so HTMX asks
+    for the card alone, replaces it and pushes the address; the card shows its busy bar while the answer is on its
+    way, and a newer answer replaces one still running. The link pressed is gone from the new card, so the answer marks
+    the next one autofocus, and the keyboard goes on from there. Without HTMX each link loads the page.
+*@
+<section card id="notices" aria-labelledby="notices-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#notices" hx-sync:inherited="this:replace">
+    <header card="header">
+        <h2 id="notices-heading" class="flex items-center gap-3">
+            <span indicator>
+                <icon name="inbox" />
+                @if (Model.Shown.Count > 0)
+                {
+                    <span indicator="badge">@IndexModel.BadgeOf(Model.Shown.Count)</span>
+                }
+            </span>
+            <span>Inbox<span class="sr-only">, @Model.CountText</span></span>
+        </h2>
+        @if (Model.Hidden.Count > 0)
+        {
+            <a button="ghost" id="@IndexModel.ShowAllId" asp-page="/Components/Indicator/Index"
+               autofocus="@(Model.FocusedId == IndexModel.ShowAllId)">Show all</a>
+        }
+    </header>
+    <div busy-bar></div>
+    @if (Model.Shown.Count == 0)
+    {
+        <div empty-state>
+            <icon name="inbox" />
+            <h3>No notices shown</h3>
+            <p>Every notice is hidden. Show all brings them back.</p>
+        </div>
+    }
+    else
+    {
+        <ul list>
+            @foreach (IndicatorNotice notice in Model.Shown)
+            {
+                string hideId = IndexModel.HideId(notice);
+                <li>
+                    <icon name="info" />
+                    <div list="main">
+                        <strong>@notice.Title</strong>
+                        <span>@notice.Detail</span>
+                    </div>
+                    <div list="actions">
+                        <a button="ghost" id="@hideId" asp-page="/Components/Indicator/Index"
+                           asp-all-route-data="Model.HideRouteValues(notice)"
+                           autofocus="@(Model.FocusedId == hideId)">Hide<span class="sr-only"> @notice.Title</span></a>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>

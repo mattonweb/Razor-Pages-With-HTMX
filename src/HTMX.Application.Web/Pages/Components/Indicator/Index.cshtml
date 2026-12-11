@@ -1,0 +1,115 @@
+@page "/components/indicator"
+@model HTMX.Application.Web.Pages.Components.Indicator.IndexModel
+@using HTMX.Application.Web.Pages.Components.Indicator
+@{
+    ViewData["Title"] = "Indicator";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Indicator component is this folder: IndicatorTagHelper.cs holds the utilities of the holder, the badge and the
+    dot, so changing them there changes every indicator in the application. The first sample is an inbox of invented
+    notices, IndicatorNotices.cs, whose badge counts the notices shown as they are hidden; the second shows a dot, and
+    a count above 99.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Indicator</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Indicator</h1>
+    </div>
+    <p class="text-fg-muted">
+        A count or a dot pinned to the corner of another element, drawn by one tag helper, which sits beside this page.
+        Hiding a notice counts it down; nothing is saved.
+    </p>
+</header>
+
+<partial name="@IndexModel.NoticesPartial" model="Model" />
+
+<section card aria-labelledby="more-heading">
+    <header card="header"><h2 id="more-heading">A dot, and a large count</h2></header>
+    <div card="body" class="flex flex-wrap items-center gap-10">
+        <span class="inline-flex items-center gap-5">
+            <span indicator>
+                <icon name="user" />
+                <span indicator="dot"></span>
+            </span>
+            <span>Robin Sample<span class="sr-only">, new</span></span>
+        </span>
+        <span class="inline-flex items-center gap-5">
+            <span indicator>
+                <icon name="inbox" />
+                <span indicator="badge">@IndexModel.BadgeOf(128)</span>
+            </span>
+            <span>Archive<span class="sr-only">, 128 notices</span></span>
+        </span>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The indicator's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>indicator</code></td>
+                    <td>An element around the one it marks</td>
+                    <td>A holder the size of what it marks, for the badge or dot to sit on.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>indicator="badge"</code></td>
+                    <td>An element holding the count</td>
+                    <td>
+                        A pill in the accent color over the holder's top right corner, at least 20px square, saying
+                        99+ above 99.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>indicator="dot"</code></td>
+                    <td>An empty element</td>
+                    <td>A 10px dot in the danger color over the same corner, for a state with no number.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The badge and the dot are hidden from a screen reader, which hears what they say in words beside them,
+                such as "Inbox, 3 notices" in the card's heading.
+            </li>
+            <li>
+                Each Hide link names its notice, and once it is pressed the keyboard goes on to the next notice's link,
+                since the one pressed has gone.
+            </li>
+            <li>A 2px border in the surface's color keeps the badge and the dot their shape in forced colors.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The inbox's card declares <code>hx-boost:inherited</code> with itself as the target, so each Hide link asks
+            for the card alone, with the notices hidden in the query string, replaces it and pushes the address. The
+            badge is drawn in the same card as the list it counts, so one answer redraws both and they never disagree.
+            The answer marks the next Hide link <code>autofocus</code>, since the one pressed has gone. A component
+            framework would keep the count in client state and derive it; here the server draws the count with the
+            list, and the address holds the view.
+        </p>
+        <p>Without HTMX each link loads the page with the notices hidden in its address.</p>
+    </div>
+</section>
