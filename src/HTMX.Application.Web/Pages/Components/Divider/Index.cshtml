@@ -1,0 +1,111 @@
+@page "/components/divider"
+@model HTMX.Application.Web.Pages.Components.Divider.IndexModel
+@{
+    ViewData["Title"] = "Divider";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Divider component is this folder: DividerTagHelper.cs holds the utilities of the horizontal, vertical and
+    labeled dividers, so changing them there changes every divider in the application. The samples are the three
+    dividers the brand draws (brand-htmlx-pages, Divider), within cards, since a divider parts content within one
+    surface and the space between cards parts the cards.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Divider</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Divider</h1>
+    </div>
+    <p class="text-fg-muted">
+        A line that parts two groups of content within one card, drawn by one tag helper, which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="summary-heading">
+    <header card="header"><h2 id="summary-heading">A project summary</h2></header>
+    <div card="body">
+        <p class="m-0">
+            Harbor Lane is a sample project: a workshop series for invented organizations, run over three months.
+        </p>
+        <hr divider />
+        <p class="m-0 text-sm text-fg-muted">Twelve people on the team. Nothing here is saved.</p>
+    </div>
+</section>
+
+<section card aria-labelledby="ways-in-heading">
+    <header card="header"><h2 id="ways-in-heading">Two ways in</h2></header>
+    <div card="body">
+        <a button="primary" asp-page="/Organizations/Index">Browse organizations</a>
+        <div divider="labeled">or</div>
+        <a button="secondary" asp-page="/Organizations/Create">Add an organization</a>
+    </div>
+</section>
+
+<section card aria-labelledby="actions-heading">
+    <header card="header"><h2 id="actions-heading">Actions in a row</h2></header>
+    <div card="body" class="flex flex-wrap items-center gap-3">
+        <a button="secondary" asp-page="/Components/Index">Components</a>
+        <a button="secondary" asp-page="/Components/Icon/Index">Icons</a>
+        <hr divider="vertical" />
+        <a button="secondary" asp-page="/Index">Home</a>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The divider's kinds: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>divider</code></td>
+                    <td>An <code>&lt;hr&gt;</code></td>
+                    <td>A line across its container, with 16px above and below.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>divider="labeled"</code></td>
+                    <td>An element holding a word or two</td>
+                    <td>The words centered on the line, small and muted, 12px from it at each side.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>divider="vertical"</code></td>
+                    <td>An <code>&lt;hr&gt;</code> in a row</td>
+                    <td>A line the row's height, spaced by the row's gap; it says its orientation.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                A plain or vertical divider is an <code>&lt;hr&gt;</code>, which a screen reader announces as a
+                separator; the vertical one adds <code>aria-orientation="vertical"</code>.
+            </li>
+            <li>A labeled divider's word is read as text, and its lines, drawn by the stylesheet, are not read.</li>
+            <li>Every line is a border, so forced colors draw it in the system's own color.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p class="m-0">
+            None. A divider is markup and utilities, with nothing to send or swap, so it works the same with or without
+            HTMX, and in any partial HTMX swaps in. A component framework would make it a component with props; here it
+            is an element with one attribute, which the tag helper draws.
+        </p>
+    </div>
+</section>
