@@ -397,6 +397,14 @@ out any class no page uses.
   `aria-busy="true"` until then. Without HTMX the shapes hold a link to the same handler, which loads the whole page
   with the figures drawn. Its folder, `Pages/Components/Skeleton/`, also holds `SkeletonTagHelper.cs`, which draws
   every skeleton in the application, and `Styles/app.css` gains the shapes' fade, `animate-pulse`.
+- **`/components/steps`** — the steps and their states, above a form that sets up a workspace in three steps: a
+  name, a region and a review. Each step posts the whole form to the page, the earlier steps' values in hidden
+  fields, and the server checks the steps so far and answers with the form's card at the next step, or at the step to
+  fix with 422; HTMX swaps the card, so the steps move on with it, and the step's heading takes the keyboard. Back
+  is a submit button of its own, and a hidden default button first in the form makes Enter move on. Without HTMX
+  each answer is the whole page, and the last step redirects back with a toast. The sample keeps nothing. Its
+  folder, `Pages/Components/Steps/`, also holds `StepsTagHelper.cs`, which draws every set of steps in the
+  application.
 
 ## Sample data
 
