@@ -463,6 +463,14 @@ out any class no page uses.
   security policy allows no inline style, and the element is a progressbar that says "2 of 5 tasks done" in words.
   Its folder, `Pages/Components/RadialProgress/`, also holds `RadialProgressTagHelper.cs`, which draws every radial
   progress in the application.
+- **`/components/swap`** — the swap: invented workshop sessions, each with a star button that says whether it is
+  starred in `aria-pressed` and shows it by which of two icons it holds, an outline or a filled star. The button
+  posts the state it turns its session to, kept on one list for everyone who opens the page, and the server answers
+  with the button's form in that state; `hx-swap="outerMorph"` copies its attributes onto the form and button already
+  in the page, so the keyboard stays on the button and its icons turn as `aria-pressed` changes. The session's number
+  is sent as `session`, not `id`, which would hide the form's own id from the morph. Without HTMX the post redirects
+  to the page at the session. Its folder, `Pages/Components/Swap/`, also holds `SwapTagHelper.cs`, which draws every
+  swap in the application.
 
 ## Sample data
 
