@@ -3,12 +3,14 @@
 @*
     A session's star button, in a form of its own that posts the state the button turns the session to: starred
     when it is not, and not when it is. The button's name stays "Star" and the session's title, and aria-pressed says
-    whether it is starred.
+    whether it is starred. The session's number is sent as session, not id, which would hide the form's own id from
+    script, the morph's among it.
 
     HTMX posts the form and morphs the answer, the same form in the state the server kept, into this one
     (hx-swap="outerMorph"): the button is kept, with the keyboard on it, and only its attributes change, so the
-    stylesheet turns its icons from aria-pressed. A newer press replaces one still on its way. Without HTMX the post
-    redirects to the page, at the session.
+    stylesheet turns its icons from aria-pressed. The form has an id too, so that the morph keeps it in place: one it
+    moved would take the button with it, and a moved element starts no transition. A newer press replaces one still
+    on its way. Without HTMX the post redirects to the page, at the session.
 *@
 @{
     string? action = Url.Page("/Components/Swap/Index");
@@ -17,7 +19,7 @@
 }
 <form id="@(IndexModel.StarId(Model))-form" method="post" action="@action" asp-antiforgery="true"
       hx-post="@action" hx-target="this" hx-swap="outerMorph" hx-sync="this:replace">
-    <input type="hidden" name="id" value="@Model.Id" />
+    <input type="hidden" name="session" value="@Model.Id" />
     <button button="icon" swap type="submit" name="starred" value="@next" id="@IndexModel.StarId(Model)"
             aria-pressed="@pressed" aria-label="Star @Model.Title">
         <icon name="star" swap="off" />

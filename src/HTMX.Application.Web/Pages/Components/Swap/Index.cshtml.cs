@@ -71,22 +71,22 @@ public sealed class IndexModel : PageModel
     /// Stars a session, or takes its star away: HTMX gets the button's form in its new state, and the browser on its
     /// own is sent back to the page, at the session.
     /// </summary>
-    /// <param name="id">The session's number.</param>
+    /// <param name="session">The session's number.</param>
     /// <param name="starred">Whether the session is to be starred.</param>
     /// <returns>The form for HTMX; a redirect otherwise; not found for a session there is not.</returns>
-    public IActionResult OnPost(int id, bool starred)
+    public IActionResult OnPost(int session, bool starred)
     {
-        SwapSession? session = this._sessions.Star(id, starred);
-        if (session is null)
+        SwapSession? starredSession = this._sessions.Star(session, starred);
+        if (starredSession is null)
         {
             return this.NotFound();
         }
 
         if (!HtmxHeaders.IsHtmxRequest(this.Request))
         {
-            return this.RedirectToPage(null, null, null, StarId(session));
+            return this.RedirectToPage(null, null, null, StarId(starredSession));
         }
 
-        return this.Partial(StarPartial, session);
+        return this.Partial(StarPartial, starredSession);
     }
 }
