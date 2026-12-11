@@ -471,6 +471,13 @@ out any class no page uses.
   is sent as `session`, not `id`, which would hide the form's own id from the morph. Without HTMX the post redirects
   to the page at the session. Its folder, `Pages/Components/Swap/`, also holds `SwapTagHelper.cs`, which draws every
   swap in the application.
+- **`/components/stack`** — the stack: tips about this application read one at a time, the tip shown in a card on
+  top of the edges of the next two, so that more are seen to be coming. Previous and Next go to `?tip=` in the
+  address; the stack declares `hx-boost:inherited` with itself as the target, so HTMX asks for the stack alone and the
+  edges are redrawn with the card, none under the last tip. The links keep their ids, so the keyboard stays on the one
+  pressed; at the first or last tip, where it has gone, Next or Start again is marked `autofocus`. The edges are
+  hidden from a screen reader, which hears "Tip 2 of 5" in the card's heading. Its folder, `Pages/Components/Stack/`,
+  also holds `StackTagHelper.cs`, which draws every stack in the application.
 
 ## Sample data
 
