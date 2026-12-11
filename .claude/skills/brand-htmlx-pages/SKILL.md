@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and reference images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.3.2
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.4.0
 visibility: public
 ---
 
@@ -10,8 +10,9 @@ visibility: public
 HTMLX Pages is a brand for web applications that manage records: how a page looks and how each of its components
 behaves. It says nothing about what an application does, and nothing about how one is built. There is no stylesheet
 here and no class name. Each component is specified by its parts, its measurements in the brand's tokens, its
-variants and states, what it must tell assistive technology, and when to use it, with reference images in light and
-dark. An application builds each one in whatever way it styles its pages, and names it as it likes.
+variants and states, what it must tell assistive technology, and when to use it, with images in light and dark. An
+application builds each one in whatever way it styles its pages, and names it as it likes. The images show what this
+brand's own demonstration drew; they illustrate the spec and are not a target an application has to match.
 
 The brand assumes the web platform (HTML elements, ARIA roles and states, CSS custom properties) and nothing above
 it.
@@ -32,10 +33,8 @@ here was written for this brand.
   later change here reaches an application only when it copies the file again.
 - Build each component to its spec. A measurement that has a token is that token; one that has none is the value the
   spec gives.
-- Compare the result with the component's reference images, by eye. They were drawn at 1x in a 1280px window with
-  Segoe UI Variable; another browser or operating system draws text a little differently.
-- An application uses only the components specified here. One the catalog lacks is specified here first, with its
-  reference images, and never invented in an application's markup.
+- An application uses only the components specified here. One the catalog lacks is specified here first, and never
+  invented in an application's markup.
 
 ## Files
 
@@ -43,7 +42,7 @@ here was written for this brand.
   apart from the logo, in the sprite and the favicon files, and a hero's illustration.
 - `assets/icons.svg`: the icon sprite, including the logo.
 - `assets/favicon.svg`, `assets/favicon.ico` and `assets/apple-touch-icon.png`: the favicon (Foundations).
-- `references/images/<family>/<name>-light.png` and `-dark.png`: the reference images, one for each component and for
+- `references/images/<family>/<name>-light.png` and `-dark.png`: the images, one for each component and for
   each state that only shows when opened (`menu-open`, `side-panel-open`, `dialog-open` and the confirm dialogs,
   `relation-picker-open`), plus the app shell full and as a rail. The families are `foundations`, `layout`,
   `navigation`, `data-display`, `inputs` and `feedback`.
