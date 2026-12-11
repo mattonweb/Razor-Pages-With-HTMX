@@ -4,9 +4,9 @@
 // would cover, a dialog opened from a menu gives the keyboard back to the menu's button, a dialog's button takes the
 // place of the link that stands in for it where the browser can use it, a request HTMX sends that fails says so in a
 // toast, a form that sends a file shows how much of it has gone, Escape hides a tooltip, a range slider's value shows
-// as it moves, and a countdown counts down. Every listener is on the document, or on the window for its size, and the
-// observer watches the whole document, rather than an element, because when the back button restores a page, HTMX swaps
-// in a new body and with it new elements.
+// as it moves, a countdown counts down, and a one-time code field sends its form once it is full. Every listener is on
+// the document, or on the window for its size, and the observer watches the whole document, rather than an element,
+// because when the back button restores a page, HTMX swaps in a new body and with it new elements.
 (() => {
   // HTMX loads before this script. When it has not, say so on the root, so that the brand's CSS shows the Apply
   // buttons that a form HTMX would otherwise send as you go needs without it.
@@ -128,6 +128,21 @@
 
     for (const output of document.querySelectorAll(`output[for~="${CSS.escape(slider.id)}"]`)) {
       output.textContent = text;
+    }
+  });
+
+  // A one-time code field, an input with data-otp-field, sends its form once it holds as many digits as it takes,
+  // typed or pasted, as Verify would: HTMX sends the form when it hears the submit, and without HTMX the browser
+  // does. A trigger filter on the form could say the same, but HTMX compiles a filter from the attribute's text,
+  // which the page's security policy refuses.
+  document.addEventListener("input", (event) => {
+    const field = event.target;
+    if (!(field instanceof HTMLInputElement) || !field.hasAttribute("data-otp-field")) {
+      return;
+    }
+
+    if (field.value.length === field.maxLength && /^[0-9]+$/.test(field.value)) {
+      field.form?.requestSubmit();
     }
   });
 

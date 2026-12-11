@@ -1,0 +1,105 @@
+@page "/components/otp"
+@model HTMX.Application.Web.Pages.Components.Otp.IndexModel
+@using HTMX.Application.Web.Pages.Components.Otp
+@{
+    ViewData["Title"] = "OTP";
+    ViewData["Section"] = "Components";
+}
+@*
+    The OTP component is this folder: OtpTagHelper.cs holds the utilities of the row of boxes and the input over them,
+    so changing them there changes every one-time code field in the application. The sample verifies an invented
+    email address with a code the page shows, since it sends no email.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">OTP</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">OTP</h1>
+    </div>
+    <p class="text-fg-muted">
+        A one-time code the user was sent, typed into one field drawn as a row of boxes, by one tag helper, which sits
+        beside this page.
+    </p>
+</header>
+
+<partial name="_Card" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The code field's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>otp</code></td>
+                    <td>An element around the boxes and the input</td>
+                    <td>
+                        A row as wide as its boxes, with the focus ring round it, and the boxes' borders in the accent
+                        color while the input has the keyboard and in the danger color while it is invalid.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>otp="box"</code></td>
+                    <td>An empty element for each digit</td>
+                    <td>A box 48px high and two digits wide, hidden from a screen reader.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>otp="field"</code></td>
+                    <td>The input, after the boxes</td>
+                    <td>
+                        The input over the boxes, with no look of its own and its digits spaced so that each lands in
+                        its box; <code>data-otp-field</code>, which the application's script finds it by.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The code is one input, labelled "Verification code" and described by its hint, so a screen reader
+                meets one field, a paste fills every box, and the browser can fill it in from a message it was sent
+                in, by <code>autocomplete="one-time-code"</code>.
+            </li>
+            <li>
+                It asks for the number keyboard with <code>inputmode="numeric"</code>, and takes six characters at most.
+            </li>
+            <li>
+                A code refused empties the field and puts the keyboard back in it, with the error named in its
+                description; the right code puts the keyboard on the heading that says the address is verified.
+            </li>
+            <li>The boxes are drawn by their borders, so forced colors keep them.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The form posts the code with <code>hx-post</code> and replaces the card with the answer. The application's
+            script sends the form as soon as the field holds six digits, typed or pasted; an HTMX trigger filter could
+            say the same, but it is code compiled from an attribute, which the page's security policy refuses. A code
+            refused answers 422 with the form, the field empty and the keyboard in it; the right code answers with the
+            card verified. A component framework would check the code's shape in the browser and then call an API;
+            here the server checks everything, and the browser only says when to ask.
+        </p>
+        <p>
+            Without script Verify sends the form, and without HTMX the browser shows the page with the card as the
+            server answered it. A real check also lets a code expire and limits how many tries it gets; this sample
+            keeps no state, so it has neither.
+        </p>
+    </div>
+</section>

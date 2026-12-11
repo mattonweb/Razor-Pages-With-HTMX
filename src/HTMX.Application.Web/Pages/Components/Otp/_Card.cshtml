@@ -1,0 +1,58 @@
+@model HTMX.Application.Web.Pages.Components.Otp.IndexModel
+@using HTMX.Application.Web.Pages.Components.Otp
+@*
+    The card that verifies the invented address: the form for the code, or, once the code was right, the card saying
+    the address is verified, its heading marked autofocus so that the keyboard, and a screen reader, start there.
+
+    HTMX posts the form and replaces the card (outerHTML) with what the post answers: the form again with 422 when the
+    code is refused, the field empty and, being the invalid control, marked autofocus, or the verified card. The
+    application's script sends the form once the field holds six digits; Verify sends it too, and is all there is
+    without script.
+*@
+@{
+    string? action = Url.Page("/Components/Otp/Index");
+}
+@if (Model.Verified)
+{
+    <section card id="otp-card" aria-labelledby="otp-heading">
+        <header card="header"><h2 id="otp-heading" tabindex="-1" autofocus>Email address verified</h2></header>
+        <div card="body" class="grid gap-3">
+            <p>@IndexModel.SampleAddress is verified.</p>
+            <p><a asp-page="/Components/Otp/Index">Verify again</a></p>
+        </div>
+    </section>
+}
+else
+{
+    <section card id="otp-card" aria-labelledby="otp-heading">
+        <header card="header"><h2 id="otp-heading">Verify your email address</h2></header>
+        <form method="post" action="@action" asp-antiforgery="true" novalidate
+              hx-post="@action" hx-target="#otp-card" hx-swap="outerHTML"
+              hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+            <div card="body" class="grid gap-4">
+                <p>
+                    We sent a code to @IndexModel.SampleAddress. This sample sends no email, so here it is:
+                    <strong class="font-mono">@IndexModel.SampleCode</strong>.
+                </p>
+                <div field>
+                    <label asp-for="Input.Code"></label>
+                    <div otp>
+                        @for (int box = 0; box < IndexModel.CodeLength; box++)
+                        {
+                            <span otp="box"></span>
+                        }
+                        <input asp-for="Input.Code" otp="field" inputmode="numeric" autocomplete="one-time-code"
+                               maxlength="@IndexModel.CodeLength" spellcheck="false" aria-describedby="otp-hint" />
+                    </div>
+                    <span field="hint" id="otp-hint">6 digits. The code sends itself once the last is in.</span>
+                    <span asp-validation-for="Input.Code" field="message"></span>
+                </div>
+            </div>
+            <div form-actions>
+                <div form-actions="end">
+                    <button button="primary" type="submit">Verify</button>
+                </div>
+            </div>
+        </form>
+    </section>
+}
