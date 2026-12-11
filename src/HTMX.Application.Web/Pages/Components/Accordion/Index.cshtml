@@ -1,0 +1,118 @@
+@page "/components/accordion"
+@model HTMX.Application.Web.Pages.Components.Accordion.IndexModel
+@{
+    ViewData["Title"] = "Accordion";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Accordion component is this folder: AccordionTagHelper.cs holds the utilities of the element around the
+    collapses, which take each one's own frame away and stand them together. Each collapse is drawn by the collapse's
+    tag helper, and all of them carry name="about-this-page", which is what lets only one be open. The sample is the
+    accordion the brand draws (brand-htmlx-pages, Accordion), its first question open.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Accordion</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Accordion</h1>
+    </div>
+    <p class="text-fg-muted">
+        Collapses of which at most one is open, drawn by one tag helper, which sits beside this page. Opening one closes
+        the one that was open, with no script.
+    </p>
+</header>
+
+<section card aria-labelledby="questions-heading">
+    <header card="header"><h2 id="questions-heading">Questions about this page</h2></header>
+    <div card="body">
+        <div accordion>
+            <details collapse name="about-this-page" open>
+                <summary><icon name="chevron-right" size="sm" />Does this accordion need script?</summary>
+                <div collapse="body">
+                    <p>
+                        No. Each question is a <code>details</code> element, and they share a <code>name</code>, so the
+                        browser closes the open one as you open another.
+                    </p>
+                </div>
+            </details>
+            <details collapse name="about-this-page">
+                <summary><icon name="chevron-right" size="sm" />What does HTMX do here?</summary>
+                <div collapse="body">
+                    <p>Nothing. HTMX is for what needs the server; opening and closing a section does not.</p>
+                </div>
+            </details>
+            <details collapse name="about-this-page">
+                <summary><icon name="chevron-right" size="sm" />What if my browser is older?</summary>
+                <div collapse="body">
+                    <p>A browser that does not know the <code>name</code> attribute lets several open at once.</p>
+                </div>
+            </details>
+        </div>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The accordion's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The accordion</td>
+                    <td class="whitespace-nowrap"><code>accordion</code></td>
+                    <td>
+                        The element around the collapses: one frame round them all, with a line between each collapse
+                        and the next.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Each collapse</td>
+                    <td class="whitespace-nowrap"><code>collapse</code> and <code>name</code></td>
+                    <td>
+                        A collapse without its own frame. Every one in the accordion has the same <code>name</code>,
+                        which lets only one be open.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                Each summary is a button to a screen reader, which says whether it is expanded; opening one closes the
+                other, which the browser reports as it does.
+            </li>
+            <li>
+                Tab moves from summary to summary, and through whatever the open one holds, in the order the page
+                gives them.
+            </li>
+            <li>
+                Use tabs instead for views the user switches between in one place; an accordion is for sections read top
+                to bottom by their titles.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p>
+            An accordion needs no HTMX, and no script at all: the shared <code>name</code> is HTML, and the browser keeps
+            only one open. A component framework would keep the open section in the accordion's state and close the
+            others itself.
+        </p>
+    </div>
+</section>

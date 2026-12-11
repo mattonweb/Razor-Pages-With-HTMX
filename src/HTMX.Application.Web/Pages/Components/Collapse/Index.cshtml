@@ -1,0 +1,123 @@
+@page "/components/collapse"
+@model HTMX.Application.Web.Pages.Components.Collapse.IndexModel
+@{
+    ViewData["Title"] = "Collapse";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Collapse component is this folder: CollapseTagHelper.cs holds the utilities of the details element, which reach
+    its summary and chevron, and of its body, so changing them there changes every collapse in the application. The
+    samples are the collapse the brand draws (brand-htmlx-pages, Collapse): two closed and one the page opens, in a
+    column, so they stand 8px apart.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Collapse</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Collapse</h1>
+    </div>
+    <p class="text-fg-muted">
+        A section whose body shows only when the user opens it, drawn by one tag helper, which sits beside this page.
+        The browser opens and closes it, with no script.
+    </p>
+</header>
+
+<section card aria-labelledby="samples-heading">
+    <header card="header"><h2 id="samples-heading">An order's details</h2></header>
+    <div card="body">
+        <details collapse>
+            <summary><icon name="chevron-right" size="sm" />Delivery address</summary>
+            <div collapse="body">
+                <p>Pat Example, 1 Sample Street, Exampleton.</p>
+            </div>
+        </details>
+        <details collapse open>
+            <summary><icon name="chevron-right" size="sm" />Notes for the courier</summary>
+            <div collapse="body">
+                <p>Leave the parcel at the side door. The page opens this one, since the courier reads it first.</p>
+            </div>
+        </details>
+        <details collapse>
+            <summary><icon name="chevron-right" size="sm" />Billing</summary>
+            <div collapse="body">
+                <p>Invoiced to Group B at the end of the month.</p>
+            </div>
+        </details>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The collapse's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The collapse</td>
+                    <td class="whitespace-nowrap"><code>collapse</code></td>
+                    <td>
+                        A <code>details</code> in a frame with rounded corners; collapses in a column stand 8px apart.
+                        The page writes <code>open</code> on one the user should see first.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Summary</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>
+                        The <code>summary</code>, the title in semibold, which opens and closes the collapse when
+                        pressed, filled under the pointer.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Chevron</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>
+                        A 16px <code>chevron-right</code> icon first in the summary, 8px before the title, which turns a
+                        quarter right as the collapse opens.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Body</td>
+                    <td class="whitespace-nowrap"><code>collapse="body"</code></td>
+                    <td>What shows when open, under the summary, starting where the title starts.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The summary is a button to a screen reader, which says whether it is expanded, and Enter or Space opens
+                and closes it. The browser does all of this, so the page writes no ARIA.
+            </li>
+            <li>
+                The summary holds plain text rather than a heading, since a screen reader does not read a heading there
+                as one.
+            </li>
+            <li>The chevron is for the eye alone; the button's expanded state says the same.</li>
+            <li>When the user asks for less motion, the chevron turns at once.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p>
+            A collapse needs no HTMX, and no script at all: <code>details</code> and <code>summary</code> are HTML, and
+            the browser keeps whether each is open. A component framework would hold that in the component's state.
+        </p>
+    </div>
+</section>
