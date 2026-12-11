@@ -1,0 +1,91 @@
+@page "/components/stack"
+@model HTMX.Application.Web.Pages.Components.Stack.IndexModel
+@using HTMX.Application.Web.Pages.Components.Stack
+@{
+    ViewData["Title"] = "Stack";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Stack component is this folder: StackTagHelper.cs holds the utilities of the holder and the two edges, so
+    changing them there changes every stack in the application. The sample is a few tips about this application,
+    StackTips.cs, read one at a time, with the edges of those still to come under the one shown.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Stack</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Stack</h1>
+    </div>
+    <p class="text-fg-muted">
+        Cards laid over each other, the top one whole and the edges of the next two under it, drawn by one tag helper,
+        which sits beside this page. The tips are about this application.
+    </p>
+</header>
+
+<partial name="@IndexModel.TipsPartial" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The stack's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>stack</code></td>
+                    <td>An element around the top card</td>
+                    <td>A holder that stands 16px from the cards above and below it, its edges included.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>stack="second"</code></td>
+                    <td>An empty element after the card</td>
+                    <td>The bottom 8px of the next card, 8px narrower at each side, when one is waiting.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>stack="third"</code></td>
+                    <td>An empty element after that</td>
+                    <td>The bottom 8px of the one after, 16px narrower at each side, when two or more are waiting.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The edges are hidden from a screen reader; the card's heading says where the user is, such as "Tip 2 of
+                5".
+            </li>
+            <li>
+                Previous and Next keep their ids when the stack is drawn again, so the keyboard stays on the one
+                pressed; when it has gone, at the first or the last tip, the link that takes its place takes the
+                keyboard.
+            </li>
+            <li>The edges are drawn by their borders, so forced colors keep them.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The stack declares <code>hx-boost:inherited</code> with itself as the target, so Previous and Next ask for
+            the stack alone, with the tip in the query string, replace it and push the address. The edges are drawn
+            with the card, so one answer says both which tip is on top and how many wait under it. A component
+            framework would keep the deck in client state and move cards off it; here the server draws the stack
+            for the tip in the address, and Back steps through the tips read.
+        </p>
+        <p>Without HTMX each link loads the page with the tip in its address.</p>
+    </div>
+</section>

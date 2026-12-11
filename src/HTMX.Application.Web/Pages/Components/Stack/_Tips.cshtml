@@ -1,0 +1,50 @@
+@model HTMX.Application.Web.Pages.Components.Stack.IndexModel
+@using HTMX.Application.Web.Pages.Components.Stack
+@*
+    The stack: the tip shown, in a card, and under it the edges of the tips still to come, two at most, none on the
+    last. The stack declares the swap once for the links inside it, so HTMX asks for the stack alone, replaces it and
+    pushes the address; the card shows its busy bar while the answer is on its way, and a newer answer replaces one
+    still running. A link that is still there after the swap keeps its id, so HTMX puts the keyboard back on it; when
+    the one pressed has gone, the answer marks the link that takes its place autofocus. Without HTMX each link loads
+    the page.
+*@
+<div stack id="tips"
+     hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+     hx-indicator:inherited="#tips-card" hx-sync:inherited="this:replace">
+    <section card id="tips-card" aria-labelledby="tips-heading">
+        <header card="header"><h2 id="tips-heading">@Model.Place</h2></header>
+        <div busy-bar></div>
+        <div card="body" class="grid gap-3">
+            <h3 class="font-semibold">@Model.Tip.Title</h3>
+            <p>@Model.Tip.Text</p>
+            <div class="flex flex-wrap gap-2">
+                @if (Model.Number > 1)
+                {
+                    <a button="secondary" id="tip-previous" asp-page="/Components/Stack/Index"
+                       asp-all-route-data="IndexModel.TipRouteValues(Model.Number - 1)">Previous</a>
+                }
+
+                @if (Model.Waiting > 0)
+                {
+                    <a button="primary" id="@IndexModel.NextId" asp-page="/Components/Stack/Index"
+                       asp-all-route-data="IndexModel.TipRouteValues(Model.Number + 1)"
+                       autofocus="@(Model.FocusedId == IndexModel.NextId)">Next</a>
+                }
+                else
+                {
+                    <a button="primary" id="@IndexModel.AgainId" asp-page="/Components/Stack/Index"
+                       autofocus="@(Model.FocusedId == IndexModel.AgainId)">Start again</a>
+                }
+            </div>
+        </div>
+    </section>
+    @if (Model.Waiting > 0)
+    {
+        <div stack="second"></div>
+    }
+
+    @if (Model.Waiting > 1)
+    {
+        <div stack="third"></div>
+    }
+</div>
