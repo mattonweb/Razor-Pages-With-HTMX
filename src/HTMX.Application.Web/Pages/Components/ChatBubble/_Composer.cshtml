@@ -1,0 +1,27 @@
+@model HTMX.Application.Web.Pages.Components.ChatBubble.IndexModel
+@*
+    The form under the thread, which sends a message with the number of the newest message the page shows, in after.
+
+    HTMX posts it and adds the answer's messages, every one after that number, to the end of the thread (hx-target
+    and hx-swap="beforeend"), so that messages others sent in the meantime arrive too. The same answer draws this form
+    again in an hx-partial, empty and with the newest number, the field marked autofocus so that the next message can
+    be written at once. A message refused answers 422 with the form alone, its message shown, and HTMX adds nothing to
+    the thread, since an answer made only of hx-partial content skips the main swap. Without HTMX the post redirects
+    to the page, at the help desk's answer.
+*@
+@{
+    string? action = Url.Page("/Components/ChatBubble/Index");
+}
+<form id="chat-form" chat="composer" method="post" action="@action" asp-antiforgery="true" novalidate
+      hx-post="@action" hx-target="#chat-messages" hx-swap="beforeend"
+      hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+    <input type="hidden" name="after" value="@Model.Newest" />
+    <div field>
+        <label asp-for="Input.Text"></label>
+        <div chat="row">
+            <input asp-for="Input.Text" autocomplete="off" autofocus="@Model.TextFocused" />
+            <button button="primary" type="submit">Send</button>
+        </div>
+        <span asp-validation-for="Input.Text" field="message"></span>
+    </div>
+</form>

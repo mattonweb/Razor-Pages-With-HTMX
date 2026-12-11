@@ -1,0 +1,20 @@
+@model HTMX.Application.Web.Pages.Components.ChatBubble.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.ChatBubble
+@*
+    Messages, each an item of the thread: the whole thread within the page, or, in answer to HTMX, the messages the
+    page has not seen, which HTMX adds to the end of the thread's list (beforeend). The signed-in user's own stand at
+    the end of the line, headed "You"; everyone else's stand at its start, headed by name.
+*@
+@foreach (ChatMessage message in Model.Messages)
+{
+    bool yours = Model.IsYours(message);
+    string sent = message.Sent.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    <li chat="@(yours ? "yours" : "theirs")" id="@IndexModel.MessageId(message)">
+        <div chat="header">
+            <span>@Model.AuthorOf(message)</span>
+            <time datetime="@sent">@Model.TimeOf(message)</time>
+        </div>
+        <p chat="@(yours ? "your-bubble" : "their-bubble")">@message.Text</p>
+    </li>
+}

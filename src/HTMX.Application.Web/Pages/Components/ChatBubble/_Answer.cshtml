@@ -1,0 +1,11 @@
+@model HTMX.Application.Web.Pages.Components.ChatBubble.IndexModel
+@using HTMX.Application.Web.Pages.Components.ChatBubble
+@*
+    What HTMX gets for a message: the messages the page has not seen, which it adds to the end of the thread, then the
+    form again, which takes the old form's place (code-htmx-pages, section 8). A refused message has no messages, so
+    the answer is the form alone.
+*@
+<partial name="@IndexModel.MessagesPartial" model="Model" />
+<hx-partial hx-target="#chat-form" hx-swap="outerHTML">
+    <partial name="@IndexModel.ComposerPartial" model="Model" />
+</hx-partial>

@@ -1,0 +1,124 @@
+@page "/components/chat-bubble"
+@model HTMX.Application.Web.Pages.Components.ChatBubble.IndexModel
+@using HTMX.Application.Web.Pages.Components.ChatBubble
+@{
+    ViewData["Title"] = "Chat bubble";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Chat bubble component is this folder: ChatBubbleTagHelper.cs holds the utilities of the thread, its messages
+    and the form under it, so changing them there changes every chat in the application. The sample is a conversation
+    with an invented help desk, ChatThread.cs, which answers every message from a few invented answers in turn.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Chat bubble</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Chat bubble</h1>
+    </div>
+    <p class="text-fg-muted">
+        Messages in a conversation, yours at the end of the line and everyone else's at its start, drawn by one tag
+        helper, which sits beside this page. The help desk is invented, and the thread is one conversation for
+        everyone who opens the page, so write nothing in it that is not invented too.
+    </p>
+</header>
+
+<section card aria-labelledby="chat-heading">
+    <header card="header"><h2 id="chat-heading">Help desk</h2></header>
+    @* The thread is a log, a polite live region, so that the messages HTMX adds to it are read out. *@
+    <div card="body" role="log" aria-labelledby="chat-heading">
+        <ol chat id="chat-messages">
+            <partial name="@IndexModel.MessagesPartial" model="Model" />
+        </ol>
+    </div>
+    <partial name="@IndexModel.ComposerPartial" model="Model" />
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The chat's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chat</code></td>
+                    <td>The thread's <code>ol</code></td>
+                    <td>The messages, oldest first, 12px apart, with no numbers shown.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chat="theirs"</code>, <code>chat="yours"</code></td>
+                    <td>Each message's <code>li</code></td>
+                    <td>
+                        The message's header and bubble, 4px apart, at the start of the line for others' and at its
+                        end for yours.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chat="header"</code></td>
+                    <td>The author's name and a <code>time</code></td>
+                    <td>The name, semibold, then the time it was sent in the muted color, 8px later.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chat="their-bubble"</code>, <code>chat="your-bubble"</code></td>
+                    <td>The message's text</td>
+                    <td>
+                        A bubble as wide as the text, up to four fifths of the thread, its corner nearest its author
+                        squarer: neutral for others' and the accent's pale fill for yours.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chat="composer"</code>, <code>chat="row"</code></td>
+                    <td>The form under the thread, and the row that holds its control</td>
+                    <td>A line above the form, and Send 8px after the control, on one row.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The thread is a log, a polite live region, so a screen reader reads each message added to it: yours
+                as it is sent, and the help desk's answer.
+            </li>
+            <li>
+                Each message's header says who wrote it, "You" for yours, before its text, so neither its side nor
+                its color carries that alone.
+            </li>
+            <li>
+                Once a message is sent the field is empty again and keeps the keyboard, so the next can be written at
+                once; a message refused puts the keyboard in the field, its error named in its description.
+            </li>
+            <li>The bubbles are drawn with borders, so forced colors keep their shape.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The form posts the message with <code>hx-post</code>, and with it the number of the newest message the page
+            shows. The server answers with every message after that one, which <code>hx-swap="beforeend"</code> adds
+            to the end of the thread, so a message someone else sent in the meantime arrives with yours and the help
+            desk's answer. The same answer draws the form again, empty, in an <code>hx-partial</code> that takes the
+            old form's place. A component framework would add the message to client state at once and send it after;
+            here it shows once the server has kept it, and the server alone decides what the thread holds.
+        </p>
+        <p>
+            A message left empty answers 422 with the form alone and its error, and HTMX adds nothing to the thread.
+            Without HTMX the post redirects to the page, at the help desk's answer.
+        </p>
+    </div>
+</section>
