@@ -433,6 +433,10 @@ out any class no page uses.
   application's script keeps the value and `aria-valuetext` in step as the thumb moves. Without HTMX an Apply button
   sends the slider's form. Its folder, `Pages/Components/RangeSlider/`, also holds `RangeTagHelper.cs`, which draws
   every range slider in the application.
+- **`/components/divider`** — the divider: an `hr` across a card, a word such as "or" centered on a line, and an
+  `hr` between the items of a row that says `aria-orientation="vertical"`. Every line is a border, so forced colors
+  draw it. It needs no HTMX, and its page says so. Its folder, `Pages/Components/Divider/`, also holds
+  `DividerTagHelper.cs`, which draws every divider in the application.
 
 ## Sample data
 
