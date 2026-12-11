@@ -382,6 +382,14 @@ out any class no page uses.
   Its folder, `Pages/Components/ItemList/`, also holds `ListTagHelper.cs`, which draws every list in the application;
   the folder is not `List/`, since a namespace named `List` would hide `List<T>` from the rest of the Components
   namespace.
+- **`/components/collapse`** — the collapse and its parts: an order's details as three collapses in a column, the
+  middle one open, each a `details` whose `summary` is its title, led by a chevron that turns as it opens. The browser
+  opens and closes them with no script, which its HTMX section says. Its folder, `Pages/Components/Collapse/`, also
+  holds `CollapseTagHelper.cs`, which draws every collapse in the application.
+- **`/components/accordion`** — the accordion: three questions about the page in one frame, the first open, each a
+  collapse with the same `name`, so the browser closes the open one as another opens, with no script. Its folder,
+  `Pages/Components/Accordion/`, also holds `AccordionTagHelper.cs`, which frames the collapses and stands them
+  together.
 
 ## Sample data
 
