@@ -448,6 +448,13 @@ out any class no page uses.
   since the one pressed has gone, and Show all brings every notice back. The badge's figures are hidden from a
   screen reader, which hears "Inbox, 3 notices" in the heading. Its folder, `Pages/Components/Indicator/`, also
   holds `IndicatorTagHelper.cs`, which draws every indicator in the application.
+- **`/components/countdown`** — the countdown: a hold on two seats at an invented workshop that ends a minute after
+  Hold seats posts, the moment it ends in `?until=` in the address. The application's script counts the minutes and
+  seconds down on the page's own clock and, at zero, raises `countdown-ended`; the card says
+  `hx-trigger="countdown-ended"`, so HTMX asks the server for it again, and the server, by its own clock, answers
+  with the hold ended and a toast, or with the time really left. The countdown is a timer, which a screen reader does
+  not announce every second. Without HTMX the post redirects to the hold's address. Its folder,
+  `Pages/Components/Countdown/`, also holds `CountdownTagHelper.cs`, which draws every countdown in the application.
 
 ## Sample data
 
