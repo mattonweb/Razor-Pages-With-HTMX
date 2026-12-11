@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.7.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.8.0
 visibility: public
 ---
 
@@ -471,6 +471,21 @@ The foot of a list's card: a top `--border`, 12px by 16px of padding, `--text-sm
 - **At the head.** A list that grows as its last row comes into view has its pager at the head of its card instead,
   between the card's header and the list, with its `--border` below it rather than above, and the card ends with the
   list. Anything under such a list would move away with each load, out of reach until the list stopped growing.
+
+#### Steps
+
+Where the user is in a task done in a few steps, such as a form split into pages: a row of steps, each a 32px circle
+over its label, the circles joined by a 2px line that runs between them. The steps share the row's width equally, and
+each label is centered under its circle in `--text-sm`.
+- **Done**: an `--accent-fill` circle with a `check` icon in `--on-accent`, and the line before it in `--accent-fill`.
+  Its label says, out of sight, that the step is done.
+- **Current**: a 2px `--accent-fill` circle on `--surface`, its number in `--accent`, the line before it in
+  `--accent-fill`, and its label in `--font-weight-semibold`. It says `aria-current="step"`.
+- **To come**: a 2px `--border-input` circle, its number and label in `--text-muted`, the line before it `--border`.
+- The row is an ordered list with a name of its own, such as "Steps". The steps are where the user stands, not links:
+  a task that lets the user go back gives the form its own Back button.
+- In forced colors the circles and the line are drawn as borders, so they stay.
+- Use it for a task of three to five steps. For more, or for steps that can be done in any order, use tabs.
 
 ### Data display
 
