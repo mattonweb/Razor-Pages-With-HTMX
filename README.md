@@ -405,6 +405,12 @@ out any class no page uses.
   each answer is the whole page, and the last step redirects back with a toast. The sample keeps nothing. Its
   folder, `Pages/Components/Steps/`, also holds `StepsTagHelper.cs`, which draws every set of steps in the
   application.
+- **`/components/tooltip`** — the tooltip and its placements: a toolbar of icon-only buttons, each named by its
+  tooltip through `aria-labelledby`, and a Restore button whose tooltip, below it, describes it through
+  `aria-describedby`. The stylesheet shows a tooltip while the pointer or the keyboard is on its control, and lets
+  the pointer move onto it; `wwwroot/js/app.js` hides it on Escape without moving the keyboard. It uses no HTMX,
+  and its HTMX section says so. Its folder, `Pages/Components/Tooltip/`, also holds `TooltipTagHelper.cs`, which
+  draws every tooltip in the application.
 
 ## Sample data
 
