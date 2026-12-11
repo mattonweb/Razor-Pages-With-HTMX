@@ -437,6 +437,10 @@ out any class no page uses.
   `hr` between the items of a row that says `aria-orientation="vertical"`. Every line is a border, so forced colors
   draw it. It needs no HTMX, and its page says so. Its folder, `Pages/Components/Divider/`, also holds
   `DividerTagHelper.cs`, which draws every divider in the application.
+- **`/components/kbd`** — the kbd: the keys this application answers to and what each does, each a `kbd` drawn
+  as a keycap, a combination such as Shift + Tab a `kbd` around the keys' own, as HTML nests them, and an arrow key
+  shown as its arrow and named in words to a screen reader. It needs no HTMX, and its page says so. Its folder,
+  `Pages/Components/Kbd/`, also holds `KbdTagHelper.cs`, which draws every key in the application.
 
 ## Sample data
 
