@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.10.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.11.0
 visibility: public
 ---
 
@@ -175,7 +175,7 @@ full ring (Inputs). Focus is never hidden without that replacement.
 - **The sprite's names:** `logo`, `menu`, `home`, `users`, `user`, `building`, `palette`, `list`, `external`,
   `chevron-left`, `chevron-right`, `chevron-down`, `arrow-up`, `arrow-down`, `sort`, `search`, `filter`, `plus`,
   `more`, `eye`, `edit`, `archive`, `restore`, `trash`, `copy`, `history`, `x`, `check`, `info`, `check-circle`,
-  `alert`, `x-circle`, `inbox`, `sun`, `moon`. A missing icon is drawn into the sprite on the same grid as plain
+  `alert`, `x-circle`, `inbox`, `star`, `sun`, `moon`. A missing icon is drawn into the sprite on the same grid as plain
   strokes, never fetched from an icon set.
 
 ### Favicon
@@ -707,6 +707,20 @@ Several values from a short fixed list: a fieldset with its legend and a row of 
 and wrapping. A pill is 28px high, 12px of padding at each side, with a 1px `--border-input` border at `--radius-full`
 and its box 6px before the label. Checked: `--accent-subtle` with an `--accent` border and text. The focus ring goes
 round the pill, not the box. For one value from a list, use a select.
+
+#### Rating
+
+A score from one to five, such as how useful something was: a fieldset whose legend asks the question, and a row of
+five 24px `star` icons, 4px apart, each the label of a radio button out of sight.
+- **Chosen**: the chosen star and every star before it are filled, in `--warning` with its stroke; the stars after it
+  are outlines in `--icon`. With none chosen, every star is an outline.
+- **Keyboard**: the radios are one group, so Tab reaches the row once and the arrow keys move along it; the focus ring
+  goes round the star whose radio has the focus. Each radio is named by its score in words ("4 out of 5").
+- **Applies as it changes**, with an Apply button shown only when the page's script cannot apply it (Conventions).
+  The answer keeps the stars as chosen and says what was recorded in a polite live region.
+- **Shown, not asked**: a score that cannot be changed is the same row of stars in a 20px span with the image role,
+  named by the score ("Rated 4 out of 5"), its stars hidden from assistive technology.
+- In forced colors the stars keep their shapes, filled and outlined, so the score stays without the color.
 
 #### Rows
 
