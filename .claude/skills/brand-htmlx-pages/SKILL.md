@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.5.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.6.0
 visibility: public
 ---
 
@@ -149,10 +149,10 @@ at its values.
 ### Motion
 
 A button's spinner turns once a second, steadily, as Tailwind CSS's spin does; the busy bar crosses in 1.1s, easing
-in and out; the side panel slides in and out over 0.2s, easing out; a switch and a timeline's chevron move in 0.15s;
-a toast rises 8px as it fades in over 0.2s, easing out, and fades out over 0.3s, easing in. When the user asks for
-reduced motion, transitions stop (the side panel, a switch, a chevron, a grid's fading rows), and busy indicators
-slow down (the spinner to 2s, the busy bar to 3s) rather than vanish, so the state stays visible.
+in and out; the side panel slides in and out over 0.2s, easing out; a switch, a timeline's chevron and a collapse's
+chevron move in 0.15s; a toast rises 8px as it fades in over 0.2s, easing out, and fades out over 0.3s, easing in.
+When the user asks for reduced motion, transitions stop (the side panel, a switch, a chevron, a grid's fading rows),
+and busy indicators slow down (the spinner to 2s, the busy bar to 3s) rather than vanish, so the state stays visible.
 
 ### Focus
 
@@ -358,6 +358,30 @@ Links to the sections of one page, each section with its own address, in a navig
 - **Count** (optional), after the label, 8px away: a pill at least 20px wide, 6px of padding at each side,
   `--neutral-subtle` with `--text-muted` `--text-xs` figures of equal width.
 - Use tabs to split one page into sections; moving between pages is the side nav's job.
+
+#### Collapse
+
+A section whose body shows only when the user opens it, such as a record's less used details or the answer to a
+question: a `details` whose `summary` is its title, which the browser opens and closes with no script.
+- **Frame**: `--surface`, a 1px `--border` and `--radius-lg`. Collapses in a column stand 8px apart.
+- **Summary**: the title in semibold, after a 16px chevron in `--icon`, 8px before it; 12px by 16px of padding,
+  `--surface-hover` under the pointer, and no marker of the browser's own. The chevron turns a quarter right as the
+  collapse opens.
+- **Body**: under the summary, 16px of padding at the right and bottom and none at the top, starting where the title
+  starts, 40px from the frame's left edge.
+- **Open** is the page's to set for one the user should see first; the user opens and closes the rest.
+- The summary holds plain text, not a heading, since a screen reader does not read one there as a heading; it is
+  announced as a button that says whether it is expanded, with no ARIA of the page's own.
+
+#### Accordion
+
+Collapses of which at most one is open, such as questions and their answers, read by their titles first: each
+`details` has the same `name`, so the browser closes the open one as another opens, with no script.
+- **One frame** round them all: `--surface`, a 1px `--border` and `--radius-lg`. The collapses inside lose their own
+  frames and stand together, a 1px `--border` line between each and the next.
+- A browser that does not know the `name` attribute lets several open at once, which still works.
+- Use tabs instead for views the user switches between in one place, and an accordion for sections read top to
+  bottom whose titles are worth scanning.
 
 ### Navigation
 
