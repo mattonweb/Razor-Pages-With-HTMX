@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.12.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.13.0
 visibility: public
 ---
 
@@ -384,6 +384,19 @@ Collapses of which at most one is open, such as questions and their answers, rea
 - A browser that does not know the `name` attribute lets several open at once, which still works.
 - Use tabs instead for views the user switches between in one place, and an accordion for sections read top to
   bottom whose titles are worth scanning.
+
+#### Divider
+
+A line that parts two groups of content where the space between them is not enough, such as a form's sign-in options
+from its fields, or two groups of buttons in a row. It draws a 1px `--border`, as a border, so that forced colors draw
+it too.
+- **Horizontal**: the full width of its container, with 16px above and below.
+- **Labeled**: a word or two centered on the line, such as "or", in `--text-xs` `--text-muted`, 12px from the line at
+  each side. The label is read as text; the lines are decoration.
+- **Vertical**: between items in a row, the row's height, with no margin of its own: the row's gap spaces it.
+- A plain divider is an `hr`, which says it is a separator; a vertical one says its orientation too.
+- Use the space between cards, or a card's header, before a divider: a divider is for parting content within one
+  surface, never for framing it.
 
 ### Navigation
 
