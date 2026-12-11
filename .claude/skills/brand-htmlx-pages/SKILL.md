@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.16.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.17.0
 visibility: public
 ---
 
@@ -93,9 +93,9 @@ The page lets it, and keeps what a fill or a shadow showed with the theme's own 
 - **Current**: the current link in the side nav, the current segment of a segmented control and the current
   version's badge are `Highlight` behind `HighlightText`. The current tab's bar is `Highlight`, and the other tabs
   have no bar, rather than one in the text color.
-- **Busy and progress**: the busy bar's segment and the part of a progress bar that is done are `Highlight`, and a
-  progress bar's track has a 1px border. A busy button hides its label in `ButtonFace` and turns a `GrayText` ring
-  with a `Highlight` top.
+- **Busy and progress**: the busy bar's segment and the part of a progress bar or a radial progress that is done
+  are `Highlight`, a progress bar's track has a 1px border, and a radial progress's track is `GrayText`. A busy
+  button hides its label in `ButtonFace` and turns a `GrayText` ring with a `Highlight` top.
 - **Disabled**: a disabled button's text and border are `GrayText`.
 - **Edges**: what is drawn by its fill alone (the avatar, a version badge, a tab's count, a toast) has a 1px border in
   the theme's text color, and a chip's dot takes that color too.
@@ -947,6 +947,20 @@ rounded at its end too.
   task says so, in a toast. In forced colors the track keeps a border and the part done a fill (Forced colors).
 - Use it only when how far the task has got is known. A request whose end cannot be measured shows the busy bar, or
   its button's spinner.
+
+#### Radial progress
+
+How far something with a known end has got, as a ring around its figure, where a square fits better than a line,
+such as above a checklist it measures: "40%" inside a ring that is two fifths full.
+- **Ring**: a circle 80px across, its track a tenth of that (8px) in `--neutral-line`, with the part done in
+  `--accent` from the top, clockwise, its ends rounded. At 0 nothing of the part done shows.
+- **Figure**: the percentage, centered in the ring, `--text-base` semibold in figures of equal width.
+- **Small**: 48px across, its track a tenth of that too, its figure `--text-xs`, which leaves room for "100%".
+- **It moves only as what it measures does**, with no motion of its own, as the progress bar does.
+- **Accessibility**: it has the progressbar role from 0 to 100, with its value, named by the label beside it, and
+  says in words what the figure stands for ("2 of 5 tasks done"). It is not a live region. In forced colors the track
+  is `GrayText` and the part done `Highlight` (Forced colors).
+- A task the user is waiting on, such as a file being sent, shows the progress bar in its field instead.
 
 #### Bulk bar
 
