@@ -1,0 +1,113 @@
+@page "/components/swap"
+@model HTMX.Application.Web.Pages.Components.Swap.IndexModel
+@using HTMX.Application.Web.Pages.Components.Swap
+@{
+    ViewData["Title"] = "Swap";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Swap component is this folder: SwapTagHelper.cs holds the utilities of the button and its two icons, so
+    changing them there changes every swap in the application. The sample is a list of invented sessions at an
+    invented workshop, SwapSessions.cs, each with a star button that the server keeps the state of.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Swap</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Swap</h1>
+    </div>
+    <p class="text-fg-muted">
+        A button that shows whether something is on by which of two icons it holds, drawn by one tag helper, which
+        sits beside this page. The stars are one list for everyone who opens the page, and nothing leaves it.
+    </p>
+</header>
+
+<section card aria-labelledby="sessions-heading">
+    <header card="header"><h2 id="sessions-heading">Workshop sessions</h2></header>
+    <ul list>
+        @foreach (SwapSession session in Model.Sessions)
+        {
+            <li>
+                <div list="main">
+                    <strong>@session.Title</strong>
+                    <span>@session.Detail</span>
+                </div>
+                <div list="actions">
+                    <partial name="@IndexModel.StarPartial" model="session" />
+                </div>
+            </li>
+        }
+    </ul>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The swap's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>swap</code></td>
+                    <td>An icon-only button with <code>aria-pressed</code></td>
+                    <td>A holder for the two icons, one over the other.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>swap="off"</code></td>
+                    <td>The first icon</td>
+                    <td>Shown while the button is not pressed, in the button's icon color.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>swap="on"</code></td>
+                    <td>The second icon</td>
+                    <td>
+                        Shown while the button is pressed, filled in the warning color; each turns a quarter turn as
+                        the other takes its place.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                Each button's name stays the same, "Star" and the session's title, and it says whether the session is
+                starred in <code>aria-pressed</code>, which a screen reader reads as pressed or not pressed.
+            </li>
+            <li>
+                The button is kept when the server answers, so the keyboard stays on it, and the change is read out
+                there.
+            </li>
+            <li>
+                The two icons differ in shape, an outline and a filled star, not only in color; with reduced motion
+                they change at once.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            Each star button sits in a form that posts the state it turns the session to, with <code>hx-post</code>.
+            The server keeps it and answers with the same form in that state, and <code>hx-swap="outerMorph"</code>
+            copies the answer's attributes onto the form and button already in the page, rather than putting new ones
+            in their place. The button is kept, so the keyboard stays on it, and its icons turn from the old state to
+            the new as the stylesheet sees <code>aria-pressed</code> change. A component framework would flip the star
+            in client state at once and save it after; here it turns when the server has kept it, a moment later.
+        </p>
+        <p>Without HTMX the post redirects to the page, scrolled to the session, with its star as the server kept it.</p>
+    </div>
+</section>

@@ -8,6 +8,7 @@ using HTMX.Adapter.Customers.Contracts;
 using HTMX.Application.Web.Authentication;
 using HTMX.Application.Web.Authorization;
 using HTMX.Application.Web.Pages.Components;
+using HTMX.Application.Web.Pages.Components.Swap;
 using HTMX.Application.Web.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -106,7 +107,8 @@ public sealed class Program
 
         // The Components pages' own state, one of each for the application: the Long job page's pretend jobs,
         // counted by the system clock, the Reload on event page's notes, the Stock table page's shelf, the Seen
-        // notices page's board, the Not allowed page's articles and the Confirmation page's files.
+        // notices page's board, the Not allowed page's articles, the Confirmation page's files and the Swap page's
+        // sessions.
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<LongJobs>();
         services.AddSingleton<NoteBoard>();
@@ -114,6 +116,7 @@ public sealed class Program
         services.AddSingleton<NoticeBoard>();
         services.AddSingleton<ArticleDesk>();
         services.AddSingleton<SavedFiles>();
+        services.AddSingleton<SwapSessions>();
     }
 
     /// <summary>

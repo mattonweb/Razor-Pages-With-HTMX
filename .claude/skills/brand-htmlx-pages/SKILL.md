@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.17.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, swap, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.18.0
 visibility: public
 ---
 
@@ -149,12 +149,12 @@ at its values.
 
 ### Motion
 
-A button's spinner turns once a second, steadily, as Tailwind CSS's spin does; the busy bar crosses in 1.1s, easing
-in and out; the side panel slides in and out over 0.2s, easing out; a switch, a timeline's chevron and a collapse's
-chevron move in 0.15s; a toast rises 8px as it fades in over 0.2s, easing out, and fades out over 0.3s, easing in.
-When the user asks for reduced motion, transitions stop (the side panel, a switch, a chevron, a grid's fading rows),
-and busy indicators slow down (the spinner to 2s, the busy bar to 3s, a skeleton's fade to 4s) rather than vanish,
-so the state stays visible.
+A button's spinner turns once a second, steadily, as Tailwind CSS's spin does; the busy bar crosses in 1.1s, easing in
+and out; the side panel slides in and out over 0.2s, easing out; a switch, a swap's icons, a timeline's chevron and a
+collapse's chevron move in 0.15s; a toast rises 8px as it fades in over 0.2s, easing out, and fades out over 0.3s,
+easing in. When the user asks for reduced motion, transitions stop (the side panel, a switch, a swap, a chevron, a
+grid's fading rows), and busy indicators slow down (the spinner to 2s, the busy bar to 3s, a skeleton's fade to 4s)
+rather than vanish, so the state stays visible.
 
 ### Focus
 
@@ -762,6 +762,20 @@ Several values from a short fixed list: a fieldset with its legend and a row of 
 and wrapping. A pill is 28px high, 12px of padding at each side, with a 1px `--border-input` border at `--radius-full`
 and its box 6px before the label. Checked: `--accent-subtle` with an `--accent` border and text. The focus ring goes
 round the pill, not the box. For one value from a list, use a select.
+
+#### Swap
+
+An on-or-off state shown by which of two icons a button holds, such as a star that is filled once something is
+starred: an icon-only button (Buttons), ghost, whose name stays the same ("Star Data at rest") and which says its
+state in `aria-pressed`.
+- **Off**: the first icon, in `--icon`. **On**: the second, differing in shape and not only color, such as the star
+  filled, in `--warning`.
+- **Changing**: the icon leaving turns a quarter turn and shrinks to half as it fades, and the one arriving turns in
+  from a quarter turn back, both in 0.15s; with reduced motion they change at once.
+- **Saved by the server**: pressing it sends the new state, and the button changes when the server answers with the
+  state it kept, so it never shows one that was not saved.
+- Use it for a state of one thing that the user turns on and off often, beside that thing; a setting in a form is a
+  switch.
 
 #### Rating
 
