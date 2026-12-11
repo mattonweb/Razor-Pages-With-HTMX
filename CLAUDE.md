@@ -2,6 +2,9 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-10 (attended session with Matt): the clones moved.** This repository is at `C:\Workspace\code\htmx`
+  and Signalbox, which the junctions point into, is at `C:\Workspace\code\signalbox`. The skills section and the
+  junctions' lines in `.gitignore` say so; anything else that names `C:\Source` predates this.
 - **2026-11-25 (attended session with Matt): a component's tag helper lives beside its page.**
   `Pages/Components/Button/` holds the Button page and `ButtonTagHelper.cs`, which draws every button in the
   application, so that someone who clones the repository finds a component in one folder. Button is the first; the
@@ -132,9 +135,10 @@ src/
 ## Skills: owned by Matt
 
 `.claude/skills/` holds 5 Windows junctions, never copies, each gitignored. They point into the public
-[Signalbox](https://github.com/mattonweb/Signalbox) repository, cloned at `C:\Source\Signalbox`; its `REPO-SETUP.md`
-explains the mechanism. It also holds two real folders, tracked in this repository: `brand-htmlx-pages`, because the
-brand was drawn for this application, though written so that any web application can adopt it, and
+[Signalbox](https://github.com/mattonweb/Signalbox) repository, cloned at `C:\Workspace\code\signalbox`; its
+`REPO-SETUP.md` explains the mechanism. It also holds two real folders, tracked in this repository:
+`brand-htmlx-pages`, because the brand was drawn for this application, though written so that any web application
+can adopt it, and
 `code-htmx-pages`, because its patterns are proven by building this application.
 
 | Skill | Home | What it governs |
