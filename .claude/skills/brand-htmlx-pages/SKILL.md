@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.6.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff), inputs (field and validation, switch, choices, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.7.0
 visibility: public
 ---
 
@@ -152,7 +152,8 @@ A button's spinner turns once a second, steadily, as Tailwind CSS's spin does; t
 in and out; the side panel slides in and out over 0.2s, easing out; a switch, a timeline's chevron and a collapse's
 chevron move in 0.15s; a toast rises 8px as it fades in over 0.2s, easing out, and fades out over 0.3s, easing in.
 When the user asks for reduced motion, transitions stop (the side panel, a switch, a chevron, a grid's fading rows),
-and busy indicators slow down (the spinner to 2s, the busy bar to 3s) rather than vanish, so the state stays visible.
+and busy indicators slow down (the spinner to 2s, the busy bar to 3s, a skeleton's fade to 4s) rather than vanish,
+so the state stays visible.
 
 ### Focus
 
@@ -790,6 +791,22 @@ Images: [light](references/images/feedback/preview-dialog-open-light.png),
 Shows the result of a change before it is made: a dialog whose body, its parts 12px apart, says what will happen,
 warns in a warning alert about anything that cannot be carried out, and shows the diff from now to the result. What
 it previews can be undone, so its button is primary, not danger.
+
+#### Skeleton
+
+Gray shapes where content will be while the server draws it, so the page keeps its layout and shows what is coming:
+rows where a list's rows will be, lines where its words will be.
+- **Shapes**: `--neutral-subtle`, fading to half strength and back every 2s; in forced colors, `GrayText`. A **line**
+  of text is 12px high, centered on the 20px line it stands for, at `--radius-sm`, and the last line of a paragraph
+  is shorter; a **circle** is `--radius-full`, the size of the icon or picture it stands for; a **block** is
+  `--radius-sm`, the size of the image or chart it stands for.
+- **Layout**: the shapes sit in the same rows, padding and widths as the content that replaces them, so that nothing
+  moves when it arrives.
+- **Busy**: the element that holds them says `aria-busy="true"` and names what is loading out of sight; the shapes are
+  hidden from assistive technology.
+- **Without script** nothing will replace the shapes, so the element also holds a link that loads the page with the
+  content drawn, shown only when the page's script cannot fetch it (Conventions).
+- When the user asks for reduced motion, the fade slows to 4s rather than stopping, as other busy indicators do.
 
 #### Busy bar
 
