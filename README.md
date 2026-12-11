@@ -418,6 +418,13 @@ out any class no page uses.
   go one, two or four to a row by the card's width, for which `Styles/app.css` gains Tailwind's `3xl` container
   size. Its folder, `Pages/Components/Stat/`, also holds `StatTagHelper.cs`, which draws every stat in the
   application.
+- **`/components/rating`** — the rating: five radio buttons out of sight, each followed by a `star` icon as its
+  label, which the stylesheet fills up to the one chosen, with no script of the page's own. The form says
+  `hx-trigger="change, submit"`, so HTMX sends it as a star is chosen and swaps it in again with a toast, the
+  keyboard staying on the star; with no star chosen it answers 422. Without HTMX an Apply button sends it, and the
+  post redirects back with the score and the toast. A score that cannot be changed is shown as one image named by
+  the score. The sprite gains `star`. Its folder, `Pages/Components/Rating/`, also holds `RatingTagHelper.cs`,
+  which draws every rating in the application.
 
 ## Sample data
 
