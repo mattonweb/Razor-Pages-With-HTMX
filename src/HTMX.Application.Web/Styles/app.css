@@ -144,6 +144,10 @@
   /* The busy bar's segment, 30% of the bar's width, crosses it from left to right every 1.1 seconds. */
   --animate-busy: busy-slide 1.1s ease-in-out infinite;
   @keyframes busy-slide { from { translate: -100% 0; } to { translate: 340% 0; } }
+
+  /* A skeleton's shapes fade to half strength and back every 2 seconds. */
+  --animate-pulse: pulse 2s ease-in-out infinite;
+  @keyframes pulse { 50% { opacity: 0.5; } }
 }
 
 /*

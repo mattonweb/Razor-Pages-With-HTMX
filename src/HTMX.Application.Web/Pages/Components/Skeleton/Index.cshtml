@@ -1,0 +1,126 @@
+@page "/components/skeleton"
+@model HTMX.Application.Web.Pages.Components.Skeleton.IndexModel
+@{
+    ViewData["Title"] = "Skeleton";
+    ViewData["Section"] = "Components";
+    string figures = Url.Page("/Components/Skeleton/Index", "Figures")!;
+}
+@*
+    The Skeleton component is this folder: SkeletonTagHelper.cs holds the utilities of each shape, so changing them
+    there changes every skeleton in the application. The sample is the skeleton the brand draws (brand-htmlx-pages,
+    Skeleton), standing in for this month's figures, a list the server draws slowly on purpose. The element around the
+    shapes says hx-get with the Figures handler's address, hx-trigger="load" and hx-swap="outerHTML", so HTMX asks for
+    the figures as soon as it processes the page, and they take its place (code-htmx-pages, section 10). It says
+    aria-busy="true" and names what is loading out of sight, since its shapes are hidden. Without HTMX nothing would
+    ask, so it also holds a link to the same handler, which htmx:hidden shows only when HTMX is not there.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Skeleton</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Skeleton</h1>
+    </div>
+    <p class="text-fg-muted">
+        Gray shapes where content will be while the server draws it, drawn by one tag helper, which sits beside this
+        page. The server takes a second and a half over this month's figures, on purpose, so that the skeleton shows.
+    </p>
+</header>
+
+<section card aria-labelledby="figures-heading">
+    <header card="header"><h2 id="figures-heading">This month</h2></header>
+    @if (Model.FiguresDrawn)
+    {
+        <partial name="_Figures" />
+    }
+    else
+    {
+        <div id="figures" hx-get="@figures" hx-trigger="load" hx-swap="outerHTML" aria-busy="true">
+            <span class="sr-only">Loading this month's figures</span>
+            <ul list aria-hidden="true">
+                @for (int row = 0; row < 3; row++)
+                {
+                    <li>
+                        <span skeleton="circle" class="size-5"></span>
+                        <div list="main">
+                            <span skeleton="line" class="w-40"></span>
+                            <span skeleton="line" class="w-32"></span>
+                        </div>
+                    </li>
+                }
+            </ul>
+            <p class="px-4 pb-4 htmx:hidden"><a href="@figures">Show this month's figures</a></p>
+        </div>
+    }
+</section>
+
+<section card aria-labelledby="shapes-heading">
+    <header card="header"><h2 id="shapes-heading">Shapes</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The skeleton's shapes: a sample, the attribute, what each stands for</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Sample</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it stands for</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span skeleton="line" class="w-32"></span></td>
+                    <td class="whitespace-nowrap"><code>skeleton="line"</code></td>
+                    <td>
+                        A line of text: 12px high, centered on the line it stands for. The view gives it a width, and the
+                        last line of a paragraph a shorter one.
+                    </td>
+                </tr>
+                <tr>
+                    <td><span skeleton="circle" class="size-5"></span></td>
+                    <td class="whitespace-nowrap"><code>skeleton="circle"</code></td>
+                    <td>An icon or a picture, at the size the view gives it.</td>
+                </tr>
+                <tr>
+                    <td><span skeleton class="h-12 w-20"></span></td>
+                    <td class="whitespace-nowrap"><code>skeleton</code></td>
+                    <td>A block, such as an image or a chart, at the size the view gives it.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The element around the shapes says <code>aria-busy="true"</code> and, out of sight, what is loading. The
+                shapes themselves are hidden from assistive technology.
+            </li>
+            <li>
+                The figures arrive without the user asking, so they take the keyboard nowhere; the shapes stood where
+                they now stand, so nothing on the page moves.
+            </li>
+            <li>When the user asks for less motion, the fade slows to 4 seconds rather than stopping.</li>
+            <li>In forced colors the shapes are the system's gray.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The page arrives at once, with the skeleton where the figures will be. The skeleton says
+            <code>hx-get</code> with the address of a handler that draws the figures, <code>hx-trigger="load"</code> and
+            <code>hx-swap="outerHTML"</code>, so HTMX asks for them as soon as it sees the page, and the answer, a
+            partial view, takes the skeleton's place. A component framework would fetch the figures as JSON and draw
+            them in the browser; here the server draws them, with the same partial the whole page uses.
+        </p>
+        <p>
+            Without HTMX nothing would ask, so the skeleton also holds a link, shown only then, which loads the whole
+            page with the figures drawn.
+        </p>
+    </div>
+</section>

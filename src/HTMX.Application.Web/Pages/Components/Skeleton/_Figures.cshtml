@@ -1,0 +1,29 @@
+@*
+    This month's figures, which the server draws slowly on purpose: alone in answer to HTMX, in place of their skeleton,
+    or within the whole page without HTMX. The list keeps the skeleton's id, so the answer takes its place, and its rows
+    are the rows the skeleton drew, so nothing moves when they arrive. They arrive without the user asking, so nothing
+    here takes the keyboard.
+*@
+<ul list id="figures">
+    <li>
+        <icon name="building" />
+        <div list="main">
+            <strong>12 new organizations</strong>
+            <span>Up from 9 last month</span>
+        </div>
+    </li>
+    <li>
+        <icon name="users" />
+        <div list="main">
+            <strong>47 contacts added</strong>
+            <span>Up from 41 last month</span>
+        </div>
+    </li>
+    <li>
+        <icon name="inbox" />
+        <div list="main">
+            <strong>9 notes written</strong>
+            <span>Down from 15 last month</span>
+        </div>
+    </li>
+</ul>
