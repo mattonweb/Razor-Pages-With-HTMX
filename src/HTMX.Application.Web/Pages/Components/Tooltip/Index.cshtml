@@ -1,0 +1,132 @@
+@page "/components/tooltip"
+@model HTMX.Application.Web.Pages.Components.Tooltip.IndexModel
+@{
+    ViewData["Title"] = "Tooltip";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Tooltip component is this folder: TooltipTagHelper.cs holds the utilities of the holder and of each placement,
+    so changing them there changes every tooltip in the application. The samples are the tooltips the brand draws
+    (brand-htmlx-pages, Tooltip). Each holder wraps one control and its tooltip; the tooltip says role="tooltip" and
+    has an id, which the control names in aria-labelledby when the tooltip is its name, and in aria-describedby when
+    it adds to one. The stylesheet shows each, and app.js hides the one showing when Escape is pressed.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Tooltip</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Tooltip</h1>
+    </div>
+    <p class="text-fg-muted">
+        A short label shown while the pointer or the keyboard is on a control, drawn by one tag helper, which sits
+        beside this page. Point at a button, or move to it with Tab; Escape hides the label.
+    </p>
+</header>
+
+<section card aria-labelledby="names-heading">
+    <header card="header"><h2 id="names-heading">A tooltip that names its button</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>Each button shows only an icon, so its tooltip is its name, given by <code>aria-labelledby</code>.</p>
+        <div role="toolbar" aria-label="Pat Example" class="flex flex-wrap gap-2">
+            <span tooltip>
+                <button button="icon" type="button" aria-labelledby="tip-edit"><icon name="edit" /></button>
+                <span tooltip="tip" role="tooltip" id="tip-edit">Edit</span>
+            </span>
+            <span tooltip>
+                <button button="icon" type="button" aria-labelledby="tip-copy"><icon name="copy" /></button>
+                <span tooltip="tip" role="tooltip" id="tip-copy">Copy</span>
+            </span>
+            <span tooltip>
+                <button button="icon" type="button" aria-labelledby="tip-history"><icon name="history" /></button>
+                <span tooltip="tip" role="tooltip" id="tip-history">History</span>
+            </span>
+            <span tooltip>
+                <button button="icon" type="button" aria-labelledby="tip-archive"><icon name="archive" /></button>
+                <span tooltip="tip" role="tooltip" id="tip-archive">Archive</span>
+            </span>
+        </div>
+    </div>
+</section>
+
+<section card aria-labelledby="describes-heading">
+    <header card="header"><h2 id="describes-heading">A tooltip that describes its button</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            The button shows its own name, so its tooltip says more, given by <code>aria-describedby</code>, and sits
+            below it.
+        </p>
+        <div>
+            <span tooltip>
+                <button button="secondary" type="button" aria-describedby="tip-restore">
+                    <icon name="restore" />Restore
+                </button>
+                <span tooltip="tip-below" role="tooltip" id="tip-restore">Puts the record back in the list</span>
+            </span>
+        </div>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The tooltip's parts: the attribute, its element and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>tooltip</code></td>
+                    <td>An element around the control and its tooltip</td>
+                    <td>Shows the tooltip while it is under the pointer or holds the keyboard's focus.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>tooltip="tip"</code></td>
+                    <td>The tooltip, with <code>role="tooltip"</code> and an id</td>
+                    <td>Draws the label 6px above the control, centered.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>tooltip="tip-below"</code></td>
+                    <td>The same</td>
+                    <td>Draws the label 6px below the control, for a control with no room above.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                A tooltip shows for the keyboard as it does for the pointer, and the pointer can move onto it without
+                it going.
+            </li>
+            <li>Escape hides it and leaves the keyboard where it is, until the pointer or the keyboard comes back.</li>
+            <li>
+                The control names the tooltip, so a screen reader reads it as the control's name or description,
+                whether it shows or not, on a touch screen too.
+            </li>
+            <li>It holds text only, never a link or a button, which no one could reach.</li>
+            <li>In forced colors it keeps a border, since its fill is taken away.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            None. A tooltip asks the server for nothing: the stylesheet shows it, and a few lines of the application's
+            script hide it on Escape. A component framework would render it from a component of its own, often with a
+            library to place it; here it is markup the server draws once, with the page.
+        </p>
+        <p>Without script, every tooltip still shows; only Escape does nothing.</p>
+    </div>
+</section>
