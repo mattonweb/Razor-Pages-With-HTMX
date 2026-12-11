@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, swap, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.19.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble), inputs (field and validation, switch, swap, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.20.0
 visibility: public
 ---
 
@@ -726,6 +726,26 @@ one alone on a row.
   whether the change is good: a rise in open complaints is no success.
 - The tiles are a description list: each label is a term and its figure and change are its details.
 - A figure that is loading is a skeleton (Skeleton); a figure that is not known reads "Not set".
+
+#### Chat bubble
+
+Messages in a conversation, oldest first, such as the thread between the user and a help desk: the user's own at the
+end of the line and everyone else's at its start, so that who wrote what reads at a glance.
+- **Thread**: an `ol`, with no numbers shown, its messages 12px apart, in a card's body.
+- **Message**: a header, then the bubble 4px under it, both at the message's side of the thread.
+- **Header**: the author's name, semibold `--text-xs` in `--text`, then 8px later the time it was sent, `--text-xs`
+  `--text-muted`, as a `time` element. The user's own messages are headed "You".
+- **Bubble**: as wide as its text, up to 80% of the thread's width, so that the side it stands at shows; 8px by
+  12px of padding, `--radius-lg` with the corner nearest its author's side at `--radius-sm`, and a 1px border, so
+  that forced colors keep its shape. Others' are `--neutral-subtle` with a `--neutral-line` border; the user's are
+  `--accent-subtle` with a `--border` one. Text keeps `--text` and breaks anywhere rather than overflowing.
+- **Composer** (optional): under the thread, parted from it by a `--border` line with 16px of padding: a field
+  (Field) whose label names the message, and its control with a primary Send button 8px after it, on one row. Once a
+  message is sent the control is empty again and keeps the keyboard, so the next can be written at once.
+- **Accessibility**: the thread is a log, a polite live region, so that a message added while the user is on the page
+  is read out, the user's own and any answer. Side and color carry nothing alone: the header says who wrote each.
+- Use it for a conversation between people, or between the user and a service; notes about a record that nobody
+  answers are a list (List) or a timeline (Timeline).
 
 ### Inputs
 
