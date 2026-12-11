@@ -425,6 +425,14 @@ out any class no page uses.
   post redirects back with the score and the toast. A score that cannot be changed is shown as one image named by
   the score. The sprite gains `star`. Its folder, `Pages/Components/Rating/`, also holds `RatingTagHelper.cs`,
   which draws every rating in the application.
+- **`/components/range-slider`** — the range slider: the browser's own slider in the accent color, with its value
+  beside its label and its scale under it, limiting a list of invented projects by the size of their teams. The
+  slider says `hx-trigger="input changed delay:250ms"` and `hx-target="#projects"`, so HTMX asks for the list a
+  moment after the thumb stops and swaps the list alone, never the slider under the pointer; an `hx-partial` updates
+  the count in the live region above it, and the size goes in the address, so Back returns to the last one. The
+  application's script keeps the value and `aria-valuetext` in step as the thumb moves. Without HTMX an Apply button
+  sends the slider's form. Its folder, `Pages/Components/RangeSlider/`, also holds `RangeTagHelper.cs`, which draws
+  every range slider in the application.
 
 ## Sample data
 
