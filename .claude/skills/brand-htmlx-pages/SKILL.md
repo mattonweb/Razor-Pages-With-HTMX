@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble), inputs (field and validation, switch, swap, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.20.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble), inputs (field and validation, switch, swap, choices, rating, range slider, OTP, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.21.0
 visibility: public
 ---
 
@@ -838,6 +838,24 @@ and forced colors draw it.
   cannot apply it (Conventions). What it changes says how much it now shows in a polite live region; the slider
   itself tells assistive technology its value.
 - For an exact number, use a field. For a choice among a few named values, use a segmented control or a select.
+
+#### OTP
+
+A one-time code the user was sent, such as six digits that prove an email address is theirs: one text input drawn as
+a row of boxes, a digit to each, in a field (Field) with its label and a hint that says how many digits it takes.
+- **One control**: a single input, never one per digit, so that pasting the code, the browser filling it in from a
+  message (`autocomplete="one-time-code"`), and a screen reader all meet one field. It asks for the number keyboard
+  and takes as many characters as the code has.
+- **Boxes**: one per digit, 48px high and each as wide as two digits, half a digit apart, `--surface` with a 1px
+  `--border-input` border at `--radius-sm`; the row is as wide as its boxes, not the field's full width. The digits
+  are `--font-mono` `--text-2xl` in `--text`, one centered in each box as it is typed. The boxes are decoration;
+  their borders keep them in forced colors.
+- **Focus**: every box takes an `--accent` border, and the focus ring goes round the row. **Invalid**: every box
+  takes a `--danger` border, and the ring turns `--danger`.
+- **Sends itself** once the last digit is in, where the page's script can, with a primary Verify button for when it
+  cannot or the user would rather press it. A code refused empties the field, keeps the keyboard there, and says why
+  under it; the server decides, and limits how many tries a code gets.
+- Use it only for a code the user was sent. A number the user knows, such as an order number, is a field.
 
 #### Rows
 
