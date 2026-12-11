@@ -1,0 +1,49 @@
+@model HTMX.Application.Web.Pages.Components.Countdown.IndexModel
+@using HTMX.Application.Web.Pages.Components.Countdown
+@*
+    The hold's card. While the hold runs, the countdown counts down in the page, and at zero raises countdown-ended,
+    which bubbles to the card: the card then asks the page's address, with the hold's end in it, for itself again
+    (hx-get with hx-trigger), and the server, by its own clock, answers with the hold ended or the time really left.
+    The card also declares the swap for the links and forms inside it, so Release and Hold seats replace the card too.
+    Its one action takes the keyboard when the card was swapped in by pressing something in it.
+*@
+@{
+    string? plain = Url.Page("/Components/Countdown/Index");
+    string? self = Model.Until is DateTimeOffset until
+        ? Url.Page("/Components/Countdown/Index", IndexModel.UntilRouteValues(until))
+        : plain;
+    bool running = Model.Hold == CountdownHold.Running;
+}
+<section card id="@IndexModel.CardId" aria-labelledby="hold-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-sync:inherited="this:replace"
+         hx-get="@(running ? self : null)" hx-trigger="@(running ? "countdown-ended" : null)">
+    <header card="header"><h2 id="hold-heading">Seats at the Harbor Lane workshop</h2></header>
+    <div card="body" class="grid gap-3">
+        @switch (Model.Hold)
+        {
+            case CountdownHold.Running:
+                <p class="m-0">
+                    <span countdown="large" id="hold-countdown" data-countdown-seconds="@Model.SecondsLeft">
+                        @CountdownTagHelper.ClockOf(Model.SecondsLeft)
+                    </span>
+                    <span class="text-sm text-fg-muted">Your hold on two seats ends at @Model.EndsAt.</span>
+                </p>
+                <p class="m-0">
+                    <a button="secondary" id="hold-release" href="@plain"
+                       autofocus="@Model.ActionFocused">Release</a>
+                </p>
+                break;
+            case CountdownHold.Ended:
+                <p class="m-0">Your hold ended at @Model.EndsAt. The seats are free for anyone.</p>
+                <partial name="_HoldForm" model="Model" />
+                break;
+            default:
+                <p class="m-0">
+                    Hold two seats for a minute while you decide. Nothing is booked, and the hold ends by itself.
+                </p>
+                <partial name="_HoldForm" model="Model" />
+                break;
+        }
+    </div>
+</section>

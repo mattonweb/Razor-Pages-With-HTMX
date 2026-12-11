@@ -1,0 +1,11 @@
+@model HTMX.Application.Web.Pages.Components.Countdown.IndexModel
+@using HTMX.Application.Web.Pages.Components.Countdown
+@*
+    The form that starts a hold. HTMX posts it and swaps the card it is in (the card declares the swap); without HTMX
+    the post redirects to the page with the hold's end in its address.
+*@
+<form method="post" action="@Url.Page("/Components/Countdown/Index")" asp-antiforgery="true"
+      hx-post="@Url.Page("/Components/Countdown/Index")">
+    <button button="primary" type="submit" id="hold-start"
+            autofocus="@Model.ActionFocused">@(Model.Hold == CountdownHold.Ended ? "Hold again" : "Hold seats")</button>
+</form>

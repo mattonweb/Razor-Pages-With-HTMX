@@ -1,0 +1,10 @@
+@model HTMX.Application.Web.Pages.Components.Countdown.IndexModel
+@*
+    What HTMX gets: the card and, when its countdown found the hold ended, for the layout's toast region, the toast
+    that says so, which a screen reader hears where it would not hear the timer.
+*@
+<partial name="_Hold" model="Model" />
+@if (Model.Toast is Toast toast)
+{
+    <partial name="_ToastUpdate" model="toast" />
+}

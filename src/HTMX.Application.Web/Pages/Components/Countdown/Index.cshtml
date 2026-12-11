@@ -1,0 +1,104 @@
+@page "/components/countdown"
+@model HTMX.Application.Web.Pages.Components.Countdown.IndexModel
+@{
+    ViewData["Title"] = "Countdown";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Countdown component is this folder: CountdownTagHelper.cs holds the utilities of an inline and a large
+    countdown, and how one writes its minutes and seconds, so changing them there changes every countdown in the
+    application. The application's script counts each down. The sample is a hold on two seats at an invented
+    workshop, which ends a minute after it starts, by the server's clock.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Countdown</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Countdown</h1>
+    </div>
+    <p class="text-fg-muted">
+        The time left until a moment the server set, drawn by one tag helper, which sits beside this page. A hold here
+        lasts one minute; nothing is booked.
+    </p>
+</header>
+
+<partial name="@IndexModel.CardPartial" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The countdown's kinds: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>countdown</code></td>
+                    <td>An element in a line of text</td>
+                    <td>Minutes and seconds, semibold, in figures of equal width, at the size of the text around it.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>countdown="large"</code></td>
+                    <td>An element on its own line</td>
+                    <td>The same, large, over a muted line that says what ends and when.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>data-countdown-seconds</code></td>
+                    <td>Either</td>
+                    <td>The seconds left when the page was drawn, which the application's script counts down from.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                A countdown is a timer, which a screen reader does not announce as it changes; the line under it says
+                when the hold ends, and a toast says when it has.
+            </li>
+            <li>
+                When the hold ends while the keyboard is elsewhere on the page, it stays there; when Hold seats or
+                Release is pressed, the card's new action takes it.
+            </li>
+            <li>
+                A minute is enough to read the card and choose; a hold that mattered would let the user ask for more.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The countdown counts in the page, and at zero raises <code>countdown-ended</code>. The card says
+            <code>hx-get</code> with its own address and <code>hx-trigger="countdown-ended"</code>, so HTMX asks the
+            server for the card again, and the server, by its own clock, answers with the hold ended and a toast in an
+            <code>hx-partial</code>, or with the time really left if the page's clock ran fast. Hold seats posts with
+            <code>hx-post</code>, and the server pushes the hold's address with <code>HX-Push-Url</code>. A component
+            framework would end the hold in the browser when its timer fired; here the browser only asks, and the
+            server decides.
+        </p>
+        <p>
+            Without HTMX Hold seats posts and redirects to the page with the hold's end in its address, and the page
+            says when it ends; loading it again after that shows the hold ended.
+        </p>
+    </div>
+</section>
+
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

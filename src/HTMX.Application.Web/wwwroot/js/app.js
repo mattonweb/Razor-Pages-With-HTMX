@@ -3,10 +3,10 @@
 // it fills a narrow window, a toast goes when Dismiss is pressed or when it has faded out and rises above a bar it
 // would cover, a dialog opened from a menu gives the keyboard back to the menu's button, a dialog's button takes the
 // place of the link that stands in for it where the browser can use it, a request HTMX sends that fails says so in a
-// toast, a form that sends a file shows how much of it has gone, Escape hides a tooltip, and a range slider's value
-// shows as it moves. Every listener is on the document, or on the window for its size, and the observer watches the
-// whole document, rather than an element, because when the back button restores a page, HTMX swaps in a new body and
-// with it new elements.
+// toast, a form that sends a file shows how much of it has gone, Escape hides a tooltip, a range slider's value shows
+// as it moves, and a countdown counts down. Every listener is on the document, or on the window for its size, and the
+// observer watches the whole document, rather than an element, because when the back button restores a page, HTMX swaps
+// in a new body and with it new elements.
 (() => {
   // HTMX loads before this script. When it has not, say so on the root, so that the brand's CSS shows the Apply
   // buttons that a form HTMX would otherwise send as you go needs without it.
@@ -130,6 +130,33 @@
       output.textContent = text;
     }
   });
+
+  // A countdown, an element with data-countdown-seconds, counts down from the seconds the page drew it with, measured
+  // on this page's own clock from when it first saw the element, so that the device's time of day does not matter
+  // and one swapped in later starts from its own. At zero it stops and raises countdown-ended, once, which bubbles to
+  // whatever asks the server what happens now.
+  const clockOf = (seconds) =>
+    `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+
+  const tickCountdowns = () => {
+    const now = performance.now();
+    for (const countdown of document.querySelectorAll("[data-countdown-seconds]:not([data-countdown-ended])")) {
+      countdown.dataset.countdownStart ??= String(now);
+      const gone = Math.floor((now - Number(countdown.dataset.countdownStart)) / 1000);
+      const left = Math.max(0, Number(countdown.dataset.countdownSeconds) - gone);
+      const shown = clockOf(left);
+      if (countdown.textContent !== shown) {
+        countdown.textContent = shown;
+      }
+
+      if (left === 0) {
+        countdown.dataset.countdownEnded = "";
+        countdown.dispatchEvent(new CustomEvent("countdown-ended", { bubbles: true }));
+      }
+    }
+  };
+
+  setInterval(tickCountdowns, 250);
 
   // A toast never covers a bar of actions at the bottom of the window, which is marked data-bottom-bar, as the form
   // action bar is. The toast region sits 24px above the window's bottom, so a bar stuck 16px above it would be under
