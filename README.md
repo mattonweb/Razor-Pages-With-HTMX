@@ -486,6 +486,14 @@ out any class no page uses.
   with its field focused, in an `<hx-partial>`. An empty message answers 422 with the form alone, so HTMX adds
   nothing. Without HTMX the post redirects to the page at the answer. Its folder, `Pages/Components/ChatBubble/`, also
   holds `ChatBubbleTagHelper.cs`, which draws every chat in the application.
+- **`/components/otp`** — the one-time code field: a code that verifies an invented address, typed into one input
+  drawn over a row of six boxes, so that a paste, the browser's `autocomplete="one-time-code"` and a screen reader all
+  meet one field. The boxes and the digits are measured in `ch`, so each digit lands in its box. The application's
+  script sends the form once the field holds six digits, since an HTMX trigger filter is compiled from its attribute
+  and the security policy refuses it; Verify sends it too. The form posts with `hx-post` and replaces its card: a
+  wrong code answers 422 with the field emptied and focused, and the right one with the card verified, its heading
+  focused. Without HTMX the post answers with the page itself, since checking a code changes nothing. Its folder,
+  `Pages/Components/Otp/`, also holds `OtpTagHelper.cs`, which draws every one-time code field in the application.
 
 ## Sample data
 
