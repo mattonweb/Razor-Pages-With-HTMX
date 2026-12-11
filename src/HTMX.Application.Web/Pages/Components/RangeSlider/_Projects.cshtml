@@ -1,0 +1,18 @@
+@model HTMX.Application.Web.Pages.Components.RangeSlider.IndexModel
+@using HTMX.Application.Web.Pages.Components.RangeSlider
+@*
+    The projects whose team is no larger than the slider's value. HTMX replaces the list (outerHTML) with the one the
+    answer draws, and leaves the slider alone, so that the thumb stays under the pointer.
+*@
+<ul list id="projects">
+    @foreach (RangeSample project in Model.Projects)
+    {
+        <li>
+            <icon name="users" />
+            <div list="main">
+                <strong>@project.Name</strong>
+                <span>@project.TeamSize people</span>
+            </div>
+        </li>
+    }
+</ul>

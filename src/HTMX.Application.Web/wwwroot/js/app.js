@@ -3,9 +3,10 @@
 // it fills a narrow window, a toast goes when Dismiss is pressed or when it has faded out and rises above a bar it
 // would cover, a dialog opened from a menu gives the keyboard back to the menu's button, a dialog's button takes the
 // place of the link that stands in for it where the browser can use it, a request HTMX sends that fails says so in a
-// toast, a form that sends a file shows how much of it has gone, and Escape hides a tooltip. Every listener is on the
-// document, or on the window for its size, and the observer watches the whole document, rather than an element,
-// because when the back button restores a page, HTMX swaps in a new body and with it new elements.
+// toast, a form that sends a file shows how much of it has gone, Escape hides a tooltip, and a range slider's value
+// shows as it moves. Every listener is on the document, or on the window for its size, and the observer watches the
+// whole document, rather than an element, because when the back button restores a page, HTMX swaps in a new body and
+// with it new elements.
 (() => {
   // HTMX loads before this script. When it has not, say so on the root, so that the brand's CSS shows the Apply
   // buttons that a form HTMX would otherwise send as you go needs without it.
@@ -109,6 +110,26 @@
   };
   document.addEventListener("pointerout", leaveTooltip);
   document.addEventListener("focusout", leaveTooltip);
+
+  // A range slider's value shows in the <output> that names the slider in its for attribute, and a slider with
+  // data-range-text, such as "{0} people", says its value that way, to the eye and by aria-valuetext. Both are kept
+  // in step as the thumb moves; without script they show the value the page was drawn with.
+  document.addEventListener("input", (event) => {
+    const slider = event.target;
+    if (!(slider instanceof HTMLInputElement) || slider.type !== "range" || !slider.id) {
+      return;
+    }
+
+    const template = slider.dataset.rangeText;
+    const text = template ? template.replace("{0}", slider.value) : slider.value;
+    if (template) {
+      slider.setAttribute("aria-valuetext", text);
+    }
+
+    for (const output of document.querySelectorAll(`output[for~="${CSS.escape(slider.id)}"]`)) {
+      output.textContent = text;
+    }
+  });
 
   // A toast never covers a bar of actions at the bottom of the window, which is marked data-bottom-bar, as the form
   // action bar is. The toast region sits 24px above the window's bottom, so a bar stuck 16px above it would be under

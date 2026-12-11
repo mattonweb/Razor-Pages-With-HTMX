@@ -1,0 +1,7 @@
+@model HTMX.Application.Web.Pages.Components.RangeSlider.IndexModel
+@*
+    What HTMX gets when the slider moves: the list, which takes the old list's place, and the count, for the live region
+    above it, which stays in the page so that a screen reader hears it change (code-htmx-pages, section 8).
+*@
+<partial name="_Projects" model="Model" />
+<hx-partial hx-target="#projects-count" hx-swap="innerHTML">@Model.Count</hx-partial>

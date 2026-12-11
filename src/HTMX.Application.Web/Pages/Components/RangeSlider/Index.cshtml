@@ -1,0 +1,126 @@
+@page "/components/range-slider"
+@model HTMX.Application.Web.Pages.Components.RangeSlider.IndexModel
+@using HTMX.Application.Web.Pages.Components.RangeSlider
+@{
+    ViewData["Title"] = "Range slider";
+    ViewData["Section"] = "Components";
+    string? address = Url.Page("/Components/RangeSlider/Index");
+}
+@*
+    The Range slider component is this folder: RangeTagHelper.cs holds the utilities of the slider, its label row, its
+    value and its scale, so changing them there changes every range slider in the application. The sample is the
+    slider the brand draws (brand-htmlx-pages, Range slider), limiting a list of invented projects, RangeSamples.cs, by
+    the size of their teams.
+
+    The slider is in a GET form whose Apply button shows only without HTMX. With HTMX the slider itself asks for the
+    page 250ms after it stops changing, with its value in the query string, and pushes the address; the answer swaps
+    the list alone and, by an hx-partial, the count in the live region above it. The output beside the label is kept
+    in step by the application's script as the thumb moves, as is the slider's aria-valuetext, from data-range-text.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Range slider</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Range slider</h1>
+    </div>
+    <p class="text-fg-muted">
+        A number chosen by moving along a scale, drawn by one tag helper, which sits beside this page. The sample shows
+        only the projects whose team is no larger than the slider says.
+    </p>
+</header>
+
+<section card aria-labelledby="projects-heading">
+    <header card="header"><h2 id="projects-heading">Projects by team size</h2></header>
+    <form card="body" method="get" action="@address" class="grid gap-4">
+        <div field>
+            <div range="row">
+                <label for="team-size">Largest team</label>
+                <output range="value" for="team-size">@Model.Size people</output>
+            </div>
+            <input range type="range" id="team-size" name="@IndexModel.SizeKey" value="@Model.Size"
+                   min="@IndexModel.SmallestTeam" max="@IndexModel.LargestTeam" step="1"
+                   aria-valuetext="@Model.Size people" data-range-text="{0} people"
+                   hx-get="@address" hx-trigger="input changed delay:250ms" hx-target="#projects"
+                   hx-swap="outerHTML" hx-push-url="true" hx-sync="this:replace" />
+            <div range="scale" aria-hidden="true">
+                <span>@IndexModel.SmallestTeam</span><span>@IndexModel.LargestTeam</span>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <button button="secondary" class="htmx:hidden" type="submit">Apply</button>
+            <p role="status" id="projects-count" class="m-0 text-sm text-fg-muted">@Model.Count</p>
+        </div>
+    </form>
+    <partial name="_Projects" model="Model" />
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The range slider's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>range</code></td>
+                    <td>The <code>&lt;input type="range"&gt;</code></td>
+                    <td>The browser's own slider in the accent color, the full width of its field.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>range="row"</code></td>
+                    <td>An element around the label and the value</td>
+                    <td>The label at the left and the value at the right.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>range="value"</code></td>
+                    <td>The <code>&lt;output&gt;</code> for the slider</td>
+                    <td>The value chosen, semibold, kept in step as the thumb moves.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>range="scale"</code></td>
+                    <td>An element under the slider</td>
+                    <td>The lowest and highest values, small and muted, under the slider's ends.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The slider is the browser's own, named by its label, and says its value with its unit by
+                <code>aria-valuetext</code>; the arrow keys move it a step.
+            </li>
+            <li>
+                The count above the list is a polite live region that stays in the page, so a screen reader hears how
+                many projects show once the slider stops, and the list's swap never moves the keyboard.
+            </li>
+            <li>The scale under the slider is hidden from assistive technology, which hears the slider's own range.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The slider says <code>hx-get</code> with the page's address and
+            <code>hx-trigger="input changed delay:250ms"</code>, so HTMX asks for the projects a moment after the thumb
+            stops, with the size in the query string, and pushes the address. The answer is the list, which replaces
+            the old one, and an <code>hx-partial</code> with the count for the live region above it, so the slider is
+            never replaced under the pointer. A component framework would filter the list in the browser after fetching
+            all of it; here the server filters it, and the address holds the view.
+        </p>
+        <p>Without HTMX the Apply button sends the slider's form, and the page loads with the size in its address.</p>
+    </div>
+</section>
