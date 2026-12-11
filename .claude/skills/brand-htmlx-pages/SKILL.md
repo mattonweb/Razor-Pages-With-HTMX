@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.11.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.12.0
 visibility: public
 ---
 
@@ -721,6 +721,20 @@ five 24px `star` icons, 4px apart, each the label of a radio button out of sight
 - **Shown, not asked**: a score that cannot be changed is the same row of stars in a 20px span with the image role,
   named by the score ("Rated 4 out of 5"), its stars hidden from assistive technology.
 - In forced colors the stars keep their shapes, filled and outlined, so the score stays without the color.
+
+#### Range slider
+
+A number chosen by moving along a scale, such as the upper limit of a filter: the browser's own slider, in
+`--accent-fill` as its accent color, the full width of its field and 20px high, so that it looks like the platform's
+and forced colors draw it.
+- **Label row**: the label at the left and, at the right, the value chosen, semibold in figures of equal width, kept in
+  step as the thumb moves. Without script it shows the value the page was drawn with.
+- **Scale**: the lowest and highest values under the slider's ends, in `--text-xs` `--text-muted`.
+- **Keyboard**: the browser's own, the arrow keys moving a step; the focus ring goes round the slider.
+- **Applies as it changes**, a moment after the thumb stops, with an Apply button shown only when the page's script
+  cannot apply it (Conventions). What it changes says how much it now shows in a polite live region; the slider
+  itself tells assistive technology its value.
+- For an exact number, use a field. For a choice among a few named values, use a segmented control or a select.
 
 #### Rows
 
