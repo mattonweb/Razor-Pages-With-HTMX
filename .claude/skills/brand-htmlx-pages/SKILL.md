@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, swap, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.18.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, swap, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.19.0
 visibility: public
 ---
 
@@ -397,6 +397,20 @@ it too.
 - A plain divider is an `hr`, which says it is a separator; a vertical one says its orientation too.
 - Use the space between cards, or a card's header, before a divider: a divider is for parting content within one
   surface, never for framing it.
+
+#### Stack
+
+Cards of the same kind laid over each other, where only the top one matters now and the rest wait their turn, such
+as tips read one at a time: the top card whole, and under it the edges of the next two, so that the user sees more
+are coming without reading them.
+- **Top**: a card (Card), as it would stand alone.
+- **Edges**: under it, the bottom 8px of the next card, 8px narrower at each side, and under that the bottom 8px of
+  the one after, 16px narrower at each side, each `--surface` with a 1px `--border` at its sides and bottom, its
+  bottom corners at `--radius-lg`. A third card waiting or more still shows two edges; the last card shows none.
+- **Accessibility**: the edges are decoration, hidden from assistive technology; the top card says in words where
+  the user is, such as "Tip 2 of 5". Being borders, they stay in forced colors.
+- A stack stands 16px from the cards above and below it, as cards do, its edges included.
+- Use it to go through a few cards in order; a list the user scans or picks from is a list (List).
 
 ### Navigation
 
