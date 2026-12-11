@@ -376,6 +376,12 @@ out any class no page uses.
   starts with a hidden button that does what Save does, and Enter presses a form's first submit button. Its folder,
   `Pages/Components/FieldRows/`, also holds `FieldRowsTagHelper.cs`, which draws every field of rows in the application,
   the contact form's too.
+- **`/components/list`** — the list and its parts: the Grid page's invented people, each led by an icon with a
+  second line, a status chip and an Email link, and three notes, newest first, in an `ol` with neither. Its HTMX
+  section says a list needs no HTMX of its own and names the pattern that grows one, Load on scroll, which moves there.
+  Its folder, `Pages/Components/ItemList/`, also holds `ListTagHelper.cs`, which draws every list in the application;
+  the folder is not `List/`, since a namespace named `List` would hide `List<T>` from the rest of the Components
+  namespace.
 
 ## Sample data
 
