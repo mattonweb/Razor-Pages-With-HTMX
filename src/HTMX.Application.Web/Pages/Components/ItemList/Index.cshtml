@@ -1,0 +1,170 @@
+@page "/components/list"
+@model HTMX.Application.Web.Pages.Components.ItemList.IndexModel
+@using HTMX.Application.Web.Pages.Components.Grid
+@{
+    ViewData["Title"] = "List";
+    ViewData["Section"] = "Components";
+}
+@*
+    The List component is this folder: ListTagHelper.cs holds the utilities of the list, which reach its rows and the
+    icon that leads one, and of the two parts a row may have, so changing them there changes every list in the
+    application. The samples are the list the brand draws (brand-htmlx-pages, List): people with a lead icon, a second
+    line and actions, from the Grid page's invented people, and notes with neither, in an ol since their order means
+    something.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">List</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">List</h1>
+    </div>
+    <p class="text-fg-muted">
+        Items that are each read on their own, top to bottom, drawn by one tag helper, which sits beside this page.
+        When the items are records compared field by field, a grid shows them instead.
+    </p>
+</header>
+
+<section card aria-labelledby="people-heading">
+    <header card="header"><h2 id="people-heading">People</h2></header>
+    <ul list>
+        @foreach (GridSample sample in GridSamples.All)
+        {
+            string tone = sample.Status switch
+            {
+                GridSampleStatus.Active => "success",
+                GridSampleStatus.Pending => "warning",
+                _ => "neutral",
+            };
+            <li>
+                <icon name="user" />
+                <div list="main">
+                    <strong>@sample.Name</strong>
+                    <span>@sample.Email · @sample.Group</span>
+                </div>
+                <div list="actions">
+                    <span chip="@tone">@sample.Status</span>
+                    <a button="ghost" href="mailto:@sample.Email">Email<span class="sr-only"> @sample.Name</span></a>
+                </div>
+            </li>
+        }
+    </ul>
+</section>
+
+<section card aria-labelledby="notes-heading">
+    <header card="header"><h2 id="notes-heading">Notes, newest first</h2></header>
+    <ol list>
+        <li>
+            <div list="main">
+                <strong>Moved the Atlas launch to the spring</strong>
+                <span>Pat Example, 25 November 2026</span>
+            </div>
+        </li>
+        <li>
+            <div list="main">
+                <strong>Asked Group B for the sample numbers</strong>
+                <span>Sam Sample, 20 November 2026</span>
+            </div>
+        </li>
+        <li>
+            <div list="main">
+                <strong>Started the Atlas project</strong>
+                <span>Pat Example, 4 November 2026</span>
+            </div>
+        </li>
+    </ol>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The list's parts, with what names each and what each is</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Part</th>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it is</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap">The list</td>
+                    <td class="whitespace-nowrap"><code>list</code></td>
+                    <td>
+                        A <code>ul</code>, or an <code>ol</code> when the order means something, filling its card's
+                        width, with no bullets or numbers shown.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Row</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>
+                        Each <code>li</code>, at least 44px high, with 12px by 16px of room and a line under every row
+                        but the last; its parts sit 12px apart, centered on one another.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Lead</td>
+                    <td class="whitespace-nowrap">None</td>
+                    <td>
+                        An optional 20px icon at the row's start, in the icons' color, saying what kind of item it is.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Main</td>
+                    <td class="whitespace-nowrap"><code>list="main"</code></td>
+                    <td>
+                        The rest of the row's width: the title, semibold, a link when the item has a page of its own,
+                        and an optional second line in small muted text. Both break anywhere rather than overflow.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap">Actions</td>
+                    <td class="whitespace-nowrap"><code>list="actions"</code></td>
+                    <td>
+                        Optional, at the row's end, no wider than their content, 8px apart and wrapping: a chip, buttons,
+                        or links drawn as buttons. On a card narrower than 576px they take a line of their own, 8px under
+                        the main part and starting where it starts.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                A list is a list to a screen reader, which says how many items it has as it enters it, though it shows
+                no bullets.
+            </li>
+            <li>
+                The row is not a link or a button. Only what is in it is, so that no control sits inside another and
+                each says what it does.
+            </li>
+            <li>
+                The lead icon is for the eye alone: the title says what the item is. An action names its item for a
+                screen reader, as Email Pat Example does, out of sight after its words.
+            </li>
+            <li>A list with no items shows an empty state in its place, rather than an empty list.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            A list needs no HTMX of its own. The server draws it as HTML, so it is the same with script off, and an
+            action in a row is a link, or a button in a form that posts.
+        </p>
+        <p>
+            A long list can grow without leaving the page: the server sends the next rows when the last one comes into
+            view, and HTMX adds them to the end. That is the
+            <a asp-page="/Components/LoadOnScroll">Load on scroll</a> pattern, which moves here from its own page.
+        </p>
+    </div>
+</section>
