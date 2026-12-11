@@ -390,6 +390,13 @@ out any class no page uses.
   collapse with the same `name`, so the browser closes the open one as another opens, with no script. Its folder,
   `Pages/Components/Accordion/`, also holds `AccordionTagHelper.cs`, which frames the collapses and stands them
   together.
+- **`/components/skeleton`** — the skeleton and its shapes: this month's figures, which the server holds back for a
+  second and a half on purpose, so the page arrives at once with three rows of gray shapes in their place. The shapes'
+  element says `hx-get` with the Figures handler's address and `hx-trigger="load"`, so HTMX asks for the figures as
+  soon as it sees the page and the answer, a partial, takes its place with `hx-swap="outerHTML"`; it says
+  `aria-busy="true"` until then. Without HTMX the shapes hold a link to the same handler, which loads the whole page
+  with the figures drawn. Its folder, `Pages/Components/Skeleton/`, also holds `SkeletonTagHelper.cs`, which draws
+  every skeleton in the application, and `Styles/app.css` gains the shapes' fade, `animate-pulse`.
 
 ## Sample data
 
