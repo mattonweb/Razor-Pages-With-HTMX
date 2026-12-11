@@ -1,0 +1,41 @@
+@model HTMX.Application.Web.Pages.Components.RadialProgress.IndexModel
+@using HTMX.Application.Web.Pages.Components.RadialProgress
+@*
+    The checklist's card. The ring above the list says how much of it is done, redrawn with the card, so the ring and
+    the list never disagree. Each task has a link to this page with the task marked the other way in the query string.
+    The card declares the swap once for the links inside it, so HTMX asks for the card alone, replaces it and pushes
+    the address; the card shows its busy bar while the answer is on its way, and a newer answer replaces one still
+    running. The link pressed keeps its id in the new card, so HTMX puts the keyboard back on it. Without HTMX each
+    link loads the page.
+*@
+<section card id="checklist" aria-labelledby="checklist-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#checklist" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="checklist-heading">Before the workshop</h2></header>
+    <div busy-bar></div>
+    <div card="body" class="flex items-center gap-4">
+        <div radial-progress aria-valuenow="@Model.Percent" aria-labelledby="checklist-ready"
+             aria-valuetext="@Model.DoneText">@Model.Percent%</div>
+        <div>
+            <strong id="checklist-ready" class="block">Ready for the workshop</strong>
+            <span class="text-sm text-fg-muted">@Model.DoneText</span>
+        </div>
+    </div>
+    <ul list>
+        @foreach (RadialTask task in RadialTasks.All)
+        {
+            bool done = Model.IsDone(task);
+            <li>
+                <div list="main">
+                    <strong>@task.Title</strong>
+                    <span>@(done ? "Done" : "Not done yet")</span>
+                </div>
+                <div list="actions">
+                    <a button="ghost" id="@IndexModel.ToggleId(task)" asp-page="/Components/RadialProgress/Index"
+                       asp-all-route-data="Model.ToggleRouteValues(task)">@(done ? "Mark not done" : "Mark done")<span
+                       class="sr-only">: @task.Title</span></a>
+                </div>
+            </li>
+        }
+    </ul>
+</section>

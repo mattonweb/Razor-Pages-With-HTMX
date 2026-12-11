@@ -1,0 +1,109 @@
+@page "/components/radial-progress"
+@model HTMX.Application.Web.Pages.Components.RadialProgress.IndexModel
+@using HTMX.Application.Web.Pages.Components.RadialProgress
+@{
+    ViewData["Title"] = "Radial progress";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Radial progress component is this folder: RadialProgressTagHelper.cs holds the utilities of a large and a
+    small ring, and draws the ring itself, so changing them there changes every radial progress in the application.
+    The first sample is a checklist of invented tasks, RadialTasks.cs, whose ring fills as they are marked done; the
+    second shows the small ring at four values.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Radial progress</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Radial progress</h1>
+    </div>
+    <p class="text-fg-muted">
+        How far something has got, as a ring around its percentage, drawn by one tag helper, which sits beside this
+        page. Marking a task done fills the ring; nothing is saved.
+    </p>
+</header>
+
+<partial name="@IndexModel.ChecklistPartial" model="Model" />
+
+<section card aria-labelledby="small-heading">
+    <header card="header"><h2 id="small-heading">Small, seats taken by room</h2></header>
+    <ul card="body" class="m-0 flex list-none flex-wrap gap-x-8 gap-y-4 p-4">
+        @foreach ((string room, int taken) in new[] { ("Room A", 0), ("Room B", 25), ("Room C", 70), ("Room D", 100) })
+        {
+            string labelId = "room-" + room[^1];
+            <li class="flex items-center gap-3">
+                <div radial-progress="small" aria-valuenow="@taken" aria-labelledby="@labelId">@taken%</div>
+                <span id="@labelId">@room</span>
+            </li>
+        }
+    </ul>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The radial progress's kinds: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>radial-progress</code></td>
+                    <td>An element holding the percentage</td>
+                    <td>
+                        A ring 80px across around the figure, its track 8px, filled in the accent color from the top,
+                        clockwise, as far as the percentage.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>radial-progress="small"</code></td>
+                    <td>The same</td>
+                    <td>The same, 48px across, its track a tenth of that and its figure smaller.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>aria-valuenow</code></td>
+                    <td>Either</td>
+                    <td>The percentage, a whole number from 0 to 100, which the ring is filled to.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The ring is a progressbar from 0 to 100, named by the label beside it, and says in words what it stands
+                for, such as "2 of 5 tasks done"; the figure inside is its value, not read again.
+            </li>
+            <li>
+                Each task's link names its task, and keeps its id when the card is drawn again, so the keyboard stays
+                on it.
+            </li>
+            <li>In forced colors the track is the theme's gray and the part done its highlight.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The checklist's card declares <code>hx-boost:inherited</code> with itself as the target, so each task's
+            link asks for the card alone, with the tasks done in the query string, replaces it and pushes the address.
+            The ring is drawn in the same card as the list it measures, so one answer redraws both, and the server
+            works out the percentage; HTMX puts the keyboard back on the link pressed, by its id. A component framework
+            would keep the tasks in client state and animate the ring from it; here the ring is markup the server
+            drew, and the address holds the view.
+        </p>
+        <p>Without HTMX each link loads the page with the tasks done in its address.</p>
+    </div>
+</section>
