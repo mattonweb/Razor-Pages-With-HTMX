@@ -1,0 +1,109 @@
+@page "/components/steps"
+@model HTMX.Application.Web.Pages.Components.Steps.IndexModel
+@{
+    ViewData["Title"] = "Steps";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Steps component is this folder: StepsTagHelper.cs holds the utilities of the list and of each step's state, so
+    changing them there changes every set of steps in the application. The sample is the steps the brand draws
+    (brand-htmlx-pages, Steps), above a form split into three steps, which _SampleForm draws and posts with HTMX
+    (code-htmx-pages, section 7).
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Steps</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Steps</h1>
+    </div>
+    <p class="text-fg-muted">
+        Where the user is in a task done in a few steps, drawn by one tag helper, which sits beside this page. The
+        sample sets up a workspace in three steps, and keeps nothing.
+    </p>
+</header>
+
+<partial name="_SampleForm" model="Model" />
+
+<section card aria-labelledby="states-heading">
+    <header card="header"><h2 id="states-heading">States</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The states of a step: the attribute, how it looks and what it tells</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">How it looks</th>
+                    <th scope="col">What it tells</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>steps</code></td>
+                    <td>An ordered list, its steps sharing its width</td>
+                    <td>Its own name, such as Steps, given by <code>aria-label</code>.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>steps="done"</code></td>
+                    <td>A filled circle with a check, joined by a colored line</td>
+                    <td>That the step is done, out of sight after its label.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>steps="current"</code></td>
+                    <td>A ring around its number, and a bold label</td>
+                    <td>That it is the step the user is on, by <code>aria-current="step"</code>.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>steps="next"</code></td>
+                    <td>A gray ring and label, joined by a gray line</td>
+                    <td>Nothing more than its number and label.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The steps are an ordered list, so a screen reader says how many there are, and they are where the user
+                stands, not links: the form's own Back button goes back.
+            </li>
+            <li>
+                When the form moves to another step, the step's heading takes the keyboard, and a screen reader says
+                which step it is. When a step is refused, its first invalid field takes it instead.
+            </li>
+            <li>
+                Enter in a field moves on, as Next does, since the form's default button is a hidden one first in it.
+            </li>
+            <li>In forced colors the circles and the lines between them are borders, so they stay.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            Each step posts the whole form to the page, the earlier steps' values in hidden fields. The server checks
+            the steps so far and answers with the form's card at the next step, or at the step to fix with 422, and
+            HTMX swaps it in, so the steps above the form move on with it. A component framework would hold the
+            values in the browser and check them twice, there and again on the server; here the server checks them
+            once, with the rules on the form's model.
+        </p>
+        <p>
+            Without HTMX each answer is the whole page, and the last step redirects back here, so that refreshing it
+            does not send the form again.
+        </p>
+    </div>
+</section>
+
+@* A form that passed without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

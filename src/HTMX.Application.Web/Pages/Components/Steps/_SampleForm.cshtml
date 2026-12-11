@@ -1,0 +1,90 @@
+@model HTMX.Application.Web.Pages.Components.Steps.IndexModel
+@using HTMX.Application.Web.Pages.Components.Steps
+@*
+    The Steps page's sample form, in its card: the steps, then the fields of the step the form is on, with the other
+    steps' values in hidden fields, so that every post carries the whole form. The step is written by hand rather than
+    with asp-for, since a tag helper would write the step that was posted ahead of the one the answer moved to.
+
+    The form posts to the page with HTMX and without it. HTMX replaces the card (outerHTML) with what the post answers:
+    the card at the next step, at the step to fix with 422, or at its first step again once it passed, with a toast.
+    The address stays the page's. When the form moves to another step, the step's heading takes the keyboard, by
+    autofocus, which HTMX follows after the swap and a browser as the page loads; when a step is refused, its first
+    invalid control takes it instead.
+
+    The form starts with a hidden button, its default, so that Enter in a field moves on, as Next does, rather than
+    back. hx-disable turns off every submit button while the form is sent, the hidden one too.
+*@
+@{
+    string? action = Url.Page("/Components/Steps/Index");
+    int step = Model.Input.Step;
+    (string Label, int Number)[] steps =
+        [("Name", IndexModel.NameStep), ("Region", IndexModel.RegionStep), ("Review", IndexModel.ReviewStep)];
+    string stepLabel = steps[step - 1].Label;
+}
+<section card id="sample-form" aria-labelledby="sample-form-heading">
+    <header card="header"><h2 id="sample-form-heading">Set up a workspace</h2></header>
+    <form method="post" action="@action" asp-antiforgery="true" novalidate
+          hx-post="@action" hx-target="#sample-form" hx-swap="outerHTML"
+          hx-indicator="#sample-next" hx-disable="findAll button[type=submit]">
+        <button type="submit" hidden></button>
+        <input type="hidden" name="Input.Step" value="@step" />
+        <div card="body" class="grid gap-6">
+            <ol steps aria-label="Steps">
+                @foreach ((string label, int number) in steps)
+                {
+                    <li steps="@Model.StateOf(number)">
+                        <span>@if (number < step) { <icon name="check" size="sm" /> } else { @number }</span>
+                        @label
+                    </li>
+                }
+            </ol>
+            <h3 id="sample-step-heading" tabindex="-1" autofocus="@Model.StepFocused" class="text-base font-semibold">
+                Step @step of @steps.Length: @stepLabel
+            </h3>
+            @if (step == IndexModel.NameStep)
+            {
+                <div fields>
+                    <div field>
+                        <label asp-for="Input.Name"></label>
+                        <input asp-for="Input.Name" autocomplete="off" />
+                        <span asp-validation-for="Input.Name" field="message"></span>
+                    </div>
+                </div>
+                <input type="hidden" asp-for="Input.Region" />
+            }
+            else if (step == IndexModel.RegionStep)
+            {
+                <input type="hidden" asp-for="Input.Name" />
+                <div fields>
+                    <div field>
+                        <label asp-for="Input.Region"></label>
+                        <select asp-for="Input.Region" asp-items="Html.GetEnumSelectList<StepsSampleRegion>()">
+                            <option value="">Choose a region</option>
+                        </select>
+                        <span asp-validation-for="Input.Region" field="message"></span>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <input type="hidden" asp-for="Input.Name" />
+                <input type="hidden" asp-for="Input.Region" />
+                <dl fields>
+                    <div><dt>Workspace name</dt><dd>@Model.Input.Name</dd></div>
+                    <div><dt>Region</dt><dd>@Model.Input.Region</dd></div>
+                </dl>
+            }
+        </div>
+        <div form-actions>
+            @if (step > IndexModel.NameStep)
+            {
+                <button button="secondary" type="submit" name="Move" value="@IndexModel.BackMove">Back</button>
+            }
+            <div form-actions="end">
+                <button button="primary" type="submit" id="sample-next">
+                    @(step == IndexModel.ReviewStep ? "Set up the workspace" : "Next")
+                </button>
+            </div>
+        </div>
+    </form>
+</section>

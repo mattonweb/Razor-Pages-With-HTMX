@@ -1,0 +1,10 @@
+@model HTMX.Application.Web.Pages.Components.Steps.IndexModel
+@*
+    What a form that passed its last step answers HTMX with: the form's card at its first step again, its heading
+    taking the keyboard, and, for the layout's toast region, the toast that says nothing was saved.
+*@
+<partial name="_SampleForm" model="Model" />
+@if (Model.Toast is Toast toast)
+{
+    <partial name="_ToastUpdate" model="toast" />
+}
