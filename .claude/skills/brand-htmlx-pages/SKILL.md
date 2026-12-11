@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, empty state, list, fields, kbd, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.14.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, kbd, related-record link, side panel, version badge, timeline, diff, stat), inputs (field and validation, switch, choices, rating, range slider, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.15.0
 visibility: public
 ---
 
@@ -550,6 +550,22 @@ A status label with a dot, never a button: 24px high, 10px of padding at each si
 the tone's line, the tone's subtle fill and text, `--text-xs` semibold, never wrapping, with an 8px dot in the tone's
 text color 6px before the label. Tones `success`, `danger`, `warning`, `info` and `brand` (`--brand-text` on
 `--brand-subtle`, with a `--brand-subtle` line); neutral is the default.
+
+#### Indicator
+
+A count or a dot pinned to the top right corner of an icon, an avatar or a button, such as the number of notices not
+yet read: the element it marks, inside a holder the size of that element, with the indicator over its corner, its
+center 2px inside the corner.
+- **Badge**: a count, at least 20px wide and 20px high, 4px of padding at each side, `--radius-full`, `--accent-fill`
+  with `--on-accent` `--text-xs` semibold figures of equal width; above 99 it says 99+. A 2px `--surface` border parts
+  it from what it marks, and keeps its shape in forced colors. With nothing to count it is not drawn at all.
+- **Dot**: 10px, `--radius-full`, `--danger-fill`, with the same 2px `--surface` border, for a state with no number,
+  such as something new.
+- What the indicator says is in words for a screen reader, beside or inside the element it marks, such as
+  "3 notices"; the badge's figures alone are hidden from it.
+- A count that changes as the page is used is redrawn with the element it marks, never apart from it.
+- The indicator hangs past the corner by half its width, so whatever stands beside the element it marks keeps
+  20px from it.
 
 #### Empty state
 
