@@ -478,6 +478,14 @@ out any class no page uses.
   pressed; at the first or last tip, where it has gone, Next or Start again is marked `autofocus`. The edges are
   hidden from a screen reader, which hears "Tip 2 of 5" in the card's heading. Its folder, `Pages/Components/Stack/`,
   also holds `StackTagHelper.cs`, which draws every stack in the application.
+- **`/components/chat-bubble`** — the chat bubble: a conversation with an invented help desk, your messages at the
+  end of the line and its answers at the start, each headed by who wrote it, "You" for yours, in a thread that is a
+  log, so that a screen reader reads what is added. The form posts the message with the number of the newest message
+  the page shows, in `after`; HTMX gets back every message after that one, the help desk's answer among them, and
+  adds them to the end of the thread with `hx-swap="beforeend"`, and the same answer draws the form again, empty and
+  with its field focused, in an `<hx-partial>`. An empty message answers 422 with the form alone, so HTMX adds
+  nothing. Without HTMX the post redirects to the page at the answer. Its folder, `Pages/Components/ChatBubble/`, also
+  holds `ChatBubbleTagHelper.cs`, which draws every chat in the application.
 
 ## Sample data
 
