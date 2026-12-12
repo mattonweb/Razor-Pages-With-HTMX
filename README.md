@@ -533,6 +533,15 @@ out any class no page uses.
   status, and it is not on the page without script. Its folder, `Pages/Components/CodeSample/`, also holds
   `CodeSampleTagHelper.cs`, which draws every code sample in the application, and `_CodeSample.cshtml`, which draws
   one for any page.
+- **`/components/fab`** — the floating action button: a round button fixed at the window's bottom right of a page
+  about an invented project, Atlas, whose speed dial holds Add a note, Log time and Ask for a review. The dial is a
+  popover that the button opens with `popovertarget`, so the browser opens it, closes it on Escape or a click outside
+  and gives the keyboard back to the button, with no script. The dial is a form that says `hx-post`, and each action
+  is a submit button whose name and value HTMX sends with it; the action keeps nothing, and the answer is the button
+  drawn again, closed and marked `autofocus`, with a toast in an `hx-partial`. Without HTMX the post redirects back
+  to the page, which shows the toast with the keyboard on the button. The button is marked `data-bottom-bar`, so a
+  toast rises above it. Its folder, `Pages/Components/Fab/`, also holds `FabTagHelper.cs`, which draws every
+  floating action button in the application.
 
 ## Sample data
 
