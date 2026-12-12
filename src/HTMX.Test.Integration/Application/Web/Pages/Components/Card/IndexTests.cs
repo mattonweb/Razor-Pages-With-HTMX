@@ -25,9 +25,10 @@ public sealed class IndexTests : IDisposable
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
-    // A card the tag helper drew, by the shadow only the card itself has.
+    // A card the tag helper drew, by the shadow only the card itself has: the whole class name, not one under a
+    // variant, such as the pressed theme button's aria-pressed:shadow-card in the header.
     private static readonly Regex DrawnCard = new Regex(
-        "class=\"[^\"]*\\bshadow-card\\b",
+        "class=\"(?:[^\"]*\\s)?shadow-card(?=[\\s\"])",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 

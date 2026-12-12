@@ -34,9 +34,12 @@ public sealed class IndexTests : IDisposable
         "() => [[...document.querySelectorAll('#sample-rows input')].map(row => row.value).join('|'),"
         + " document.activeElement.getAttribute('aria-label') ?? document.activeElement.id]";
 
-    // Whether the keyboard is in the third row, and whether the rows are down to two.
+    // Whether the keyboard is in the third row, and whether the rows are down to two with the keyboard in the first.
+    // Each waits for the keyboard too, since a page loaded without HTMX can hold its rows before the browser has acted
+    // on autofocus.
     private const string InTheThirdRow = "() => document.activeElement.getAttribute('aria-label') === 'Phone number 3'";
-    private const string TwoRowsLeft = "() => document.querySelectorAll('#sample-rows input').length === 2";
+    private const string TwoRowsLeft = "() => document.querySelectorAll('#sample-rows input').length === 2"
+        + " && document.activeElement.getAttribute('aria-label') === 'Phone number 1'";
 
     // An element that still carries the field-rows attribute, which the tag helper takes away when it draws the list.
     // Each attribute before it is read whole, its value too, so that no value that names it counts.
