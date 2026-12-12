@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.26.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.27.0
 visibility: public
 ---
 
@@ -150,11 +150,11 @@ at its values.
 ### Motion
 
 A button's spinner turns once a second, steadily, as Tailwind CSS's spin does; the busy bar crosses in 1.1s, easing in
-and out; the side panel slides in and out over 0.2s, easing out; a switch, a swap's icons, a timeline's chevron and a
-collapse's chevron move in 0.15s; a toast rises 8px as it fades in over 0.2s, easing out, and fades out over 0.3s,
-easing in. When the user asks for reduced motion, transitions stop (the side panel, a switch, a swap, a chevron, a
-grid's fading rows), and busy indicators slow down (the spinner to 2s, the busy bar to 3s, a skeleton's fade to 4s)
-rather than vanish, so the state stays visible.
+and out; the side panel slides in and out over 0.2s, easing out; a switch, a swap's icons, a timeline's chevron, a
+collapse's chevron and a floating action button's plus move in 0.15s; a toast rises 8px as it fades in over 0.2s, easing
+out, and fades out over 0.3s, easing in. When the user asks for reduced motion, transitions stop (the side panel, a
+switch, a swap, a chevron, a floating action button's plus, a grid's fading rows), and busy indicators slow down (the
+spinner to 2s, the busy bar to 3s, a skeleton's fade to 4s) rather than vanish, so the state stays visible.
 
 ### Focus
 
@@ -1025,6 +1025,28 @@ the right end.
   nothing, since the bar stays where it is while the form scrolls.
 - A toast rises above the bar rather than cover it (Toast).
 
+#### Floating action button
+
+The one action a page is most about, kept in reach wherever the page has scrolled, such as adding to the record
+shown: a round button fixed at the window's bottom right that opens a short column of actions above it, a speed
+dial.
+- **The button**: 56px across, `--radius-full`, `--accent-fill` with a 24px `plus` icon in `--on-accent`,
+  `--accent-fill-hover` under the pointer, and `--shadow-popup`; 24px from the window's bottom and right edges, 16px
+  in a window narrower than 640px, above the page's content. It is named by what it offers, such as "New", and says
+  whether the dial is open. In forced colors it is `ButtonText` behind `ButtonFace`, with a 2px border.
+- **Open**: its `plus` turns 45° into a cross in 0.15s, at once when the user asks for reduced motion.
+- **The dial**: 8px above the button, the actions' right edges in line with the button's, in a column 8px apart,
+  the action nearest the button last. Each is a secondary button (Buttons) at `--radius-full` with `--shadow-popup`,
+  its icon then its label. If the dial cannot be placed by its button, it shows in the middle of the window.
+- **Closing**: Escape, a click outside the dial, or an action; after an action the dial is closed and the keyboard is
+  back on the button, as it is after Escape.
+- **Room**: the page ends with 80px of space, so that the button never covers its last line, and a toast rises
+  above the button rather than cover it (Toast).
+- **Accessibility**: the button comes after the page's content in the reading order, and the dial straight after it,
+  so that Tab goes from the button into the actions. Each action is named by its label alone.
+- Use it for at most one action a page, three to five in its dial, and never on a page whose header or form action
+  bar already holds that action: two ways to the same thing in one view only make the user wonder which is right.
+
 ### Feedback
 
 An action that can be undone runs at once and says so in a toast with Undo. Only an action that cannot be undone asks
@@ -1168,9 +1190,9 @@ A short message about an action that just ran.
 - **Where**: toasts appear in one polite live region with the status role, which sits empty in every page until a
   toast arrives. It is fixed 24px above the bottom of the window, centered, never nearer than 16px to the
   window's sides, and stacks its toasts 8px apart. It lets clicks through around its toasts.
-- **Clear of the bars**: toasts never cover a bar of actions at the bottom of the window, the form action bar or the
-  bulk bar, nor with it the button just pressed. While they would, the region rises to sit 8px above the bar, and it
-  comes back down once the bar has moved out of its way.
+- **Clear of the bars**: toasts never cover a bar of actions at the bottom of the window, the form action bar, the bulk
+  bar or a floating action button, nor with it the button just pressed. While they would, the region rises to sit 8px
+  above the bar, and it comes back down once the bar has moved out of its way.
 - **A toast**: at least 44px high, `--inverse` with `--on-inverse` text, `--radius-lg`, `--shadow-popup`,
   8px of padding (16px at the left), its parts 12px apart. The message takes the room. Undo, when the action can be
   undone, is a ghost button in `--accent-on-inverse`, washed with `--on-inverse` at 12% under the pointer; like every
