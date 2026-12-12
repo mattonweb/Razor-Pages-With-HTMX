@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.24.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.25.0
 visibility: public
 ---
 
@@ -763,6 +763,33 @@ end of the line and everyone else's at its start, so that who wrote what reads a
   is read out, the user's own and any answer. Side and color carry nothing alone: the header says who wrote each.
 - Use it for a conversation between people, or between the user and a service; notes about a record that nobody
   answers are a list (List) or a timeline (Timeline).
+
+#### Carousel
+
+A few pictures shown one at a time in the same frame, each with its caption, such as a short tour of a product:
+Previous and Next step through them in a loop, and a row of dots shows how many there are and goes to any one.
+- **Slide**: a picture as wide as the carousel, 16:9 and 256px high at most, `--radius-lg`, with a 1px `--border`, so
+  that forced colors keep its frame; and under it, 12px down, its caption: a title in `--text-base` semibold, then a
+  line in `--text-muted`, and a link on where the slide leads, if it leads anywhere. A picture drawn from an icon
+  centers it at 64px in `--accent` on `--accent-subtle`, and is decoration: the caption says what the slide is.
+- **Controls**: under the slide, 16px down, on one row: Previous, the dots and Next, 4px apart. Previous and Next are
+  icon-only ghost buttons (Buttons), `chevron-left` named "Previous slide" and `chevron-right` named "Next
+  slide", each a link to that slide; Next on the last slide goes to the first, and Previous on the first to the
+  last, so neither is ever disabled.
+- **Dots**: one link to each slide, a 24px target holding a 10px circle with a 1px `--border-input` border, named by
+  the slide's number and title, such as "Slide 2: Contacts". The slide shown is an `--accent-fill` circle with an
+  `--accent-fill` border, and says `aria-current="true"`; in forced colors, the theme's highlight. Five dots and the
+  two buttons fit beside the rail at 320px.
+- **Accessibility**: the carousel is a region with a role description of "carousel", named by its heading. The slide
+  is a group with a role description of "slide", named by where it is, such as "2 of 5", inside a polite live region
+  that stays on the page while the slide in it changes, so that the new slide is read out as the user steps on. The
+  controls keep the keyboard, which stays on the one pressed.
+- **It never moves by itself**: there is no autoplay, so there is nothing to pause, and nothing moves while the user
+  reads.
+- **Kept by the address**: the slide shown is in the address, so that it can be shared and Back steps through the
+  slides seen.
+- Use it for a few pictures, five or so, seen in order or picked at a glance; cards to read one after another are a
+  stack (Stack), and pictures to compare belong side by side.
 
 ### Inputs
 
