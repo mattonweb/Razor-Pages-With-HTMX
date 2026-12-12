@@ -1,0 +1,136 @@
+@page "/components/calendar"
+@model HTMX.Application.Web.Pages.Components.Calendar.IndexModel
+@using HTMX.Application.Web.Pages.Components.Calendar
+@{
+    ViewData["Title"] = "Calendar";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Calendar component is this folder: CalendarTagHelper.cs holds the utilities of every part, so changing them
+    there changes every calendar in the application, and CalendarWeeks.cs lays a month out in weeks. The sample is the
+    day of an invented call back, chosen from today to the end of the eleventh month after this one.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Calendar</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Calendar</h1>
+    </div>
+    <p class="text-fg-muted">
+        A day chosen from a month laid out in weeks, drawn by one tag helper, which sits beside this page. The call back
+        is invented, and nothing is kept: the day chosen is in the address.
+    </p>
+</header>
+
+<partial name="@IndexModel.CardPartial" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The calendar's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>calendar</code></td>
+                    <td>An element around the calendar</td>
+                    <td>A holder 252px wide, or as wide as its space where that is less, with 8px under its head.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>calendar="head"</code></td>
+                    <td>The row above the days</td>
+                    <td>The month's name centered between Previous month and Next month, icon-only buttons.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>calendar="month"</code></td>
+                    <td>A heading in the head</td>
+                    <td>The month and year, semibold, which also names the table of days.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>calendar="days"</code></td>
+                    <td>A table</td>
+                    <td>Seven columns of the same width, 36px each at most, a week to a row.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>calendar="weekday"</code></td>
+                    <td>A column header</td>
+                    <td>A day's short name, small, semibold and muted; its full name is in <code>abbr</code>.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>calendar="cell"</code></td>
+                    <td>A cell</td>
+                    <td>A cell that holds its day 2px inside it, or stays empty outside the month.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>calendar="day"</code></td>
+                    <td>A day's link</td>
+                    <td>
+                        A square with the day's number, 32px at most; the accent's fill when it says
+                        <code>aria-current="date"</code>, the day chosen.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>calendar="today"</code></td>
+                    <td>Today's link</td>
+                    <td>A day with a 1px accent border.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>calendar="unavailable"</code></td>
+                    <td>A day that cannot be chosen</td>
+                    <td>A day's square with its number in the disabled color, and no link.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The table of days is named by the month's heading, and each column header carries the day's full name
+                for a screen reader, which reads the short one alone as letters.
+            </li>
+            <li>
+                Each day is named by its whole date, such as "Tuesday 15 December 2026", and today's name ends
+                ", today"; the number shown is hidden from a screen reader. The day chosen says
+                <code>aria-current="date"</code>.
+            </li>
+            <li>
+                With script, Tab reaches the days once, on the day chosen, else today, and the arrow keys move a day or
+                a week. Without it, Tab visits every day.
+            </li>
+            <li>
+                The links keep their ids when the card is drawn again, so the keyboard stays on the one pressed; at the
+                first or last month, where Previous month or Next month has gone, the other takes the keyboard.
+            </li>
+            <li>
+                In forced colors the day chosen is the theme's highlight, today keeps its border, and a day that cannot
+                be chosen is the theme's gray.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The card declares <code>hx-boost:inherited</code> with itself as the target, so Previous month, Next month
+            and each day ask for the card alone, with the month and the day in the query string, replace it and push
+            the address. The server lays the month out, in the culture's week, and decides which days can be chosen,
+            so one answer draws the calendar and the day chosen in words. A component framework would ship a date
+            library and keep the month in client state; here the script only moves the keyboard, and Back steps
+            through the months and days seen.
+        </p>
+        <p>Without HTMX each link loads the page with the month and the day in its address.</p>
+    </div>
+</section>

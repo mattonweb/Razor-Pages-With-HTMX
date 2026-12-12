@@ -4,10 +4,10 @@
 // would cover, a dialog opened from a menu gives the keyboard back to the menu's button, a dialog's button takes the
 // place of the link that stands in for it where the browser can use it, a request HTMX sends that fails says so in a
 // toast, a form that sends a file shows how much of it has gone, Escape hides a tooltip, a range slider's value shows
-// as it moves, a countdown counts down, a one-time code field sends its form once it is full, and the page takes the
-// mode the theme controller chose. Every listener is on the document, or on the window for its size, and the observer
-// watches the whole document, rather than an element, because when the back button restores a page, HTMX swaps in a new
-// body and with it new elements.
+// as it moves, a countdown counts down, a one-time code field sends its form once it is full, the page takes the
+// mode the theme controller chose, and a calendar's days are one stop for Tab, moved along by the arrow keys. Every
+// listener is on the document, or on the window for its size, and the observer watches the whole document, rather than
+// an element, because when the back button restores a page, HTMX swaps in a new body and with it new elements.
 (() => {
   // HTMX loads before this script. When it has not, say so on the root, so that the brand's CSS shows the Apply
   // buttons that a form HTMX would otherwise send as you go needs without it.
@@ -155,6 +155,44 @@
 
     if (field.value.length === field.maxLength && /^[0-9]+$/.test(field.value)) {
       field.form?.requestSubmit();
+    }
+  });
+
+  // A calendar's days, the links in a table marked data-calendar-days, are one stop for Tab, as the brand asks: only
+  // the day chosen, else today, else the first day that can be chosen, stays in the tab order, and the arrow keys
+  // move a day or a week to another day that can be chosen, stopping where there is none. Without script every day is
+  // in the tab order. Each link carries its date in data-date, so the day a week on is found by its date.
+  const daysOf = (table) => [...table.querySelectorAll("a[data-date]")];
+  const giveTabStops = () => {
+    for (const table of document.querySelectorAll("[data-calendar-days]")) {
+      const days = daysOf(table);
+      const home = days.find((day) => day.getAttribute("aria-current") === "date")
+        ?? days.find((day) => day.hasAttribute("data-today")) ?? days[0];
+      for (const day of days) {
+        day.tabIndex = day === home ? 0 : -1;
+      }
+    }
+  };
+  document.addEventListener("DOMContentLoaded", giveTabStops);
+  document.addEventListener("htmx:after:swap", giveTabStops);
+
+  const calendarSteps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+  document.addEventListener("keydown", (event) => {
+    const step = calendarSteps[event.key];
+    const day = event.target.closest?.("[data-calendar-days] a[data-date]");
+    if (!step || !day || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+
+    event.preventDefault();
+    const date = new Date(`${day.dataset.date}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + step);
+    const target = day.closest("[data-calendar-days]")
+      .querySelector(`a[data-date="${date.toISOString().slice(0, 10)}"]`);
+    if (target) {
+      day.tabIndex = -1;
+      target.tabIndex = 0;
+      target.focus();
     }
   });
 

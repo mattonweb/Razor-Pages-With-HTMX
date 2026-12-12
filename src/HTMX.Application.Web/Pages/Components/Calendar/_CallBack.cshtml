@@ -1,0 +1,100 @@
+@model HTMX.Application.Web.Pages.Components.Calendar.IndexModel
+@using HTMX.Application.Web.Pages.Components.Calendar
+@using System.Globalization
+@*
+    The card: a calendar to choose the day of an invented call back, and the day chosen in words under it. The card
+    declares the swap once for the links inside it, so HTMX asks for the card alone, replaces it and pushes the
+    address; the card shows its busy bar while the answer is on its way, and a newer answer replaces one still running.
+    A link that is still there after the swap keeps its id, so HTMX puts the keyboard back on it; when the month link
+    pressed has gone, the answer marks the other one autofocus. Without HTMX each link loads the page.
+*@
+@{
+    DateTimeFormatInfo names = CultureInfo.CurrentCulture.DateTimeFormat;
+}
+<section card id="call-back" aria-labelledby="call-back-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#call-back" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="call-back-heading">Call back</h2></header>
+    <div busy-bar></div>
+    <div card="body" class="grid gap-4">
+        <div calendar>
+            <div calendar="head">
+                @if (Model.HasPrevious)
+                {
+                    <a button="icon" id="@IndexModel.PreviousId" aria-label="Previous month"
+                       asp-page="/Components/Calendar/Index"
+                       asp-all-route-data="Model.MonthRouteValues(Model.Month.AddMonths(-1))"
+                       autofocus="@(Model.FocusedId == IndexModel.PreviousId)"><icon name="chevron-left" /></a>
+                }
+                else
+                {
+                    <span button="icon" role="link" aria-disabled="true" aria-label="Previous month">
+                        <icon name="chevron-left" />
+                    </span>
+                }
+
+                <h3 calendar="month" id="calendar-month">@Model.MonthName</h3>
+                @if (Model.HasNext)
+                {
+                    <a button="icon" id="@IndexModel.NextId" aria-label="Next month"
+                       asp-page="/Components/Calendar/Index"
+                       asp-all-route-data="Model.MonthRouteValues(Model.Month.AddMonths(1))"
+                       autofocus="@(Model.FocusedId == IndexModel.NextId)"><icon name="chevron-right" /></a>
+                }
+                else
+                {
+                    <span button="icon" role="link" aria-disabled="true" aria-label="Next month">
+                        <icon name="chevron-right" />
+                    </span>
+                }
+            </div>
+            <table calendar="days" aria-labelledby="calendar-month">
+                <thead>
+                    <tr>
+                        @foreach (DayOfWeek weekday in Model.Weekdays)
+                        {
+                            <th calendar="weekday" scope="col" abbr="@names.GetDayName(weekday)">
+                                @names.GetShortestDayName(weekday)
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (CalendarWeek week in Model.Weeks)
+                    {
+                        <tr>
+                            @foreach (CalendarDay? day in week.Days)
+                            {
+                                <td calendar="cell">
+                                    @if (day is null)
+                                    {
+                                        // A cell before the month's first day or after its last.
+                                    }
+                                    else if (!day.IsAvailable)
+                                    {
+                                        <span calendar="unavailable">
+                                            <span aria-hidden="true">@day.Date.Day</span>
+                                            <span class="sr-only">@IndexModel.DayName(day.Date)</span>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <a calendar="@(day.IsToday ? "today" : "day")" id="@IndexModel.DayId(day.Date)"
+                                           data-date="@IndexModel.DayValue(day.Date)"
+                                           aria-current="@(day.IsChosen ? "date" : null)"
+                                           asp-page="/Components/Calendar/Index"
+                                           asp-all-route-data="IndexModel.DayRouteValues(day.Date)">
+                                            <span aria-hidden="true">@day.Date.Day</span>
+                                            <span class="sr-only">@IndexModel.DayLabel(day)</span>
+                                        </a>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p>Call back on: <strong id="call-back-day" class="font-semibold">@Model.ChosenName</strong></p>
+    </div>
+</section>
