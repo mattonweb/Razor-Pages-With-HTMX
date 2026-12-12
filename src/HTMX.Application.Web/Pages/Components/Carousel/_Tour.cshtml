@@ -1,0 +1,46 @@
+@model HTMX.Application.Web.Pages.Components.Carousel.IndexModel
+@using HTMX.Application.Web.Pages.Components.Carousel
+@*
+    The carousel: a tour of this application in a card, the slide shown in a frame that is a polite live region, and
+    under it Previous, a dot for each slide and Next, which go round in a loop, so none is ever gone. The controls
+    declare the swap once for the links inside them, so HTMX asks for the carousel alone and morphs it into this one
+    (outerMorph): every element with an id is kept, the link pressed with the keyboard on it and the frame with it,
+    so that a screen reader reads the new slide out. The card shows its busy bar while the answer is on its way, and a
+    newer answer replaces one still running. The slide's own link leads elsewhere, so it is outside the controls and
+    loads its page as every other link does. Without HTMX each link loads the page.
+*@
+<section card carousel id="tour" aria-labelledby="tour-heading">
+    <header card="header"><h2 id="tour-heading">A tour of HTMX Pages</h2></header>
+    <div busy-bar></div>
+    <div card="body" class="grid gap-4">
+        <div carousel="slides" id="tour-slides">
+            <div carousel="slide" id="tour-slide" aria-label="@Model.Place">
+                <div carousel="picture" id="tour-picture"><icon name="@Model.Slide.Icon" /></div>
+                <div class="grid gap-1">
+                    <h3 class="text-base font-semibold">@Model.Slide.Title</h3>
+                    <p class="text-fg-muted">@Model.Slide.Text</p>
+                    @if (Model.Slide.Page is not null)
+                    {
+                        <p><a asp-page="@Model.Slide.Page">@Model.Slide.LinkText</a></p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div carousel="controls"
+             hx-boost:inherited="true" hx-target:inherited="#tour" hx-swap:inherited="outerMorph"
+             hx-indicator:inherited="#tour" hx-sync:inherited="#tour:replace">
+            <a button="icon" id="carousel-previous" aria-label="Previous slide" asp-page="/Components/Carousel/Index"
+               asp-all-route-data="IndexModel.SlideRouteValues(Model.Previous)"><icon name="chevron-left" /></a>
+            <div carousel="dots" role="group" aria-label="Slides">
+                @for (int number = 1; number <= CarouselSlides.All.Count; number++)
+                {
+                    <a carousel="dot" id="@IndexModel.DotId(number)" aria-label="@IndexModel.DotLabel(number)"
+                       aria-current="@(number == Model.Number ? "true" : null)" asp-page="/Components/Carousel/Index"
+                       asp-all-route-data="IndexModel.SlideRouteValues(number)"></a>
+                }
+            </div>
+            <a button="icon" id="carousel-next" aria-label="Next slide" asp-page="/Components/Carousel/Index"
+               asp-all-route-data="IndexModel.SlideRouteValues(Model.Next)"><icon name="chevron-right" /></a>
+        </div>
+    </div>
+</section>

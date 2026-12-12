@@ -1,0 +1,124 @@
+@page "/components/carousel"
+@model HTMX.Application.Web.Pages.Components.Carousel.IndexModel
+@using HTMX.Application.Web.Pages.Components.Carousel
+@{
+    ViewData["Title"] = "Carousel";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Carousel component is this folder: CarouselTagHelper.cs holds the utilities of every part, so changing them
+    there changes every carousel in the application. The sample is a tour of this application, CarouselSlides.cs, one
+    slide at a time, the slide shown kept in the address.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Carousel</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Carousel</h1>
+    </div>
+    <p class="text-fg-muted">
+        A few pictures shown one at a time in the same frame, stepped through in a loop or picked by their dots, drawn
+        by one tag helper, which sits beside this page. The slides are a tour of this application.
+    </p>
+</header>
+
+<partial name="@IndexModel.TourPartial" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The carousel's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>carousel</code></td>
+                    <td>The region that holds it, such as its card</td>
+                    <td>Nothing of its own: it says the region is a carousel.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>carousel="slides"</code></td>
+                    <td>The frame around the slide</td>
+                    <td>Nothing of its own: a polite live region, so that a new slide in it is read out.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>carousel="slide"</code></td>
+                    <td>The slide shown</td>
+                    <td>The picture over its caption, 12px apart, as a group that says it is a slide.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>carousel="picture"</code></td>
+                    <td>The slide's picture</td>
+                    <td>
+                        A frame as wide as the carousel, 16:9 and 256px high at most, with its icon at 64px, hidden from
+                        assistive technology.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>carousel="controls"</code></td>
+                    <td>The row under the slide</td>
+                    <td>Previous, the dots and Next, centered, 4px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>carousel="dots"</code></td>
+                    <td>The group of dots</td>
+                    <td>The dots in a row.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>carousel="dot"</code></td>
+                    <td>Each dot's link</td>
+                    <td>
+                        A 24px target holding a 10px circle, filled when it says <code>aria-current="true"</code>.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The card says it is a carousel, and the slide says it is a slide, named by where it is, such as "2 of
+                5"; each dot is named by its slide, such as "Slide 2: Users", and the slide shown says
+                <code>aria-current="true"</code>.
+            </li>
+            <li>
+                The slide sits in a polite live region that stays on the page, so that a screen reader reads the new
+                slide out while the keyboard stays on the link pressed.
+            </li>
+            <li>
+                The carousel never moves by itself, so there is nothing to pause, and Previous and Next go round in a
+                loop, so neither is ever gone from under the keyboard.
+            </li>
+            <li>The picture and the dots are drawn by their borders, so forced colors keep them.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The controls declare <code>hx-boost:inherited</code> with the carousel as the target, so Previous, Next and
+            each dot ask for the carousel alone, with the slide in the query string, and push the address. The swap is
+            <code>outerMorph</code>: HTMX keeps every element whose id is still there and changes only what differs,
+            so the link pressed keeps the keyboard and the live region stays to read the new slide out. A component
+            framework would hold the slide's index in client state and render the slide from it; here the server draws
+            the slide in the address, and Back steps through the slides seen.
+        </p>
+        <p>
+            The slide's own link is outside the controls, so it loads its page as every other link does. Without HTMX
+            each link loads the page with the slide in its address.
+        </p>
+    </div>
+</section>
