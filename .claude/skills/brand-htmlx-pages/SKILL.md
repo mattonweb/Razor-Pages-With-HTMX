@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.23.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.24.0
 visibility: public
 ---
 
@@ -411,6 +411,23 @@ are coming without reading them.
   the user is, such as "Tip 2 of 5". Being borders, they stay in forced colors.
 - A stack stands 16px from the cards above and below it, as cards do, its edges included.
 - Use it to go through a few cards in order; a list the user scans or picks from is a list (List).
+
+#### Footer
+
+The foot of a page that people reach from outside the application, such as a product's front page: what the product
+is, and links grouped by what they lead to, so that a reader who has scrolled to the end can go on from there.
+- **The footer**: `--surface` with a top `--border`, 24px of padding, and `--text-sm`.
+- **Product**: the 28px `logo` and the product's name in `--text-base` semibold, 8px apart, and under them a line
+  that says what it is, in `--text-muted`.
+- **Groups**: a few lists of links, each under a title in `--text-xs` semibold `--text-muted`, its links 8px apart
+  and standing on their own (Page). The product and the groups share the width in columns at least 160px wide, 24px
+  apart, as many to a row as fit, so that they stack one under another on a phone.
+- **Bottom**: under them, 24px down, a line of small print in `--text-xs` `--text-muted`, such as that the data is
+  invented, above a top `--border` with 16px over it; its items wrap, 8px apart.
+- **Accessibility**: the footer of the page itself is its `contentinfo` landmark, a `footer` outside `main`. Each
+  group is a navigation landmark named by its title, which is a heading. A link that leaves the application says so
+  (Conventions).
+- An application's own pages, which the app shell frames, have no footer: the side nav already holds every way on.
 
 ### Navigation
 
