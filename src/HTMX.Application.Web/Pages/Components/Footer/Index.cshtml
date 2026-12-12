@@ -1,0 +1,155 @@
+@page "/components/footer"
+@model HTMX.Application.Web.Pages.Components.Footer.IndexModel
+@{
+    ViewData["Title"] = "Footer";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Footer component is this folder: FooterTagHelper.cs holds the utilities of every part, so changing them there
+    changes every footer in the application. The sample is the foot a front page for this application would have,
+    shown at the end of a card: here it is inside main, so it is not the page's contentinfo landmark, as it would be
+    on a page of its own.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Footer</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Footer</h1>
+    </div>
+    <p class="text-fg-muted">
+        The foot of a page people reach from outside the application, drawn by one tag helper, which sits beside this
+        page. The application's own pages have none: the side nav already holds every way on.
+    </p>
+</header>
+
+<section card aria-labelledby="sample-heading">
+    <header card="header"><h2 id="sample-heading">A front page's foot</h2></header>
+    <div card="body">
+        <p>A front page's content ends here, and its footer follows.</p>
+    </div>
+    <footer footer class="rounded-b-lg">
+        <div footer="columns">
+            <div footer="product">
+                <p footer="name"><icon name="logo" />HTMLX Pages</p>
+                <p class="text-fg-muted">Records kept with Razor Pages, made interactive with HTMX.</p>
+            </div>
+            <nav footer="group" aria-labelledby="footer-records">
+                <h3 footer="title" id="footer-records">Records</h3>
+                <ul footer="links">
+                    <li><a asp-page="/Organizations/Index">Organizations</a></li>
+                    <li><a asp-page="/Users/Index">Users</a></li>
+                </ul>
+            </nav>
+            <nav footer="group" aria-labelledby="footer-components">
+                <h3 footer="title" id="footer-components">Components</h3>
+                <ul footer="links">
+                    <li><a asp-page="/Components/Card/Index">Card</a></li>
+                    <li><a asp-page="/Components/Grid/Index">Grid</a></li>
+                    <li><a asp-page="/Components/Calendar/Index">Calendar</a></li>
+                    <li><a asp-page="/Components/Index">Every component</a></li>
+                </ul>
+            </nav>
+            <nav footer="group" aria-labelledby="footer-project">
+                <h3 footer="title" id="footer-project">Project</h3>
+                <ul footer="links">
+                    <li>
+                        <a href="https://github.com/mattonweb/Razor-Pages-With-HTMX" target="_blank" rel="noopener"
+                           title="Source on GitHub (opens in a new tab)">
+                            Source on GitHub<span class="sr-only"> (opens in a new tab)</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <div footer="bottom">
+            <p>Every organization, contact and user here is invented.</p>
+            <p>Built with ASP.NET Core Razor Pages and HTMX.</p>
+        </div>
+    </footer>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The footer's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>footer</code></td>
+                    <td>A <code>footer</code> element</td>
+                    <td>The surface, a top border and 24px of padding.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>footer="columns"</code></td>
+                    <td>The element around the product and the groups</td>
+                    <td>Columns at least 160px wide, 24px apart, as many to a row as fit.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>footer="product"</code></td>
+                    <td>The first column</td>
+                    <td>The product's name over a line that says what it is, 8px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>footer="name"</code></td>
+                    <td>The product's name, after its logo</td>
+                    <td>The 28px logo and the name, semibold, 8px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>footer="group"</code></td>
+                    <td>A <code>nav</code> named by its title</td>
+                    <td>A column of a title over its links, 8px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>footer="title"</code></td>
+                    <td>A group's heading</td>
+                    <td>Small, semibold and muted.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>footer="links"</code></td>
+                    <td>A group's list</td>
+                    <td>Links with no bullets, 8px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>footer="bottom"</code></td>
+                    <td>The element after the columns</td>
+                    <td>A line of small, muted print over a top border, its items wrapping 8px apart.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                A page's own footer, a <code>footer</code> element outside <code>main</code>, is its contentinfo
+                landmark, which a screen reader can jump to.
+            </li>
+            <li>Each group is a navigation landmark named by its title, which is a heading.</li>
+            <li>The link to the source says, in its tooltip and out of sight, that it opens a new tab.</li>
+            <li>The columns stack at 320px, so nothing scrolls sideways.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p class="m-0">
+            None of its own. A footer is links and text, so it works the same with or without HTMX; its links are
+            boosted with every other link in the page, which the layout's body declares, so following one swaps the
+            page in place. A component framework would make it a layout component with props; here it is the HTML
+            element made for it, with one attribute, which the tag helper draws.
+        </p>
+    </div>
+</section>
