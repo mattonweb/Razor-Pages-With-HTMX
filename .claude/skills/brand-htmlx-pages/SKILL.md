@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble), inputs (field and validation, switch, swap, choices, rating, range slider, OTP, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.21.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.22.0
 visibility: public
 ---
 
@@ -81,7 +81,7 @@ script and passes it before anything uses it.
 ### Light and dark
 
 Each color token is written once, as `light-dark(light, dark)`. The page follows the operating system;
-`data-theme="light"` or `"dark"` on the root element pins a mode.
+`data-theme="light"` or `"dark"` on the root element pins a mode, as the theme controller does.
 
 ### Forced colors
 
@@ -175,8 +175,8 @@ full ring (Inputs). Focus is never hidden without that replacement.
 - **The sprite's names:** `logo`, `menu`, `home`, `users`, `user`, `building`, `palette`, `list`, `external`,
   `chevron-left`, `chevron-right`, `chevron-down`, `arrow-up`, `arrow-down`, `sort`, `search`, `filter`, `plus`,
   `more`, `eye`, `edit`, `archive`, `restore`, `trash`, `copy`, `history`, `x`, `check`, `info`, `check-circle`,
-  `alert`, `x-circle`, `inbox`, `star`, `sun`, `moon`. A missing icon is drawn into the sprite on the same grid as plain
-  strokes, never fetched from an icon set.
+  `alert`, `x-circle`, `inbox`, `star`, `monitor`, `sun`, `moon`. A missing icon is drawn into the sprite on the same
+  grid as plain strokes, never fetched from an icon set.
 
 ### Favicon
 
@@ -287,7 +287,7 @@ main content beside it.
 - **Header**: `--header-height` high, sticking to the top, `--surface` with a bottom `--border`, 8px of padding at
   each side and 8px between items. At the left, the menu button (ghost, icon-only, `menu`), then the product: the
   28px `logo` and the product's name in `--text-base` semibold `--text`, 8px apart, never underlined. At the right
-  end, whatever belongs to the whole application, ending with the avatar.
+  end, whatever belongs to the whole application, such as the theme controller, ending with the avatar.
 - **Side nav**: `--nav-width` wide, or `--nav-rail-width` as a rail; it sticks below the header, fills the rest of
   the window's height and scrolls on its own. Full from `lg` and a rail below that; the menu button switches
   between the two and says whether the nav is expanded, and an application may pin either. The menu button needs
@@ -810,6 +810,22 @@ state in `aria-pressed`.
   state it kept, so it never shows one that was not saved.
 - Use it for a state of one thing that the user turns on and off often, beside that thing; a setting in a form is a
   switch.
+
+#### Theme controller
+
+Which mode every page is drawn in, the operating system's, light or dark, chosen once in the header and kept.
+- **The control**: a group named "Theme" of three icon-only buttons, `monitor`, `sun` and `moon`, named "System
+  theme", "Light theme" and "Dark theme", each name its tooltip too. Each says in `aria-pressed` whether it is the
+  choice, and one always is.
+- **The track**: as a segmented control's, `--neutral-subtle`, `--radius-sm`, 2px of padding and 2px between buttons.
+  A button is 28px square, rounded 3px, its 18px icon in `--text-muted`, and `--text` under the pointer. **Pressed**:
+  a `--surface` face, the icon in `--text`, and `--shadow-card`; in forced colors, the theme's highlight.
+- **Kept by the server**: pressing a button sends the choice, the server keeps it, and every page after is drawn
+  with `data-theme` on its root from the start, so that no page shows the other mode first; for System it pins none.
+  The page changes mode when the server answers, as a swap does, and without script the press loads the page again.
+- **Narrow**: below `md` the product's name leaves the header, the logo staying as the link home, so that the
+  control fits beside the avatar at 320px.
+- Use it once, in the header. A setting of one record, or one page, is a switch.
 
 #### Rating
 
