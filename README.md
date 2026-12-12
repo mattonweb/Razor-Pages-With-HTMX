@@ -512,6 +512,12 @@ out any class no page uses.
   and `app.js` makes the days one stop for Tab, moved along by the arrow keys. Its folder,
   `Pages/Components/Calendar/`, also holds `CalendarTagHelper.cs`, which draws every calendar in the application, and
   `CalendarWeeks.cs`, which lays a month out.
+- **`/components/footer`** — the footer: the foot a front page for this application would have, shown at the end of
+  a card, with the product and its links grouped under Records, Components and Project, each group a `nav` named by
+  its heading. Its columns are at least 160px wide and as many to a row as fit, so they stack on a phone with no
+  breakpoint. It needs no HTMX of its own: its links are boosted with every other link on the page. The application's
+  own pages have no footer, since the side nav holds every way on. Its folder, `Pages/Components/Footer/`, also holds
+  `FooterTagHelper.cs`, which draws every footer in the application.
 
 ## Sample data
 
