@@ -525,6 +525,14 @@ out any class no page uses.
   keeps the keyboard, and the frame, a polite live region, stays to read the new slide out. The slide says it is a
   slide, named "2 of 5", and never moves by itself. Its folder, `Pages/Components/Carousel/`, also holds
   `CarouselTagHelper.cs`, which draws every carousel in the application, and `CarouselSlides.cs`, the tour.
+- **`/components/code-sample`** — the code sample: the command that starts this application and what it prints,
+  and the Carousel page's controls numbered with the `outerMorph` line marked, each in a frame under a head that says
+  what the lines are. Each line keeps its spaces; lines too wide for the frame scroll inside it, and the frame takes
+  the keyboard, named by the head. The prompts are hidden from a screen reader and cannot be selected. It needs no
+  HTMX: Copy is `app.js`, which writes the lines to the clipboard without their prompts and says "Copied" in a
+  status, and it is not on the page without script. Its folder, `Pages/Components/CodeSample/`, also holds
+  `CodeSampleTagHelper.cs`, which draws every code sample in the application, and `_CodeSample.cshtml`, which draws
+  one for any page.
 
 ## Sample data
 
