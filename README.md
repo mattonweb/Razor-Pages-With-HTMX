@@ -503,6 +503,15 @@ out any class no page uses.
   Without HTMX the post redirects to the page it was pressed on. Below 768px the product's name in the header is for
   screen readers alone, so that the control fits. Its folder, `Pages/Components/ThemeController/`, also holds
   `ThemeControllerTagHelper.cs`, the header's `_ThemeControl.cshtml` and `ThemeCookie.cs`.
+- **`/components/calendar`** — the calendar: the day of an invented call back, chosen from a month laid out in
+  weeks that start on the culture's first day, from today to the end of the eleventh month after this one. The month
+  and the day are in the address (`?month=2027-01&day=2027-01-05`); the card declares `hx-boost:inherited` with itself
+  as the target, so Previous month, Next month and each day ask for the card alone. The links keep their ids, so the
+  keyboard stays on the one pressed; where Previous month or Next month has gone, at either end, the other is marked
+  `autofocus`, read from `HX-Source`. Each day is named by its whole date, the chosen one says `aria-current="date"`,
+  and `app.js` makes the days one stop for Tab, moved along by the arrow keys. Its folder,
+  `Pages/Components/Calendar/`, also holds `CalendarTagHelper.cs`, which draws every calendar in the application, and
+  `CalendarWeeks.cs`, which lays a month out.
 
 ## Sample data
 
