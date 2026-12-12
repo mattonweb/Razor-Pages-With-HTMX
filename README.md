@@ -494,6 +494,15 @@ out any class no page uses.
   wrong code answers 422 with the field emptied and focused, and the right one with the card verified, its heading
   focused. Without HTMX the post answers with the page itself, since checking a code changes nothing. Its folder,
   `Pages/Components/Otp/`, also holds `OtpTagHelper.cs`, which draws every one-time code field in the application.
+- **`/components/theme-controller`** — the theme controller, which lives in every page's header: System, Light and
+  Dark as three icon buttons, each saying in `aria-pressed` whether it is the choice. A press posts the mode to this
+  page's handler, which keeps it in a cookie only the server reads, and the layout writes it on every page's `<html>`
+  as `data-theme`, so each page is drawn in that mode from the first byte, with no flash of the other. With HTMX the
+  control is answered alone and morphed into the header (`hx-swap="outerMorph"`), keeping the keyboard on the button,
+  and `app.js` copies its `data-theme-choice` onto the root, since HTMX swaps elements and not the root's attributes.
+  Without HTMX the post redirects to the page it was pressed on. Below 768px the product's name in the header is for
+  screen readers alone, so that the control fits. Its folder, `Pages/Components/ThemeController/`, also holds
+  `ThemeControllerTagHelper.cs`, the header's `_ThemeControl.cshtml` and `ThemeCookie.cs`.
 
 ## Sample data
 
