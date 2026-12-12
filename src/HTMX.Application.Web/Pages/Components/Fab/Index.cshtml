@@ -1,0 +1,135 @@
+@page "/components/fab"
+@model HTMX.Application.Web.Pages.Components.Fab.IndexModel
+@using HTMX.Application.Web.Pages.Components.Fab
+@{
+    ViewData["Title"] = "Floating action button";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Floating action button component is this folder: FabTagHelper.cs holds the utilities of the button, its dial,
+    each action and the room at the page's end, so changing them there changes every floating action button in the
+    application. The sample is the page itself, about an invented project, Atlas: the button is fixed at the window's
+    bottom right, and comes last in the page, after its content, so that Tab reaches it there.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Floating action button</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Floating action button</h1>
+    </div>
+    <p class="text-fg-muted">
+        The one action a page is most about, kept in reach at the window's bottom right wherever the page has scrolled,
+        opening a short column of actions above it, drawn by one tag helper, which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="sample-heading">
+    <header card="header"><h2 id="sample-heading">Atlas</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            An invented project, which this page stands for. Its most frequent work is adding to it, so the round
+            button at the bottom right of the window opens three actions above it: Add a note, Log time and Ask for a
+            review. Each keeps nothing, and says what it would have done in a toast.
+        </p>
+        <p>
+            Scroll the page and the button stays where it is. Tab reaches it after everything else on the page, and
+            Tab again goes into its actions; Escape closes them and gives the keyboard back to the button.
+        </p>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">
+                The floating action button's parts: the attribute, its element and what it draws
+            </caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>fab</code></td>
+                    <td>The button, with <code>popovertarget</code> naming the dial</td>
+                    <td>
+                        A round button 56px across, the accent's fill and a 24px plus, fixed 16px from the window's
+                        bottom and right, 24px from 640px; its plus turns into a cross while the dial is open.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>fab="dial"</code></td>
+                    <td>A popover straight after the button</td>
+                    <td>
+                        The actions in a column 8px apart, 8px above the button, their right edges on its, or in the
+                        middle of the window where the browser cannot place it by the button.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>fab="action"</code></td>
+                    <td>Each action</td>
+                    <td>A round-ended secondary button with a shadow: its icon, then its label.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>fab="room"</code></td>
+                    <td>An empty element at the page's end</td>
+                    <td>80px of space, so that the button never covers the page's last line.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The button is named "New" and says whether the dial is open, which the browser gives a button that
+                opens a popover; each action is named by its label.
+            </li>
+            <li>
+                The button comes after the page's content and the dial straight after it, so that Tab goes from the
+                button into the actions. Escape or a click outside closes the dial and gives the keyboard back to the
+                button, and so does an action.
+            </li>
+            <li>
+                A toast rises above the button rather than cover it, and in forced colors the button keeps its round
+                border.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The dial opens with no script at all: it is a popover, and the button names it in
+            <code>popovertarget</code>, so the browser opens it, closes it on Escape or a click outside, and says
+            whether it is open. A component framework would keep "open" in state and listen for clicks outside itself.
+        </p>
+        <p>
+            The dial is a form that says <code>hx-post</code>, with the button and the dial as its target; each action
+            is a submit button whose name and value HTMX sends with the form. The answer is the button drawn again,
+            its dial closed and the button marked <code>autofocus</code>, and a toast in an <code>hx-partial</code> for
+            the layout's toast region. Without HTMX the form posts, and the page it is redirected to shows the toast.
+        </p>
+    </div>
+</section>
+
+<div fab="room"></div>
+<partial name="@IndexModel.FabPartial" model="Model" />
+
+@* An action pressed without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

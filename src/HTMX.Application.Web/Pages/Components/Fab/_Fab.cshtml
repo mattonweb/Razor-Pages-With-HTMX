@@ -1,0 +1,29 @@
+@model HTMX.Application.Web.Pages.Components.Fab.IndexModel
+@using HTMX.Application.Web.Pages.Components.Fab
+@*
+    The floating action button and its speed dial. The button opens the dial, a popover that follows it, with
+    popovertarget, and Escape or a click outside closes it, giving the keyboard back to the button, with no script.
+
+    The dial is a form, and each action a submit button whose name and value say which it is; with HTMX the form posts
+    to the same handler, the pressed button's name and value included, and the answer replaces this whole holder: the
+    dial comes back closed, and the button takes the keyboard by autofocus. Nothing is disabled while the post runs,
+    since a disabled button loses the keyboard, and pressing an action twice keeps nothing twice. Without HTMX the post
+    redirects back to the page.
+*@
+<div id="fab">
+    <button fab type="button" id="fab-button" popovertarget="fab-dial" aria-label="New" autofocus="@Model.FabFocused">
+        <icon name="plus" />
+    </button>
+    <form fab="dial" id="fab-dial" popover method="post" action="@Model.ActAddress" asp-antiforgery="true"
+          hx-post="@Model.ActAddress" hx-target="#fab" hx-swap="outerHTML">
+        <button fab="action" type="submit" name="@IndexModel.ActionKey" value="@QuickAction.Note">
+            <icon name="edit" />Add a note
+        </button>
+        <button fab="action" type="submit" name="@IndexModel.ActionKey" value="@QuickAction.Time">
+            <icon name="history" />Log time
+        </button>
+        <button fab="action" type="submit" name="@IndexModel.ActionKey" value="@QuickAction.Review">
+            <icon name="check-circle" />Ask for a review
+        </button>
+    </form>
+</div>
