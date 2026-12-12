@@ -518,6 +518,13 @@ out any class no page uses.
   breakpoint. It needs no HTMX of its own: its links are boosted with every other link on the page. The application's
   own pages have no footer, since the side nav holds every way on. Its folder, `Pages/Components/Footer/`, also holds
   `FooterTagHelper.cs`, which draws every footer in the application.
+- **`/components/carousel`** — the carousel: a tour of this application, five slides shown one at a time, each a
+  picture drawn from an icon over its caption. Previous and Next go round in a loop and a dot goes to each slide; the
+  slide is in the address (`?slide=2`). The controls declare `hx-boost:inherited` with the carousel as the target and
+  `hx-swap:inherited="outerMorph"`, so HTMX asks for the carousel alone and morphs it into the page: the link pressed
+  keeps the keyboard, and the frame, a polite live region, stays to read the new slide out. The slide says it is a
+  slide, named "2 of 5", and never moves by itself. Its folder, `Pages/Components/Carousel/`, also holds
+  `CarouselTagHelper.cs`, which draws every carousel in the application, and `CarouselSlides.cs`, the tour.
 
 ## Sample data
 
