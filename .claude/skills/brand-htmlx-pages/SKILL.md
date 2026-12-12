@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.25.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.26.0
 visibility: public
 ---
 
@@ -790,6 +790,26 @@ Previous and Next step through them in a loop, and a row of dots shows how many 
   slides seen.
 - Use it for a few pictures, five or so, seen in order or picked at a glance; cards to read one after another are a
   stack (Stack), and pictures to compare belong side by side.
+
+#### Code sample
+
+Code or commands shown as they would be typed, such as the command that starts an application or the attributes a
+page explains: lines in a frame under a head that says what they are, with a button that copies them.
+- **Frame**: `--bg`, a 1px `--border` at `--radius-lg`.
+- **Head**: what the lines are, such as "Terminal" or a file's name, in `--text-xs` semibold `--text-muted`, 4px by
+  12px of padding, over a bottom `--border`; at its end a ghost Copy button (Buttons) with the `copy` icon. Once the
+  lines are copied, "Copied" shows beside it for two seconds, in `--text-muted`, as a status that a screen reader
+  reads; a copy refused says "Could not copy". The button is there only where the page's script can copy
+  (Conventions).
+- **Lines**: `--font-mono` `--text-sm`, 12px by 16px of padding, each line as typed, its spaces kept and never
+  wrapped. Lines wider than the frame scroll sideways inside it, and the frame takes the keyboard, named by the head,
+  so that the arrow keys can scroll it (No sideways scroll).
+- **Prompt** (optional): before a line, a column 3 characters wide, right-aligned, 12px from the line, in
+  `--text-muted`: `$` before a command, nothing before what it prints, or the line's number in a file. It is hidden
+  from a screen reader, cannot be selected and is not copied, so what is copied runs as it is.
+- **Marked line**: `--accent-subtle` across the frame's whole width, with a 2px `--accent` border at its start, so
+  that forced colors keep the mark. The text around the sample says why the line is marked; the mark only points.
+- Use it for a few lines that someone will read or copy; code to edit is a field, and a change is a diff (Diff).
 
 ### Inputs
 
