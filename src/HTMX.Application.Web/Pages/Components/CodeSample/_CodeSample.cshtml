@@ -1,0 +1,24 @@
+@model HTMX.Application.Web.Pages.Components.CodeSample.CodeSampleContent
+@using HTMX.Application.Web.Pages.Components.CodeSample
+@*
+    One code sample: a head that says what the lines are, with Copy, and the lines in a pre that scrolls sideways and
+    takes the keyboard, named by the head. Copy needs the application's script, so it leaves the page without it
+    (data-action), and the script copies each line without its prompt, saying "Copied" in the status beside it. Each
+    line is written whole on one line here, since a line keeps its own spaces.
+*@
+<figure code-sample id="@Model.Id">
+    <figcaption code-sample="head">
+        <span code-sample="title" id="@(Model.Id)-title">@Model.Title</span>
+        <span code-sample="status"></span>
+        <button button="ghost" type="button" data-action="copy-code">
+            <icon name="copy" />Copy<span class="sr-only"> @Model.Title</span>
+        </button>
+    </figcaption>
+    <pre code-sample="code" aria-labelledby="@(Model.Id)-title"><code code-sample="lines">
+        @foreach (CodeLine line in Model.Lines)
+        {
+            <span code-sample="@(line.Marked ? "marked" : "line")"
+                  ><span code-sample="prompt">@line.Prompt</span>@line.Text</span>
+        }
+    </code></pre>
+</figure>
