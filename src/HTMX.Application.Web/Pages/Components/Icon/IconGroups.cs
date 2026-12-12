@@ -46,7 +46,7 @@ public static class IconGroups
         new IconGroup
         {
             Title = "Theme",
-            Names = ["sun", "moon"],
+            Names = ["monitor", "sun", "moon"],
         },
     ];
 }

@@ -1,6 +1,21 @@
-﻿@using HTMX.Application.Web.Security
+﻿@using HTMX.Application.Web.Pages.Components.ThemeController
+@using HTMX.Application.Web.Security
+@*
+    The mode the user chose in the theme controller, kept in a cookie: the root element says it in data-theme, which
+    the stylesheet's tokens read, so the page is drawn in that mode from the first byte. For system they pin no mode,
+    and the page follows the operating system. The control in the header shows the choice, and sends a press without HTMX
+    back to this page's address.
+*@
+@{
+    ThemeChoice theme = ThemeCookie.Read(Context.Request);
+    ThemeControl themeControl = new ThemeControl
+    {
+        Choice = theme,
+        ReturnUrl = Context.Request.Path.Value + Context.Request.QueryString.Value,
+    };
+}
 <!DOCTYPE html>
-<html lang="en" class="menu:overflow-hidden">
+<html lang="en" class="menu:overflow-hidden" data-theme="@ThemeCookie.RootValue(theme)">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -56,9 +71,11 @@
             </button>
             <a class="inline-flex items-center gap-2 text-base font-semibold text-fg hover:no-underline" asp-page="/Index">
                 <svg class="size-7 flex-none" aria-hidden="true"><use href="/icons.svg#logo"></use></svg>
-                HTMLX Pages
+                @* Below md the name is for a screen reader alone, so that the theme controller fits beside the avatar. *@
+                <span class="max-md:sr-only">HTMLX Pages</span>
             </a>
             <div class="ml-auto flex items-center gap-2">
+                <partial name="@ThemeControl.Partial" model="themeControl" />
                 <span class="inline-grid size-8 flex-none place-items-center rounded-full bg-brand-subtle text-xs font-semibold uppercase text-brand-text forced-colors:border" role="img" aria-label="Signed in as Demo User">DU</span>
             </div>
         </header>

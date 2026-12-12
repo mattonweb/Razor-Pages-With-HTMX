@@ -4,9 +4,10 @@
 // would cover, a dialog opened from a menu gives the keyboard back to the menu's button, a dialog's button takes the
 // place of the link that stands in for it where the browser can use it, a request HTMX sends that fails says so in a
 // toast, a form that sends a file shows how much of it has gone, Escape hides a tooltip, a range slider's value shows
-// as it moves, a countdown counts down, and a one-time code field sends its form once it is full. Every listener is on
-// the document, or on the window for its size, and the observer watches the whole document, rather than an element,
-// because when the back button restores a page, HTMX swaps in a new body and with it new elements.
+// as it moves, a countdown counts down, a one-time code field sends its form once it is full, and the page takes the
+// mode the theme controller chose. Every listener is on the document, or on the window for its size, and the observer
+// watches the whole document, rather than an element, because when the back button restores a page, HTMX swaps in a new
+// body and with it new elements.
 (() => {
   // HTMX loads before this script. When it has not, say so on the root, so that the brand's CSS shows the Apply
   // buttons that a form HTMX would otherwise send as you go needs without it.
@@ -128,6 +129,17 @@
 
     for (const output of document.querySelectorAll(`output[for~="${CSS.escape(slider.id)}"]`)) {
       output.textContent = text;
+    }
+  });
+
+  // The theme controller's answer says the mode chosen in its form's data-theme-choice, and the root element takes it
+  // once HTMX has swapped the answer in, since HTMX swaps elements and not the root's attributes. For system the
+  // stylesheet pins no mode, so the page follows the operating system. The layout writes the same attribute as it
+  // draws a page, so this only changes the page already open.
+  document.addEventListener("htmx:after:swap", () => {
+    const choice = document.getElementById("theme-controller")?.dataset.themeChoice;
+    if (choice) {
+      document.documentElement.dataset.theme = choice;
     }
   });
 

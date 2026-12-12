@@ -1,0 +1,36 @@
+@model HTMX.Application.Web.Pages.Components.ThemeController.ThemeControl
+@using HTMX.Application.Web.Pages.Components.ThemeController
+@*
+    The theme controller in the header: a form whose three buttons each post the mode it names, with the address of
+    the page they are on. The form says the choice in data-theme-choice, which the application's script copies onto
+    the root element once HTMX has swapped the answer in.
+
+    HTMX posts the form and morphs the answer, the same form with the new choice pressed, into this one
+    (hx-swap="outerMorph"): the button pressed is kept, with the keyboard on it, and only aria-pressed changes. The
+    form and the buttons have ids, so that the morph keeps each in place. Without HTMX the post loads the page it was
+    pressed on again, drawn in the new mode.
+*@
+@{
+    string? action = Url.Page("/Components/ThemeController/Index");
+    (ThemeChoice Choice, string Id, string Icon, string Label)[] options =
+    [
+        (ThemeChoice.System, "theme-system", "monitor", "System theme"),
+        (ThemeChoice.Light, "theme-light", "sun", "Light theme"),
+        (ThemeChoice.Dark, "theme-dark", "moon", "Dark theme"),
+    ];
+    string choice = ThemeCookie.RootValue(Model.Choice);
+}
+<form id="theme-controller" method="post" action="@action" asp-antiforgery="true" data-theme-choice="@choice"
+      hx-post="@action" hx-target="this" hx-swap="outerMorph" hx-sync="this:replace">
+    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+    <div theme-controller role="group" aria-label="Theme">
+        @foreach ((ThemeChoice option, string id, string icon, string label) in options)
+        {
+            string pressed = option == Model.Choice ? "true" : "false";
+            <button theme-controller="option" type="submit" id="@id" name="theme" value="@ThemeCookie.RootValue(option)"
+                    aria-pressed="@pressed" aria-label="@label" title="@label">
+                <icon name="@icon" />
+            </button>
+        }
+    </div>
+</form>

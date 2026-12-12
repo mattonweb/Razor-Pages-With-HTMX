@@ -1,0 +1,112 @@
+@page "/components/theme-controller"
+@model HTMX.Application.Web.Pages.Components.ThemeController.IndexModel
+@{
+    ViewData["Title"] = "Theme controller";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Theme controller component is this folder: ThemeControllerTagHelper.cs holds the utilities of the track and its
+    buttons, _ThemeControl.cshtml draws the control the layout puts in every page's header, ThemeCookie.cs keeps the
+    choice, and this page's model is the handler every control posts to. The page itself explains the control: it has
+    no sample of its own, since the one in the header is the real thing.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Theme controller</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Theme controller</h1>
+    </div>
+    <p class="text-fg-muted">
+        Which mode every page is drawn in, the operating system's, light or dark, chosen in the header and kept by the
+        server, drawn by one tag helper, which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="try-heading">
+    <header card="header"><h2 id="try-heading">Try it</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The control is in the header, at the right, beside the avatar: System, Light and Dark. Press one, and this
+            page and every page after it are drawn in that mode, until another is chosen. System follows the
+            operating system, and is the choice until one is made.
+        </p>
+        <p>
+            Reload the page, or open another, and it arrives in the mode chosen from the start, with no flash of the
+            other: the server writes the mode on the page's root element before the browser draws anything.
+        </p>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The theme controller's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>theme-controller</code></td>
+                    <td>A group named "Theme"</td>
+                    <td>The track, as a segmented control's, its buttons 2px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>theme-controller="option"</code></td>
+                    <td>An icon-only button with <code>aria-pressed</code></td>
+                    <td>
+                        A 28px button whose icon is muted until it is pressed, when it takes the surface's face and a
+                        card's shadow, or the theme's highlight in forced colors.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The buttons are a group named "Theme", each named "System theme", "Light theme" or "Dark theme", with
+                that name as its tooltip, and each says in <code>aria-pressed</code> whether it is the choice.
+            </li>
+            <li>
+                The button pressed is kept when the server answers, so the keyboard stays on it, and the change is
+                read out there.
+            </li>
+            <li>
+                The pressed button differs in its face and shadow, not only its color, and takes the theme's highlight
+                in forced colors, which choose the page's colors themselves whatever mode is chosen.
+            </li>
+            <li>Below 768px the product's name leaves the header for a screen reader alone, so that the control fits.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            Each button posts the mode it names, with the address of the page it is on, to this page's handler, which
+            keeps the choice in a cookie that only the server reads. HTMX gets the control back with the choice pressed,
+            and <code>hx-swap="outerMorph"</code> copies its attributes onto the control already in the header, so the
+            button keeps the keyboard. The form says the choice in <code>data-theme-choice</code>, and the application's
+            script copies it onto the root element once the answer is swapped in: HTMX swaps elements, not the root's
+            attributes. The layout writes the same attribute as it draws every page, so a boosted link, Back and a
+            reload all arrive in the mode chosen.
+        </p>
+        <p>
+            A component framework would keep the choice in local storage and set the mode from script once the
+            page has loaded, after the browser has already drawn it in the other mode. Here the server draws the page
+            in the mode chosen, and script only changes the page already open.
+        </p>
+        <p>Without HTMX the post redirects to the page the control was pressed on, drawn in the new mode.</p>
+    </div>
+</section>
