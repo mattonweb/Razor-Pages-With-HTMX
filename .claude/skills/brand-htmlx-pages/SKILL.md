@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.22.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.23.0
 visibility: public
 ---
 
@@ -872,6 +872,34 @@ a row of boxes, a digit to each, in a field (Field) with its label and a hint th
   cannot or the user would rather press it. A code refused empties the field, keeps the keyboard there, and says why
   under it; the server decides, and limits how many tries a code gets.
 - Use it only for a code the user was sent. A number the user knows, such as an order number, is a field.
+
+#### Calendar
+
+A day chosen from a month laid out in weeks, such as the date of a call back: a month's name between Previous month
+and Next month, over a table of its days.
+- **Head**: the month and year, `--text-base` semibold, centered and wrapping where it must, between two icon-only
+  ghost buttons (Buttons), `chevron-left` named "Previous month" and `chevron-right` named "Next month", each a link
+  to that month. A month the user cannot go to has no link: its button is disabled and says `aria-disabled="true"`.
+- **Days**: a table named by the month's name, a week to a row, starting on the day the user's culture starts its
+  week. Its column headers are the days' short names in `--text-xs` semibold `--text-muted`, each carrying the full
+  name for a screen reader. Each column is 36px wide, 252px in all, and the columns share a narrower space equally.
+  A cell holds its day, a square 2px inside it, 32px at most, `--radius-sm`, its number centered in figures of equal
+  width; a cell before the first of the month or after its last is empty.
+- **A day** the user can choose is a link to the month with that day chosen, in `--text`, `--surface-hover` under the
+  pointer. Its name is the whole date in words, such as "Tuesday 15 December 2026", the number being hidden from a
+  screen reader, which would read it alone.
+- **Today**: a 1px `--accent` border, and its name ends ", today".
+- **Chosen**: an `--accent-fill` face with `--on-accent` text, `--accent-fill-hover` under the pointer, and it says
+  `aria-current="date"`; in forced colors, the theme's highlight.
+- **Unavailable**, such as a day already past: its number in `--text-disabled`, not a link; in forced colors,
+  `GrayText`.
+- **Keyboard**: without script, Tab visits every day. Where the page's script can, Tab reaches the table once, on the
+  chosen day, else today, else the first day that can be chosen, and the arrow keys move a day or a week, staying
+  put where that day cannot be chosen.
+- **Kept by the address**: the month shown and the day chosen are in the address, so that Back steps through them.
+  The page says the day chosen in words beside the calendar, such as the form's value it fills.
+- At 320px, in a card beside the rail, the columns are about 30px each, so the calendar never scrolls sideways. Use
+  it to choose a day near now; a date the user knows, such as a birthday, is a field.
 
 #### Rows
 
