@@ -548,6 +548,12 @@ out any class no page uses.
   each figure is named by it. On a narrow screen the address is cut short with an ellipsis and still read whole. It
   needs no HTMX. Its folder, `Pages/Components/BrowserFrame/`, also holds `BrowserFrameTagHelper.cs`, which draws
   every browser frame in the application.
+- **`/components/window-frame`** — the window frame: this application seen from outside a browser, as the console
+  that runs it and as its About box, each inside a frame under a title bar that names it. The console listens on the
+  scheme and host the page was asked for, and the About box names the runtime the application runs on, so both say
+  what is true wherever it runs. Each figure is named by its title, and the console's lines wrap rather than scroll
+  on a narrow screen. It needs no HTMX. Its folder, `Pages/Components/WindowFrame/`, also holds
+  `WindowFrameTagHelper.cs`, which draws every window frame in the application.
 
 ## Sample data
 
