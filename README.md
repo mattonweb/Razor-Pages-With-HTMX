@@ -565,6 +565,11 @@ out any class no page uses.
   screen alone, keeps the keyboard, and moves `aria-current` to itself, while the screen's live region reads the new
   place out; Back steps through the places seen. Without HTMX each link loads the page. Its folder,
   `Pages/Components/Dock/`, also holds `DockTagHelper.cs`, which draws every dock in the application.
+- **`/components/mask`** — the mask: the application's illustration on a tile, cut to a hexagon, a diamond, a pentagon
+  and a five-pointed star. Each shape is a CSS `clip-path` polygon that the tag helper writes as a class, so it needs
+  no script and no HTMX; an integration test reads the stylesheet the application serves to prove that Tailwind
+  compiled every shape. Its folder, `Pages/Components/Mask/`, also holds `MaskTagHelper.cs`, which draws every mask
+  in the application.
 
 ## Sample data
 
