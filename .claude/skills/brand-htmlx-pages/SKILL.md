@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample, browser frame, window frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.29.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.30.0
 visibility: public
 ---
 
@@ -127,7 +127,8 @@ at its values.
 - **Space.** A 4px grid, on Tailwind CSS's spacing scale, whose step N is N times 4px: `--space-1` 4px, `-2` 8px,
   `-3` 12px, `-4` 16px, `-5` 20px, `-6` 24px, `-8` 32px.
 - **Radius**, on Tailwind CSS's scale. Controls round to `--radius-sm` (4px); cards, menus, dialogs, alerts, toasts
-  and bars to `--radius-lg` (8px); chips, pills, counts and the avatar are `--radius-full`.
+  and bars to `--radius-lg` (8px); the phone frame's body to `--radius-3xl` (24px); chips, pills, counts and the
+  avatar are `--radius-full`.
 - **Depth.** A card at rest has `--shadow-card`, and so does the current segment of a segmented control; the header
   and the side nav have no shadow. Anything that floats over the page (a menu, the side panel, a dialog, a toast,
   the bulk bar, the form action bar) has `--shadow-popup`. Lines are 1px of `--border`.
@@ -844,6 +845,23 @@ the view under a title bar that names it, as the browser frame shows a page unde
   control: the circles close nothing.
 - Use it to show a program other than the application, or the application seen from outside a browser; a page is
   shown in a browser frame, and code to read or copy in a code sample.
+
+#### Phone frame
+
+A view shown as a phone would show it, such as a list of the application as it reflows on a narrow screen: the view
+on a screen inside a phone's body, with a caption under it.
+- **Body**: as wide as its place, up to 288px, and centered in it: `--bg`, a 1px `--border-input` at `--radius-3xl`,
+  8px of padding, `--shadow-card`.
+- **Speaker**: centered at the top of the body, 8px above the screen: 48px by 4px, drawn as a `--border-input` line
+  at `--radius-full`, so that forced colors keep it.
+- **Screen**: at least 400px high, `--surface`, a 1px `--border` at `--radius-lg`, clipping what it shows at its
+  corners. What it shows is drawn as the application would draw it at that width.
+- **Caption**: under the body, 8px below it, `--text-sm` in `--text-muted`, centered; it says what the screen shows.
+- **Accessibility**: the frame is a figure named by its caption, so that a screen reader says what it is a picture
+  of; the speaker is decoration, hidden from it. The screen's links lead where they say, as they would anywhere else
+  on the page.
+- Use it to show how a view looks on a phone in a page about the application; a view at its own address is shown in
+  a browser frame, and a program's window in a window frame.
 
 ### Inputs
 

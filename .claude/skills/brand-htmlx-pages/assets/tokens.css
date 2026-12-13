@@ -100,6 +100,7 @@
   /* Shape and depth */
   --radius-sm:    4px;       /* controls */
   --radius-lg:    8px;       /* cards, dialogs, menus */
+  --radius-3xl:   24px;      /* the phone frame's body */
   --radius-full:  999px;     /* chips, the user avatar */
   --shadow-card:  0 0 6px 0 light-dark(rgb(0 0 0 / .06), rgb(0 0 0 / .45)),
                   0 2px 2px 0 light-dark(rgb(0 0 0 / .06), rgb(0 0 0 / .45));   /* Gallery card shadow */
