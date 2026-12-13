@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.30.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps, dock), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.31.0
 visibility: public
 ---
 
@@ -532,6 +532,21 @@ each label is centered under its circle in `--text-sm`.
   a task that lets the user go back gives the form its own Back button.
 - In forced colors the circles and the line are drawn as borders, so they stay.
 - Use it for a task of three to five steps. For more, or for steps that can be done in any order, use tabs.
+
+#### Dock
+
+The places of an application on a phone, in a bar along the bottom of its screen where the thumb reaches each one:
+three to five links, each an icon over a short label, in a navigation landmark with a label of its own.
+- **Bar**: as wide as the screen, `--surface` under a top `--border`, 4px of padding; the links share its width
+  equally.
+- **A link**: at least 56px high, 6px by 4px of padding, its 20px icon in `--icon` over its label, 4px apart and
+  centered; the label in `--text-xs` `--text-muted`, on one line, cut short with an ellipsis where its share is too
+  narrow and still read whole. A 2px bar along its top, transparent until the link is current; `--surface-hover`
+  under the pointer.
+- **Current**, `aria-current="page"`: `--accent` icon and label, the label semibold, and an `--accent` bar. In forced
+  colors the others lose their bar, its 2px kept as padding, and the current one's is the highlight color.
+- Use it for an application's places on a phone-sized screen; on a wider one the side nav does this job, and the
+  sections of one page are tabs.
 
 ### Data display
 
