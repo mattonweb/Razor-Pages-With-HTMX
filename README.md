@@ -542,6 +542,12 @@ out any class no page uses.
   to the page, which shows the toast with the keyboard on the button. The button is marked `data-bottom-bar`, so a
   toast rises above it. Its folder, `Pages/Components/Fab/`, also holds `FabTagHelper.cs`, which draws every
   floating action button in the application.
+- **`/components/browser-frame`** — the browser frame: two views of this application, its home page and the
+  Carousel page's second slide, each inside a frame with its address above it. Each address is the host the page was
+  asked for and the view's own path, so it is the address that shows the view wherever the application runs, and
+  each figure is named by it. On a narrow screen the address is cut short with an ellipsis and still read whole. It
+  needs no HTMX. Its folder, `Pages/Components/BrowserFrame/`, also holds `BrowserFrameTagHelper.cs`, which draws
+  every browser frame in the application.
 
 ## Sample data
 
