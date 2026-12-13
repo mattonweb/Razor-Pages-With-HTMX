@@ -1,0 +1,106 @@
+@page "/components/mask"
+@model HTMX.Application.Web.Pages.Components.Mask.IndexModel
+@using HTMX.Application.Web.Pages.Components.Mask
+@{
+    ViewData["Title"] = "Mask";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Mask component is this folder: MaskTagHelper.cs holds the polygon of every shape, so changing one there changes
+    every mask in the application. The samples are the application's illustration on a tile, cut to each shape. The
+    illustration only decorates here, so its text alternative is empty; the shape's name under it is for the reader.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Mask</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Mask</h1>
+    </div>
+    <p class="text-fg-muted">
+        A picture cut to a shape, drawn by one tag helper, which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="samples-heading">
+    <header card="header"><h2 id="samples-heading">Samples</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>The application's illustration, on a tile, cut to each shape:</p>
+        <ul class="m-0 flex list-none flex-wrap gap-6 p-0">
+            @foreach (string shape in MaskTagHelper.Shapes)
+            {
+                <li class="grid justify-items-center gap-2">
+                    <img mask="@shape" src="~/images/robot.svg" asp-append-version="true" alt="" width="96" height="96"
+                         class="size-24 bg-accent-subtle p-3" />
+                    <code>mask="@shape"</code>
+                </li>
+            }
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The mask's shapes: the attribute and the shape it cuts</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">What it cuts</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>mask="hexagon"</code></td>
+                    <td>A hexagon with a point at the top and the bottom, its sides upright.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>mask="diamond"</code></td>
+                    <td>A square turned on its corner, each corner touching an edge's middle.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>mask="pentagon"</code></td>
+                    <td>A pentagon with a point at the top and a flat bottom.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>mask="star"</code></td>
+                    <td>A five-pointed star with a point at the top.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div card="body">
+        <p>
+            Each shape makes its element square and clips it, whatever sits behind the picture included, so the shape
+            scales with the picture. Nothing outside the shape is drawn: a masked picture has no border or shadow.
+        </p>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The shape only decorates. A picture's text alternative says what it shows, never its shape, and nothing
+                is told apart by its shape alone.
+            </li>
+            <li>
+                In forced colors the tile behind the picture is dropped and the shape goes with it; the picture itself
+                stays.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            A mask needs no HTMX, nor any script: it is a CSS <code>clip-path</code>, which the tag helper writes as a
+            class. A picture swapped in by HTMX keeps its shape, since the shape comes with the markup the server sends,
+            where a component framework would pass the shape to an image component as a property.
+        </p>
+    </div>
+</section>
