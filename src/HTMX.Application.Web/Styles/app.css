@@ -118,6 +118,7 @@
   --radius-*: initial;
   --radius-sm: var(--radius-sm);
   --radius-lg: var(--radius-lg);
+  --radius-3xl: var(--radius-3xl);
   --radius-full: var(--radius-full);
 
   --shadow-*: initial;

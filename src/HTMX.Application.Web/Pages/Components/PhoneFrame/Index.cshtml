@@ -1,0 +1,137 @@
+@page "/components/phone-frame"
+@model HTMX.Application.Web.Pages.Components.PhoneFrame.IndexModel
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Organizations
+@{
+    ViewData["Title"] = "Phone frame";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Phone frame component is this folder: PhoneFrameTagHelper.cs holds the utilities of every part, so changing
+    them there changes every phone frame in the application. The sample is the first active organizations by name,
+    read from the database as the organizations list reads them, drawn on the screen with the list's own component.
+    The figure is named by its caption.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Phone frame</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Phone frame</h1>
+    </div>
+    <p class="text-fg-muted">
+        A view shown as a phone would show it, on a screen inside a phone's body, drawn by one tag helper, which sits
+        beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="samples-heading">
+    <header card="header"><h2 id="samples-heading">Sample</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            The first organizations of the list on a phone's screen, each a row with its industry under its name and
+            a link to its page.
+        </p>
+        <figure phone-frame>
+            <div phone-frame="body">
+                <span phone-frame="speaker"></span>
+                <div phone-frame="screen">
+                    <p class="border-b border-line px-4 py-3 font-semibold">Organizations</p>
+                    <ul list>
+                        @foreach (OrganizationSummary organization in Model.Organizations)
+                        {
+                            <li>
+                                <div list="main">
+                                    <a asp-page="/Organizations/Details"
+                                       asp-route-id="@organization.Id.Value">@organization.Name.Value</a>
+                                    <span>@IndustryNames.Of(organization.Industry)</span>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                    <p class="border-t border-line px-4 py-3">
+                        <a asp-page="/Organizations/Index">All organizations</a>
+                    </p>
+                </div>
+            </div>
+            <figcaption phone-frame="caption">
+                The first @IndexModel.Shown organizations, on a phone
+            </figcaption>
+        </figure>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The phone frame's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>phone-frame</code></td>
+                    <td>A <code>figure</code>, named by its caption</td>
+                    <td>The frame: the body centered in its place, with the caption 8px under it.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>phone-frame="body"</code></td>
+                    <td>The phone's body</td>
+                    <td>
+                        The page's background inside a border with 24px corners and a card's shadow, 8px of padding,
+                        as wide as its place up to 288px.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>phone-frame="speaker"</code></td>
+                    <td>An empty element at the body's top</td>
+                    <td>A 48px by 4px line, 8px above the screen, hidden from a screen reader.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>phone-frame="screen"</code></td>
+                    <td>What the phone shows</td>
+                    <td>The surface inside a border, at least 400px high, clipping what it shows at its corners.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>phone-frame="caption"</code></td>
+                    <td>The <code>figcaption</code></td>
+                    <td>Small muted text, centered, that says what the screen shows.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>The frame is a figure named by its caption, so that a screen reader says what it is a picture of.</li>
+            <li>
+                The speaker only decorates and is hidden; the screen's links lead where they say, each organization's to
+                its page.
+            </li>
+            <li>
+                The body, the speaker and the screen are drawn by their borders, so forced colors keep them, and the
+                body narrows with its place, so a narrow window never needs a sideways scroll.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            A phone frame needs no HTMX: it is drawn with the page, and its links are boosted with every other link on
+            it. What it shows needs none either: the organizations are read on the server as the page is drawn, with
+            the same query the list runs, so the screen arrives filled. A single-page application would draw the
+            frame, then ask an API for the organizations and draw them when they came.
+        </p>
+    </div>
+</section>
