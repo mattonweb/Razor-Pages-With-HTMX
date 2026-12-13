@@ -554,6 +554,11 @@ out any class no page uses.
   what is true wherever it runs. Each figure is named by its title, and the console's lines wrap rather than scroll
   on a narrow screen. It needs no HTMX. Its folder, `Pages/Components/WindowFrame/`, also holds
   `WindowFrameTagHelper.cs`, which draws every window frame in the application.
+- **`/components/phone-frame`** — the phone frame: the first five active organizations of the list, on a screen
+  inside a phone's body. They are read from the database with the query the list runs, so the screen arrives filled,
+  and each is a link to its page. The figure is named by its caption, and the body narrows with its place, so a
+  narrow window needs no sideways scroll. It needs no HTMX. Its folder, `Pages/Components/PhoneFrame/`, also holds
+  `PhoneFrameTagHelper.cs`, which draws every phone frame in the application.
 
 ## Sample data
 
