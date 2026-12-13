@@ -1,0 +1,147 @@
+@page "/components/window-frame"
+@model HTMX.Application.Web.Pages.Components.WindowFrame.IndexModel
+@{
+    ViewData["Title"] = "Window frame";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Window frame component is this folder: WindowFrameTagHelper.cs holds the utilities of every part, so changing
+    them there changes every window frame in the application. The samples are this application seen from outside a
+    browser: the console that runs it, listening on the address this page was asked for, and its About box, with the
+    runtime it runs on. Each figure is named by its title.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Window frame</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Window frame</h1>
+    </div>
+    <p class="text-fg-muted">
+        A program's window shown inside a page, under a title bar that names it, drawn by one tag helper, which sits
+        beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="samples-heading">
+    <header card="header"><h2 id="samples-heading">Samples</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>The console that runs this application, listening on the address this page came from:</p>
+        <figure window-frame aria-labelledby="console-title">
+            <div window-frame="bar">
+                <span window-frame="dots"><span></span><span></span><span></span></span>
+                <span window-frame="title" id="console-title">@IndexModel.ConsoleTitle</span>
+            </div>
+            <div window-frame="console">
+                <span>$ dotnet run --project HTMX.Application.Web</span>
+                <span>info: Microsoft.Hosting.Lifetime[14]</span>
+                <span>      Now listening on: @Model.ListeningOn</span>
+                <span>info: Microsoft.Hosting.Lifetime[0]</span>
+                <span>      Application started. Press Ctrl+C to shut down.</span>
+            </div>
+        </figure>
+        <p>The application's About box, as a desktop program would show it, with the runtime it runs on:</p>
+        <figure window-frame aria-labelledby="about-title">
+            <div window-frame="bar">
+                <span window-frame="dots"><span></span><span></span><span></span></span>
+                <span window-frame="title" id="about-title">@IndexModel.AboutTitle</span>
+            </div>
+            <div window-frame="view" class="flex flex-wrap items-center gap-4">
+                <img src="~/images/robot.svg" asp-append-version="true" alt="" width="64" height="64" />
+                <div class="grid min-w-0 flex-1 basis-48 gap-1">
+                    <p class="font-semibold">HTMLX Pages</p>
+                    <p class="text-fg-muted">Razor Pages made as interactive as a single-page application by HTMX.</p>
+                    <p class="text-fg-muted">Runs on <span id="about-runtime">@IndexModel.Runtime</span>.</p>
+                </div>
+            </div>
+        </figure>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The window frame's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>window-frame</code></td>
+                    <td>A <code>figure</code>, named by its title</td>
+                    <td>The frame: the surface inside a border with rounded corners and a card's shadow.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>window-frame="bar"</code></td>
+                    <td>The title bar across its top</td>
+                    <td>
+                        The page's background over a line, in three columns: the circles, the title, and an empty
+                        column as wide as the first, so that the title sits in the middle of the frame.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>window-frame="dots"</code></td>
+                    <td>An element holding three empty ones</td>
+                    <td>Three 10px rings 6px apart, hidden from a screen reader.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>window-frame="title"</code></td>
+                    <td>The title</td>
+                    <td>
+                        Small muted text, centered on one line, cut short with an ellipsis where the bar is too narrow.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>window-frame="view"</code></td>
+                    <td>What the window shows</td>
+                    <td>The view, with 16px of padding.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>window-frame="console"</code></td>
+                    <td>A console's lines, each an element of its own</td>
+                    <td>
+                        A view in the monospace face, each line keeping its spaces and wrapping rather than scrolling,
+                        breaking a long word where it must.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                Each frame is a figure named by its title, so that a screen reader says what it is a picture of; a
+                title cut short on a narrow screen is still read whole.
+            </li>
+            <li>
+                The circles only decorate and are hidden: they close nothing, and nothing in the frame is a window's
+                control. The title is text, not a heading, so the page's own headings still say where the reader is.
+            </li>
+            <li>
+                A console's lines wrap rather than scroll, so a narrow screen never needs a sideways scroll to read
+                them, and the frame, the bar and the circles are drawn by their borders, so forced colors keep them.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            A window frame needs no HTMX: it is drawn with the page, as markup a tag helper styles. A component
+            framework would make it a component whose title and lines are properties; here they are the page's own
+            markup, and the values that change, the address and the runtime, are filled in by the server as the page is
+            drawn, so the browser runs no script to show them.
+        </p>
+    </div>
+</section>
