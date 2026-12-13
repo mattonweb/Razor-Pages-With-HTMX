@@ -1,0 +1,113 @@
+@page "/components/dock"
+@model HTMX.Application.Web.Pages.Components.Dock.IndexModel
+@{
+    ViewData["Title"] = "Dock";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Dock component is this folder: DockTagHelper.cs holds the utilities of the bar and its links, so changing them
+    there changes every dock in the application. The sample is this application's places in a dock along the bottom of
+    a phone's screen, drawn by the phone frame, the place shown in the query string. _DockScreen.cshtml draws the
+    screen, within the page and alone in answer to HTMX.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Dock</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Dock</h1>
+    </div>
+    <p class="text-fg-muted">
+        The places of an application in a bar along the bottom of a phone's screen, drawn by one tag helper, which sits
+        beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="samples-heading">
+    <header card="header"><h2 id="samples-heading">Sample</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            This application's places in a dock. Each is a view with its own address, so Back steps through the places
+            seen, and the place's own link opens its page.
+        </p>
+        <figure phone-frame>
+            <div phone-frame="body">
+                <span phone-frame="speaker"></span>
+                <partial name="@IndexModel.ScreenPartial" model="Model" />
+            </div>
+            <figcaption phone-frame="caption">This application's places, in a dock on a phone</figcaption>
+        </figure>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The dock's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>dock</code></td>
+                    <td>A <code>nav</code> with a label of its own</td>
+                    <td>The bar: the surface under a line, its links sharing its width equally.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>dock="link"</code></td>
+                    <td>Each link: an icon, then its label in a <code>span</code></td>
+                    <td>
+                        The icon over its label, at least 56px high, the label cut short with an ellipsis where its
+                        share is too narrow. With <code>aria-current="page"</code>, the accent color, a semibold label
+                        and a 2px bar along its top.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The dock is a navigation landmark named "Places", and the place shown says
+                <code>aria-current="page"</code>, so a screen reader says which one it is; a label cut short is still
+                read whole.
+            </li>
+            <li>
+                A link pressed keeps the keyboard, and the screen above the dock is a polite live region, so the new
+                place is read out without the reader leaving the dock.
+            </li>
+            <li>
+                Each link is at least 56px high, a target the thumb finds, and in forced colors the current one keeps
+                its bar in the highlight color.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The dock declares <code>hx-boost:inherited</code> with the phone's screen as the target, so each link asks
+            for the screen alone, with the place in the query string, and pushes the address. The swap is
+            <code>outerMorph</code>: HTMX keeps every element whose id is still there and changes only what differs,
+            so the link pressed keeps the keyboard, its <code>aria-current</code> moves to it, and the live region
+            stays to read the new place out. A component framework would route between views on the client and keep
+            the current one in its state; here the server draws the place in the address, and Back steps through the
+            places seen.
+        </p>
+        <p>
+            The place's own link is outside the dock, so it loads its page as every other link does. Without HTMX each
+            link in the dock loads the page with the place in its address.
+        </p>
+    </div>
+</section>

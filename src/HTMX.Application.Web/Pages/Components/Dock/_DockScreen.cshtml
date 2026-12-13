@@ -1,0 +1,29 @@
+@model HTMX.Application.Web.Pages.Components.Dock.IndexModel
+@using HTMX.Application.Web.Pages.Components.Dock
+@*
+    The phone's screen: the place shown, in a polite live region, over the dock. The dock declares the swap once for
+    the links inside it, so HTMX asks for the screen alone and morphs it into this one (outerMorph): every element with
+    an id is kept, the link pressed with the keyboard on it and the live region with it, so that a screen reader reads
+    the new place out. A newer answer replaces one still running. The place's own link leads elsewhere, so it is
+    outside the dock and loads its page as every other link does. Without HTMX each link loads the page.
+*@
+<div phone-frame="screen" id="dock-screen">
+    <div class="grid min-h-100 grid-rows-[1fr_auto]">
+        <div id="dock-place" aria-live="polite" class="grid content-start gap-2 p-4">
+            <h3 class="text-base font-semibold">@Model.Current.Label</h3>
+            <p class="text-fg-muted">@Model.Current.Text</p>
+            <p><a asp-page="@Model.Current.Page">@Model.Current.LinkText</a></p>
+        </div>
+        <nav dock aria-label="Places"
+             hx-boost:inherited="true" hx-target:inherited="#dock-screen" hx-swap:inherited="outerMorph"
+             hx-sync:inherited="#dock-screen:replace">
+            @foreach (DockPlace place in DockPlaces.All)
+            {
+                <a dock="link" id="@IndexModel.LinkId(place)" aria-current="@(place == Model.Current ? "page" : null)"
+                   asp-page="/Components/Dock/Index" asp-all-route-data="IndexModel.PlaceRouteValues(place)">
+                    <icon name="@place.Icon" /><span>@place.Label</span>
+                </a>
+            }
+        </nav>
+    </div>
+</div>
