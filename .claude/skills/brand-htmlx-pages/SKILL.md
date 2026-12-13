@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps, dock), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.31.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps, dock), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.32.0
 visibility: public
 ---
 
@@ -306,6 +306,20 @@ Images: [light](references/images/layout/avatar-light.png), [dark](references/im
 The signed-in user's initials at the right end of the header: a 32px circle of `--brand-subtle` with the initials in
 `--brand-text`, `--text-xs` semibold capitals. It is an image to assistive technology, named "Signed in as …". It is
 the only avatar: grids, panels and histories show names.
+
+#### Mask
+
+A picture cut to a shape, such as the application's illustration on a page about it: a hexagon, a diamond, a pentagon
+or a five-pointed star, each as wide as it is high and touching the picture's four edges.
+- **The cut**: the shape clips the picture and whatever sits behind it, a tile of `--accent-subtle` for a picture
+  with no background of its own; nothing outside the shape is drawn, a border and a shadow included, so a masked
+  picture has neither.
+- **Size**: the picture's own, square; the shape scales with it.
+- **Accessibility**: the shape only decorates. The picture's text alternative says what it shows, never its shape,
+  and nothing is told apart by its shape alone.
+- In forced colors the tile behind the picture is dropped and the shape goes with it; the picture stays.
+- Use it for a picture that decorates a page; a person's picture is never cut to a shape, and a record is shown by
+  its name, not a picture.
 
 #### Page header
 
