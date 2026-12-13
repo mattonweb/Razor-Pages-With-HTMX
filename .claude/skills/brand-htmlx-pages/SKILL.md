@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.27.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample, browser frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.28.0
 visibility: public
 ---
 
@@ -810,6 +810,22 @@ page explains: lines in a frame under a head that says what they are, with a but
 - **Marked line**: `--accent-subtle` across the frame's whole width, with a 2px `--accent` border at its start, so
   that forced colors keep the mark. The text around the sample says why the line is marked; the mark only points.
 - Use it for a few lines that someone will read or copy; code to edit is a field, and a change is a diff (Diff).
+
+#### Browser frame
+
+A view shown as a browser would show it, inside a frame with its address above it, such as a screen of a product on
+its front page or a view whose address is the point: the address says what the user would type or share to see it.
+- **Frame**: `--surface`, a 1px `--border` at `--radius-lg`, `--shadow-card`.
+- **Bar**: 8px by 12px of padding, `--bg`, over a bottom `--border`: three 10px circles 6px apart, each a 1px
+  `--border-input` ring, then 12px later the address.
+- **Address**: in a box that takes the rest of the bar, `--surface`, a 1px `--border` at `--radius-full`, 4px by
+  12px of padding, `--text-xs` in `--text-muted`, on one line, cut short with an ellipsis where the bar is too
+  narrow. It is text, not a field: nothing in the frame can be typed in.
+- **View**: under the bar, whatever the frame shows, with 16px of padding.
+- **Accessibility**: the frame is a figure named by its address, such as "localhost:5049/components/carousel?slide=2",
+  so that a screen reader says what it is a picture of; the circles are decoration, hidden from it. Its links lead
+  where they say, as they would anywhere else on the page.
+- Use it to show a view in a page about the application, never around the application's own pages.
 
 ### Inputs
 
