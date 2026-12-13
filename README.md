@@ -559,6 +559,12 @@ out any class no page uses.
   and each is a link to its page. The figure is named by its caption, and the body narrows with its place, so a
   narrow window needs no sideways scroll. It needs no HTMX. Its folder, `Pages/Components/PhoneFrame/`, also holds
   `PhoneFrameTagHelper.cs`, which draws every phone frame in the application.
+- **`/components/dock`** — the dock: this application's places, Home, Organizations and Users, in a bar along the
+  bottom of a phone's screen, drawn in the phone frame. The place shown is in the address (`?place=users`). The dock
+  declares `hx-boost:inherited` with the screen as the target and `outerMorph` as the swap, so a link asks for the
+  screen alone, keeps the keyboard, and moves `aria-current` to itself, while the screen's live region reads the new
+  place out; Back steps through the places seen. Without HTMX each link loads the page. Its folder,
+  `Pages/Components/Dock/`, also holds `DockTagHelper.cs`, which draws every dock in the application.
 
 ## Sample data
 
