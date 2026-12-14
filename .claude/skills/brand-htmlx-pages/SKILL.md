@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps, dock), data display (grid, chip, indicator, empty state, list, fields, countdown, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.32.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps, dock), data display (grid, chip, indicator, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.33.0
 visibility: public
 ---
 
@@ -153,9 +153,10 @@ at its values.
 A button's spinner turns once a second, steadily, as Tailwind CSS's spin does; the busy bar crosses in 1.1s, easing in
 and out; the side panel slides in and out over 0.2s, easing out; a switch, a swap's icons, a timeline's chevron, a
 collapse's chevron and a floating action button's plus move in 0.15s; a toast rises 8px as it fades in over 0.2s, easing
-out, and fades out over 0.3s, easing in. When the user asks for reduced motion, transitions stop (the side panel, a
-switch, a swap, a chevron, a floating action button's plus, a grid's fading rows), and busy indicators slow down (the
-spinner to 2s, the busy bar to 3s, a skeleton's fade to 4s) rather than vanish, so the state stays visible.
+out, and fades out over 0.3s, easing in; a text rotate's words take turns every 1.5s, once. When the user asks for
+reduced motion, transitions stop (the side panel, a switch, a swap, a chevron, a floating action button's plus, a
+grid's fading rows), a text rotate shows its last word at once, and busy indicators slow down (the spinner to 2s,
+the busy bar to 3s, a skeleton's fade to 4s) rather than vanish, so the state stays visible.
 
 ### Focus
 
@@ -679,6 +680,22 @@ shift as they change.
   moment has passed, and says so in a toast.
 - It is a timer to assistive technology, which does not announce every second; the line under it, and the toast at
   the end, say what matters in words.
+
+#### Text rotate
+
+A few words that take turns in one place in a sentence, such as the things a page lets the user do: "Pages that
+filter, then sort, then page". The sentence reads whole without them moving.
+- **Words**: two to four, each on a line of its own in a box one line high that clips the rest, as wide as the
+  widest word, in the sentence's own type. The box sits on the sentence's baseline.
+- **Motion**: once, as the page loads, each word showing for 1.5s and the next taking its place at once, with no
+  slide; the last word stays. Four words have stopped moving 4.5s in, so the text never moves for more than five
+  seconds and needs no pause control.
+- **Reduced motion**: the last word shows from the start, and nothing moves.
+- **Accessibility**: the turning words are hidden from assistive technology, and a text alternative that reads well
+  in the sentence, such as "filter, sort and page", stands in their place, out of sight.
+- In forced colors nothing changes: the words are text.
+- Use it for a heading or a line that introduces a page about the application; never in a form, a list or a record,
+  where a word that changes would change what the user reads.
 
 #### Kbd
 
