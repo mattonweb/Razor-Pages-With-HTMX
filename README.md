@@ -570,6 +570,12 @@ out any class no page uses.
   no script and no HTMX; an integration test reads the stylesheet the application serves to prove that Tailwind
   compiled every shape. Its folder, `Pages/Components/Mask/`, also holds `MaskTagHelper.cs`, which draws every mask
   in the application.
+- **`/components/text-rotate`** — the text rotate: a heading whose four words take turns once, 1.5 seconds each,
+  and a line whose two do. The motion is a CSS animation in the theme, which reads the number of words that the tag
+  helper's classes count, so it needs no script and no HTMX. The words stop by 4.5 seconds, so nothing moves long
+  enough to need a pause control; under reduced motion the last word shows from the start. The words are hidden from
+  a screen reader, which reads a text alternative written beside them. Its folder, `Pages/Components/TextRotate/`,
+  also holds `TextRotateTagHelper.cs`, which draws every text rotate in the application.
 
 ## Sample data
 
