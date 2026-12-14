@@ -150,6 +150,11 @@
   /* A skeleton's shapes fade to half strength and back every 2 seconds. */
   --animate-pulse: pulse 2s ease-in-out infinite;
   @keyframes pulse { 50% { opacity: 0.5; } }
+
+  /* A text rotate's words take turns once, each showing for 1.5 seconds, the next taking its place with no slide; the
+     last stays. --words, the number of words, is set by the text rotate's own classes. */
+  --animate-text-rotate: text-rotate calc(var(--words) * 1.5s) steps(var(--words), jump-none) forwards;
+  @keyframes text-rotate { to { translate: 0 calc((var(--words) - 1) * -1lh); } }
 }
 
 /*

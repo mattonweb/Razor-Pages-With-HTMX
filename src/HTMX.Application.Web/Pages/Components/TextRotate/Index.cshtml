@@ -1,0 +1,108 @@
+@page "/components/text-rotate"
+@model HTMX.Application.Web.Pages.Components.TextRotate.IndexModel
+@{
+    ViewData["Title"] = "Text rotate";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Text rotate component is this folder: TextRotateTagHelper.cs holds the utilities of the box and its words, and
+    the theme in Styles/app.css the animation they run. Whitespace in a sentence draws a space, so each sample breaks
+    its lines only inside a start tag, and writes its text alternative right after the box.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Text rotate</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Text rotate</h1>
+    </div>
+    <p class="text-fg-muted">
+        A few words that take turns in one place in a sentence, once, drawn by one tag helper, which sits beside this
+        page.
+    </p>
+</header>
+
+<section card aria-labelledby="samples-heading">
+    <header card="header"><h2 id="samples-heading">Samples</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            A heading of four words, which have stopped turning 4.5 seconds after the page loads; reload the page to
+            see them again:
+        </p>
+        <p class="text-2xl font-semibold" id="sample-heading">
+            Lists that <span text-rotate><span
+                text-rotate="words"><span>filter</span><span>sort</span><span>page</span><span
+                >update in place</span></span></span><span
+                class="sr-only">filter, sort, page and update in place</span>, with no single-page application.
+        </p>
+        <p>Two words in a line of body text:</p>
+        <p id="sample-line">
+            Every page works with HTMX <span text-rotate><span
+                text-rotate="words"><span>and</span><span>or</span></span></span><span
+                class="sr-only">and</span> without it.
+        </p>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The text rotate's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>text-rotate</code></td>
+                    <td>A <code>span</code> in the sentence</td>
+                    <td>
+                        The box: one line high and as wide as the widest word, its bottom on the line's, clipping the
+                        words not showing.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>text-rotate="words"</code></td>
+                    <td>A <code>span</code> in the box, holding two to four, each a <code>span</code></td>
+                    <td>
+                        The words, one to a line, stepped through once, 1.5 seconds each, stopping on the last; under
+                        reduced motion, the last from the start. Hidden from a screen reader.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The words turn once and have stopped within five seconds, so nothing moves long enough to need a pause
+                control, and when the user asks for reduced motion nothing moves at all.
+            </li>
+            <li>
+                The turning words are hidden from a screen reader, and a text alternative written to read well in the
+                sentence, such as "filter, sort, page and update in place", stands in their place out of sight.
+            </li>
+            <li>The words are text, so forced colors draw them as any other.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            A text rotate needs no HTMX and no script: it is a CSS animation that the tag helper's classes start, and
+            the number of words is counted by CSS too. A text rotate that HTMX swaps in is a new element, so its words
+            turn again from the first; one that a morph keeps does not. A component framework would run a timer in
+            the component to change the word; here nothing runs once the words have stopped.
+        </p>
+    </div>
+</section>
