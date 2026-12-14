@@ -1,0 +1,114 @@
+@page "/components/hover-gallery"
+@model HTMX.Application.Web.Pages.Components.HoverGallery.IndexModel
+@using HTMX.Application.Web.Pages.Components.Carousel
+@{
+    ViewData["Title"] = "Hover gallery";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Hover gallery component is this folder: HoverGalleryTagHelper.cs holds the utilities of the frame and its
+    pictures. The sample previews the Carousel page's first four slides: a picture for each, then a zone for each,
+    and beside the gallery a link to the tour, where every slide can be reached without a pointer.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Hover gallery</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Hover gallery</h1>
+    </div>
+    <p class="text-fg-muted">
+        A few pictures in one frame, the one shown chosen by where the pointer is across it, drawn by one tag helper,
+        which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="samples-heading">
+    <header card="header"><h2 id="samples-heading">Sample</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            A preview of the tour on the Carousel page. Move the pointer across the picture: each quarter shows one of
+            the first four slides, and the first shows again when the pointer leaves.
+        </p>
+        <div hover-gallery id="tour-preview" aria-label="@IndexModel.Label">
+            @foreach (CarouselSlide slide in IndexModel.Slides)
+            {
+                <div hover-gallery="picture"><icon name="@slide.Icon" /></div>
+            }
+            @for (int zone = 0; zone < IndexModel.Shown; zone++)
+            {
+                <span></span>
+            }
+        </div>
+        <p><a asp-page="/Components/Carousel/Index">Take the whole tour</a></p>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The hover gallery's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>hover-gallery</code></td>
+                    <td>
+                        A <code>div</code>, named for all its pictures, holding them and then one empty
+                        <code>span</code> for each
+                    </td>
+                    <td>
+                        The frame: 16:9 and 256px high at most, drawn by its border, an upright zone for each picture,
+                        one image to a screen reader.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>hover-gallery="picture"</code></td>
+                    <td>Each picture, a <code>div</code> of its own</td>
+                    <td>
+                        The picture, over the whole frame, shown while the pointer is over its zone, or, for the first,
+                        while it is over none; an icon centered at 64px.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The gallery is one image, named for all its pictures, so a screen reader says what it previews; the
+                pictures inside it are decoration.
+            </li>
+            <li>
+                Only a pointer shows any picture but the first, so the link beside the gallery leads to the tour, where
+                the keyboard and touch reach every slide.
+            </li>
+            <li>
+                Nothing moves by itself, and a picture changes at once, with no slide or fade. In forced colors the frame
+                keeps its border and each picture its icon.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            A hover gallery needs no HTMX and no script: CSS's <code>:has()</code> finds the zone under the pointer and
+            shows its picture. Every picture comes with the page, so moving the pointer asks the server for nothing. A
+            component framework would track the pointer in an event handler and keep the picture shown in its state;
+            here the browser chooses it, and the link beside the gallery is boosted with every other link on the page.
+        </p>
+    </div>
+</section>
