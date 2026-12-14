@@ -171,6 +171,8 @@
             it stops.
     htmx:  HTMX runs on the page: script is on, and the application's script did not find HTMX missing. A form that
             HTMX sends as you go hides its Apply button with htmx:hidden.
+    tilt:   the pointer can hover and the user has not asked for reduced motion, so a tilt card may lean; touch, the
+            keyboard and reduced motion leave it flat.
 */
 @custom-variant busy (&:is(.htmx-request, [aria-busy="true"]));
 @custom-variant rail {
@@ -179,6 +181,9 @@
 }
 @custom-variant menu {
   @media (width < 64rem) { &:where([data-nav="full"], [data-nav="full"] *, :root:has([data-nav="full"])) { @slot; } }
+}
+@custom-variant tilt {
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { @slot; }
 }
 @custom-variant htmx {
   @media (scripting: enabled) { &:where(:root:not([data-htmx="absent"]) *) { @slot; } }

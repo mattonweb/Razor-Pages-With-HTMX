@@ -1,0 +1,125 @@
+@page "/components/tilt-card"
+@model HTMX.Application.Web.Pages.Components.TiltCard.IndexModel
+@{
+    ViewData["Title"] = "Tilt card";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Tilt card component is this folder: TiltCardTagHelper.cs holds the utilities of the link, its zones and the
+    card, and the theme in Styles/app.css the tilt variant that lets a card lean. Each sample is a link whose first
+    child is the card, followed by the nine empty zones the pointer moves over.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Tilt card</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Tilt card</h1>
+    </div>
+    <p class="text-fg-muted">
+        A card that is one link and leans away from the pointer, daisyUI's hover 3D card, drawn by one tag helper,
+        which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="samples-heading">
+    <header card="header"><h2 id="samples-heading">Samples</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            Three links to other component pages. Move the pointer over a card: the side under it sinks away, and the
+            card lies flat again in the middle or when the pointer leaves.
+        </p>
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4">
+            <a tilt-card id="tilt-carousel" asp-page="/Components/Carousel/Index">
+                <span tilt-card="card" class="grid gap-1">
+                    <span class="font-semibold">Carousel</span>
+                    <span class="text-fg-muted">A tour of the application, one slide at a time.</span>
+                </span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+            </a>
+            <a tilt-card id="tilt-dock" asp-page="/Components/Dock/Index">
+                <span tilt-card="card" class="grid gap-1">
+                    <span class="font-semibold">Dock</span>
+                    <span class="text-fg-muted">The application's places along the bottom of a phone.</span>
+                </span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+            </a>
+            <a tilt-card id="tilt-mask" asp-page="/Components/Mask/Index">
+                <span tilt-card="card" class="grid gap-1">
+                    <span class="font-semibold">Mask</span>
+                    <span class="text-fg-muted">The application's illustration cut to a shape.</span>
+                </span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+                <span></span><span></span><span></span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The tilt card's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>tilt-card</code></td>
+                    <td>The <code>a</code>, followed after the card by nine empty <code>span</code> elements</td>
+                    <td>
+                        The link: a grid of three by three cells in an 800px perspective, a zone over each cell, its
+                        text never underlined and its focus ring following the card's corners.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>tilt-card="card"</code></td>
+                    <td>The link's first child</td>
+                    <td>
+                        The card, filling all nine cells, turned by up to 8 degrees each way by the zone under the
+                        pointer, over 0.2s.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The link's name is the card's text; the zones are empty, so they add nothing to it. The tilt only
+                decorates: the card says the same lying flat.
+            </li>
+            <li>
+                Only a pointer that can hover tilts a card. Touch, the keyboard and focus never do, and when the user
+                asks for reduced motion the card lies flat.
+            </li>
+            <li>In forced colors the card keeps its border, and the tilt with it.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            A tilt card needs no HTMX and no script: the zone under the pointer is found by CSS's <code>:has()</code>,
+            which sets the angles the card turns by. Its link is boosted with every other link on the page. A component
+            framework would track the pointer's position in an event handler and set the angles from it; here the
+            browser does it, and nothing runs while the pointer moves.
+        </p>
+    </div>
+</section>
