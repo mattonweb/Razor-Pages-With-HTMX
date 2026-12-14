@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps, dock), data display (grid, chip, indicator, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.34.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps, dock), data display (grid, chip, indicator, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.35.0
 visibility: public
 ---
 
@@ -855,6 +855,23 @@ Previous and Next step through them in a loop, and a row of dots shows how many 
   slides seen.
 - Use it for a few pictures, five or so, seen in order or picked at a glance; cards to read one after another are a
   stack (Stack), and pictures to compare belong side by side.
+
+#### Hover gallery
+
+Two to four pictures in one frame, the one shown chosen by where the pointer is across it, such as a preview of the
+pages a link leads to; nothing is pressed and nothing moves by itself.
+- **Frame**: as a carousel's picture, as wide as its place, 16:9 and 256px high at most, `--radius-lg`, with a 1px
+  `--border`, clipping the pictures at its corners. A picture drawn from an icon centers it at 64px in `--accent` on
+  `--accent-subtle`.
+- **Zones**: the frame is split into one upright strip for each picture, unseen. The pointer over a strip shows its
+  picture at once, with no slide or fade; with the pointer off the frame, or no pointer at all, the first shows.
+- **Accessibility**: the gallery is one image, named for all its pictures, such as "The tour's first four slides:
+  Organizations, Users, History and Components"; the pictures are decoration inside it. Only a pointer shows any
+  picture but the first, so every one must be reachable elsewhere, as a link beside the gallery to the pages it
+  previews.
+- In forced colors the frame keeps its border and each picture its icon.
+- Use it to preview a few pictures that a link leads to; pictures to step through are a carousel, and pictures to
+  compare belong side by side.
 
 #### Code sample
 
