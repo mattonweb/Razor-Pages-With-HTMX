@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps, dock), data display (grid, chip, indicator, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.33.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps, dock), data display (grid, chip, indicator, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.34.0
 visibility: public
 ---
 
@@ -153,10 +153,11 @@ at its values.
 A button's spinner turns once a second, steadily, as Tailwind CSS's spin does; the busy bar crosses in 1.1s, easing in
 and out; the side panel slides in and out over 0.2s, easing out; a switch, a swap's icons, a timeline's chevron, a
 collapse's chevron and a floating action button's plus move in 0.15s; a toast rises 8px as it fades in over 0.2s, easing
-out, and fades out over 0.3s, easing in; a text rotate's words take turns every 1.5s, once. When the user asks for
-reduced motion, transitions stop (the side panel, a switch, a swap, a chevron, a floating action button's plus, a
-grid's fading rows), a text rotate shows its last word at once, and busy indicators slow down (the spinner to 2s,
-the busy bar to 3s, a skeleton's fade to 4s) rather than vanish, so the state stays visible.
+out, and fades out over 0.3s, easing in; a text rotate's words take turns every 1.5s, once; a tilt card leans in 0.2s,
+easing out. When the user asks for reduced motion, transitions stop (the side panel, a switch, a swap, a chevron, a
+floating action button's plus, a grid's fading rows), a text rotate shows its last word at once, a tilt card lies flat,
+and busy indicators slow down (the spinner to 2s, the busy bar to 3s, a skeleton's fade to 4s) rather than vanish, so
+the state stays visible.
 
 ### Focus
 
@@ -342,6 +343,23 @@ The surface every list, form and panel sits on: `--surface`, a 1px `--border`, `
 - **Body**: 16px of padding.
 - Cards in a column stand 16px apart. A component inside a card adapts to the card's width, at the card breakpoint
   (`xl`, 576px), not to the window's.
+
+#### Tilt card
+
+A card that is one link and leans away from the pointer, such as a link to a part of the application on a page about
+it; daisyUI calls it a hover 3D card.
+- **Card**: as a card's frame, `--surface`, a 1px `--border` at `--radius-lg` and `--shadow-card`, with 16px of
+  padding, its text in `--text` and never underlined; the link's focus ring follows its corners.
+- **Tilt**: the card is split into nine zones, three by three, that the pointer moves over unseen. Over an edge or a
+  corner the card turns up to 8deg about its middle, so that the side under the pointer sinks away, in an 800px
+  perspective, over 0.2s, easing out; over the middle zone, or when the pointer leaves, it lies flat.
+- Only a pointer that can hover tilts it: touch, the keyboard and focus never do, and under reduced motion it lies
+  flat.
+- **Accessibility**: the link's name is the card's text, and the zones are empty, so they add nothing to it. The
+  tilt only decorates; the card says the same lying flat.
+- In forced colors the card keeps its border, and the tilt with it.
+- Use it for a few links on a page about the application; never for a record, a list or a form, whose cards must
+  stay still under the reader.
 
 #### Hero
 
