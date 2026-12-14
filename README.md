@@ -582,6 +582,12 @@ out any class no page uses.
   hover tilts a card; touch, the keyboard and reduced motion leave it flat, through a `tilt` variant in the theme.
   Its folder, `Pages/Components/TiltCard/`, also holds `TiltCardTagHelper.cs`, which draws every tilt card in the
   application.
+- **`/components/hover-gallery`** — the hover gallery: the Carousel page's first four slides as pictures in one
+  frame, the one shown chosen by the quarter the pointer is over, and the first when it is over none. CSS's `:has()`
+  finds the zone under the pointer, so it needs no script and no HTMX. The gallery is one image named for all four
+  slides, and since only a pointer shows the others, a link beside it leads to the tour, where every slide can be
+  reached. Its folder, `Pages/Components/HoverGallery/`, also holds `HoverGalleryTagHelper.cs`, which draws every
+  hover gallery in the application.
 
 ## Sample data
 
