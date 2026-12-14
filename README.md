@@ -576,6 +576,12 @@ out any class no page uses.
   enough to need a pause control; under reduced motion the last word shows from the start. The words are hidden from
   a screen reader, which reads a text alternative written beside them. Its folder, `Pages/Components/TextRotate/`,
   also holds `TextRotateTagHelper.cs`, which draws every text rotate in the application.
+- **`/components/tilt-card`** — the tilt card, daisyUI's hover 3D card: three links to other component pages, each a
+  card that leans away from the pointer. Nine empty zones lie over the card, and CSS's `:has()` finds the one under
+  the pointer, which sets the angles the card turns by, so it needs no script and no HTMX. Only a pointer that can
+  hover tilts a card; touch, the keyboard and reduced motion leave it flat, through a `tilt` variant in the theme.
+  Its folder, `Pages/Components/TiltCard/`, also holds `TiltCardTagHelper.cs`, which draws every tilt card in the
+  application.
 
 ## Sample data
 
