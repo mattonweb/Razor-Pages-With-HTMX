@@ -594,6 +594,12 @@ out any class no page uses.
   pointer is over it or the keyboard is in it, never under reduced motion, and the card says "Start here" in words
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
+- **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
+  links to its component pages, 59 in all, each with a line about it. Each button opens the popover after it with
+  `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
+  anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
+  panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
+  `MegamenuTagHelper.cs`, which draws every megamenu in the application, and `MegamenuGroups.cs`, the places it lists.
 
 ## Sample data
 
