@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps, dock), data display (grid, chip, indicator, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.36.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.37.0
 visibility: public
 ---
 
@@ -152,13 +152,13 @@ at its values.
 
 A button's spinner turns once a second, steadily, as Tailwind CSS's spin does; the busy bar crosses in 1.1s, easing in
 and out; the side panel slides in and out over 0.2s, easing out; a switch, a swap's icons, a timeline's chevron, a
-collapse's chevron and a floating action button's plus move in 0.15s; a toast rises 8px as it fades in over 0.2s, easing
-out, and fades out over 0.3s, easing in; a text rotate's words take turns every 1.5s, once; a tilt card leans in 0.2s,
-easing out; an aura's light turns once every 3s, steadily, while the pointer is over it or the keyboard is in it. When
-the user asks for reduced motion, transitions stop (the side panel, a switch, a swap, a chevron, a floating action
-button's plus, a grid's fading rows), a text rotate shows its last word at once, a tilt card lies flat, an aura's
-light stays still, and busy indicators slow down (the spinner to 2s, the busy bar to 3s, a skeleton's fade to 4s)
-rather than vanish, so the state stays visible.
+collapse's chevron, a megamenu's chevron and a floating action button's plus move in 0.15s; a toast rises 8px as it
+fades in over 0.2s, easing out, and fades out over 0.3s, easing in; a text rotate's words take turns every 1.5s, once; a
+tilt card leans in 0.2s, easing out; an aura's light turns once every 3s, steadily, while the pointer is over it or the
+keyboard is in it. When the user asks for reduced motion, transitions stop (the side panel, a switch, a swap, a chevron,
+a floating action button's plus, a grid's fading rows), a text rotate shows its last word at once, a tilt card lies
+flat, an aura's light stays still, and busy indicators slow down (the spinner to 2s, the busy bar to 3s, a skeleton's
+fade to 4s) rather than vanish, so the state stays visible.
 
 ### Focus
 
@@ -513,6 +513,33 @@ A short list of actions on one thing, opened by a button.
 - **The button** that opens it is usually ghost and icon-only with the `more` icon; its accessible name says whose
   actions they are ("Actions for Pat Example"), and it says whether the menu is open. On a list, each row has its own.
 - **Closing**: Escape, or a click outside the menu.
+
+#### Megamenu
+
+A bar of the application's main places across the top of a page, each a button that opens a panel of links, for an
+application whose main navigation runs across the top rather than down a side nav. daisyUI's name is kept.
+- **Bar**: a navigation landmark with a name, such as "Components"; `--surface`, a 1px `--border`, `--radius-lg` and
+  4px of padding, its buttons in a row 4px apart, wrapping onto more rows when the window is narrow.
+- **Button**: `--control-height` high, 12px of padding at each side, its label semibold in `--text-muted`, then a
+  16px `chevron-down` in `--icon`, 8px after it; `--text` on `--surface-hover` under the pointer. **Open**: the label
+  in `--accent` with a 2px `--accent` line along the button's bottom edge, as a current tab's, and the chevron turned
+  half round in 0.15s.
+- **Panel**: 4px below the bar and the bar's full width, `--surface`, a 1px `--border`, `--radius-lg`,
+  `--shadow-popup` and 16px of padding; no taller than the room below the bar, scrolling on its own beyond that. If it
+  cannot be placed by the bar, it shows in the middle of the window, 16px inside its edges.
+- **Links**: in columns at least 192px wide, as many as fit, 16px apart, rows 4px apart, so that a narrow window
+  stacks them in one. Each is a block with 8px of padding and `--radius-sm`: its name semibold in `--text`, and a
+  line about it under the name in `--text-sm` `--text-muted`; `--surface-hover` under the pointer, never underlined.
+  The link to the page the user is on says so (`aria-current="page"`), in `--accent-subtle` with its name in
+  `--accent`.
+- **Opening**: one panel at a time. A button opens its panel and closes any other; pressed again, Escape, or a click
+  outside closes it, and Escape gives the keyboard back to the button. Nothing opens under the pointer alone.
+- **Accessibility**: each button says whether its panel is open, and the panel follows its button, so Tab goes from
+  the button into its links. The panel is a list of links named by its button, not an ARIA menu: Tab, not the arrow
+  keys, moves through it. Every place in it can be reached another way too, such as an index page.
+- In forced colors the open button's line is `Highlight`, and the panel keeps its border.
+- Use it once, at the top of the page, for an application of many places in a few groups; never beside a side nav
+  that lists the same places, and never for actions on one thing, which a menu holds.
 
 #### Segmented control
 
