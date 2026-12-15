@@ -588,6 +588,12 @@ out any class no page uses.
   slides, and since only a pointer shows the others, a link beside it leads to the tour, where every slide can be
   reached. Its folder, `Pages/Components/HoverGallery/`, also holds `HoverGalleryTagHelper.cs`, which draws every
   hover gallery in the application.
+- **`/components/aura`** — the aura: a light around the border of the card to start with, among three links to other
+  component pages, and around a button. The light is the holder's own background, a conic gradient from an angle that
+  the stylesheet registers with `@property`, so that a CSS animation turns it smoothly; it turns only while the
+  pointer is over it or the keyboard is in it, never under reduced motion, and the card says "Start here" in words
+  too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
+  draws every aura in the application.
 
 ## Sample data
 
