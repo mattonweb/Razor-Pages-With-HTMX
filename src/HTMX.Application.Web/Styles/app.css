@@ -155,6 +155,20 @@
      last stays. --words, the number of words, is set by the text rotate's own classes. */
   --animate-text-rotate: text-rotate calc(var(--words) * 1.5s) steps(var(--words), jump-none) forwards;
   @keyframes text-rotate { to { translate: 0 calc((var(--words) - 1) * -1lh); } }
+
+  /* An aura's light turns clockwise once every 3 seconds, steadily, for as long as the aura's own classes run it. */
+  --animate-aura: aura 3s linear infinite;
+  @keyframes aura { to { --aura-angle: 360deg; } }
+}
+
+/*
+  The angle an aura's light starts its gradient from. Registered as an angle, so that its keyframes turn the light
+  smoothly; a variable that is not registered would jump from the first value to the last.
+*/
+@property --aura-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }
 
 /*

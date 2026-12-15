@@ -1,0 +1,126 @@
+@page "/components/aura"
+@model HTMX.Application.Web.Pages.Components.Aura.IndexModel
+@{
+    ViewData["Title"] = "Aura";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Aura component is this folder: AuraTagHelper.cs holds the utilities of the holder, whose own background is the
+    ring, and the theme in Styles/app.css the animation that turns its light. Each sample is a holder around one card or
+    one button, which keeps its own background over the rest of the holder's.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Aura</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Aura</h1>
+    </div>
+    <p class="text-fg-muted">
+        A light that runs around the border of one card or one button, to show where to start, drawn by one tag helper,
+        which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="samples-heading">
+    <header card="header"><h2 id="samples-heading">Samples</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            Three links to other component pages, the first marked as the place to start. Move the pointer over its
+            card, or tab to its link, and the light turns until you leave.
+        </p>
+        <ul class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4 p-0">
+            <li class="grid">
+                <div aura id="aura-start">
+                    <article card>
+                        <div card="body" class="grid gap-1">
+                            <span chip="info" class="justify-self-start">Start here</span>
+                            <a asp-page="/Components/Carousel/Index" class="font-semibold">Carousel</a>
+                            <span class="text-fg-muted">A tour of the application, one slide at a time.</span>
+                        </div>
+                    </article>
+                </div>
+            </li>
+            <li class="grid">
+                <article card>
+                    <div card="body" class="grid gap-1">
+                        <a asp-page="/Components/Dock/Index" class="font-semibold">Dock</a>
+                        <span class="text-fg-muted">The application's places along the bottom of a phone.</span>
+                    </div>
+                </article>
+            </li>
+            <li class="grid">
+                <article card>
+                    <div card="body" class="grid gap-1">
+                        <a asp-page="/Components/Mask/Index" class="font-semibold">Mask</a>
+                        <span class="text-fg-muted">The application's illustration cut to a shape.</span>
+                    </div>
+                </article>
+            </li>
+        </ul>
+        <p>
+            A button marked the same way, with words that say why:
+            <span aura="control" id="aura-tour"><a button="primary" asp-page="/Components/Carousel/Index">Start the tour</a></span>
+        </p>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The aura's variants: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>aura</code></td>
+                    <td>A <code>div</code> around one card</td>
+                    <td>
+                        The ring, 2px of a gradient in the accent color around the card, its corners 2px rounder than
+                        the card's, and the card filling the holder's place.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>aura="control"</code></td>
+                    <td>A <code>span</code> around one button</td>
+                    <td>The same ring around a button, standing in the line of text, the size of the button.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The aura decorates and says nothing to a screen reader, so the card says "Start here" in words, and
+                color alone never carries it.
+            </li>
+            <li>
+                The light never turns by itself: only while the pointer is over the aura or the keyboard is in it, and
+                never when the user asks for reduced motion.
+            </li>
+            <li>In forced colors the ring is not drawn; the card and the button keep their borders.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            An aura needs no HTMX and no script: the ring is a background, and the light turns by a CSS animation of
+            one registered custom property, the angle the gradient starts from. Its links are boosted with every other
+            link on the page. A component framework would wrap the card in a component that draws the ring; here the
+            wrapper is one attribute on a <code>div</code>, and the card inside it is the same card as everywhere else.
+        </p>
+    </div>
+</section>
