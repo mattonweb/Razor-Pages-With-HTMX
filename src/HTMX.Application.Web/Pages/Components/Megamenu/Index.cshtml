@@ -1,0 +1,140 @@
+@page "/components/megamenu"
+@model HTMX.Application.Web.Pages.Components.Megamenu.IndexModel
+@{
+    ViewData["Title"] = "Megamenu";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Megamenu component is this folder: MegamenuTagHelper.cs holds the utilities of the bar, its buttons, their
+    panels and the links in them, and MegamenuGroups.cs the places the sample lists. Each button opens the popover that
+    follows it with popovertarget, and the browser closes it again, so the bar needs no script.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Megamenu</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Megamenu</h1>
+    </div>
+    <p class="text-fg-muted">
+        A bar of places across the top of a page, each a button that opens a panel of links, drawn by one tag helper,
+        which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="samples-heading">
+    <header card="header"><h2 id="samples-heading">Sample</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            Every component page, in the brand's five sections, as an application whose main places run across the top
+            would show them. Open a section and choose a page; another section, Escape or a click outside closes it.
+        </p>
+        <nav megamenu aria-label="Components">
+            @foreach (var group in IndexModel.Groups)
+            {
+                <button megamenu="button" type="button" id="megamenu-@group.Key-button" popovertarget="megamenu-@group.Key">@group.Name<icon name="chevron-down" /></button>
+                <div megamenu="panel" id="megamenu-@group.Key" popover>
+                    <ul megamenu="links" aria-labelledby="megamenu-@group.Key-button">
+                        @foreach (var link in group.Links)
+                        {
+                            <li>
+                                <a megamenu="link" asp-page="@link.Page" aria-current="@(link.Page == IndexModel.Here ? "page" : null)"><span>@link.Name</span><span>@link.About</span></a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </nav>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The megamenu's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>megamenu</code></td>
+                    <td>The <code>nav</code>, named by <code>aria-label</code></td>
+                    <td>
+                        The bar: its buttons in a row 4px apart, wrapping when the window is narrow, in a frame the
+                        panels are placed by.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>megamenu="button"</code></td>
+                    <td>A <code>button</code> with <code>popovertarget</code>, then a chevron icon</td>
+                    <td>
+                        A section's name; while its panel is open, in the accent color over a 2px line, its chevron
+                        turned half round.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>megamenu="panel"</code></td>
+                    <td>The <code>div</code> with <code>popover</code> that follows the button</td>
+                    <td>
+                        The panel, 4px below the bar and as wide as it, scrolling when taller than the room below; in
+                        the middle of the window where the browser cannot place it by the bar.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>megamenu="links"</code></td>
+                    <td>The <code>ul</code> in the panel, named by its button</td>
+                    <td>Columns at least 192px wide, as many as fit, one in a narrow window.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>megamenu="link"</code></td>
+                    <td>Each <code>a</code>, holding two <code>span</code> elements</td>
+                    <td>
+                        The place's name, semibold, and a line about it, muted; the page the user is on, which says
+                        <code>aria-current="page"</code>, in the accent's wash.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The bar is a navigation landmark named "Components". Each button says whether its panel is open, which
+                the browser tells a screen reader, since <code>popovertarget</code> ties them together.
+            </li>
+            <li>
+                Each panel follows its button, so Tab goes from the button into its links, and Escape closes it and
+                gives the keyboard back to the button. It is a list of links, not an ARIA menu: Tab, not the arrow keys,
+                moves through it.
+            </li>
+            <li>Nothing opens under the pointer alone, and under reduced motion the chevron does not turn.</li>
+            <li>Every place in the panels is also in the components' index, a table that needs no button.</li>
+            <li>In forced colors the open button's line is the system's highlight, and the panel keeps its border.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            A megamenu needs no HTMX and no script: the browser opens each panel as a popover and closes it again, one
+            at a time, and places it under the bar by CSS anchor positioning. Its links are boosted with every other
+            link on the page.
+        </p>
+        <p>
+            The panels could be fetched only when opened, with <code>hx-get</code>, but without HTMX they would then be
+            empty, so the server draws all five with the page. A single-page application ships or fetches the same
+            list as data and draws it in the browser; here it arrives as the HTML it is.
+        </p>
+    </div>
+</section>
