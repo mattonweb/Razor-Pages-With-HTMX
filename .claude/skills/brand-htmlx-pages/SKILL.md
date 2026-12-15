@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps, dock), data display (grid, chip, indicator, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.35.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, segmented control, pager, steps, dock), data display (grid, chip, indicator, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.36.0
 visibility: public
 ---
 
@@ -154,10 +154,11 @@ A button's spinner turns once a second, steadily, as Tailwind CSS's spin does; t
 and out; the side panel slides in and out over 0.2s, easing out; a switch, a swap's icons, a timeline's chevron, a
 collapse's chevron and a floating action button's plus move in 0.15s; a toast rises 8px as it fades in over 0.2s, easing
 out, and fades out over 0.3s, easing in; a text rotate's words take turns every 1.5s, once; a tilt card leans in 0.2s,
-easing out. When the user asks for reduced motion, transitions stop (the side panel, a switch, a swap, a chevron, a
-floating action button's plus, a grid's fading rows), a text rotate shows its last word at once, a tilt card lies flat,
-and busy indicators slow down (the spinner to 2s, the busy bar to 3s, a skeleton's fade to 4s) rather than vanish, so
-the state stays visible.
+easing out; an aura's light turns once every 3s, steadily, while the pointer is over it or the keyboard is in it. When
+the user asks for reduced motion, transitions stop (the side panel, a switch, a swap, a chevron, a floating action
+button's plus, a grid's fading rows), a text rotate shows its last word at once, a tilt card lies flat, an aura's
+light stays still, and busy indicators slow down (the spinner to 2s, the busy bar to 3s, a skeleton's fade to 4s)
+rather than vanish, so the state stays visible.
 
 ### Focus
 
@@ -646,6 +647,24 @@ center 2px inside the corner.
 - A count that changes as the page is used is redrawn with the element it marks, never apart from it.
 - The indicator hangs past the corner by half its width, so whatever stands beside the element it marks keeps
   20px from it.
+
+#### Aura
+
+A light that runs around the border of one card or one button, to show where to start on a page, such as the first
+of a few links to the parts of the application. daisyUI's name is kept.
+- **Ring**: 2px wide, standing 2px outside the element it surrounds, its corners following the element's, 2px
+  rounder. The light is `--accent`, fading to nothing over a quarter and an eighth of the way round, so that a
+  bright head leads a fading tail; the rest of the ring is empty. At rest the head is at the middle of the top
+  edge.
+- **Turn**: while the pointer is over the element, or the keyboard is in it, the light turns clockwise once every 3s,
+  steadily, and goes back to rest when the pointer and the keyboard leave. It never turns by itself, so nothing
+  moves until the user moves to it, and under reduced motion it stays still.
+- The element inside keeps its own background, border and shadow; the ring only shows around it.
+- **Accessibility**: the aura decorates and says nothing to assistive technology, so what it marks is in words too,
+  such as "Start here" on the card. Color alone never carries it.
+- In forced colors the ring is not drawn; the element inside keeps its border, and the words say the rest.
+- Use it on one element of a group at most, a link or a button the page invites the user to start with; never on a
+  record, a warning or a form's fields, where a light that moves would compete with what the user must read.
 
 #### Empty state
 
