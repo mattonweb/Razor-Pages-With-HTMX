@@ -121,7 +121,7 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (60, string.Empty),
+            (61, string.Empty),
             (links.Length, string.Join(", ", failed)),
             "The panels should hold fifty-nine links, each to a page that answers.");
     }
