@@ -595,7 +595,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 60 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 61 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -606,6 +606,13 @@ out any class no page uses.
   it is the task, as in the Long job, whose card polls the server. Its folder, `Pages/Components/ProgressBar/`, also
   holds `ProgressBarTagHelper.cs`, which draws every progress bar in the application, the Long job's and the File
   field's among them.
+- **`/components/app-shell`** — the app shell: the frame around every page, which is the page's own sample, so it
+  points at the parts around it rather than drawing a second frame. The header sticks to the top with the menu button,
+  the product and, at its end, the theme controller and the avatar; the side nav is full in a wide window and an icon
+  rail in a narrower one, and fills a narrow window when the menu button opens it, until Escape or a link closes it.
+  Its one HTMX attribute is `hx-boost:inherited` on the body: the server draws the shell with every page, its current
+  link marked, and HTMX swaps it in whole. Its folder, `Pages/Components/AppShell/`, also holds
+  `AppShellTagHelper.cs`, which the layout draws the shell with.
 
 ## Sample data
 
