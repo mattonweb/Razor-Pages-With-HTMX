@@ -20,10 +20,12 @@ public sealed class LongJobTests : IDisposable
     // The page's address, which its form also posts to.
     private const string Address = "/components/long-job";
 
-    // A running job's progress bar, as Razor writes it: its label, which says the steps done, then the bar, out of 10.
+    // A running job's progress bar, as Razor writes it: its label, which says the steps done, then the bar, out of 10,
+    // drawn by the progress bar's tag helper.
     private static readonly Regex StepsBar = new Regex(
         "<label for=\"job-progress\">Working: (?<said>\\d+) of 10 steps done</label>\\s*"
-        + "<progress id=\"job-progress\" max=\"10\" value=\"(?<value>\\d+)\"></progress>",
+        + "<progress id=\"job-progress\" max=\"10\" value=\"(?<value>\\d+)\" "
+        + "class=\"[^\"]*\\bh-2\\b[^\"]*\"></progress>",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 

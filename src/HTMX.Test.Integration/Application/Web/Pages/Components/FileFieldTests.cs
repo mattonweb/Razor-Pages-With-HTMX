@@ -114,9 +114,9 @@ public sealed class FileFieldTests : IDisposable
             page.Body,
             "The container should hold the bar's label, which names it and says the amount sent.");
         Assert.Contains(
-            "<progress id=\"file-progress\" max=\"1\" value=\"0\"></progress>",
+            "<progress id=\"file-progress\" max=\"1\" value=\"0\" class=\"block h-2 ",
             page.Body,
-            "The container should hold the progress bar, at nothing sent.");
+            "The container should hold the progress bar, drawn by its tag helper, at nothing sent.");
     }
 
     /// <summary>
