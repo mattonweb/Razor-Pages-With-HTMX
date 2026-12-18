@@ -1,0 +1,110 @@
+@page "/components/progress-bar"
+@model HTMX.Application.Web.Pages.Components.ProgressBar.IndexModel
+@{
+    ViewData["Title"] = "Progress bar";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Progress bar component is this folder: ProgressBarTagHelper.cs holds the utilities of the bar, so changing them
+    there changes every progress bar in the application, the Long job's and the File field's among them. The samples
+    are invented tasks held still at three points on their way, so that each can be looked at.
+
+    Each bar is a <progress> in a field, named by the field's label, which says how far the task has got in words or
+    figures too, so the bar is never the only way to tell. The element gives it the progressbar role, its value and its
+    maximum; it is not a live region, which would speak at every step.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Progress bar</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Progress bar</h1>
+    </div>
+    <p class="text-fg-muted">
+        How far a task with a known end has got, as a line that fills from its left, drawn by one tag helper, which
+        sits beside this page. Its label says how far too, in words or figures.
+    </p>
+</header>
+
+<section card aria-labelledby="samples-heading">
+    <header card="header"><h2 id="samples-heading">Three tasks on their way</h2></header>
+    <div card="body">
+        <div class="grid gap-4">
+            <div field>
+                <label for="report-progress">Building the report: 0 of 10 steps done</label>
+                <progress progress-bar id="report-progress" max="10" value="0"></progress>
+            </div>
+            <div field>
+                <label for="upload-progress">Sending the file: 42%</label>
+                <progress progress-bar id="upload-progress" max="100" value="42"></progress>
+            </div>
+            <div field>
+                <label for="import-progress">Importing the contacts: 7 of 10 steps done</label>
+                <progress progress-bar id="import-progress" max="10" value="7"></progress>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The progress bar's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>progress-bar</code></td>
+                    <td>
+                        A <code>&lt;progress&gt;</code> with its <code>max</code> and <code>value</code>, in a field
+                    </td>
+                    <td>
+                        A track 8px high, fully rounded and as wide as its field, with the part done in the accent from
+                        its left, rounded at its end too.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The <code>&lt;progress&gt;</code> element has the progressbar role, with its value and its maximum, so a
+                screen reader reads how far the task has got when asked. The field's label names it.
+            </li>
+            <li>
+                The label says how far in words or figures too, so the bar is never the only way to tell.
+            </li>
+            <li>
+                It is not a live region, which would speak at every step. What ends the task says so, in a toast.
+            </li>
+            <li>It moves only as the task does, with no motion of its own.</li>
+            <li>In forced colors the track keeps a border and the part done is the theme's highlight.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p class="m-0">
+            The bar has none of its own: it is the HTML element made for it, with one attribute, which the tag helper
+            draws. What moves it is the task. The <a asp-page="/Components/LongJob">Long job</a> polls: its card asks
+            the server how far the job has got every second, and each answer is the card again, its bar a step further,
+            until the job is done. Where an SPA keeps the job's state in the browser and draws the bar from it, here the
+            server draws it, and without HTMX a link loads the page as the job stands. The
+            <a asp-page="/Components/FileField">File field</a> fills its bar from the browser's own upload progress,
+            which HTMX 4 does not report.
+        </p>
+    </div>
+</section>

@@ -74,18 +74,6 @@ textarea { height: auto; min-height: 96px; padding: var(--space-2) var(--space-3
 }
 input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent-fill); }
 
-/* A progress bar: how far a task with a known end has got, as wide as the field it sits in. The element is the track,
-   and the part done is a pseudo-element: ::-webkit-progress-value in Edge, Chrome and Safari, ::-moz-progress-bar in
-   Firefox. Each goes in a rule of its own, since a browser drops a whole rule for one selector it does not know, and
-   appearance: none lets them be styled at all. */
-progress {
-  display: block; width: 100%; height: 8px; border: 0; border-radius: var(--radius-full); overflow: hidden;
-  appearance: none; background: var(--neutral-line);
-}
-progress::-webkit-progress-bar { background: transparent; }
-progress::-webkit-progress-value { background: var(--accent); border-radius: var(--radius-full); }
-progress::-moz-progress-bar { background: var(--accent); border-radius: var(--radius-full); }
-
 /* Two of the browser's defaults that Tailwind's reset takes away and the brand keeps: a modal dialog sits in the
    middle of the window, and a file field keeps the browser's own button until the brand draws one. */
 dialog { margin: auto; }
@@ -114,12 +102,6 @@ dialog { margin: auto; }
   /* An icon's own color is left as it is, so it takes the color of the text around it instead. Important, since the
      utility that colors an icon is in a later layer. */
   svg { color: inherit !important; }
-
-  /* The part of a progress bar that is done is a fill, which would take the window's color: it is the theme's
-     highlight, kept as it is, and the track has a border. */
-  progress { border: 1px solid CanvasText; }
-  progress::-webkit-progress-value { background: Highlight; forced-color-adjust: none; }
-  progress::-moz-progress-bar { background: Highlight; forced-color-adjust: none; }
 }
 
 /* Reduced motion: transitions stop. A busy indicator slows down rather than vanishing, so its state stays visible;

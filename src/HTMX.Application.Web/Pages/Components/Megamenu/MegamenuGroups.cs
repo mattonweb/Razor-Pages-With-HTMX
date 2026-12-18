@@ -107,6 +107,7 @@ public static class MegamenuGroups
                 Link("Dialog", "Dialog", "A short task that must finish first"),
                 Link("Skeleton", "Skeleton", "The shape of what is still loading"),
                 Link("Busy bar", "BusyBar", "A line that runs while a card waits"),
+                Link("Progress bar", "ProgressBar", "How far a task has got, along a line"),
                 Link("Radial progress", "RadialProgress", "How much is done, around a ring"),
                 Link("Alert", "Alert", "A banner about a state that lasts"),
                 Link("Tooltip", "Tooltip", "A short label shown on a control"),

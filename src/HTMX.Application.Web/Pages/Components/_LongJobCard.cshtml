@@ -35,7 +35,7 @@
         {
             <div field>
                 <label for="job-progress">Working: @Model.StepsDone of @LongJobs.Steps steps done</label>
-                <progress id="job-progress" max="@LongJobs.Steps" value="@Model.StepsDone"></progress>
+                <progress progress-bar id="job-progress" max="@LongJobs.Steps" value="@Model.StepsDone"></progress>
             </div>
             <div class="mt-3"><a id="job-check" href="@self">Check again</a></div>
         }
