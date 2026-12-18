@@ -595,11 +595,17 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 59 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 60 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
   `MegamenuTagHelper.cs`, which draws every megamenu in the application, and `MegamenuGroups.cs`, the places it lists.
+- **`/components/progress-bar`** — the progress bar: invented tasks held still at three points on their way, each a
+  field whose label says how far it has got in words or figures, so the bar is never the only way to tell. The bar is
+  a `<progress>`, which gives it the progressbar role, its value and its maximum. It has no HTMX of its own: what moves
+  it is the task, as in the Long job, whose card polls the server. Its folder, `Pages/Components/ProgressBar/`, also
+  holds `ProgressBarTagHelper.cs`, which draws every progress bar in the application, the Long job's and the File
+  field's among them.
 
 ## Sample data
 
