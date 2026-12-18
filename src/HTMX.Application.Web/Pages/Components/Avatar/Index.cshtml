@@ -1,0 +1,87 @@
+@page "/components/avatar"
+@model HTMX.Application.Web.Pages.Components.Avatar.IndexModel
+@{
+    ViewData["Title"] = "Avatar";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Avatar component is this folder: AvatarTagHelper.cs holds the utilities of the avatar, which the layout draws
+    at the right end of the header, so changing them there changes it on every page. The sample draws the same avatar
+    again, beside the name it stands for, since the brand has no other: grids, panels and histories show names.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Avatar</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Avatar</h1>
+    </div>
+    <p class="text-fg-muted">
+        The signed-in user's initials at the right end of the header, drawn by one tag helper, which sits beside this
+        page. It is the only avatar: everywhere else a user is shown by name.
+    </p>
+</header>
+
+<section card aria-labelledby="sample-heading">
+    <header card="header"><h2 id="sample-heading">The signed-in user</h2></header>
+    <div card="body">
+        <div class="flex items-center gap-3">
+            <span avatar role="img" aria-label="Demo User">DU</span>
+            <p class="m-0">
+                Demo User, an invented user, as the header shows them. The header's avatar is named "Signed in as Demo
+                User".
+            </p>
+        </div>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The avatar's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>avatar</code></td>
+                    <td>A <code>&lt;span&gt;</code> holding the user's initials, with the image role and a name</td>
+                    <td>
+                        A circle 32px across in the brand's subtle color, with the initials centered in small semibold
+                        capitals.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                It is an image to assistive technology, named "Signed in as" and the user's name, so a screen reader
+                never reads the initials alone.
+            </li>
+            <li>It is not a control: nothing happens when it is pressed.</li>
+            <li>In forced colors the circle's fill is gone, so it keeps a border.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p class="m-0">
+            None. The server draws the avatar in the shell with every page, so it works the same with or without HTMX.
+            An SPA would fetch the signed-in user once and keep them in a store that the header reads; here the server
+            writes the user's initials into every page it draws, so the browser keeps nothing.
+        </p>
+    </div>
+</section>
