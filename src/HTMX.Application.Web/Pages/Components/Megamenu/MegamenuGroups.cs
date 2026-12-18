@@ -19,6 +19,7 @@ public static class MegamenuGroups
             Key = "layout",
             Links =
             [
+                Link("App shell", "AppShell", "The frame of every page: header, nav and content"),
                 Link("Page header", "PageHeader", "Where a page sits, its title and its actions"),
                 Link("Card", "Card", "The surface every list and form sits on"),
                 Link("Tilt card", "TiltCard", "A card that leans away from the pointer"),

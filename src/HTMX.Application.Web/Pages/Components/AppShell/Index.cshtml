@@ -1,0 +1,167 @@
+@page "/components/app-shell"
+@model HTMX.Application.Web.Pages.Components.AppShell.IndexModel
+@{
+    ViewData["Title"] = "App shell";
+    ViewData["Section"] = "Components";
+}
+@*
+    The App shell component is this folder: AppShellTagHelper.cs holds the utilities of the frame around every page,
+    which the layout (Pages/Shared/_Layout.cshtml) draws with it, so changing them there changes every page. The
+    sample is that frame, around this page, so the page points at it rather than drawing a second one, which would
+    stick to the window and fill its height inside a card.
+
+    The side nav's links are the side nav's, and the avatar at the header's end is the avatar's; both are drawn in the
+    layout too.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">App shell</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">App shell</h1>
+    </div>
+    <p class="text-fg-muted">
+        The frame of every page: a header across the top, the side nav down the left, and the main content beside it,
+        drawn by one tag helper, which sits beside this page. Its sample is the frame around this page.
+    </p>
+</header>
+
+<section card aria-labelledby="frame-heading">
+    <header card="header"><h2 id="frame-heading">The frame around this page</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The <strong>header</strong> sticks to the top: the menu button and the product at its left, and at its
+                end what belongs to the whole application, the theme controller and the avatar.
+            </li>
+            <li>
+                The <strong>side nav</strong> sticks below the header and scrolls on its own. It is full in a wide
+                window and an icon rail in a narrower one, and the menu button switches it until the next page loads.
+            </li>
+            <li>
+                In a window narrower than 1024px, the full nav fills the window under the header, and the page waits
+                hidden under it. The menu button, <kbd kbd>Escape</kbd> or a link closes it.
+            </li>
+            <li>The <strong>main</strong> content is this page, with less padding in a narrow window.</li>
+            <li>
+                The first <kbd kbd>Tab</kbd> on a page shows a <strong>Skip to content</strong> link, which takes the
+                keyboard past the header and the nav.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The app shell's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>app-shell="root"</code></td>
+                    <td>The <code>&lt;html&gt;</code> element</td>
+                    <td>Stops the window scrolling while the full nav fills a narrow window.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>app-shell="skip-link"</code></td>
+                    <td>The first link in the body, to <code>#main</code></td>
+                    <td>A link that waits above the window until the keyboard reaches it.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>app-shell</code></td>
+                    <td>A <code>&lt;div&gt;</code> around the header, the nav and the main content</td>
+                    <td>
+                        A grid at least the window's height: the header across the top, the nav's width beside the main
+                        content, the nav full or a rail.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>app-shell="header"</code></td>
+                    <td>A <code>&lt;header&gt;</code></td>
+                    <td>The header, sticking to the top, with a bottom border and its items 8px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>app-shell="product"</code></td>
+                    <td>The link to the home page</td>
+                    <td>The logo and the product's name, semibold, 8px apart and never underlined.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>app-shell="logo"</code></td>
+                    <td>The logo's <code>&lt;svg&gt;</code></td>
+                    <td>The logo, 28px square.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>app-shell="end"</code></td>
+                    <td>A <code>&lt;div&gt;</code> in the header</td>
+                    <td>The header's end, for what belongs to the whole application, ending with the avatar.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>app-shell="nav"</code></td>
+                    <td>A <code>&lt;nav&gt;</code></td>
+                    <td>
+                        The side nav's place: below the header, filling the rest of the window's height and scrolling
+                        on its own, or filling the window's width when it is full in a narrow window.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>app-shell="main"</code></td>
+                    <td>A <code>&lt;main&gt;</code></td>
+                    <td>
+                        The page's content, 24px from the header and 32px from the other sides, or 16px all round in a
+                        narrow window, hidden while the full nav covers it.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The header, the nav and the main content are landmarks, so a screen reader can move between them, and
+                the skip link takes the keyboard to the main content.
+            </li>
+            <li>
+                The menu button is named Main menu, names the nav it controls, and says whether the nav is expanded.
+            </li>
+            <li>
+                <kbd kbd>Escape</kbd> closes the full nav in a narrow window, and gives the keyboard back to the menu
+                button when it was in the nav.
+            </li>
+            <li>
+                In the rail a link's label leaves the screen but stays for a screen reader, and its title gives a
+                tooltip.
+            </li>
+            <li>
+                The menu button needs script, so without it the button is not there, and the nav stays as the window's
+                width sets it.
+            </li>
+            <li>In forced colors the header and the nav keep their borders.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p class="m-0">
+            The shell has one HTMX attribute, on the body: <code>hx-boost:inherited="true"</code>, so every link and
+            form in the application loads over HTMX. A link fetches the next page and swaps its body into this one,
+            keeps the address bar and Back in step, and takes the new page's title. An SPA keeps its shell mounted
+            while its router swaps the content and works out which link is current. Here the server draws the shell
+            with every page, the current section's link marked, and HTMX swaps it in whole, so the shell holds no state
+            in the browser but the nav's width, which the menu button sets until the next page. Without HTMX every link
+            loads its page as it always did, in the same shell.
+        </p>
+    </div>
+</section>
