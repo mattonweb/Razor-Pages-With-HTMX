@@ -1,0 +1,116 @@
+@page "/components/toast"
+@model HTMX.Application.Web.Pages.Components.Toasts.IndexModel
+@{
+    ViewData["Title"] = "Toast";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Toast component is this folder: ToastTagHelper.cs holds the utilities of the toast region, which the layout
+    writes once, and of a toast, which the shared partial _Toast draws for every page, so changing them there changes
+    every toast in the application. The folder is named Toasts so that its namespace hides no page's Toast record.
+
+    The sample is an invented reminder, sent and withdrawn: each answers with a toast, and the first toast's Undo
+    withdraws it. Its state is in the address, so nothing is kept.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Toast</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Toast</h1>
+    </div>
+    <p class="text-fg-muted">
+        A short message about an action that just ran, at the bottom of the window, with Undo when the action can be
+        undone, drawn by one tag helper, which sits beside this page.
+    </p>
+</header>
+
+<partial name="@IndexModel.ReminderPartial" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The toast's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>toast="region"</code></td>
+                    <td>The layout's one <code>&lt;div&gt;</code> with the status role, <code>#toasts</code></td>
+                    <td>
+                        The place toasts appear, 24px above the bottom of the window and centered, its toasts 8px apart,
+                        letting clicks through around them.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>toast</code></td>
+                    <td>A <code>&lt;div&gt;</code> in the region, marked <code>data-toast</code></td>
+                    <td>
+                        A toast at least 44px high on the inverse surface, rounded, with a shadow, its parts 12px apart.
+                        It rises as it fades in, and fades away after 8 seconds unless the pointer or the keyboard is on
+                        it.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>toast="message"</code></td>
+                    <td>A <code>&lt;span&gt;</code> in a toast</td>
+                    <td>The message, taking the room before Undo and Dismiss.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The region is a polite live region with the status role, in every page from the start, so a screen
+                reader reads each toast as it arrives without leaving what it was reading.
+            </li>
+            <li>
+                A toast waits while the pointer or the keyboard is on it, so there is time to reach Undo. Once Undo is
+                pressed and gone, the keyboard goes to the card's button.
+            </li>
+            <li>
+                Undo is a form that posts, so it works without script. Dismiss needs script, so without it the button is
+                not there, and the toast fades away by itself.
+            </li>
+            <li>A toast never covers a bar of actions at the bottom of the window: the region rises above it.</li>
+            <li>In forced colors a toast's face and shadow are gone, so it keeps a border.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p>
+            One answer updates two places. Send posts the card's form with <code>hx-post</code>, and the answer is the
+            card, which replaces it, followed by an <code>&lt;hx-partial hx-target="#toasts"&gt;</code> holding the
+            toast, which HTMX swaps into the layout's region. The toast's Undo is another form, which posts the
+            withdrawal and replaces the card the same way. An SPA would call an API, update its state and push a
+            toast into a store that a toast component reads; here the server says what happened in the same answer
+            that shows it.
+        </p>
+        <p class="mb-0">
+            Without HTMX each form posts and redirects back here, as the address says, with the toast waiting in
+            TempData for the page to show. When a request HTMX sent fails, the application's script puts a toast in
+            the region that says so, from a template in the layout, rather than swap anything.
+        </p>
+    </div>
+</section>
+
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

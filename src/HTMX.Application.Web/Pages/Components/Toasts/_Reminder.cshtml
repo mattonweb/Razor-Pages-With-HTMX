@@ -1,0 +1,32 @@
+@model HTMX.Application.Web.Pages.Components.Toasts.IndexModel
+@*
+    The reminder's card, sent or not. Send posts the card's form, and HTMX replaces the card with the answer
+    (outerHTML), which brings a toast for the layout's region too. The button keeps its id in both states, so that HTMX
+    puts the focus back on it after the swap; it takes the focus itself (autofocus) when the button pressed has gone,
+    as the toast's Undo has once it is pressed. Without HTMX the form posts and the page comes back with the toast.
+*@
+@{
+    string? send = Url.Page("./Index", "Send");
+}
+<section card id="reminder" aria-labelledby="reminder-heading">
+    <header card="header"><h2 id="reminder-heading">Workshop reminder</h2></header>
+    <div card="body">
+        @if (Model.Sent)
+        {
+            <p class="mt-0 mb-3">The reminder has gone to the 12 guests of an invented workshop.</p>
+        }
+        else
+        {
+            <p class="mt-0 mb-3">
+                No reminder has gone to the 12 guests of an invented workshop yet. Nothing is really sent.
+            </p>
+        }
+
+        <form method="post" action="@send" asp-antiforgery="true" hx-post="@send" hx-target="#reminder"
+              hx-swap="outerHTML">
+            <button button="primary" id="reminder-send" type="submit" autofocus="@Model.SendFocused">
+                @(Model.Sent ? "Send it again" : "Send the reminder")
+            </button>
+        </form>
+    </div>
+</section>
