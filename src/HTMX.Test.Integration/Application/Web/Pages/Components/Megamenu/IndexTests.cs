@@ -97,7 +97,7 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
-    /// Integration test to verify that every link in the panels leads to a page that answers, fifty-nine pages in all.
+    /// Integration test to verify that every link in the panels leads to a page that answers, sixty-three pages in all.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [TestMethod]
@@ -121,9 +121,9 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (62, string.Empty),
+            (63, string.Empty),
             (links.Length, string.Join(", ", failed)),
-            "The panels should hold fifty-nine links, each to a page that answers.");
+            "The panels should hold sixty-three links, each to a page that answers.");
     }
 
     /// <summary>
@@ -162,7 +162,7 @@ public sealed class IndexTests : IDisposable
 
             // Assert (Then)
             Assert.AreEqual(
-                "megamenu-layout,megamenu-navigation,Breadcrumbs,none,megamenu-navigation-button,none",
+                "megamenu-layout,megamenu-navigation,Side nav,none,megamenu-navigation-button,none",
                 string.Join(",", seen),
                 "One panel should be open at a time, Tab should enter it, and Escape or a click outside close it.");
             Assert.IsEmpty(
@@ -187,7 +187,7 @@ public sealed class IndexTests : IDisposable
     /// Reads what has the keyboard: a button by its id, or a link by its place's name.
     /// </summary>
     /// <param name="page">The page in Edge.</param>
-    /// <returns>The id of the button, or the name of the link's place, such as <c>Breadcrumbs</c>.</returns>
+    /// <returns>The id of the button, or the name of the link's place, such as <c>Side nav</c>.</returns>
     private static Task<string> FocusedAsync(IPage page)
     {
         return page.EvaluateAsync<string>(
