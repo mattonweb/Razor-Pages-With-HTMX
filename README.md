@@ -595,7 +595,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 61 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 62 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -613,6 +613,10 @@ out any class no page uses.
   Its one HTMX attribute is `hx-boost:inherited` on the body: the server draws the shell with every page, its current
   link marked, and HTMX swaps it in whole. Its folder, `Pages/Components/AppShell/`, also holds
   `AppShellTagHelper.cs`, which the layout draws the shell with.
+- **`/components/avatar`** — the avatar: the signed-in user's initials, drawn again beside the name they stand for, as
+  the header shows them on every page. It is an image to a screen reader, named "Signed in as" and the user's name, and
+  the only avatar the brand has: everywhere else a user is shown by name. It needs no script and no HTMX. Its folder,
+  `Pages/Components/Avatar/`, also holds `AvatarTagHelper.cs`, which draws the header's avatar.
 
 ## Sample data
 
