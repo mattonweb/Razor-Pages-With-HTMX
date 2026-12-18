@@ -1,0 +1,148 @@
+@page "/components/side-nav"
+@model HTMX.Application.Web.Pages.Components.SideNav.IndexModel
+@{
+    ViewData["Title"] = "Side nav";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Side nav component is this folder: SideNavTagHelper.cs holds the utilities of the nav, its links, its group
+    labels and its foot, which the layout draws down the left of every page, so changing them there changes it on
+    every page. The samples draw the same links again, full and as a rail, each with the group labels that the
+    layout's short nav has no need of. Each is a navigation landmark named for what it is, so that only the layout's is
+    "Main".
+
+    The rail sample sits in a box that says data-nav="rail", which the rail: variant reads, as it reads the shell's.
+    Below lg every nav is a rail unless the menu button chose the full one, so in a narrow window both samples are.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Side nav</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Side nav</h1>
+    </div>
+    <p class="text-fg-muted">
+        The application's pages, down the left of every page, full in a wide window and an icon rail in a narrower one,
+        drawn by one tag helper, which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="samples-heading">
+    <header card="header"><h2 id="samples-heading">Full and as a rail</h2></header>
+    <div card="body">
+        <div class="flex flex-wrap items-start gap-6">
+            <div class="w-nav overflow-hidden rounded-lg border border-line rail:w-rail">
+                <nav side-nav aria-label="Sample side nav, full">
+                    <p side-nav="group">Records</p>
+                    <a side-nav="link" asp-page="/Organizations/Index" title="Organizations">
+                        <icon name="building" /><span side-nav="label">Organizations</span>
+                    </a>
+                    <a side-nav="link" asp-page="/Users/Index" title="Users">
+                        <icon name="users" /><span side-nav="label">Users</span>
+                    </a>
+                    <p side-nav="group">Catalog</p>
+                    <a side-nav="link" asp-page="/Components/Index" title="Components" aria-current="page">
+                        <icon name="palette" /><span side-nav="label">Components</span>
+                    </a>
+                </nav>
+            </div>
+            <div class="w-rail overflow-hidden rounded-lg border border-line" data-nav="rail">
+                <nav side-nav aria-label="Sample side nav, rail">
+                    <p side-nav="group">Records</p>
+                    <a side-nav="link" asp-page="/Organizations/Index" title="Organizations">
+                        <icon name="building" /><span side-nav="label">Organizations</span>
+                    </a>
+                    <a side-nav="link" asp-page="/Users/Index" title="Users">
+                        <icon name="users" /><span side-nav="label">Users</span>
+                    </a>
+                    <p side-nav="group">Catalog</p>
+                    <a side-nav="link" asp-page="/Components/Index" title="Components" aria-current="page">
+                        <icon name="palette" /><span side-nav="label">Components</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+        <p class="mt-4 mb-0 text-sm text-fg-muted">
+            Components is the current section, as it is in the nav down the left. In a window narrower than 1024px both
+            samples are rails, as that nav is until the menu button opens it.
+        </p>
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The side nav's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-nav</code></td>
+                    <td>A <code>&lt;nav&gt;</code> with a name</td>
+                    <td>The nav's surface with a right border, 8px above and below, its links 2px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-nav="link"</code></td>
+                    <td>An <code>&lt;a&gt;</code> holding an icon and a label, with a title</td>
+                    <td>
+                        A link 40px high, its icon centered in the rail and its label 12px after it, never wrapping. The
+                        current page's, which says <code>aria-current="page"</code>, is semibold in the accent, with a
+                        3px bar along its left edge.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-nav="label"</code></td>
+                    <td>A <code>&lt;span&gt;</code> in a link</td>
+                    <td>The link's label, which leaves the screen in the rail.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-nav="group"</code></td>
+                    <td>A <code>&lt;p&gt;</code> over a group of links</td>
+                    <td>A group label in small muted capitals, which leaves the screen in the rail.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-nav="foot"</code></td>
+                    <td>A <code>&lt;div&gt;</code> around the links that leave the application</td>
+                    <td>The links pinned to the bottom of the nav, under a top border.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>The nav is a navigation landmark named Main, so a screen reader can go straight to it.</li>
+            <li>The current section's link says <code>aria-current="page"</code>, which is also what draws it so.</li>
+            <li>
+                In the rail the labels and group labels leave the screen but stay for a screen reader, and each link's
+                title gives a tooltip with its label.
+            </li>
+            <li>A link that leaves the application opens a new tab and says so, in words a screen reader reads.</li>
+            <li>
+                In forced colors the current link takes the theme's highlight, since its fill and bar would be gone.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p class="m-0">
+            None of its own. Its links are boosted, as every link in the shell is: each loads its page over HTMX, and
+            the server draws the nav again with that page, its section's link marked current. An SPA's router works out
+            the current link in the browser and restyles it; here the page knows its section and says so in
+            <code>aria-current</code>, which both a screen reader and the stylesheet read. Without HTMX every link loads
+            its page as it always did, with the same nav.
+        </p>
+    </div>
+</section>

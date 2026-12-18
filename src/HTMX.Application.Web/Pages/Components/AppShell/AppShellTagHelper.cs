@@ -15,9 +15,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// script records the choice in <c>data-nav</c> on the shell, which the <c>rail:</c> and <c>menu:</c> variants in
 /// app.css read. <c>--nav</c> holds the nav's width for the grid. Below <c>lg</c> the full nav fills the window under
 /// the header (the <c>menu:</c> variant), and the page keeps its place under it, hidden, while the root stops the
-/// window scrolling. The nav's links are the side nav's, drawn in the layout. Tailwind finds the class names it
-/// generates by reading this file, so each is written out whole. It sits beside the App shell page, so that the
-/// component is one folder; the base class it shares with the other components stays in TagHelpers.
+/// window scrolling. The nav's look and its links are the side nav's (Pages/Components/SideNav). Tailwind finds the
+/// class names it generates by reading this file, so each is written out whole. It sits beside the App shell page, so
+/// that the component is one folder; the base class it shares with the other components stays in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class AppShellTagHelper : ComponentTagHelper
@@ -41,9 +41,8 @@ public sealed class AppShellTagHelper : ComponentTagHelper
 
     private const string End = "ml-auto flex items-center gap-2";
 
-    private const string Nav = "sticky top-header flex h-[calc(100vh-var(--header-height))] flex-col gap-0.5 "
-        + "overflow-x-hidden overflow-y-auto border-r border-line bg-surface py-2 menu:fixed menu:inset-x-0 "
-        + "menu:border-r-0";
+    private const string Nav = "sticky top-header h-[calc(100vh-var(--header-height))] overflow-y-auto menu:fixed "
+        + "menu:inset-x-0 menu:border-r-0";
 
     private const string Main = "col-start-2 px-8 pt-6 pb-8 max-lg:p-4 menu:invisible";
 

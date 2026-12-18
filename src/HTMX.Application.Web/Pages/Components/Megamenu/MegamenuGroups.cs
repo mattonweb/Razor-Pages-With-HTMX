@@ -41,6 +41,7 @@ public static class MegamenuGroups
             Key = "navigation",
             Links =
             [
+                Link("Side nav", "SideNav", "The application's pages, down the left"),
                 Link("Breadcrumbs", "Breadcrumbs", "Where a page sits, from Home down"),
                 Link("Menu", "Menu", "A short list of actions on one thing"),
                 Link("Megamenu", "Megamenu", "A bar of places, each opening a panel of links"),
