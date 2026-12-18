@@ -595,7 +595,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 63 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 64 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -623,6 +623,13 @@ out any class no page uses.
   reader, and each link's title gives a tooltip. It has no HTMX of its own: its links are boosted, and the server draws
   the nav again with each page, its section marked. Its folder, `Pages/Components/SideNav/`, also holds
   `SideNavTagHelper.cs`, which the layout draws the nav with.
+- **`/components/toast`** — the toast: an invented reminder, sent and withdrawn, each answered with a toast, the first
+  with Undo. One answer updates two places: the card that replaces the reminder's, and an `<hx-partial>` that HTMX swaps
+  into the layout's toast region, a polite status region in every page. Undo is a form that posts the withdrawal, so it
+  works without script too, and the keyboard stays on the card's button throughout. Without HTMX each post redirects
+  back, the reminder's state in the address, with the toast waiting in TempData. Its folder,
+  `Pages/Components/Toasts/`, named so that its namespace hides no page's `Toast` record, also holds
+  `ToastTagHelper.cs`, which draws every toast in the application and the region they appear in.
 
 ## Sample data
 
