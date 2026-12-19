@@ -595,7 +595,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 65 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 66 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -636,6 +636,12 @@ out any class no page uses.
   how many are on; the switch keeps the keyboard by its id. Without HTMX an Apply button, shown only then, sends the
   form. A switch is always answered, so its tag helper takes away the required mark ASP.NET gives a `bool`. Its
   folder, `Pages/Components/Switch/`, also holds `SwitchTagHelper.cs`, which draws every switch in the application.
+- **`/components/choices`** — choices: invented meeting rooms narrowed by what each has, chosen in a fieldset of
+  checkboxes drawn as pills, each accented while checked and ringed by the focus rather than its box. The choices are a
+  GET form, so the address holds them, one `has` value each; the form says `hx-trigger="change, submit"`, so checking
+  a choice asks for the sample's card alone and pushes its address, and the choice keeps the keyboard by its id.
+  Without HTMX an Apply button, shown only then, sends the form. Its folder, `Pages/Components/Choices/`, also holds
+  `ChoicesTagHelper.cs`, which draws every set of choices in the application.
 
 ## Sample data
 
