@@ -595,7 +595,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 69 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 70 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -665,6 +665,14 @@ out any class no page uses.
   `htmx-swapping`; `app.js` presses it on Escape or a click outside, first giving the keyboard back to the name that
   opened the panel. Its folder, `Pages/Components/SidePanel/`, also holds `SidePanelTagHelper.cs`, which draws every
   side panel in the application, and `Record.cshtml`, each supplier's own page.
+- **`/components/bulk-bar`** — the bulk bar: invented tasks in a grid with a selection column, and the bar after it
+  that acts on the boxes checked. The boxes and the bar's actions are one form that posts, and the stylesheet shows
+  the bar while a box in it is checked, so it needs no script to appear; `app.js` only counts the boxes checked.
+  Clear is the form's reset button. Each action, Mark done, Reopen and Archive, is a submit button whose `formaction`
+  names its handler; the card is boosted on itself, so HTMX posts the form and swaps the card, with a toast whose
+  Undo takes the opposite action, and pushes the new address. Without HTMX the handler redirects, the toast waiting
+  in TempData. The sample keeps nothing: which tasks are done and which archived is in the address. Its folder,
+  `Pages/Components/BulkBar/`, also holds `BulkBarTagHelper.cs`, which draws every bulk bar in the application.
 
 ## Sample data
 
