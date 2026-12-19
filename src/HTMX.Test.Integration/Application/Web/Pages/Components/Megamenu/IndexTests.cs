@@ -97,7 +97,7 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
-    /// Integration test to verify that every link in the panels leads to a page that answers, sixty-six pages in all.
+    /// Integration test to verify that every link in the panels leads to a page that answers, sixty-seven pages in all.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [TestMethod]
@@ -121,9 +121,9 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (66, string.Empty),
+            (67, string.Empty),
             (links.Length, string.Join(", ", failed)),
-            "The panels should hold sixty-six links, each to a page that answers.");
+            "The panels should hold sixty-seven links, each to a page that answers.");
     }
 
     /// <summary>
