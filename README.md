@@ -595,7 +595,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 64 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 65 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -630,6 +630,12 @@ out any class no page uses.
   back, the reminder's state in the address, with the toast waiting in TempData. Its folder,
   `Pages/Components/Toasts/`, named so that its namespace hides no page's `Toast` record, also holds
   `ToastTagHelper.cs`, which draws every toast in the application and the region they appear in.
+- **`/components/switch`** — the switch: three invented notification settings in a fieldset, each a checkbox with the
+  switch role, drawn as a track with a sliding knob, inside the label that is its click target. The form says
+  `hx-trigger="change, submit"`, so turning a switch saves it, and the answer is the form again with a toast that says
+  how many are on; the switch keeps the keyboard by its id. Without HTMX an Apply button, shown only then, sends the
+  form. A switch is always answered, so its tag helper takes away the required mark ASP.NET gives a `bool`. Its
+  folder, `Pages/Components/Switch/`, also holds `SwitchTagHelper.cs`, which draws every switch in the application.
 
 ## Sample data
 
