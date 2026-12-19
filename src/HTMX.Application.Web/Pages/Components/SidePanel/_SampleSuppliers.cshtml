@@ -1,0 +1,78 @@
+@model HTMX.Application.Web.Pages.Components.SidePanel.IndexModel
+@using HTMX.Application.Web.Pages.Components.SidePanel
+@{
+    string? page = Url.Page("/Components/SidePanel/Index");
+}
+@*
+    The sample's card: invented suppliers in a grid, and the side panel on the one the address selects. Each supplier's
+    name is a link to its own page, which works without script; its hx-get asks instead for this card with that
+    supplier's panel, which HTMX swaps in and whose address it pushes, the card declaring the swap once for what is
+    inside it. The panel's close link is boosted to the page without a panel, and HTMX waits 200ms before swapping, so
+    that the panel slides out. app.js closes the panel on Escape or a click outside it the same way, and first gives the
+    keyboard to the link that opened it, which HTMX finds again by its id in the new card.
+*@
+<section card id="sample-suppliers" aria-labelledby="sample-suppliers-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#sample-suppliers" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="sample-suppliers-heading">Suppliers</h2></header>
+    <div card="body">
+        <p class="m-0">Open a supplier to see it in the side panel; the grid stays usable beside it.</p>
+    </div>
+    <div busy-bar></div>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">Sample suppliers, by name</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Supplier</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Site</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (SidePanelSample sample in Model.Rows)
+                {
+                    string selected = Model.IsSelected(sample) ? "true" : "false";
+                    <tr aria-selected="@selected">
+                        <td grid="title">
+                            <a id="@IndexModel.LinkId(sample)" asp-page="/Components/SidePanel/Record"
+                               asp-route-id="@sample.Id"
+                               hx-get="@($"{page}?{IndexModel.SelectedKey}={sample.Id}")"
+                               hx-push-url="true">@sample.Name</a>
+                            <span>@sample.Email</span>
+                        </td>
+                        <td><span chip="@sample.Tone">@sample.Status</span></td>
+                        <td>@sample.Site</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Selected is SidePanelSample supplier)
+    {
+        @* Not modal: an open dialog drawn by the server, which no script has to show. The close link takes the keyboard
+           as the panel opens. *@
+        <dialog side-panel open aria-labelledby="side-panel-heading" data-side-panel
+                data-opened-by="@IndexModel.LinkId(supplier)">
+            <header side-panel="header">
+                <div side-panel="title">
+                    <h2 id="side-panel-heading">@supplier.Name</h2>
+                    <span chip="@supplier.Tone">@supplier.Status</span>
+                </div>
+                <a button="icon" id="side-panel-close" asp-page="/Components/SidePanel/Index"
+                   hx-swap="outerHTML swap:200ms" data-side-panel-close aria-label="Close"
+                   autofocus><icon name="x" /></a>
+            </header>
+            <div side-panel="body">
+                <partial name="_SupplierFields" model="supplier" />
+            </div>
+            <footer side-panel="footer">
+                @* Open full record loads the whole page, as the layout's links do, rather than swapping it into the
+                   card. *@
+                <a button="secondary" asp-page="/Components/SidePanel/Record" asp-route-id="@supplier.Id"
+                   hx-target="body" hx-swap="innerHTML">Open full record</a>
+                <a button="primary" href="mailto:@supplier.Email">Email</a>
+            </footer>
+        </dialog>
+    }
+</section>

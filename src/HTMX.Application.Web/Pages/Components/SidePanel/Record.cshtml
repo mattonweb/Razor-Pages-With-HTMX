@@ -1,0 +1,32 @@
+@page "/components/side-panel/{id:int}"
+@model HTMX.Application.Web.Pages.Components.SidePanel.RecordModel
+@using HTMX.Application.Web.Pages.Components.SidePanel
+@{
+    SidePanelSample supplier = Model.Supplier!;
+    ViewData["Title"] = supplier.Name;
+    ViewData["Section"] = "Components";
+}
+@*
+    An invented supplier's own page: where its name in the Side panel page's grid leads without script, and where the
+    panel's Open full record goes. It shows the same fields as the panel, in as many columns as fit.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><a asp-page="/Components/SidePanel/Index">Side panel</a></li><li><span aria-current="page">@supplier.Name</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <div page-header="title">
+            <h1 tabindex="-1" autofocus="@Model.HeadingFocused">@supplier.Name</h1>
+            <span chip="@supplier.Tone">@supplier.Status</span>
+        </div>
+        <a button="primary" href="mailto:@supplier.Email">Email</a>
+    </div>
+    <p class="text-fg-muted">An invented supplier, from the Side panel page's sample.</p>
+</header>
+
+<section card aria-labelledby="details-heading">
+    <header card="header"><h2 id="details-heading">Details</h2></header>
+    <div card="body">
+        <partial name="_SupplierFields" model="supplier" />
+    </div>
+</section>

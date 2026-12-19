@@ -68,6 +68,7 @@ public static class MegamenuGroups
                 Link("Text rotate", "TextRotate", "Words that take turns in a sentence"),
                 Link("Kbd", "Kbd", "A key the user presses, as a keycap"),
                 Link("Related-record link", "Related", "A link to another record, by its name"),
+                Link("Side panel", "SidePanel", "A quick look at one record beside the page"),
                 Link("Version badge", "Version", "A version number, the current one filled"),
                 Link("Timeline", "Timelines", "A record's versions, newest first"),
                 Link("Diff", "Diffs", "What changed, before and after"),

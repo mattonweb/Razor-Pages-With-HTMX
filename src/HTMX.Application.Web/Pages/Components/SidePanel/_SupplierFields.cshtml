@@ -1,0 +1,29 @@
+@model HTMX.Application.Web.Pages.Components.SidePanel.SidePanelSample
+@*
+    A supplier's fields, which its side panel shows in one column and its own page in as many as fit.
+*@
+<dl fields>
+    <div>
+        <dt>Email</dt>
+        <dd><a href="mailto:@Model.Email">@Model.Email</a></dd>
+    </div>
+    <div>
+        <dt>Phone</dt>
+        @if (Model.Phone is string phone)
+        {
+            <dd class="font-mono">@phone</dd>
+        }
+        else
+        {
+            <dd><span class="text-fg-muted">Not set</span></dd>
+        }
+    </div>
+    <div>
+        <dt>Site</dt>
+        <dd>@Model.Site</dd>
+    </div>
+    <div>
+        <dt>Lead</dt>
+        <dd>@Model.Lead</dd>
+    </div>
+</dl>

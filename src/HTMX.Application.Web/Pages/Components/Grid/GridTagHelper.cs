@@ -22,7 +22,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <item><description><c>archived</c>, a row whose record is archived, among rows that are not.</description></item>
 /// </list>
 /// The header and body cells take their look from the table, so the view writes them as plain HTML, and the rows fade
-/// while the card around the table waits for an answer.
+/// while the card around the table waits for an answer. The row a side panel shows says <c>aria-selected="true"</c>
+/// and is filled as a checked row is; neither takes the hover color. In forced colors, where the fill is lost, the
+/// selected row is outlined in the theme's highlight.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -61,8 +63,12 @@ public sealed class GridTagHelper : ComponentTagHelper
         + "[:where(&_th)]:whitespace-nowrap [:where(&_th)]:text-fg-muted "
         + "[:where(&_td)]:h-row [:where(&_td)]:border-b [:where(&_td)]:border-line [:where(&_td)]:px-4 "
         + "[:where(&_td)]:py-2 [:where(&_td)]:align-middle "
-        + "[&_tbody_tr:last-child_td]:border-b-0 [&_tbody_tr:hover]:bg-surface-hover "
-        + "[&_tbody_tr:has(input:checked)]:bg-accent-subtle "
+        + "[&_tbody_tr:last-child_td]:border-b-0 "
+        + "[&_tbody_tr:hover:not([aria-selected=true],:has(input:checked))]:bg-surface-hover "
+        + "[&_tbody_tr:has(input:checked)]:bg-accent-subtle [&_tbody_tr[aria-selected=true]]:bg-accent-subtle "
+        + "forced-colors:[&_tbody_tr[aria-selected=true]]:outline-2 "
+        + "forced-colors:[&_tbody_tr[aria-selected=true]]:-outline-offset-2 "
+        + "forced-colors:[&_tbody_tr[aria-selected=true]]:outline-[Highlight] "
         + "in-busy:[&>tbody]:opacity-50 in-busy:[&>tbody]:transition-opacity in-busy:[&>tbody]:duration-200 "
         + "in-busy:[&>tbody]:ease-[ease]";
 

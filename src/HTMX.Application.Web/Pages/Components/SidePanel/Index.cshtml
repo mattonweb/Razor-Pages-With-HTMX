@@ -1,0 +1,124 @@
+@page "/components/side-panel"
+@model HTMX.Application.Web.Pages.Components.SidePanel.IndexModel
+@{
+    ViewData["Title"] = "Side panel";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Side panel component is this folder: SidePanelTagHelper.cs holds the utilities of the panel and its parts, so
+    changing them there changes every side panel in the application. The sample is invented suppliers,
+    SidePanelSamples.cs, each with a page of its own, Record.cshtml, and the panel open on the one the address selects.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Side panel</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Side panel</h1>
+    </div>
+    <p class="text-fg-muted">
+        A quick look at one record without leaving the page, drawn by one tag helper, which sits beside this page. It
+        covers the window's right edge, and the page beside it stays usable.
+    </p>
+</header>
+
+@* The sample's card is a partial, its panel with it: the page draws it here, and a supplier's link draws it alone. *@
+<partial name="@IndexModel.SamplePartial" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The side panel's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-panel</code></td>
+                    <td>A <code>&lt;dialog open&gt;</code>, named by its heading</td>
+                    <td>
+                        The panel: the window's right edge, full height and 420px wide, or the window's width when that
+                        is less, on the surface with a border at its left and a popup's shadow. It slides in from the
+                        right as it is drawn, and back out as it closes.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-panel="header"</code></td>
+                    <td>A <code>&lt;header&gt;</code></td>
+                    <td>The title, and the close button 12px after it at the top right, with a line below.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-panel="title"</code></td>
+                    <td>A <code>&lt;div&gt;</code> in the header</td>
+                    <td>The record's name and its status chip, 8px apart, one above the other.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-panel="body"</code></td>
+                    <td>A <code>&lt;div&gt;</code></td>
+                    <td>The record's fields, in one column, scrolling on their own.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-panel="footer"</code></td>
+                    <td>A <code>&lt;footer&gt;</code></td>
+                    <td>Open full record and the one primary action, at the right, 8px apart, with a line above.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The panel is a dialog that is not modal, named by its heading, so a screen reader says what it is and
+                the page beside it stays in reach.
+            </li>
+            <li>The close button takes the keyboard as the panel opens, and its name says what it does.</li>
+            <li>
+                <kbd kbd>Escape</kbd>, the close button or a click outside closes it, and the keyboard goes back to the
+                supplier's name that opened it.
+            </li>
+            <li>
+                The row the panel shows says <code>aria-selected="true"</code> and takes the accent's subtle fill, so
+                it is selected in words as well as in color. In forced colors, where the fill is lost, it is outlined
+                in the theme's highlight.
+            </li>
+            <li>
+                With reduced motion the panel opens and closes in place, without sliding.
+            </li>
+            <li>Each supplier's name is still a link to its own page, so it works without script.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p>
+            The panel is part of the sample's card, drawn by the server whenever the address says <code>selected</code>,
+            as an open dialog, which no script has to show. A supplier's name is a link to its own page, and its
+            <code>hx-get</code> asks instead for the card with that supplier's panel, which HTMX swaps in and whose
+            address it pushes, so Back closes the panel and a bookmark opens it again. The close link is boosted to the
+            page without a panel, and says <code>hx-swap="outerHTML swap:200ms"</code>: HTMX marks the card
+            <code>htmx-swapping</code> while it waits, and the panel slides out. An SPA would fetch the record as JSON
+            and keep which one is open in its state, writing the address itself; here the address is the state, and
+            the server draws the panel.
+        </p>
+        <p>
+            Escape and a click outside the panel need a few lines of script, in <code>app.js</code>: they press the
+            close link, after giving the keyboard to the name that opened the panel, which HTMX finds again by its id
+            in the new card.
+        </p>
+        <p class="mb-0">
+            Without HTMX a supplier's name opens its page, and the address <code>?selected=</code> still draws the
+            panel open, whose close link loads the page without it.
+        </p>
+    </div>
+</section>

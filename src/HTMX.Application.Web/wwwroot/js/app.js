@@ -322,6 +322,48 @@
   document.addEventListener("DOMContentLoaded", openDialogsInPlace);
   document.addEventListener("htmx:after:swap", openDialogsInPlace);
 
+  // A side panel, a dialog marked data-side-panel, is not modal: the page beside it stays usable, and the server draws
+  // it open. Its close link, marked data-side-panel-close, leads to the page without it. Escape, or a click outside
+  // the panel on nothing that acts by itself, presses that link, unless a modal dialog or a popover is open, which
+  // Escape and the click close first. Whichever closes it, the keyboard goes first to the link that opened it, named
+  // by the panel's data-opened-by, so that HTMX puts it back there in the content it swaps in. Without script the
+  // close link alone closes it, loading the page.
+  const sidePanel = () => document.querySelector("[data-side-panel]");
+  const somethingOnTop = () => document.querySelector("dialog:modal, :popover-open") !== null;
+  const giveBackKeyboard = (panel) =>
+    document.getElementById(panel.dataset.openedBy)?.focus({ preventScroll: true });
+  const closeSidePanel = (panel) => {
+    giveBackKeyboard(panel);
+    panel.querySelector("[data-side-panel-close]")?.click();
+  };
+
+  document.addEventListener("click", (event) => {
+    const panel = sidePanel();
+    if (!panel) {
+      return;
+    }
+
+    if (event.target.closest("[data-side-panel-close]")) {
+      giveBackKeyboard(panel);
+      return;
+    }
+
+    const acts = event.target.closest("a, button, input, select, textarea, label, summary, [tabindex], [popover]");
+    if (panel.contains(event.target) || acts || somethingOnTop()) {
+      return;
+    }
+
+    closeSidePanel(panel);
+  });
+  document.addEventListener("keydown", (event) => {
+    const panel = sidePanel();
+    if (event.key !== "Escape" || event.defaultPrevented || !panel || somethingOnTop()) {
+      return;
+    }
+
+    closeSidePanel(panel);
+  });
+
   // An answer the page planned for has content made for the request's target, with whatever status the handler chose,
   // such as 422 for a form to correct. An error status with no content, such as the 400 a stale antiforgery token
   // gets, and any 5xx are not planned for: HTMX 4 would swap them in like any other, emptying the target or putting a
