@@ -1,0 +1,104 @@
+@page "/components/switch"
+@model HTMX.Application.Web.Pages.Components.Switch.IndexModel
+@{
+    ViewData["Title"] = "Switch";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Switch component is this folder: SwitchTagHelper.cs holds the utilities of the switch and its label, so
+    changing them there changes every switch in the application. The sample is three invented notification settings,
+    which save as a switch changes and keep nothing.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Switch</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Switch</h1>
+    </div>
+    <p class="text-fg-muted">
+        A yes-or-no value that takes effect as it changes, drawn by one tag helper, which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="sample-heading">
+    <header card="header"><h2 id="sample-heading">Notification settings</h2></header>
+    <div card="body">
+        <partial name="@IndexModel.FormPartial" model="Model" />
+    </div>
+</section>
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The switch's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>switch</code></td>
+                    <td>A checkbox that says <code>role="switch"</code></td>
+                    <td>
+                        A track 36px by 20px, in the input border's color when off and the accent when on, with a 16px
+                        knob 2px inside it that slides 16px.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>switch="label"</code></td>
+                    <td>The <code>&lt;label&gt;</code> around the checkbox and its text</td>
+                    <td>The click target, at least as high as a control, its text 8px after the track.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                Each switch is a real checkbox with the switch role, so a screen reader says it is on or off, and
+                <kbd kbd>Space</kbd> turns it.
+            </li>
+            <li>Its label names it and is the click target, so the text turns it as the track does.</li>
+            <li>The switches sit in a fieldset whose legend names what they set.</li>
+            <li>The focus ring goes round the track.</li>
+            <li>
+                In forced colors the track keeps a border and, when on, takes the theme's highlight, so on and off
+                differ by more than the knob's place.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p>
+            A switch takes effect as it changes, so the form says <code>hx-trigger="change, submit"</code>: turning a
+            switch sends the form, and the answer is the form again, its switches as saved, with a toast for the
+            layout's region. The switch keeps the keyboard, since HTMX gives it the focus again by its id, and
+            <code>hx-sync="this:replace"</code> lets a newer change replace one still on its way. An SPA would bind each
+            switch to its state and call an API as it changes; here the form is the state, and the server says what it
+            saved.
+        </p>
+        <p class="mb-0">
+            Without HTMX the switches turn but send nothing until Apply, a button shown only then, posts the form and
+            the page comes back with the toast.
+        </p>
+    </div>
+</section>
+
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}
