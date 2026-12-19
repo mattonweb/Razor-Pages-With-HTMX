@@ -281,7 +281,14 @@ out any class no page uses.
   and the page size in the query string under their keys, and Previous, Next and Rows per page take the page's main
   content, the keyboard going to its heading; without HTMX they are a link and a GET form. Its folder,
   `Pages/Components/Pager/`, also holds `PagerTagHelper.cs`, which draws every pager in the application, and the
-  orders it shows, `PagerSamples.cs`, which also reads a page of them.
+  orders it shows, `PagerSamples.cs`, which also reads a page of them. Its HTMX section ends with the same orders in a
+  list that grows instead: ten at first, and **Load more** for the next ten, up to a hundred. The address says how
+  many rows show, `?shown=20`, beside the paged list's cursor and size, and each sample's links keep the other's
+  place. Without HTMX, Load more is a link to that address, at the first new row (`#more-11`). With HTMX it asks for
+  the ten after the last row, by key (`&last=10010`), adds them to the table (`hx-swap="beforeend"`), draws both
+  pagers again in the same answer through `<hx-partial>` elements, so that the paged list's links carry the new count,
+  names the new address in `HX-Replace-Url`, and puts the keyboard on the first new row; `hx-sync="this:drop"` drops a
+  second press while the first is on its way.
 - **`/components/breadcrumbs`** — the breadcrumbs and their parts: the page's own trail is the sample, since a
   second trail would be a second landmark with the same label, and a table gives the trail each kind of page in the
   application draws, from a list to a contact's edit form. The "/" between items has empty alternative text, so a
