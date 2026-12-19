@@ -31,6 +31,15 @@ public sealed class GridTagHelperTests
     [DataRow(null, "border-collapse", DisplayName = "Grid")]
     [DataRow(null, "[--grid-title:var(--accent)]", DisplayName = "Grid, its title links in the accent")]
     [DataRow(null, "[&_tbody_tr:has(input:checked)]:bg-accent-subtle", DisplayName = "Grid, a checked row tinted")]
+    [DataRow(null, "[&_tbody_tr[aria-selected=true]]:bg-accent-subtle", DisplayName = "Grid, a selected row tinted")]
+    [DataRow(
+        null,
+        "forced-colors:[&_tbody_tr[aria-selected=true]]:outline-[Highlight]",
+        DisplayName = "Grid, a selected row outlined in forced colors")]
+    [DataRow(
+        null,
+        "[&_tbody_tr:hover:not([aria-selected=true],:has(input:checked))]:bg-surface-hover",
+        DisplayName = "Grid, a row under the pointer, unless selected or checked")]
     [DataRow(null, "in-busy:[&>tbody]:opacity-50", DisplayName = "Grid, its rows fading while busy")]
     [DataRow("stack", "border-collapse", DisplayName = "Stacking grid, a grid")]
     [DataRow("stack", "@max-xl:[&>thead]:sr-only", DisplayName = "Stacking grid, its headers kept for screen readers")]
