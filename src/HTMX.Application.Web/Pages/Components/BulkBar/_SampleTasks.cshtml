@@ -1,0 +1,84 @@
+@model HTMX.Application.Web.Pages.Components.BulkBar.IndexModel
+@using HTMX.Application.Web.Pages.Components.BulkBar
+@{
+    IReadOnlyList<BulkBarTask> shown = Model.State.Shown;
+    string address = IndexModel.AddressOf(Model.State);
+}
+@*
+    The sample's card: invented tasks in a grid with a selection column, in a form that posts, and the bulk bar after
+    the grid, in the same form. The stylesheet shows the bar while a box is checked; app.js counts the boxes checked.
+    Clear is the form's reset button, so it unchecks every box with no script. Each action is a submit button whose
+    formaction names its handler at the address of this grid, so the handler knows which tasks were done and archived.
+    The card declares the swap once for what is inside it, so HTMX posts the form, replaces the card with the answer and
+    pushes the new address; the card shows its busy bar while the answer is on its way. Without HTMX the form posts and
+    the handler redirects.
+*@
+<section card id="sample-tasks" aria-labelledby="sample-tasks-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#sample-tasks" hx-sync:inherited="this:replace">
+    <header card="header">
+        <h2 id="sample-tasks-heading" tabindex="-1" autofocus="@Model.SampleFocused">Tasks</h2>
+    </header>
+    <div card="body">
+        <p class="m-0">Check some tasks: the bar appears with what can be done to them.</p>
+    </div>
+    <div busy-bar></div>
+    @if (shown.Count == 0)
+    {
+        @* Every task archived says so, and offers the way back. *@
+        <div empty-state>
+            <icon name="archive" />
+            <h3>Every task is archived</h3>
+            <p>Undo the last archive, or start the sample over.</p>
+            <a button="secondary" id="@IndexModel.StartOverId"
+               href="@IndexModel.AddressOf(new BulkBarState([], []))">Start over</a>
+        </div>
+    }
+    else
+    {
+        <form method="post" action="@address" asp-antiforgery="true">
+            <div grid="scroll">
+                <table grid>
+                    <caption class="sr-only">Sample tasks, each with a box that checks it</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" grid="select"><span class="sr-only">Checked</span></th>
+                            <th scope="col">Task</th>
+                            <th scope="col">Lead</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (BulkBarTask task in shown)
+                        {
+                            string box = $"task-{task.Id}";
+                            bool done = Model.State.IsDone(task);
+                            <tr>
+                                <td grid="select">
+                                    <input type="checkbox" id="@box" name="@IndexModel.TaskKey" value="@task.Id" />
+                                </td>
+                                <td grid="title"><label for="@box">@task.Title</label></td>
+                                <td>@task.Lead</td>
+                                <td><span chip="@(done ? "success" : "neutral")">@(done ? "Done" : "Open")</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @* The count needs script; without it the bar says what its actions act on instead. *@
+            <div bulk-bar role="region" aria-label="Actions on the checked tasks">
+                <span bulk-bar="count">
+                    <span class="noscript:hidden" data-bulk-count>0 selected</span><span
+                        class="hidden noscript:inline">Checked tasks</span>
+                </span>
+                <button button="ghost" type="reset">Clear</button>
+                <button button="secondary" type="submit"
+                        formaction="@IndexModel.AddressOf(Model.State, "Done")">Mark done</button>
+                <button button="secondary" type="submit"
+                        formaction="@IndexModel.AddressOf(Model.State, "Reopen")">Reopen</button>
+                <button button="secondary" type="submit"
+                        formaction="@IndexModel.AddressOf(Model.State, "Archive")">Archive</button>
+            </div>
+        </form>
+    }
+</section>

@@ -117,6 +117,7 @@ public static class MegamenuGroups
                 Link("Busy bar", "BusyBar", "A line that runs while a card waits"),
                 Link("Progress bar", "ProgressBar", "How far a task has got, along a line"),
                 Link("Radial progress", "RadialProgress", "How much is done, around a ring"),
+                Link("Bulk bar", "BulkBar", "What can be done to the rows checked"),
                 Link("Alert", "Alert", "A banner about a state that lasts"),
                 Link("Toast", "Toasts", "A short message about an action that just ran"),
                 Link("Tooltip", "Tooltip", "A short label shown on a control"),

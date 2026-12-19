@@ -1,0 +1,119 @@
+@page "/components/bulk-bar"
+@model HTMX.Application.Web.Pages.Components.BulkBar.IndexModel
+@{
+    ViewData["Title"] = "Bulk bar";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Bulk bar component is this folder: BulkBarTagHelper.cs holds the utilities of the bar and its count, so
+    changing them there changes every bulk bar in the application. The sample is invented tasks, BulkBarSamples.cs,
+    whose actions work and are kept only in the address, BulkBarState.cs.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Bulk bar</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Bulk bar</h1>
+    </div>
+    <p class="text-fg-muted">
+        What can be done to the rows checked in a grid, drawn by one tag helper, which sits beside this page. It appears
+        with the first box checked, and sticks near the bottom of the window while the grid is in view.
+    </p>
+</header>
+
+@* The sample's card is a partial: the page draws it here, and an action's answer draws it alone. *@
+<partial name="@IndexModel.SamplePartial" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The bulk bar's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>bulk-bar</code></td>
+                    <td>
+                        A <code>&lt;div role="region"&gt;</code> after the grid, in the form that holds the rows' boxes,
+                        named by what it acts on
+                    </td>
+                    <td>
+                        A bar on the surface with a border, large corners and a popup's shadow, centered and as wide as
+                        its parts, 8px apart and wrapping, 12px from what is above and below. It shows only while a box
+                        in its form is checked, and sticks 16px above the bottom of the window.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>bulk-bar="count"</code></td>
+                    <td>A <code>&lt;span&gt;</code>, first in the bar</td>
+                    <td>How many rows are checked, semibold, in figures of equal width, such as "2 selected".</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>The bar is a region named by what it acts on, so a screen reader can find it and say what it is for.</li>
+            <li>
+                Each box is labelled by its task's title, which is the click target, so a click on the name checks the
+                row.
+            </li>
+            <li>
+                The bar comes after the grid, so <kbd kbd>Tab</kbd> reaches it after the last box, and a hidden bar is
+                out of the tab order.
+            </li>
+            <li>
+                Clear unchecks every box, which hides the bar it is in, so the keyboard goes to the first row's box.
+            </li>
+            <li>
+                After an action the keyboard goes to the sample's heading, since no row is checked in the card the
+                answer drew, and the toast says what was done, with Undo.
+            </li>
+            <li>
+                The toasts rise above the bar while it is near the bottom of the window, so that it is never covered.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p>
+            The boxes and the bar's actions are one form that posts. The bar needs no script to appear: the stylesheet
+            shows it while a box in its form is checked. Clear is the form's reset button, and each action is a submit
+            button whose <code>formaction</code> names its handler. The card is boosted on itself, so HTMX posts the
+            form, replaces the card with the answer, with a toast whose Undo takes the opposite action, and pushes the
+            new address. An SPA would keep the checked rows in its state, show the bar from it and send them to an API
+            as JSON; here the browser's own form keeps them, and sends them as it would without HTMX.
+        </p>
+        <p>
+            Only the count needs script, a few lines in <code>app.js</code>; without it the bar says "Checked tasks"
+            instead. Without HTMX the form posts and the handler redirects to the new address, the toast waiting for
+            the page.
+        </p>
+        <p class="mb-0">
+            The sample keeps nothing: which tasks are done and which archived is in the address, from which the page
+            draws the grid. An action that cannot be undone would be a danger button, last in the bar, and ask first in
+            a dialog, as the <a asp-page="/Components/Dialog/Index">Dialog</a> page shows.
+        </p>
+    </div>
+</section>
+
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

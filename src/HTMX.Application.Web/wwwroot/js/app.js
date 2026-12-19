@@ -364,6 +364,48 @@
     closeSidePanel(panel);
   });
 
+  // A bulk bar, marked data-bulk-bar, shows while a row's box in its form is checked, which the stylesheet decides,
+  // and leads with how many are, which only script can count: its data-bulk-count says so as a box changes, as the
+  // page loads or comes back from the browser's cache, and after each swap. Clear is the form's reset button, which
+  // unchecks every box with no script, but hides the bar it is in, so the keyboard goes to the first row's box.
+  const boxes = (form) => form.querySelectorAll("tbody input[type='checkbox']");
+  const countChecked = (form) => {
+    const checked = [...boxes(form)].filter((box) => box.checked).length;
+    for (const count of form.querySelectorAll("[data-bulk-count]")) {
+      count.textContent = `${checked} selected`;
+    }
+  };
+  const countEveryBar = () => {
+    for (const bar of document.querySelectorAll("[data-bulk-bar]")) {
+      const form = bar.closest("form");
+      if (form) {
+        countChecked(form);
+      }
+    }
+  };
+
+  document.addEventListener("change", (event) => {
+    const form = event.target.closest?.("form");
+    if (form?.querySelector("[data-bulk-bar]")) {
+      countChecked(form);
+    }
+  });
+  document.addEventListener("reset", (event) => {
+    const form = event.target;
+    if (!form.querySelector?.("[data-bulk-bar]")) {
+      return;
+    }
+
+    // The form's boxes are unchecked only once the reset event is over.
+    setTimeout(() => {
+      countChecked(form);
+      boxes(form)[0]?.focus();
+    });
+  });
+  document.addEventListener("DOMContentLoaded", countEveryBar);
+  document.addEventListener("htmx:after:swap", countEveryBar);
+  window.addEventListener("pageshow", countEveryBar);
+
   // An answer the page planned for has content made for the request's target, with whatever status the handler chose,
   // such as 422 for a form to correct. An error status with no content, such as the 400 a stale antiforgery token
   // gets, and any 5xx are not planned for: HTMX 4 would swap them in like any other, emptying the target or putting a
