@@ -595,7 +595,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 66 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 67 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -642,6 +642,13 @@ out any class no page uses.
   a choice asks for the sample's card alone and pushes its address, and the choice keeps the keyboard by its id.
   Without HTMX an Apply button, shown only then, sends the form. Its folder, `Pages/Components/Choices/`, also holds
   `ChoicesTagHelper.cs`, which draws every set of choices in the application.
+- **`/components/timeline`** — the timeline: an invented depot's versions, newest first, in the shared `_Timeline`
+  partial that every record's History tab draws. Each entry is a `<details>` that opens on what that version changed,
+  and Roll back opens its dialog with `commandfor`, neither needing script. The dialog's form posts with HTMX and
+  replaces the sample's card, the new version at the top, with a toast whose Undo rolls back again; without HTMX it
+  redirects. The sample keeps nothing: each roll-back is a `back` value in the address, which HTMX pushes. Its folder,
+  `Pages/Components/Timelines/` (plural, so that its namespace does not hide the `Timeline` record), also holds
+  `TimelineTagHelper.cs`, which draws every record's history.
 
 ## Sample data
 
