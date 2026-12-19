@@ -6,12 +6,14 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains integration tests for the Pager page, at /components/pager, run through the whole application: a list of
 /// invented orders under a pager, drawn by the pager's tag helper, which sits in the page's own folder, that pages by
-/// key, its Previous and Next taking the page's main content with HTMX.
+/// key, its Previous and Next taking the page's main content with HTMX; and, in its HTMX section, the same orders in a
+/// list that grows by Load more.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
@@ -28,7 +30,7 @@ public sealed class IndexTests : IDisposable
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
-    // The pager the tag helper drew at the foot of its card, by its line above it and its columns.
+    // A pager the tag helper drew at the foot of its card, by its line above it and its columns.
     private static readonly Regex DrawnPager = new Regex(
         "<footer(?=[^>]*\\sclass=\"border-t grid\\b)[^>]*>",
         RegexOptions.CultureInvariant,
@@ -52,6 +54,18 @@ public sealed class IndexTests : IDisposable
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
+    // The growing list's rows, by the ids that number them.
+    private static readonly Regex GrownRow = new Regex(
+        "<tr id=\"more-[0-9]+\"",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
+    // Load more as a link, where it goes without HTMX and what it sends with HTMX, in whichever order it writes them.
+    private static readonly Regex LoadMore = new Regex(
+        "<a(?=[^>]*\\shref=\"(?<href>[^\"]+)\")(?=[^>]*\\shx-get=\"(?<get>[^\"]+)\")[^>]*>Load more</a>",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
     // The application, started on the first request with a database of its own and stopped when the test ends.
     private readonly ApplicationFactory _application = new ApplicationFactory();
 
@@ -62,8 +76,8 @@ public sealed class IndexTests : IDisposable
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own is the whole page, with its heading
     /// left unfocused, and that the pager's tag helper, found by the application in its new folder, draws the pager
-    /// under the first ten orders, leaving no element with the attribute that names the pager or one of its parts, with
-    /// Next a link to the page after them and Previous not a link.
+    /// under the first ten orders, and again under the growing list, leaving no element with the attribute that names
+    /// the pager or one of its parts, with Next a link to the page after them and Previous not a link.
     /// </summary>
     [TestMethod]
     public async Task Get_LoadedByTheBrowser_DrawsThePagerWithTheTagHelper()
@@ -88,9 +102,9 @@ public sealed class IndexTests : IDisposable
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn),
             "The page should arrive whole, its heading unfocused, with nothing left undrawn.");
         Assert.AreEqual(
-            (1, "10001-10010", true, "next /components/pager?after=10010", 1),
+            (2, "10001-10010", true, "next /components/pager?after=10010", 1),
             (pagers, orders, summary, links, unavailable),
-            "The pager should be drawn under the first ten orders, with Next a link and Previous not.");
+            "A pager should be drawn under each list, with Next a link and Previous not.");
     }
 
     /// <summary>
@@ -130,6 +144,134 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Integration test to verify that each sample's links keep the other's place: Previous, Next and Rows per page
+    /// carry how many rows the growing list shows, and Load more where the paged list lies, going without HTMX to the
+    /// first new row and naming with HTMX the last row's order.
+    /// </summary>
+    [TestMethod]
+    public async Task Get_PagedAndGrown_EachSampleKeepsTheOthersPlace()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer page = await Requests.GetAsync(browser, $"{Address}?after=10010&shown=30", HtmxRequest.None)
+            .ConfigureAwait(false);
+        Match more = LoadMore.Match(page.Body);
+        bool kept = page.Body.Contains("<input type=\"hidden\" name=\"shown\" value=\"30\">", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (
+                30,
+                "prev /components/pager?before=10011&amp;shown=30 next /components/pager?after=10020&amp;shown=30",
+                true),
+            (GrownRow.Count(page.Body), Links(page.Body), kept),
+            "The growing list should show 30 rows, and Previous, Next and Rows per page keep them.");
+        Assert.AreEqual(
+            (
+                "/components/pager?after=10010&amp;shown=40#more-31",
+                "/components/pager?after=10010&amp;shown=40&amp;last=10030"),
+            (more.Groups["href"].Value, more.Groups["get"].Value),
+            "Load more should keep the paged list's place, and with HTMX name the last row's order.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that HTMX's Load more, naming the last row's order, answers the next ten, from row
+    /// 11, the first taking the keyboard, with the pager under them in an hx-partial, the paged list's pager in another,
+    /// its Next carrying the new count, and the page's new address.
+    /// </summary>
+    [TestMethod]
+    public async Task Get_LoadMoreByHtmx_AnswersTheNextTen()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer more = await Requests.GetAsync(browser, $"{Address}?shown=20&last=10010", HtmxRequest.Partial)
+            .ConfigureAwait(false);
+
+        bool whole = Html.IsWholePage(more.Body);
+        int rows = GrownRow.Count(more.Body);
+        bool first = more.Body.Contains("<tr id=\"more-11\">", StringComparison.Ordinal);
+        bool focused = more.Body.Contains("tabindex=\"-1\" autofocus=\"autofocus\"", StringComparison.Ordinal);
+        bool pager = more.Body.Contains("<hx-partial hx-target=\"#more-footer\"", StringComparison.Ordinal);
+        bool paged = more.Body.Contains("<hx-partial hx-target=\"#sample-orders-footer\"", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, false, 10, "10011-10020", "/components/pager?shown=20"),
+            (more.Status, whole, rows, Range(more.Body), more.Headers["HX-Replace-Url"]),
+            "Load more should answer rows 11 to 20 alone, with the new address.");
+        Assert.AreEqual(
+            (true, true, true, true, "next /components/pager?after=10010&amp;shown=20"),
+            (first, focused, pager, paged, Links(more.Body)),
+            "Row 11 should come first and take the keyboard, and both pagers be drawn again, Next keeping the count.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that the growing list stops at a hundred rows, where its pager says, in Load more's
+    /// place, that the pager above pages through them all.
+    /// </summary>
+    [TestMethod]
+    public async Task Get_AHundredShown_SaysWhereTheRestAre()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer page = await Requests.GetAsync(browser, $"{Address}?shown=100", HtmxRequest.None).ConfigureAwait(false);
+
+        bool stops = page.Body.Contains("The list stops at 100;", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (100, false, true),
+            (GrownRow.Count(page.Body), LoadMore.IsMatch(page.Body), stops),
+            "A hundred rows should show, with no Load more, and the pager say where the rest are.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that pressing Load more adds the next ten under the tenth row, puts the
+    /// keyboard on the first of them, and puts the new count in the address and in the paged list's Next. The console
+    /// reports no error.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Press_LoadMore_AddsTheNextTenAndTakesTheKeyboardToThem()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+
+            // Act (When)
+            await page.Locator("#more-footer a").ClickAsync().ConfigureAwait(false);
+            await page.Locator("#more-20").WaitForAsync().ConfigureAwait(false);
+            await page.WaitForURLAsync("**?shown=20").ConfigureAwait(false);
+            int rows = await page.Locator("#more-rows tr").CountAsync().ConfigureAwait(false);
+            string? row = await page.EvaluateAsync<string?>("() => document.activeElement.closest('tr')?.id")
+                .ConfigureAwait(false);
+            string? summary = await page.Locator("#more-footer p").TextContentAsync().ConfigureAwait(false);
+            string? next = await page.Locator("a[rel=next]").GetAttributeAsync("href").ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (20, "more-11", "Showing 20 of 128", "/components/pager?after=10010&shown=20"),
+                (rows, row, summary?.Trim(), next),
+                "Ten rows should come after the tenth, the keyboard go to the first, and both pagers count them.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
     /// Stops the application and deletes its database.
     /// </summary>
     public void Dispose()
@@ -142,13 +284,16 @@ public sealed class IndexTests : IDisposable
     #region Private Methods
 
     /// <summary>
-    /// Reads the numbers of the first and last orders in a page.
+    /// Reads the numbers of the first and last orders in a page's paged list, or in an answer to Load more.
     /// </summary>
-    /// <param name="body">The page.</param>
+    /// <param name="body">The page, or the answer.</param>
     /// <returns>The first and last numbers, such as 10001-10010, or an empty text when it lists none.</returns>
     private static string Range(string body)
     {
-        string[] numbers = [.. Order.Matches(body).Select(match => match.Groups["number"].Value)];
+        // The growing list, in the page's HTMX section, comes after the paged list and lists the same orders.
+        int grown = body.IndexOf("id=\"sample-more\"", StringComparison.Ordinal);
+        string list = grown < 0 ? body : body[..grown];
+        string[] numbers = [.. Order.Matches(list).Select(match => match.Groups["number"].Value)];
         return numbers.Length == 0 ? string.Empty : $"{numbers[0]}-{numbers[numbers.Length - 1]}";
     }
 

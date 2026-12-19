@@ -4,11 +4,14 @@ using System;
 using System.Collections.Generic;
 using HTMX.Adapter.Customers.Contracts;
 using HTMX.Application.Web.Pages.Components.Pager;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains unit tests for verifying the behavior of the <see cref="IndexModel"/> class: the Pager page, whose sample
-/// orders show the page and the page size the query string names.
+/// orders show the page and the page size the query string names, and whose HTMX section's list grows by Load more.
 /// </summary>
 [TestClass]
 public sealed class IndexModelTests
@@ -31,7 +34,7 @@ public sealed class IndexModelTests
         IndexModel page = CreatePage(Enum.Parse<HtmxRequest>(kind));
 
         // Act (When)
-        page.OnGet(10010L, null, null);
+        page.OnGet(10010L, null, null, null, null);
 
         // Assert (Then)
         Assert.AreEqual(
@@ -60,7 +63,7 @@ public sealed class IndexModelTests
         IndexModel page = CreatePage(HtmxRequest.None);
 
         // Act (When)
-        page.OnGet(after, before, size);
+        page.OnGet(after, before, size, null, null);
         IReadOnlyList<PagerSample> items = page.Orders.Items;
         string shown = $"{items[0].Number}-{items[items.Count - 1].Number} at {page.PageSize}";
 
@@ -72,17 +75,74 @@ public sealed class IndexModelTests
     }
 
     /// <summary>
-    /// Unit test to verify that Previous's and Next's links name their cursor, and the page size only when it is not
-    /// the default, so that the default size has one address.
+    /// Unit test to verify that the whole page shows as many rows in the growing list as the address asks, from the
+    /// first, never fewer than ten nor more than a hundred, and that a Load more's last order is ignored without HTMX.
+    /// </summary>
+    /// <param name="shown">How many rows the address asks for, or <see langword="null"/> for none.</param>
+    /// <param name="expected">The rows the list should show, by their first and last numbers and its count.</param>
+    [TestMethod]
+    [DataRow(null, "10001-10010, 10", DisplayName = "No count")]
+    [DataRow(30, "10001-10030, 30", DisplayName = "Thirty")]
+    [DataRow(3, "10001-10010, 10", DisplayName = "Fewer than ten")]
+    [DataRow(500, "10001-10100, 100", DisplayName = "More than a hundred")]
+    public void OnGet_WholePage_ShowsTheRowsTheAddressAsks(int? shown, string expected)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.None);
+
+        // Act (When)
+        IActionResult result = page.OnGet(null, null, null, shown, 10005L);
+        IReadOnlyList<PagerSample> rows = page.Rows;
+        string drawn = $"{rows[0].Number}-{rows[rows.Count - 1].Number}, {page.Shown}";
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, expected, 1, false),
+            (result is PageResult, drawn, page.FirstPosition, page.FirstRowFocused),
+            "The page should show that many orders from the first, none taking the keyboard.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that HTMX's Load more reads the ten after the last row, answers them with the pager under
+    /// them, the first of them taking the keyboard, reads the paged list where it lies, whose pager the answer draws
+    /// again, and names the page's new address, the paged list's place kept, for the address bar.
     /// </summary>
     [TestMethod]
-    public void RouteValues_Cursor_NamesItAndAnyPageSizeNotTheDefault()
+    public void OnGet_LoadMoreByHtmx_AnswersTheNextTenAndTheAddress()
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.Partial);
+
+        // Act (When)
+        IActionResult result = page.OnGet(10010L, null, 25, 20, 10010L);
+        IReadOnlyList<PagerSample> rows = page.Rows;
+        string? view = (result as PartialViewResult)?.ViewName;
+        string drawn = $"{rows.Count} from {rows[0].Number}, rows {page.FirstPosition} to {page.Shown}";
+        long paged = page.Orders.Items[0].Number;
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("_MoreAnswer", "10 from 10011, rows 11 to 20", true, true, 10011L),
+            (view, drawn, page.HasMore, page.FirstRowFocused, paged),
+            "HTMX should get rows 11 to 20 and the pager, the first row taking the keyboard.");
+        Assert.AreEqual(
+            "/Components/Pager/Index?after=10010&shown=20&size=25",
+            page.Response.Headers["HX-Replace-Url"].ToString(),
+            "The answer should name the page's new address, with the paged list where it was.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that Previous's and Next's links name their cursor, and the page size and the growing
+    /// list's rows only when they are not the default, so that the page as it first loads has one address.
+    /// </summary>
+    [TestMethod]
+    public void RouteValues_Cursor_NamesItAndAnyValueNotTheDefault()
     {
         // Arrange (Given)
         IndexModel tens = CreatePage(HtmxRequest.None);
         IndexModel twentyFives = CreatePage(HtmxRequest.None);
-        tens.OnGet(10010L, null, null);
-        twentyFives.OnGet(10010L, null, 25);
+        tens.OnGet(10010L, null, null, null, null);
+        twentyFives.OnGet(10010L, null, 25, 30, null);
 
         // Act (When)
         Dictionary<string, string> previous = tens.RouteValues(new PagerSampleCursor(10011, CursorPosition.Before));
@@ -90,9 +150,31 @@ public sealed class IndexModelTests
 
         // Assert (Then)
         Assert.AreEqual(
-            (1, "10011", 2, "10035", "25"),
-            (previous.Count, previous["before"], next.Count, next["after"], next["size"]),
-            "Previous should name its cursor alone at 10 rows, and Next its cursor and 25 rows.");
+            (1, "10011", 3, "10035", "25", "30"),
+            (previous.Count, previous["before"], next.Count, next["after"], next["size"], next["shown"]),
+            "Previous should name its cursor alone, and Next its cursor, 25 rows a page and 30 rows grown.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that Load more's link names ten rows more and the paged list's place, and that what it
+    /// sends with HTMX also names the last row's order.
+    /// </summary>
+    [TestMethod]
+    public void LoadMoreValues_PageShown_NamesTenMoreAndTheLastRow()
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.None);
+        page.OnGet(null, 10021L, null, 20, null);
+
+        // Act (When)
+        Dictionary<string, string> link = page.NextShownValues();
+        Dictionary<string, string> sent = page.LoadMoreValues();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("10021", "30", false, "30", "10020"),
+            (link["before"], link["shown"], link.ContainsKey("last"), sent["shown"], sent["last"]),
+            "Load more should ask for 30 rows where the paged list lies, and with HTMX name order 10020.");
     }
 
     #endregion Public Methods
@@ -100,15 +182,18 @@ public sealed class IndexModelTests
     #region Private Methods
 
     /// <summary>
-    /// Makes the page for one request.
+    /// Makes the page for one request, with stand-ins for routing and what a partial needs to render.
     /// </summary>
     /// <param name="kind">What sent the request.</param>
     /// <returns>The page.</returns>
     private static IndexModel CreatePage(HtmxRequest kind)
     {
+        PageContext context = PageRequests.Create(kind, "/Components/Pager/Index");
         return new IndexModel
         {
-            PageContext = PageRequests.Create(kind, "/Components/Pager/Index"),
+            PageContext = context,
+            MetadataProvider = new EmptyModelMetadataProvider(),
+            Url = new StubUrlHelper(context),
         };
     }
 
