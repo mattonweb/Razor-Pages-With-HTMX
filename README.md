@@ -595,7 +595,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 68 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 69 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -656,6 +656,15 @@ out any class no page uses.
   and pushes its address, and the select keeps the keyboard by its id. Without HTMX an Apply button, shown only then,
   sends the form. Its folder, `Pages/Components/Diffs/` (plural, so that its namespace does not hide the `Diff`
   record), also holds `DiffTagHelper.cs`, which draws every diff in the application.
+- **`/components/side-panel`** — the side panel: invented suppliers in a grid, any one shown in a panel that covers
+  the window's right edge, not modal, so the grid stays usable beside it, its row marked `aria-selected`. The server
+  draws the panel as an open `<dialog>` whenever the address says `selected`, so no script has to show it. A
+  supplier's name is a link to its own page, which works without script; its `hx-get` asks instead for the sample's
+  card with that supplier's panel and pushes its address, so Back closes the panel. The close link is boosted to the
+  page without a panel and says `hx-swap="outerHTML swap:200ms"`, so the panel slides out while HTMX marks the card
+  `htmx-swapping`; `app.js` presses it on Escape or a click outside, first giving the keyboard back to the name that
+  opened the panel. Its folder, `Pages/Components/SidePanel/`, also holds `SidePanelTagHelper.cs`, which draws every
+  side panel in the application, and `Record.cshtml`, each supplier's own page.
 
 ## Sample data
 
