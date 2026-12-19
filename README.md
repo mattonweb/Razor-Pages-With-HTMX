@@ -595,7 +595,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 67 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 68 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -649,6 +649,13 @@ out any class no page uses.
   redirects. The sample keeps nothing: each roll-back is a `back` value in the address, which HTMX pushes. Its folder,
   `Pages/Components/Timelines/` (plural, so that its namespace does not hide the `Timeline` record), also holds
   `TimelineTagHelper.cs`, which draws every record's history.
+- **`/components/diff`** — the diff: what changed between two versions of an invented contact, only the fields that
+  differ, the old value struck through and the new one beside it, in the shared `_Diff` partial that every record's
+  history and roll-back dialog draw. The two versions are a GET form of two selects, so the address holds them,
+  `from` and `to`; the form says `hx-trigger="change, submit"`, so choosing a version asks for the sample's card alone
+  and pushes its address, and the select keeps the keyboard by its id. Without HTMX an Apply button, shown only then,
+  sends the form. Its folder, `Pages/Components/Diffs/` (plural, so that its namespace does not hide the `Diff`
+  record), also holds `DiffTagHelper.cs`, which draws every diff in the application.
 
 ## Sample data
 
