@@ -1,0 +1,74 @@
+@model HTMX.Application.Web.Pages.Components.Choices.IndexModel
+@using HTMX.Application.Web.Pages.Components.Choices
+@{
+    string? action = Url.Page("/Components/Choices/Index");
+    string chosen = string.Join(", ", Model.Chosen.Select(feature => feature.Name));
+    string caption = Model.Chosen.Count == 0 ? "Sample meeting rooms" : $"Sample meeting rooms with {chosen}";
+}
+@*
+    The sample's card: what a room may have, as choices in a GET form, over the rooms that have everything chosen. The
+    address holds the choices, one has value each, so Back and a bookmark return to them. The card declares the swap
+    once for what is inside it, so HTMX asks for the card alone, replaces it and pushes the address; the card shows its
+    busy bar while the answer is on its way, and a newer request replaces one still running. HTMX sends the form as a
+    choice changes; without HTMX the Apply button sends it, shown only then.
+*@
+<section card id="sample-rooms" aria-labelledby="sample-rooms-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#sample-rooms" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="sample-rooms-heading">Meeting rooms</h2></header>
+    <div card="body">
+        @* Each checkbox has an id, so HTMX gives the keyboard back to the one changed in the new copy of the card, and
+           the answer to Clear choices, which is not in the card it draws, marks the first autofocus. *@
+        <form method="get" action="@action" hx-get="@action" hx-trigger="change, submit" hx-push-url="true">
+            <fieldset field>
+                <legend>Has</legend>
+                <div choices>
+                    @foreach (ChoicesFeature feature in ChoicesSamples.Features)
+                    {
+                        bool focused = Model.ChoicesFocused && feature == ChoicesSamples.Features[0];
+                        <label choices="choice">
+                            <input type="checkbox" id="has-@feature.Key" name="@IndexModel.HasKey"
+                                   value="@feature.Key" checked="@Model.IsChosen(feature)"
+                                   autofocus="@focused" />@feature.Name
+                        </label>
+                    }
+                </div>
+            </fieldset>
+            <button button="secondary" type="submit" class="mt-4 htmx:hidden">Apply</button>
+        </form>
+    </div>
+    <div busy-bar></div>
+    @if (Model.Rows.Count == 0)
+    {
+        @* Choices that no room has all of say so, and offer the way back. *@
+        <div empty-state>
+            <icon name="filter" />
+            <h3>No room has all of these</h3>
+            <p>Choose fewer, or clear the choices to see every room.</p>
+            <a button="secondary" id="@IndexModel.ClearChoicesId" asp-page="/Components/Choices/Index">Clear choices</a>
+        </div>
+    }
+    else
+    {
+        <div grid="scroll">
+            <table grid>
+                <caption class="sr-only">@caption</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Room</th>
+                        <th scope="col">Has</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (ChoicesSample room in Model.Rows)
+                    {
+                        <tr>
+                            <td grid="title"><strong>@room.Name</strong><span>Seats @room.Seats</span></td>
+                            <td>@string.Join(", ", room.Features.Select(feature => feature.Name))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

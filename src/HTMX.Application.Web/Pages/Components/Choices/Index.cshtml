@@ -1,0 +1,92 @@
+@page "/components/choices"
+@model HTMX.Application.Web.Pages.Components.Choices.IndexModel
+@{
+    ViewData["Title"] = "Choices";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Choices component is this folder: ChoicesTagHelper.cs holds the utilities of the row and of each choice, so
+    changing them there changes every set of choices in the application. The sample is invented meeting rooms,
+    ChoicesSamples.cs, narrowed by what each has, with each set of choices at an address of its own.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Choices</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Choices</h1>
+    </div>
+    <p class="text-fg-muted">
+        Several values from a short fixed list, drawn by one tag helper, which sits beside this page. The sample shows
+        the rooms that have everything chosen; for one value from a list, use a select.
+    </p>
+</header>
+
+@* The sample's card is a partial: the page draws it here, and the choices' answers draw it alone. *@
+<partial name="@IndexModel.SampleRoomsPartial" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The choices' parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>choices</code></td>
+                    <td>The element that holds the choices, in a fieldset whose legend names them</td>
+                    <td>A row of choices, 8px apart, that wraps onto more lines when it is too narrow.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>choices="choice"</code></td>
+                    <td>The <code>&lt;label&gt;</code> around each checkbox and its text</td>
+                    <td>
+                        A pill 28px high with an input border, its box 6px before its text, the click target. While its
+                        checkbox is checked it takes the accent's subtle fill, border and text.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                Each choice is a real checkbox, so a screen reader says whether it is checked, <kbd kbd>Tab</kbd> reaches
+                each in turn and <kbd kbd>Space</kbd> checks it.
+            </li>
+            <li>Its label names it and is the click target, so the whole pill checks it.</li>
+            <li>The choices sit in a fieldset whose legend names what they choose.</li>
+            <li>The focus ring goes round the pill, not the box.</li>
+            <li>A checked choice shows its check as well as its color, so it never differs by color alone.</li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p>
+            The choices are a GET form, so the address holds them, one <code>has</code> value each, and Back and a
+            bookmark return to them. The form says <code>hx-trigger="change, submit"</code>: checking a choice asks
+            for the sample's card alone, which HTMX swaps in and whose address it pushes. The choice keeps the
+            keyboard, since HTMX gives it the focus again by its id, and <code>hx-sync="this:replace"</code> lets a
+            newer choice replace one still on its way. An SPA would keep the choices in its state and filter the list
+            in the browser, or call an API, and write the address itself; here the address is the state, and the
+            server draws the list.
+        </p>
+        <p class="mb-0">
+            Without HTMX the choices check but send nothing until Apply, a button shown only then, sends the form and
+            the page loads with the rooms chosen.
+        </p>
+    </div>
+</section>

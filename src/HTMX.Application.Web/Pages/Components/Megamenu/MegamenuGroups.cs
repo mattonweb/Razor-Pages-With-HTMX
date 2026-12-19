@@ -91,6 +91,7 @@ public static class MegamenuGroups
                 Link("Switch", "Switch", "A yes-or-no value that takes effect as it changes"),
                 Link("Swap", "Swap", "A button whose icon says whether it is on"),
                 Link("Theme controller", "ThemeController", "Light, dark, or as the system says"),
+                Link("Choices", "Choices", "Several values from a short fixed list"),
                 Link("Rating", "Rating", "A score from one to five stars"),
                 Link("Range slider", "RangeSlider", "A number chosen along a line"),
                 Link("OTP", "Otp", "A one-time code, a box for each figure"),
