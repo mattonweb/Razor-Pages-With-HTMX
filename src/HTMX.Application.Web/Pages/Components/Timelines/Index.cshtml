@@ -1,0 +1,152 @@
+@page "/components/timeline"
+@model HTMX.Application.Web.Pages.Components.Timelines.IndexModel
+@{
+    ViewData["Title"] = "Timeline";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Timeline component is this folder: TimelineTagHelper.cs holds the utilities of the list and each part of an
+    entry, so changing them there changes the History tab of every record. The folder is Timelines, since a namespace
+    called Timeline would hide the Timeline record the History tabs share. The sample is an invented depot,
+    TimelineSample.cs, whose roll-backs work and are kept only in the address.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Timeline</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Timeline</h1>
+    </div>
+    <p class="text-fg-muted">
+        A record's versions, newest first, as every record's History tab shows them, drawn by one tag helper, which
+        sits beside this page. Open an entry to see what that version changed, and roll back to it.
+    </p>
+</header>
+
+@* The sample's card is a partial: the page draws it here, and a roll-back's answer draws it alone. *@
+<partial name="@IndexModel.SamplePartial" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The timeline's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>timeline</code></td>
+                    <td>An <code>&lt;ol reversed&gt;</code></td>
+                    <td>The versions, newest first, numbered in reverse, so the newest has the highest number.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>timeline="entry"</code></td>
+                    <td>Each version's <code>&lt;li&gt;</code></td>
+                    <td>
+                        An entry indented 32px, with its part of a 2px line from the first dot to the last, and a 14px
+                        dot ringed in the input border's color.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>timeline="current"</code></td>
+                    <td>The current version's <code>&lt;li&gt;</code></td>
+                    <td>The same, its dot filled with the brand.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>timeline="details"</code></td>
+                    <td>The <code>&lt;details&gt;</code> in an entry</td>
+                    <td>What opens and closes on the summary, the current version's open at first.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>timeline="summary"</code></td>
+                    <td>Its <code>&lt;summary&gt;</code></td>
+                    <td>
+                        The row that opens it: a chevron that turns a quarter right while it is open, the version
+                        badge and what happened, wrapping, with the surface's hover color under the pointer.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>timeline="when"</code></td>
+                    <td>A <code>&lt;span&gt;</code> at the summary's end</td>
+                    <td>Who made the version and when, small and muted, at the right end.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>timeline="body"</code></td>
+                    <td>The <code>&lt;div&gt;</code> after the summary</td>
+                    <td>What shows while it is open: the diff, then the version's actions, 12px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>timeline="actions"</code></td>
+                    <td>A <code>&lt;div&gt;</code> in the body</td>
+                    <td>The actions on that version, in a row 8px apart.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>timeline="note"</code></td>
+                    <td>A <code>&lt;p&gt;</code> in the body</td>
+                    <td>A muted line in place of a diff or the actions, such as "This is the current version."</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The versions are an ordered list in reverse, so a screen reader counts them as the version numbers do.
+            </li>
+            <li>
+                Each entry is a <code>&lt;details&gt;</code>, so its summary is a button that says whether it is open,
+                and <kbd kbd>Enter</kbd> or <kbd kbd>Space</kbd> opens it, with no script.
+            </li>
+            <li>The line and the dots are drawn in pseudo-elements, which say nothing to assistive technology.</li>
+            <li>
+                In forced colors the line and the dots are drawn in the theme's text color, and the current dot in its
+                highlight, rather than vanishing into the window's color.
+            </li>
+            <li>
+                The current version says so in words, and its badge, not only by its filled dot, and has no actions.
+            </li>
+            <li>
+                Roll back opens a dialog that names what will change, its Cancel taking the keyboard, and after the
+                roll-back the keyboard goes to the sample's heading, since the button that opened the dialog is gone.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p>
+            Opening an entry needs no HTMX: each is a <code>&lt;details&gt;</code>, and every diff is in the page. Roll
+            back is a button that opens its dialog with <code>commandfor</code> and <code>command</code>, which need no
+            script either. The dialog's form says <code>hx-post</code> and <code>hx-target</code> the card, which the
+            answer replaces with the new version at the top and a toast whose Undo rolls back again. An SPA would fetch
+            the versions as JSON, draw them in the browser, and keep the open entry and the dialog in its state; here
+            the server draws the history, and the browser's own elements open and close it.
+        </p>
+        <p>
+            Without HTMX the dialog's form posts and redirects to the page, which shows the new version and the toast.
+        </p>
+        <p class="mb-0">
+            The sample keeps nothing: each roll-back is a <code>back</code> value in the address, from which the page
+            makes the versions again, and HTMX pushes that address. A record's History tab posts the same way, and its
+            database keeps the version.
+        </p>
+    </div>
+</section>
+
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

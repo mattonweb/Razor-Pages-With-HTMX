@@ -1,0 +1,15 @@
+@model HTMX.Application.Web.Pages.Components.Timelines.IndexModel
+@*
+    The sample's card: the invented depot's versions in the shared timeline, _Timeline, which every record's History
+    tab draws too. A roll-back's dialog posts with HTMX to the address of this timeline, and the answer replaces this
+    card (outerHTML), so the new version is at the top when the toast arrives. The heading takes the keyboard then,
+    since the dialog and the button that opened it went with the card.
+*@
+<section card id="sample-timeline" aria-labelledby="sample-timeline-heading">
+    <header card="header">
+        <h2 id="sample-timeline-heading" tabindex="-1" autofocus="@Model.SampleFocused">An invented depot's history</h2>
+    </header>
+    <div card="body">
+        <partial name="_Timeline" model="Model.Timeline" />
+    </div>
+</section>

@@ -69,6 +69,7 @@ public static class MegamenuGroups
                 Link("Kbd", "Kbd", "A key the user presses, as a keycap"),
                 Link("Related-record link", "Related", "A link to another record, by its name"),
                 Link("Version badge", "Version", "A version number, the current one filled"),
+                Link("Timeline", "Timelines", "A record's versions, newest first"),
                 Link("Stat", "Stat", "A few figures that sum something up"),
                 Link("Chat bubble", "ChatBubble", "A conversation, one message at a time"),
                 Link("Carousel", "Carousel", "A tour of the application, one slide at a time"),

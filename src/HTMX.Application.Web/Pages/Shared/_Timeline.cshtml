@@ -10,13 +10,13 @@
     closes with it. What an entry can offer, and what it says instead, its page model has worked out.
 
     Each entry draws its part of the line down the left in its ::before, from the first dot to the last, so an entry
-    alone has none, and its dot in its ::after, filled with the brand for the current version.
+    alone has none, and its dot in its ::after, filled with the brand for the current version. TimelineTagHelper, in
+    Pages/Components/Timelines, holds every part's utilities.
 *@
 @{
     int current = Model.Current.Value;
-    string entryClasses = "relative pl-8 before:absolute before:top-0 before:bottom-0 before:left-[11px] before:w-0.5 before:bg-line first:before:top-5 last:before:bottom-auto last:before:h-5 only:before:hidden after:absolute after:top-3.5 after:left-[5px] after:size-3.5 after:rounded-[50%] after:border-2";
 }
-<ol class="list-none" reversed>
+<ol timeline reversed>
     @foreach (TimelineEntry entry in Model.Entries)
     {
         int number = entry.Version.Value;
@@ -37,18 +37,18 @@
             Changes = entry.RollBack,
         };
 
-        <li class="@entryClasses @(isCurrent ? "after:border-brand after:bg-brand" : "after:border-line-input after:bg-surface")">
-            <details class="group" open="@isCurrent">
-                <summary class="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 rounded-sm px-3 py-2 hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
-                    <icon name="chevron-right" size="sm" class="text-icon transition-[rotate] duration-150 ease-[ease] group-open:rotate-90" />
+        <li timeline="@(isCurrent ? "current" : "entry")">
+            <details timeline="details" open="@isCurrent">
+                <summary timeline="summary">
+                    <icon name="chevron-right" size="sm" />
                     <span version="@(isCurrent ? "current" : string.Empty)">v@(number)</span>
                     <span><strong>@TimelineText.Title(entry.Change)</strong> @TimelineText.Summary(entry)</span>
-                    <span class="ml-auto text-sm text-fg-muted"><partial name="_Moment" model="entry.Changed.On" /> by @entry.Changed.By.Name.Value</span>
+                    <span timeline="when"><partial name="_Moment" model="entry.Changed.On" /> by @entry.Changed.By.Name.Value</span>
                 </summary>
-                <div class="grid gap-3 px-3 pt-2 pb-5">
+                <div timeline="body">
                     @if (entry.Change == ChangeKind.Created)
                     {
-                        <p class="text-fg-muted">The first version, with every value as it was entered.</p>
+                        <p timeline="note">The first version, with every value as it was entered.</p>
                     }
                     else if (entry.Changes.Length > 0)
                     {
@@ -57,17 +57,17 @@
 
                     @if (isCurrent)
                     {
-                        <p class="text-fg-muted">This is the current version.</p>
+                        <p timeline="note">This is the current version.</p>
                     }
                     else if (entry.RollBack.Length > 0)
                     {
-                        <div class="flex flex-wrap gap-2">
+                        <div timeline="actions">
                             <button button="secondary" type="button" commandfor="@dialogId" command="show-modal"><icon name="restore" />Roll back to version @number</button>
                         </div>
                     }
                     else if (entry.Note is string note)
                     {
-                        <p class="text-fg-muted">@note</p>
+                        <p timeline="note">@note</p>
                     }
                 </div>
             </details>
