@@ -1,0 +1,152 @@
+@page "/components/diff"
+@model HTMX.Application.Web.Pages.Components.Diffs.IndexModel
+@{
+    ViewData["Title"] = "Diff";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Diff component is this folder: DiffTagHelper.cs holds the utilities of the frame and each part of its table,
+    so changing them there changes every diff in the application, in each record's history and its roll-back dialog.
+    The folder is Diffs, since a namespace called Diff would hide the Diff record the shared _Diff partial draws. The
+    sample is an invented contact, DiffSample.cs, whose two versions to compare are kept in the address.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Diff</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Diff</h1>
+    </div>
+    <p class="text-fg-muted">
+        The values a change replaced beside the values it put in their place, for only the fields that changed, as a
+        record's history and its roll-back dialog show them, drawn by one tag helper, which sits beside this page.
+        Choose two versions to compare.
+    </p>
+</header>
+
+@* The sample's card is a partial: the page draws it here, and the form's answers draw it alone. *@
+<partial name="@IndexModel.SamplePartial" model="Model" />
+
+<section card aria-labelledby="parts-heading">
+    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The diff's parts: the attribute, its element and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">On</th>
+                    <th scope="col">What it draws</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>diff</code></td>
+                    <td>The <code>&lt;div&gt;</code> around the table</td>
+                    <td>
+                        A frame with a 1px border and large corners, which scrolls sideways when it is narrower than the
+                        table.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>diff="table"</code></td>
+                    <td>The <code>&lt;table&gt;</code></td>
+                    <td>A table in small text, the full width and never narrower than 440px, its columns fixed.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>diff="caption"</code></td>
+                    <td>Its <code>&lt;caption&gt;</code></td>
+                    <td>What the table compares, hidden, for screen readers.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>diff="head"</code></td>
+                    <td>The <code>&lt;thead&gt;</code></td>
+                    <td>The column headings, muted.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>diff="field-heading"</code></td>
+                    <td>The Field column's <code>&lt;th&gt;</code></td>
+                    <td>A semibold heading over a column 120px wide; the other two share the rest.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>diff="heading"</code></td>
+                    <td>The other columns' <code>&lt;th&gt;</code></td>
+                    <td>A semibold heading that says which values are before and which after.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>diff="body"</code></td>
+                    <td>The <code>&lt;tbody&gt;</code></td>
+                    <td>The rows, with no line under the last, since the frame's border is there.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>diff="field"</code></td>
+                    <td>Each row's <code>&lt;th scope="row"&gt;</code></td>
+                    <td>The field's name, semibold, heading its row.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>diff="value"</code></td>
+                    <td>Each <code>&lt;td&gt;</code></td>
+                    <td>
+                        A cell with 8px by 12px of padding and a line below, aligned to the top, breaking anywhere
+                        rather than overflowing. A missing value reads "Not set".
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>diff="before"</code></td>
+                    <td>A <code>&lt;del&gt;</code> in a cell</td>
+                    <td>The old value on the danger color's subtle fill, struck through in the danger color.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>diff="after"</code></td>
+                    <td>An <code>&lt;ins&gt;</code> in a cell</td>
+                    <td>The new value on the success color's subtle fill, not underlined.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The column headings say which values are before and which after, and each row's heading names its
+                field, so a screen reader reads every value with both. The colors only reinforce what the headings say,
+                and not every screen reader announces a <code>&lt;del&gt;</code> or an
+                <code>&lt;ins&gt;</code>.
+            </li>
+            <li>
+                The frame takes the keyboard, since nothing in the table does, and is a region named by the caption,
+                so on a narrow screen the arrow keys scroll it sideways.
+            </li>
+            <li>
+                In forced colors the fills give way to the theme's colors, and the old value is still struck through.
+            </li>
+            <li>A missing value reads "Not set" rather than leaving its cell empty.</li>
+            <li>
+                The selects have labels, and the one changed keeps the keyboard when HTMX swaps the card, since HTMX
+                gives the focus again by its id.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body">
+        <p>
+            The diff itself needs no HTMX: the server draws only the fields that changed. The two versions to compare
+            are a GET form, so the address holds them, <code>from</code> and <code>to</code>, and Back and a bookmark
+            return to them. The form says <code>hx-trigger="change, submit"</code>: choosing a version asks for the
+            sample's card alone, which HTMX swaps in and whose address it pushes, and
+            <code>hx-sync="this:replace"</code> lets a newer choice replace one still on its way. An SPA would fetch
+            both versions as JSON and work out the difference in the browser, keeping the choice in its state; here
+            the address is the state, and the server works out what changed.
+        </p>
+        <p class="mb-0">
+            Without HTMX the selects change but send nothing until Apply, a button shown only then, sends the form and
+            the page loads with the two versions compared.
+        </p>
+    </div>
+</section>

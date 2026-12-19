@@ -1,0 +1,58 @@
+@model HTMX.Application.Web.Pages.Components.Diffs.IndexModel
+@using HTMX.Application.Web.Pages.Components.Diffs
+@{
+    string? action = Url.Page("/Components/Diffs/Index");
+}
+@*
+    The sample's card: the two versions to compare, as selects in a GET form, over what changed between them. The
+    address holds the versions, from and to, so Back and a bookmark return to them. The card declares the swap once for
+    what is inside it, so HTMX asks for the card alone, replaces it and pushes the address; the card shows its busy bar
+    while the answer is on its way, and a newer request replaces one still running. HTMX sends the form as a version
+    changes; without HTMX the Apply button sends it, shown only then.
+*@
+<section card id="sample-diff" aria-labelledby="sample-diff-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#sample-diff" hx-sync:inherited="this:replace">
+    <header card="header"><h2 id="sample-diff-heading">@DiffSample.RecordName's versions</h2></header>
+    <div card="body">
+        @* Each select has an id, so HTMX gives the keyboard back to the one changed in the new copy of the card. *@
+        <form method="get" action="@action" hx-get="@action" hx-trigger="change, submit" hx-push-url="true"
+              class="flex flex-wrap items-end gap-4">
+            <div field>
+                <label for="diff-from">From</label>
+                <select id="diff-from" name="@IndexModel.FromKey">
+                    @foreach (int number in DiffSample.Numbers)
+                    {
+                        <option value="@number" selected="@(number == Model.From)">
+                            @IndexModel.VersionName(number)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div field>
+                <label for="diff-to">To</label>
+                <select id="diff-to" name="@IndexModel.ToKey">
+                    @foreach (int number in DiffSample.Numbers)
+                    {
+                        <option value="@number" selected="@(number == Model.To)">
+                            @IndexModel.VersionName(number)
+                        </option>
+                    }
+                </select>
+            </div>
+            <button button="secondary" type="submit" class="htmx:hidden">Apply</button>
+        </form>
+    </div>
+    <div busy-bar></div>
+    <div card="body">
+        @if (Model.Diff.Changes.Count == 0)
+        {
+            @* The same version twice changes nothing, and a table with no rows would say so less clearly. *@
+            <p class="m-0 text-fg-muted">Nothing changed: both sides are version @Model.From.</p>
+        }
+        else
+        {
+            <partial name="_Diff" model="Model.Diff" />
+        }
+    </div>
+</section>

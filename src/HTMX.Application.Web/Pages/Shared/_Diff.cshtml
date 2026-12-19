@@ -1,39 +1,34 @@
 @model HTMX.Application.Web.Pages.Diff
 @*
     The brand's diff: Field, then the value before and after, as <del> and <ins>, for only the fields that changed. A
-    missing value reads "Not set". The column headings carry the meaning; the colors only reinforce it. On a narrow
-    screen the table scrolls sideways in its frame, and nothing in it takes the keyboard, so the frame does, named by
-    the caption, so that the keyboard's arrows can scroll it.
+    missing value reads "Not set". DiffTagHelper, beside the Diff page in Pages/Components/Diffs, holds each part's
+    utilities. On a narrow screen the table scrolls sideways in its frame, and nothing in it takes the keyboard, so the
+    frame does, named by the caption, so that the keyboard's arrows can scroll it.
 *@
-@{
-    // Every cell, a heading or a value: 8px by 12px of padding, a line below, aligned top, breaking anywhere.
-    string cell = "border-b border-line px-3 py-2 text-left align-top wrap-anywhere";
-}
-<div class="relative overflow-x-auto rounded-lg border border-line" tabindex="0" role="region"
-     aria-label="@Model.Caption">
-    <table class="w-full min-w-[440px] table-fixed border-collapse text-sm">
-        <caption class="sr-only">@Model.Caption</caption>
-        <thead class="text-fg-muted"><tr><th scope="col" class="@cell w-[120px] font-semibold">Field</th><th scope="col" class="@cell font-semibold">@Model.BeforeHeading</th><th scope="col" class="@cell font-semibold">@Model.AfterHeading</th></tr></thead>
-        <tbody class="[&>tr:last-child>*]:border-b-0">
+<div diff tabindex="0" role="region" aria-label="@Model.Caption">
+    <table diff="table">
+        <caption diff="caption">@Model.Caption</caption>
+        <thead diff="head"><tr><th scope="col" diff="field-heading">Field</th><th scope="col" diff="heading">@Model.BeforeHeading</th><th scope="col" diff="heading">@Model.AfterHeading</th></tr></thead>
+        <tbody diff="body">
             @foreach (FieldChange change in Model.Changes)
             {
                 <tr>
-                    <th scope="row" class="@cell font-semibold">@change.Field</th>
+                    <th scope="row" diff="field">@change.Field</th>
                     @if (change.Before is string before)
                     {
-                        <td class="@cell"><del class="bg-danger-subtle text-fg line-through decoration-danger">@before</del></td>
+                        <td diff="value"><del diff="before">@before</del></td>
                     }
                     else
                     {
-                        <td class="@cell">Not set</td>
+                        <td diff="value">Not set</td>
                     }
                     @if (change.After is string after)
                     {
-                        <td class="@cell"><ins class="bg-success-subtle text-fg no-underline">@after</ins></td>
+                        <td diff="value"><ins diff="after">@after</ins></td>
                     }
                     else
                     {
-                        <td class="@cell">Not set</td>
+                        <td diff="value">Not set</td>
                     }
                 </tr>
             }
