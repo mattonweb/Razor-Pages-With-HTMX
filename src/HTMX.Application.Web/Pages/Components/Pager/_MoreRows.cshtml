@@ -1,0 +1,23 @@
+@model HTMX.Application.Web.Pages.Components.Pager.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.Pager
+@*
+    The growing list's rows one answer draws. Each has an id by its position, more-1 and on, which the link Load more is
+    without HTMX goes to, so that the browser shows the first new row. With HTMX the first row a Load more added says
+    autofocus on its order, which takes the keyboard after the swap, ready to read on from the new rows. The orders have
+    no pages to link to, so the order is a cell the keyboard can be put on but not tabbed to (tabindex="-1").
+*@
+@for (int index = 0; index < Model.Rows.Count; index++)
+{
+    PagerSample order = Model.Rows[index];
+    int position = Model.FirstPosition + index;
+    bool focused = Model.FirstRowFocused && index == 0;
+    string iso = order.PlacedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    string day = order.PlacedOn.ToString("d MMM yyyy", CultureInfo.CurrentCulture);
+    <tr id="more-@position">
+        <td grid="title" tabindex="@(focused ? "-1" : null)" autofocus="@focused">
+            <strong>Order @order.Number</strong><span>Placed by @order.PlacedBy</span>
+        </td>
+        <td class="whitespace-nowrap"><time datetime="@iso">@day</time></td>
+    </tr>
+}

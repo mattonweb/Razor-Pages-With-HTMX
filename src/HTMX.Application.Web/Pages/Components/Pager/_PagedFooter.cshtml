@@ -1,0 +1,60 @@
+@model HTMX.Application.Web.Pages.Components.Pager.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.Pager
+@*
+    The paged list's pager, a partial so that the answer to the growing list's Load more can draw it again: its
+    Previous, Next and Rows per page carry how many rows the growing list shows, which Load more has just changed.
+*@
+@{
+    PagerSamplePage orders = Model.Orders;
+    string shown = orders.Items.Count.ToString("N0", CultureInfo.CurrentCulture);
+    string total = PagerSamples.All.Count.ToString("N0", CultureInfo.CurrentCulture);
+}
+@* Key-based paging knows how many rows its page holds and how many there are, not where in the list its page
+   starts, so the summary gives the count shown and the total. *@
+<footer pager id="sample-orders-footer">
+    <p pager="summary">Showing <strong>@shown</strong> of <strong>@total</strong></p>
+    <nav pager="pages" aria-label="Pages">
+        @if (orders.Previous is PagerSampleCursor previous)
+        {
+            <a button="secondary" rel="prev" asp-page="/Components/Pager/Index"
+               asp-all-route-data="Model.RouteValues(previous)"
+               hx-target="#main" hx-select="#main" hx-swap="outerHTML"><icon name="chevron-left" />Previous</a>
+        }
+        else
+        {
+            <span button="secondary" aria-disabled="true"><icon name="chevron-left" />Previous</span>
+        }
+        @if (orders.Next is PagerSampleCursor next)
+        {
+            <a button="secondary" rel="next" asp-page="/Components/Pager/Index"
+               asp-all-route-data="Model.RouteValues(next)"
+               hx-target="#main" hx-select="#main" hx-swap="outerHTML">Next<icon name="chevron-right" /></a>
+        }
+        else
+        {
+            <span button="secondary" aria-disabled="true">Next<icon name="chevron-right" /></span>
+        }
+    </nav>
+    @* HTMX sends the form when the select changes; without HTMX its Apply button, which htmx:hidden shows only
+       then, sends it. A new page size keeps the page where it is: the cursor rides along. *@
+    <form pager="size" method="get" hx-get="@Url.Page("/Components/Pager/Index")" hx-trigger="change"
+          hx-push-url="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML">
+        @if (Model.Cursor is PagerSampleCursor cursor)
+        {
+            <input type="hidden" name="@IndexModel.CursorKey(cursor)" value="@ListQuery.Number(cursor.Number)">
+        }
+        @if (Model.Shown != IndexModel.Step)
+        {
+            <input type="hidden" name="@IndexModel.ShownKey" value="@ListQuery.Number(Model.Shown)">
+        }
+        <label for="page-size">Rows per page</label>
+        <select id="page-size" name="@ListQuery.PageSizeKey">
+            @foreach (int size in ListQuery.PageSizes)
+            {
+                <option value="@size" selected="@(size == Model.PageSize)">@size</option>
+            }
+        </select>
+        <button button="secondary" class="htmx:hidden" type="submit">Apply</button>
+    </form>
+</footer>

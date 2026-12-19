@@ -1,0 +1,35 @@
+@model HTMX.Application.Web.Pages.Components.Pager.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.Pager
+@*
+    The growing list's pager: how many rows show, of how many, and Load more in the middle, with nothing at the right
+    (brand-htmlx-pages, Pager, a list that grows). Without HTMX, Load more is a link to the address that shows ten more,
+    at the first of them. With HTMX it asks for the ten after the last row and adds them to the table; hx-sync drops a
+    second press while the first is on its way, which would add the same ten twice. The list stops at a hundred rows,
+    where the pager says, in Load more's place, where the rest are. The pager has an id, so that the answer to Load
+    more can replace it.
+*@
+@{
+    bool room = Model.Shown + IndexModel.Step <= IndexModel.MostShown;
+    string shown = Model.Shown.ToString("N0", CultureInfo.CurrentCulture);
+    string total = PagerSamples.All.Count.ToString("N0", CultureInfo.CurrentCulture);
+    string first = $"more-{Model.Shown + 1}";
+}
+<footer pager id="more-footer">
+    <p pager="summary">Showing <strong>@shown</strong> of <strong>@total</strong></p>
+    @if (Model.HasMore && room)
+    {
+        <a button="secondary" asp-page="/Components/Pager/Index" asp-all-route-data="Model.NextShownValues()"
+           asp-fragment="@first" hx-get="@Url.Page("/Components/Pager/Index", Model.LoadMoreValues())"
+           hx-target="#more-rows" hx-swap="beforeend" hx-sync="this:drop">Load more</a>
+    }
+    else if (Model.HasMore)
+    {
+        <div pager="pages">
+            <p class="text-fg-muted">
+                The list stops at @IndexModel.MostShown; <a href="#sample-orders">the pager above</a> pages through
+                them all.
+            </p>
+        </div>
+    }
+</footer>

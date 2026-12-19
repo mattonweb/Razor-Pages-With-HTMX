@@ -6,14 +6,15 @@
     ViewData["Title"] = "Pager";
     ViewData["Section"] = "Components";
     PagerSamplePage orders = Model.Orders;
-    string shown = orders.Items.Count.ToString("N0", CultureInfo.CurrentCulture);
-    string total = PagerSamples.All.Count.ToString("N0", CultureInfo.CurrentCulture);
 }
 @*
     The Pager component is this folder: PagerTagHelper.cs holds the utilities of the pager and its parts, and a view
     names them in the pager attribute on the elements it writes, so changing them there changes every pager in the
     application. The sample is the foot of a list's card the brand draws (brand-htmlx-pages, Pager), under invented
-    orders, PagerSamples.cs, with no record pages. It pages for real, by key, as the record lists do.
+    orders, PagerSamples.cs, with no record pages. It pages for real, by key, as the record lists do. The HTMX section
+    ends with the same orders in a list that grows by Load more, whose rows and pager are partials, _MoreRows and
+    _MoreFooter, so that the page and the answer to Load more draw them alike; so is this list's pager, _PagedFooter,
+    which that answer draws again too.
 
     Previous, Next and Rows per page take the page's main content rather than the sample's card alone, so the page has
     no partial: HTMX asks for the whole page and keeps its main content, and the heading takes the keyboard.
@@ -67,50 +68,7 @@
         </table>
     </div>
 
-    @* Key-based paging knows how many rows its page holds and how many there are, not where in the list its page
-       starts, so the summary gives the count shown and the total. *@
-    <footer pager>
-        <p pager="summary">Showing <strong>@shown</strong> of <strong>@total</strong></p>
-        <nav pager="pages" aria-label="Pages">
-            @if (orders.Previous is PagerSampleCursor previous)
-            {
-                <a button="secondary" rel="prev" asp-page="/Components/Pager/Index"
-                   asp-all-route-data="Model.RouteValues(previous)"
-                   hx-target="#main" hx-select="#main" hx-swap="outerHTML"><icon name="chevron-left" />Previous</a>
-            }
-            else
-            {
-                <span button="secondary" aria-disabled="true"><icon name="chevron-left" />Previous</span>
-            }
-            @if (orders.Next is PagerSampleCursor next)
-            {
-                <a button="secondary" rel="next" asp-page="/Components/Pager/Index"
-                   asp-all-route-data="Model.RouteValues(next)"
-                   hx-target="#main" hx-select="#main" hx-swap="outerHTML">Next<icon name="chevron-right" /></a>
-            }
-            else
-            {
-                <span button="secondary" aria-disabled="true">Next<icon name="chevron-right" /></span>
-            }
-        </nav>
-        @* HTMX sends the form when the select changes; without HTMX its Apply button, which htmx:hidden shows only
-           then, sends it. A new page size keeps the page where it is: the cursor rides along. *@
-        <form pager="size" method="get" hx-get="@Url.Page("/Components/Pager/Index")" hx-trigger="change"
-              hx-push-url="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML">
-            @if (Model.Cursor is PagerSampleCursor cursor)
-            {
-                <input type="hidden" name="@IndexModel.CursorKey(cursor)" value="@ListQuery.Number(cursor.Number)">
-            }
-            <label for="page-size">Rows per page</label>
-            <select id="page-size" name="@ListQuery.PageSizeKey">
-                @foreach (int size in ListQuery.PageSizes)
-                {
-                    <option value="@size" selected="@(size == Model.PageSize)">@size</option>
-                }
-            </select>
-            <button button="secondary" class="htmx:hidden" type="submit">Apply</button>
-        </form>
-    </footer>
+    <partial name="_PagedFooter" model="Model" />
 </section>
 
 <section card aria-labelledby="parts-heading">
@@ -160,7 +118,7 @@
                         A <code>&lt;nav&gt;</code> in the middle, labelled "Pages", which holds Previous and Next,
                         secondary buttons 8px apart. One with nowhere to go is not a link: it is drawn as a disabled
                         button and says <code>aria-disabled="true"</code>. A list that grows has Load more here instead,
-                        as <a asp-page="/Components/LoadMore">Load more</a> shows.
+                        as the <a href="#htmx-heading">HTMX</a> section shows.
                     </td>
                 </tr>
                 <tr>
@@ -202,4 +160,53 @@
             </li>
         </ul>
     </div>
+</section>
+
+@*
+    The growing list is the HTMX section's own card, ending with its pager as a list's card does. Its rows are in a
+    tbody of their own, which HTMX's Load more adds to (beforeend), and the pager is drawn again by the same answer,
+    through an hx-partial (_MoreAnswer).
+*@
+<section card id="sample-more" aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            The pager has no script of its own: Previous and Next are links and Rows per page is a GET form, so the
+            address holds the page, and Back and a bookmark return to it. With HTMX each asks for the whole page and
+            swaps in its main content alone (<code>hx-select="#main"</code>), and the page's heading takes the
+            keyboard, as a page loaded without HTMX would start at its top. An SPA would keep the page in its state,
+            ask an API for the rows and write the address itself; here the server draws the page the address names.
+        </p>
+        <p>
+            A list that grows asks for less. The same orders are below, ten at first, and Load more adds the next ten
+            under them, up to a hundred. The address says how many rows show, <code>?shown=20</code>, so that a reload
+            or a bookmark shows as many; without HTMX, Load more is a link to that address, at the first new row
+            (<code>#more-11</code>). With HTMX it asks for the ten after the last row, by key
+            (<code>&amp;last=10010</code>), and the answer is those rows alone, which
+            <code>hx-swap="beforeend"</code> adds to the table, with the pager under them drawn again in an
+            <code>&lt;hx-partial&gt;</code>, and the paged list's pager in another, so that its links carry the new
+            count. The answer names the new address in <code>HX-Replace-Url</code>, so that Back steps over the loads
+            rather than through each one, and the first new row takes the keyboard. <code>hx-sync="this:drop"</code>
+            drops a second press while the first is on its way, which would add the same ten twice.
+        </p>
+        <p>
+            Each sample's links keep the other's place: Previous, Next and Rows per page carry how many rows the growing
+            list shows, and Load more carries where the paged list lies.
+        </p>
+    </div>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">Sample orders, in order of number, ten more at each Load more</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Placed</th>
+                </tr>
+            </thead>
+            <tbody id="more-rows">
+                <partial name="_MoreRows" model="Model" />
+            </tbody>
+        </table>
+    </div>
+    <partial name="_MoreFooter" model="Model" />
 </section>

@@ -1,0 +1,14 @@
+@model HTMX.Application.Web.Pages.Components.Pager.IndexModel
+@*
+    What HTMX's Load more gets: the new rows, which its hx-swap="beforeend" adds to the table's tbody; the pager under
+    them, drawn again with the new count and the next link, which HTMX 4 swaps after the rows into the element its
+    hx-partial names; and the paged list's pager, whose links carry the new count. HTMX parses an answer like this one
+    inside a template, so rows reach the table as rows.
+*@
+<partial name="_MoreRows" model="Model" />
+<hx-partial hx-target="#more-footer" hx-swap="outerHTML">
+    <partial name="_MoreFooter" model="Model" />
+</hx-partial>
+<hx-partial hx-target="#sample-orders-footer" hx-swap="outerHTML">
+    <partial name="_PagedFooter" model="Model" />
+</hx-partial>
