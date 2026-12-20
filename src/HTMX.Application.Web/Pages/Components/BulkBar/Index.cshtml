@@ -89,7 +89,7 @@
 
 <section card aria-labelledby="htmx-heading">
     <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
-    <div card="body">
+    <div card="body" class="grid gap-4">
         <p>
             The boxes and the bar's actions are one form that posts. The bar needs no script to appear: the stylesheet
             shows it while a box in its form is checked. Clear is the form's reset button, and each action is a submit
@@ -103,7 +103,7 @@
             instead. Without HTMX the form posts and the handler redirects to the new address, the toast waiting for
             the page.
         </p>
-        <p class="mb-0">
+        <p>
             The sample keeps nothing: which tasks are done and which archived is in the address, from which the page
             draws the grid. An action that cannot be undone would be a danger button, last in the bar, and ask first in
             a dialog, as the <a asp-page="/Components/Dialog/Index">Dialog</a> page shows.

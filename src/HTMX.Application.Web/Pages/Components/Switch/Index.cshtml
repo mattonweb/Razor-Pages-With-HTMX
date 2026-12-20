@@ -80,7 +80,7 @@
 
 <section card aria-labelledby="htmx-heading">
     <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
-    <div card="body">
+    <div card="body" class="grid gap-4">
         <p>
             A switch takes effect as it changes, so the form says <code>hx-trigger="change, submit"</code>: turning a
             switch sends the form, and the answer is the form again, its switches as saved, with a toast for the
@@ -89,7 +89,7 @@
             switch to its state and call an API as it changes; here the form is the state, and the server says what it
             saved.
         </p>
-        <p class="mb-0">
+        <p>
             Without HTMX the switches turn but send nothing until Apply, a button shown only then, posts the form and
             the page comes back with the toast.
         </p>

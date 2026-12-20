@@ -91,7 +91,7 @@
 
 <section card aria-labelledby="htmx-heading">
     <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
-    <div card="body">
+    <div card="body" class="grid gap-4">
         <p>
             One answer updates two places. Send posts the card's form with <code>hx-post</code>, and the answer is the
             card, which replaces it, followed by an <code>&lt;hx-partial hx-target="#toasts"&gt;</code> holding the
@@ -100,7 +100,7 @@
             toast into a store that a toast component reads; here the server says what happened in the same answer
             that shows it.
         </p>
-        <p class="mb-0">
+        <p>
             Without HTMX each form posts and redirects back here, as the address says, with the toast waiting in
             TempData for the page to show. When a request HTMX sent fails, the application's script puts a toast in
             the region that says so, from a template in the layout, rather than swap anything.

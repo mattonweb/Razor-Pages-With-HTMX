@@ -124,7 +124,7 @@
 
 <section card aria-labelledby="htmx-heading">
     <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
-    <div card="body">
+    <div card="body" class="grid gap-4">
         <p>
             Opening an entry needs no HTMX: each is a <code>&lt;details&gt;</code>, and every diff is in the page. Roll
             back is a button that opens its dialog with <code>commandfor</code> and <code>command</code>, which need no
@@ -136,7 +136,7 @@
         <p>
             Without HTMX the dialog's form posts and redirects to the page, which shows the new version and the toast.
         </p>
-        <p class="mb-0">
+        <p>
             The sample keeps nothing: each roll-back is a <code>back</code> value in the address, from which the page
             makes the versions again, and HTMX pushes that address. A record's History tab posts the same way, and its
             database keeps the version.

@@ -100,7 +100,7 @@
 
 <section card aria-labelledby="htmx-heading">
     <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
-    <div card="body">
+    <div card="body" class="grid gap-4">
         <p>
             The panel is part of the sample's card, drawn by the server whenever the address says <code>selected</code>,
             as an open dialog, which no script has to show. A supplier's name is a link to its own page, and its
@@ -116,7 +116,7 @@
             close link, after giving the keyboard to the name that opened the panel, which HTMX finds again by its id
             in the new card.
         </p>
-        <p class="mb-0">
+        <p>
             Without HTMX a supplier's name opens its page, and the address <code>?selected=</code> still draws the
             panel open, whose close link loads the page without it.
         </p>

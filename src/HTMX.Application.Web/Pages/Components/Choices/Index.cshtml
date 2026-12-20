@@ -74,7 +74,7 @@
 
 <section card aria-labelledby="htmx-heading">
     <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
-    <div card="body">
+    <div card="body" class="grid gap-4">
         <p>
             The choices are a GET form, so the address holds them, one <code>has</code> value each, and Back and a
             bookmark return to them. The form says <code>hx-trigger="change, submit"</code>: checking a choice asks
@@ -84,7 +84,7 @@
             in the browser, or call an API, and write the address itself; here the address is the state, and the
             server draws the list.
         </p>
-        <p class="mb-0">
+        <p>
             Without HTMX the choices check but send nothing until Apply, a button shown only then, sends the form and
             the page loads with the rooms chosen.
         </p>
