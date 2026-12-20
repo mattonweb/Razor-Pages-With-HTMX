@@ -1,0 +1,58 @@
+@model HTMX.Application.Web.Pages.Components.ProgressBar.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@*
+    The job, at the end of the HTMX section's card, in one of three states: the Start button before a job, the job's
+    progress while it runs, and the job finished. Start posts the job's form, and HTMX replaces the job with the answer
+    (outerHTML).
+
+    While the job runs, it polls itself: hx-get with the page's own address for this job, hx-trigger="every 1s", and
+    hx-swap="outerHTML", so that each answer is the job again, still polling. HTMX runs the trigger on a timer, and
+    clears it when an answer replaces the job, so the answer for a finished job, drawn without those attributes, stops
+    the polling. aria-busy shows the brand's busy bar, along the line above the job, while it runs, and the progress
+    bar shows the steps done, named by its label, which says them too. Neither is a live region, which would speak
+    every second; the toast that comes with the finished job says it is done.
+
+    A poll is not something the user did, so nothing in the job takes the keyboard; the Check again link keeps its id,
+    which HTMX puts the focus back on after a swap. Without HTMX it loads the page, as the job stands then.
+*@
+@{
+    string? self = Model.Job is long job ? Url.Page("/Components/ProgressBar/Index", new { job }) : null;
+    string? check = Model.Job is long shown ? Model.JobAddress(shown) : null;
+    string? action = Url.Page("/Components/ProgressBar/Index");
+    bool running = Model.Running;
+    string heading = Model.Job is long number ? $"Job {number}" : "No job yet";
+    string start = Model.StepsDone is null ? "Start the job" : "Start another job";
+}
+<section id="job" class="border-t border-line" aria-labelledby="job-heading"
+         aria-busy="@(running ? "true" : null)" hx-get="@(running ? self : null)"
+         hx-trigger="@(running ? "every 1s" : null)" hx-swap="@(running ? "outerHTML" : null)">
+    <div busy-bar></div>
+    <div card="body" class="grid gap-4">
+        <h3 id="job-heading">@heading</h3>
+        @if (Model.Missing)
+        {
+            <p>No job has the number @Model.Job. It may be older than the jobs kept, or the link may be mistyped.</p>
+        }
+
+        @if (running)
+        {
+            <div field>
+                <label for="job-progress">Working: @Model.StepsDone of @LongJobs.Steps steps done</label>
+                <progress progress-bar id="job-progress" max="@LongJobs.Steps" value="@Model.StepsDone"></progress>
+            </div>
+            <p><a id="job-check" href="@check">Check again</a></p>
+        }
+        else if (Model.StepsDone is not null)
+        {
+            <p>Finished: all @LongJobs.Steps steps are done.</p>
+        }
+
+        @if (!running)
+        {
+            <form method="post" action="@action" asp-antiforgery="true"
+                  hx-post="@action" hx-target="#job" hx-swap="outerHTML">
+                <button button="primary" type="submit">@start</button>
+            </form>
+        }
+    </div>
+</section>
