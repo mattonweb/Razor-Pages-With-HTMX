@@ -385,8 +385,14 @@ out any class no page uses.
   the contact form's too.
 - **`/components/list`** — the list and its parts: the Grid page's invented people, each led by an icon with a
   second line, a status chip and an Email link, and three notes, newest first, in an `ol` with neither. Its HTMX
-  section says a list needs no HTMX of its own and names the pattern that grows one, Load on scroll, which moves there.
-  Its folder, `Pages/Components/ItemList/`, also holds `ListTagHelper.cs`, which draws every list in the application;
+  section says a list needs no HTMX of its own, and ends with one that grows as it scrolls: the active organizations
+  by name, ten at first and the next ten as the list's end comes into view, up to a hundred. An empty element after
+  the last item asks for them (`hx-trigger="revealed"`), sharing the list's queue with Load more, in the pager at the
+  list's head (`hx-sync="#more-rows:drop"`); each answer draws the pager and that element again through
+  `<hx-partial>` elements, so that a Load more pressed first leaves no request behind to add the same ten twice, and
+  names the new address, `?shown=20`, in `HX-Replace-Url`. A load the user did not ask for, marked `&scrolled=True`,
+  moves no keyboard and writes what came into a status line that a screen reader says; a pressed Load more puts the
+  keyboard on the first new item. Without HTMX, Load more is a link to the address that shows ten more. Its folder, `Pages/Components/ItemList/`, also holds `ListTagHelper.cs`, which draws every list in the application;
   the folder is not `List/`, since a namespace named `List` would hide `List<T>` from the rest of the Components
   namespace.
 - **`/components/collapse`** — the collapse and its parts: an order's details as three collapses in a column, the
