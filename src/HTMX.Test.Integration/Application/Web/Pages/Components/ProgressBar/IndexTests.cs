@@ -1,11 +1,13 @@
 namespace HTMX.Test.Integration.Application.Web.Pages.Components.ProgressBar;
 
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Linq;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -38,6 +40,15 @@ public sealed class IndexTests : IDisposable
     // One selector list that names both browsers' part done, which each browser would drop whole.
     private static readonly Regex SharedRule = new Regex(
         "::-webkit-progress-value[^{]*,[^{]*::-moz-progress-bar|::-moz-progress-bar[^{]*,[^{]*::-webkit-progress-value",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
+    // A running job's progress bar, as Razor writes it: its label, which says the steps done, then the bar, out of 10,
+    // drawn by the progress bar's tag helper.
+    private static readonly Regex StepsBar = new Regex(
+        "<label for=\"job-progress\">Working: (?<said>\\d+) of 10 steps done</label>\\s*"
+        + "<progress id=\"job-progress\" max=\"10\" value=\"(?<value>\\d+)\" "
+        + "class=\"[^\"]*\\bh-2\\b[^\"]*\"></progress>",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -117,6 +128,127 @@ public sealed class IndexTests : IDisposable
             (true, true, false),
             (webkit, gecko, shared),
             "The stylesheet should draw the part done for Edge and for Firefox, never in one rule.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that Start, sent by HTMX, answers the job and pushes its address, and that a poll of
+    /// that address gets the job alone, still polling while it runs.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Post_StartedByHtmx_AnswersAJobThatPolls()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        string token = await Requests.ReadAntiforgeryTokenAsync(browser, Address).ConfigureAwait(false);
+        IEnumerable<KeyValuePair<string, string>> form = Html.Form(token, []);
+
+        // Act (When)
+        Answer started = await Requests.PostAsync(browser, Address, HtmxRequest.Partial, form).ConfigureAwait(false);
+        Answer poll = await Requests.GetAsync(browser, Address + "?job=10001", HtmxRequest.Partial)
+            .ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, "/components/progress-bar?job=10001", HttpStatusCode.OK, false),
+            (started.Status, started.Headers["HX-Push-Url"], poll.Status, Html.IsWholePage(poll.Body)),
+            "Start should answer the job and push its address, and a poll should get the job alone.");
+        Assert.Contains(
+            "hx-trigger=\"every 1s\"",
+            poll.Body,
+            "The job should poll while it runs.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that a running job draws its steps as a progress bar out of ten, named by a label
+    /// that says the same steps, and that its Check again link loads the page at the job.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_ARunningJob_DrawsItsStepsAsAProgressBar()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        string token = await Requests.ReadAntiforgeryTokenAsync(browser, Address).ConfigureAwait(false);
+        IEnumerable<KeyValuePair<string, string>> form = Html.Form(token, []);
+        await Requests.PostAsync(browser, Address, HtmxRequest.Partial, form).ConfigureAwait(false);
+
+        // Act (When)
+        Answer poll = await Requests.GetAsync(browser, Address + "?job=10001", HtmxRequest.Partial)
+            .ConfigureAwait(false);
+        Match bar = StepsBar.Match(poll.Body);
+        bool check = poll.Body.Contains(
+            "<a id=\"job-check\" href=\"/components/progress-bar?job=10001#job\">",
+            StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, bar.Groups["value"].Value, true),
+            (bar.Success, bar.Groups["said"].Value, check),
+            "The job should draw a bar out of 10 steps named by a label that says them, and link to itself.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that an address naming a job that does not exist gets the page, which says so, with
+    /// 404.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_UnknownJob_Answers404()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer answer = await Requests.GetAsync(browser, Address + "?job=99999", HtmxRequest.None).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.NotFound, true),
+            (answer.Status, answer.Body.Contains("No job has the number 99999", StringComparison.Ordinal)),
+            "An unknown job should get the page saying so, with 404.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that Start runs a job whose bar the server moves every second, puts the job's
+    /// address in the address bar, and, once the job has finished, stops asking and says so in a toast. The console
+    /// reports no error.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Start_TheJob_PollsUntilItFinishes()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+
+            // Act (When)
+            await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Start the job" })
+                .ClickAsync()
+                .ConfigureAwait(false);
+            await page.Locator("#job-progress").WaitForAsync().ConfigureAwait(false);
+            await page.WaitForURLAsync("**?job=10001").ConfigureAwait(false);
+            await page.GetByText("Finished: all 10 steps are done.")
+                .WaitForAsync(new LocatorWaitForOptions { Timeout = 20000 })
+                .ConfigureAwait(false);
+            await page.GetByText("Job 10001 has finished.").WaitForAsync().ConfigureAwait(false);
+            int polling = await page.Locator("#job[hx-trigger]").CountAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                0,
+                polling,
+                "The finished job should no longer poll.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
     }
 
     /// <summary>
