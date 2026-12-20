@@ -1,0 +1,17 @@
+@model HTMX.Application.Web.Pages.Components.ItemList.IndexModel
+@*
+    The list's end: an empty element after its last item, which asks for the next ten as it comes into view
+    (hx-trigger "revealed", which fires once) and adds them to the list, sharing the list's queue with Load more, which
+    drops a second request while the first is on its way. Every load draws it again, in an hx-partial, at the next ten's
+    address, or without a request once the list may grow no more. The trigger is not on the last item itself: a Load
+    more pressed before that item came into view would leave its trigger behind, to ask for the same ten again later.
+*@
+@if (Model.GrowsFrom is string grows)
+{
+    <div id="more-next" hx-get="@grows" hx-trigger="revealed" hx-target="#more-rows" hx-swap="beforeend"
+         hx-sync="#more-rows:drop"></div>
+}
+else
+{
+    <div id="more-next"></div>
+}

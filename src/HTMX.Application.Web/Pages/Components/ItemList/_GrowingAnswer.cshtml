@@ -1,0 +1,26 @@
+@model HTMX.Application.Web.Pages.Components.ItemList.IndexModel
+@using System.Globalization
+@*
+    What a load gets: the new items, which hx-swap="beforeend" adds to the list, and the pager and the list's end,
+    drawn again with the new count and the next address, each in an hx-partial. A load the list's end sent as it came
+    into view also writes what came into the status line, whose content a screen reader says; a pressed Load more puts
+    the keyboard on the first new item instead, which says it.
+*@
+@{
+    string first = Model.FirstPosition.ToString("N0", CultureInfo.CurrentCulture);
+    string shown = Model.Shown.ToString("N0", CultureInfo.CurrentCulture);
+    string matching = Model.Matching.ToString("N0", CultureInfo.CurrentCulture);
+}
+<partial name="_GrowingItems" model="Model" />
+<hx-partial hx-target="#more-pager" hx-swap="outerHTML">
+    <partial name="_GrowingPager" model="Model" />
+</hx-partial>
+<hx-partial hx-target="#more-next" hx-swap="outerHTML">
+    <partial name="_GrowingNext" model="Model" />
+</hx-partial>
+@if (!Model.FirstRowFocused)
+{
+    <hx-partial hx-target="#more-status" hx-swap="innerHTML">
+        Organizations @first to @shown added; @shown of @matching shown.
+    </hx-partial>
+}

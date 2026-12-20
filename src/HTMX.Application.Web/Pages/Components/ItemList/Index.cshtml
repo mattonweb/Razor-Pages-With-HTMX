@@ -10,7 +10,8 @@
     icon that leads one, and of the two parts a row may have, so changing them there changes every list in the
     application. The samples are the list the brand draws (brand-htmlx-pages, List): people with a lead icon, a second
     line and actions, from the Grid page's invented people, and notes with neither, in an ol since their order means
-    something.
+    something. The HTMX section ends with a list of the organizations that grows as it scrolls, whose items and pager
+    are partials, _GrowingItems and _GrowingPager, so that the page and the answer to a load draw them alike.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -154,6 +155,13 @@
     </div>
 </section>
 
+@*
+    The growing list is the HTMX section's own card, which ends with it and with its empty end (_GrowingNext):
+    anything under a list that grows as it scrolls would move further away with each load. Its pager sits at its head,
+    and its status line stays on the page, empty, for each load the user did not ask for to write what came into. The
+    items, the pager, the list's end and the status line are each drawn by the page and by the answer to a load
+    (_GrowingAnswer) alike.
+*@
 <section card aria-labelledby="htmx-heading">
     <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
     <div card="body" class="grid gap-3">
@@ -162,9 +170,28 @@
             action in a row is a link, or a button in a form that posts.
         </p>
         <p>
-            A long list can grow without leaving the page: the server sends the next rows when the last one comes into
-            view, and HTMX adds them to the end. That is the
-            <a asp-page="/Components/LoadOnScroll">Load on scroll</a> pattern, which moves here from its own page.
+            A long list can grow without leaving the page, as the one below does: the active organizations by name,
+            ten at first, and the next ten as the last item comes into view, up to a hundred. An empty element after the
+            last item says <code>hx-trigger="revealed"</code>, so HTMX asks for the ten after it, by key, as it scrolls
+            into view, and <code>hx-swap="beforeend"</code> adds the answer to the list. The answer draws the pager and
+            that element again, each in an <code>&lt;hx-partial&gt;</code>, so that no old request is left to ask for
+            the same ten twice, names the new address in <code>HX-Replace-Url</code>,
+            <code>?shown=20</code>, and writes what came into a status line, which a screen reader says, since a load
+            the user did not ask for moves no keyboard. The new items come after the one the keyboard may be on, so Tab
+            goes on into them. An SPA would watch the last item with an <code>IntersectionObserver</code>, fetch JSON
+            and draw the items itself; here the server draws them, and HTMX does the watching.
+        </p>
+        <p>
+            Load more, in the pager at the list's head, adds ten as well, and its first new item takes the keyboard;
+            both share the list's queue (<code>hx-sync="#more-rows:drop"</code>), so that they never ask for the same
+            ten. Without HTMX nothing loads on scroll, and Load more is a link to the address that shows ten more, at
+            the first of them (<code>#more-11</code>).
         </p>
     </div>
+    <partial name="_GrowingPager" model="Model" />
+    <p class="sr-only" role="status" id="more-status"></p>
+    <ul list id="more-rows" aria-label="Active organizations, by name">
+        <partial name="_GrowingItems" model="Model" />
+    </ul>
+    <partial name="_GrowingNext" model="Model" />
 </section>

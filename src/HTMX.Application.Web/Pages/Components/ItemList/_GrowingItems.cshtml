@@ -1,0 +1,25 @@
+@model HTMX.Application.Web.Pages.Components.ItemList.IndexModel
+@using System.Globalization
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Organizations
+@*
+    The growing list's items one answer draws. Each has an id by its position, more-1 and on, which Load more without
+    HTMX goes to, so that the browser shows the first new item. With HTMX the first item a pressed Load more added says
+    autofocus on its link, and HTMX puts the keyboard there after the swap; a load the list's end sent as it came into
+    view (_GrowingNext) moves no keyboard.
+*@
+@for (int index = 0; index < Model.Rows.Length; index++)
+{
+    OrganizationSummary organization = Model.Rows[index];
+    int position = Model.FirstPosition + index;
+    int count = organization.Contacts.Value;
+    string contacts = count.ToString("N0", CultureInfo.CurrentCulture) + (count == 1 ? " contact" : " contacts");
+    <li id="more-@position">
+        <icon name="building" />
+        <div list="main">
+            <a asp-page="/Organizations/Details" asp-route-id="@organization.Id.Value"
+               autofocus="@(Model.FirstRowFocused && index == 0)">@organization.Name.Value</a>
+            <span>@IndustryNames.Of(organization.Industry) · @contacts</span>
+        </div>
+    </li>
+}

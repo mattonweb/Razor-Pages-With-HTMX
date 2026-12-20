@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 /// <summary>
 /// What a list that grows ten rows at a time shares: the active organizations by name, ten at first and up to a
 /// hundred, with every row it has shown kept. The Load more page grows when Load more is pressed; the Load on scroll
-/// page also grows as its last row comes into view.
+/// page, and the list in the List page's HTMX section, also grow as their last row comes into view.
 /// </summary>
 /// <remarks>
 /// The address holds how many rows the page shows, <c>?shown=20</c>, which loads the page with that many on its own.

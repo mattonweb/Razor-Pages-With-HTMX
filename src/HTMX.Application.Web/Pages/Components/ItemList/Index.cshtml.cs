@@ -1,24 +1,35 @@
 namespace HTMX.Application.Web.Pages.Components.ItemList;
 
-using Microsoft.AspNetCore.Mvc.RazorPages;
+using HTMX.Adapter.Customers.Contracts;
 
 /// <summary>
 /// The List page, at /components/list: items that are each read on their own, drawn by <see cref="ListTagHelper"/>,
-/// which sits beside this page, so that the component is one folder.
+/// which sits beside this page, so that the component is one folder. Its HTMX section ends with a list that grows as
+/// its last item comes into view: the active organizations by name, ten at first and up to a hundred.
 /// </summary>
-public sealed class IndexModel : PageModel
+/// <remarks>
+/// The growing list is <see cref="GrowingListModel"/>'s, which holds the handler and keeps how many items show in the
+/// address, <c>?shown=20</c>. The last item asks for the next ten as it comes into view, and they take no keyboard,
+/// since the user did not ask for them; a status line says what came. Load more, in the pager at the head of the list,
+/// adds ten as well, and its first new item takes the keyboard. The page's own samples need nothing from the model.
+/// </remarks>
+public sealed class IndexModel : GrowingListModel
 {
     /// <summary>
-    /// Gets a value indicating whether the page's heading takes the focus: when HTMX loaded the page, as by a boosted
-    /// link, since HTMX moves the keyboard nowhere itself, and not when the browser loaded it on its own.
+    /// Initializes a new instance of the <see cref="IndexModel"/> class.
     /// </summary>
-    public bool HeadingFocused { get; private set; }
-
-    /// <summary>
-    /// Shows the page.
-    /// </summary>
-    public void OnGet()
+    /// <param name="organizations">Reads the organizations the growing list shows.</param>
+    public IndexModel(IOrganizationService organizations)
+        : base(organizations)
     {
-        this.HeadingFocused = HtmxHeaders.IsHtmxRequest(this.Request);
     }
+
+    /// <inheritdoc/>
+    protected override string PageName => "/Components/ItemList/Index";
+
+    /// <inheritdoc/>
+    protected override string AnswerPartial => "_GrowingAnswer";
+
+    /// <inheritdoc/>
+    protected override bool GrowsOnScroll => true;
 }
