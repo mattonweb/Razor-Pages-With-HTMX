@@ -616,9 +616,13 @@ out any class no page uses.
 - **`/components/progress-bar`** — the progress bar: invented tasks held still at three points on their way, each a
   field whose label says how far it has got in words or figures, so the bar is never the only way to tell. The bar is
   a `<progress>`, which gives it the progressbar role, its value and its maximum. It has no HTMX of its own: what moves
-  it is the task, as in the Long job, whose card polls the server. Its folder, `Pages/Components/ProgressBar/`, also
-  holds `ProgressBarTagHelper.cs`, which draws every progress bar in the application, the Long job's and the File
-  field's among them.
+  it is the task, as the HTMX section's pretend job shows, which takes ten seconds, a step a second, counted from when
+  it started. **Start the job** goes to the job's own address, `?job=10001`: by a redirect to the job without HTMX, and
+  with HTMX by the job alone and `HX-Push-Url`. While the job runs, it polls that address every second
+  (`hx-trigger="every 1s"`) and shows the brand's busy bar and its steps done on the bar; the finished job is drawn
+  without the trigger, which stops the polling, and comes with a toast. Without HTMX its **Check again** link loads the
+  page at the job. Its folder, `Pages/Components/ProgressBar/`, also holds `ProgressBarTagHelper.cs`, which draws every
+  progress bar in the application, the File field's among them.
 - **`/components/app-shell`** — the app shell: the frame around every page, which is the page's own sample, so it
   points at the parts around it rather than drawing a second frame. The header sticks to the top with the menu button,
   the product and, at its end, the theme controller and the avatar; the side nav is full in a wide window and an icon
