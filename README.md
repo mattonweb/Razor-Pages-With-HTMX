@@ -242,7 +242,12 @@ out any class no page uses.
 - **`/components/card`** — the card and its parts, the header and the body, on a page whose every section is a card:
   one with a header, one whose header holds an action, and one with no header. Its folder, `Pages/Components/Card/`,
   also holds `CardTagHelper.cs`, the first of the components drawn on the shared `ComponentTagHelper` to move out of
-  `TagHelpers/`, where that base class stays.
+  `TagHelpers/`, where that base class stays. Its HTMX section is followed by two cards on one board of notes shared
+  by everyone who opens the page, which keeps the newest ten. With HTMX the note's card answers with itself, empty
+  again, and `HX-Trigger: notes-changed`; the notes' card, which listens with
+  `hx-trigger="notes-changed from:document"`, asks for itself again at the page's own address and moves no keyboard.
+  The note's card knows nothing of the notes' card. A refused note raises nothing. Without HTMX the note's card posts,
+  and the redirect back draws the page at that card (`#note-card`), with the notes as they are then.
 - **`/components/dialog`** — the dialog and its parts, with a card for each kind: a dialog holding a short form; a
   confirm dialog in each of its tones, danger for a permanent delete, warning for an action that is not allowed and
   info for one that removes nothing; and a preview dialog with a diff. Each button opens its dialog with `commandfor`,
