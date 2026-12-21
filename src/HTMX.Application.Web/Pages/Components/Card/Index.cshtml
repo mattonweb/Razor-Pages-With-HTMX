@@ -8,7 +8,8 @@
     The Card component is this folder: CardTagHelper.cs holds the utilities of the card and each of its parts, and a
     view names them in the card attribute on the elements it writes, so changing them there changes every card in the
     application. Every section of this page is a card, and each says which of the card's parts it shows, as the brand
-    gives them (brand-htmlx-pages, Card).
+    gives them (brand-htmlx-pages, Card). The HTMX section is followed by two cards that show how a card reloads
+    itself when another raises an event; each is a partial, which the page draws and HTMX gets alone.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -100,3 +101,26 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            A card is the usual thing HTMX swaps: the smallest element that holds everything an answer can change, with
+            its own title. The two cards below are one each. The first writes a note, and with HTMX its answer is the
+            card itself, empty again, which replaces it (<code>outerHTML</code>), with the header
+            <code>HX-Trigger: notes-changed</code>. The second lists the newest notes, and listens for that event
+            (<code>hx-trigger="notes-changed from:document"</code>): when it hears it, it asks the page's own address
+            for itself alone and replaces itself. The first card knows nothing of the second, and the board is shared
+            by everyone who opens the page, keeping the newest ten.
+        </p>
+        <p>
+            An SPA would have the form's component update a shared store that the list's component subscribes to; here
+            the server's answer names an event, and the card that cares asks the server again. Without HTMX the note's
+            card posts, and the redirect back draws the page, at that card, with the notes as they are then.
+        </p>
+    </div>
+</section>
+
+<partial name="_NoteCard" model="Model" />
+<partial name="_NotesCard" model="Model" />

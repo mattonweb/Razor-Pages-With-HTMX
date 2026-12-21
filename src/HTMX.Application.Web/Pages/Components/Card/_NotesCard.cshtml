@@ -1,0 +1,42 @@
+@model HTMX.Application.Web.Pages.Components.Card.IndexModel
+@*
+    The newest notes, in a card that loads itself again when it hears that the notes changed. The card asks for the
+    page's own address (hx-get), which answers HTMX with this card alone, and replaces itself (outerHTML).
+
+    It listens with from:document. HTMX raises an answer's HX-Trigger events once the answer is swapped in, on the
+    element that sent the request or, when the swap replaced it, as the note's answer replaces the note's card, on the
+    element the answer put in its place; from there they bubble up to the body and the document. Only when neither is
+    on the page does HTMX raise them on the document itself, which a listener on the body would miss. The card's
+    answer says no autofocus: a card that loads itself was asked for by nobody, so it moves no keyboard. Without HTMX
+    the card is drawn with the page, as the notes are then.
+*@
+@using System.Globalization
+@{
+    string? self = Url.Page("/Components/Card/Index");
+    string trigger = $"{IndexModel.NotesChanged} from:document";
+    string count = Model.Notes.Length.ToString("N0", CultureInfo.CurrentCulture);
+}
+<section card id="notes-card" aria-labelledby="notes-card-heading"
+         hx-get="@self" hx-trigger="@trigger" hx-swap="outerHTML">
+    <header card="header"><h2 id="notes-card-heading">Notes (@count)</h2></header>
+    @if (Model.Notes.Length == 0)
+    {
+        <div empty-state>
+            <icon name="inbox" />
+            <h3>No notes yet</h3>
+            <p>A note written in the card above shows here.</p>
+        </div>
+    }
+    else
+    {
+        <div card="body">
+            @* A plain list, drawn as the browser draws one: Tailwind's reset takes away its bullets and indent. *@
+            <ul class="my-[1em] list-disc ps-10">
+                @foreach (Note note in Model.Notes)
+                {
+                    <li><strong>Note @note.Number</strong>: @note.Text</li>
+                }
+            </ul>
+        </div>
+    }
+</section>
