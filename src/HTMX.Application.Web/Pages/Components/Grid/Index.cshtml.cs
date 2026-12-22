@@ -2,22 +2,66 @@ namespace HTMX.Application.Web.Pages.Components.Grid;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using HTMX.Adapter.Customers.Contracts;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 /// <summary>
 /// The Grid page, at /components/grid: a sample grid that sorts, a grid with a selection column and a read-only grid,
 /// each drawn by <see cref="GridTagHelper"/>, which sits beside this page, so that the component is one folder. The
-/// sample grid's sort is in the query string, as a record list's is, and HTMX asks for the grid's card alone.
+/// sample grid's sort is in the query string, as a record list's is, and HTMX asks for the grid's card alone. Its HTMX
+/// section ends with a grid of items whose rows each save how many are on hand, with a form of their own.
 /// </summary>
+/// <remarks>
+/// A form cannot hold a table row's cells, so each row's form sits in the row's last cell, around its Save button, and
+/// the row's field, in another cell, names that form with the <c>form</c> attribute. The browser posts the field with
+/// the form, and so does HTMX, which finds an element's form as the browser does; the form brings the antiforgery
+/// token. With HTMX the answer is the row and a toast. Without it a save is redirected back to the page, at that grid,
+/// and the form's address carries the sample grid's sort, so that the page comes back sorted as it was.
+/// </remarks>
 public sealed class IndexModel : PageModel
 {
     /// <summary>
     /// The partial view that draws the sample grid's card, alone in answer to HTMX or within the page.
     /// </summary>
     public const string SampleGridPartial = "_SampleGrid";
+
+    /// <summary>
+    /// The id of the stock grid's section, where the redirect after a save without HTMX lands, since it ends a long
+    /// page.
+    /// </summary>
+    public const string StockFragment = "stock";
+
+    // A stock row alone, which a refused save answers HTMX with, and a row saved, with its toast.
+    private const string StockRowPartial = "_StockSampleRow";
+    private const string StockSavedPartial = "_StockSampleSaved";
+
+    // The field every stock row's form posts, by the name model binding gives its value and its messages, and the
+    // query string's name for the item it is for.
+    private const string OnHandField = "Input.OnHand";
+    private const string ItemKey = "item";
+
+    private readonly StockShelf _shelf;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="IndexModel"/> class.
+    /// </summary>
+    /// <param name="shelf">The items, which the stock grid lists and each of its rows' forms saves to.</param>
+    public IndexModel(StockShelf shelf)
+    {
+        ArgumentNullException.ThrowIfNull(shelf);
+        this._shelf = shelf;
+    }
+
+    /// <summary>
+    /// Gets or sets the values a stock row's form posted.
+    /// </summary>
+    [BindProperty]
+    public StockInput Input { get; set; } = new StockInput();
 
     /// <summary>
     /// Gets a value indicating whether the page's heading takes the focus: when HTMX loaded the page, as by a boosted
@@ -48,9 +92,24 @@ public sealed class IndexModel : PageModel
         [.. GridSamples.All.Where(static sample => sample.Status == GridSampleStatus.Active)];
 
     /// <summary>
+    /// Gets the stock grid's rows, one for each item, in order.
+    /// </summary>
+    public GridStockRow[] StockRows { get; private set; } = [];
+
+    /// <summary>
+    /// Gets the row a save answers HTMX with, or <see langword="null"/>.
+    /// </summary>
+    public GridStockRow? SavedRow { get; private set; }
+
+    /// <summary>
+    /// Gets the toast that says what was saved, or <see langword="null"/>.
+    /// </summary>
+    public Toast? Toast { get; private set; }
+
+    /// <summary>
     /// Shows the page, or the sample grid's card alone when HTMX asked for it, sorted as the query string says, under
     /// the names the record lists use. A column or a direction it does not know falls back to the default: by name,
-    /// the column's natural way.
+    /// the column's natural way. The page shows the toast a save without HTMX left before its redirect.
     /// </summary>
     /// <param name="sort">The column to sort by, as sent.</param>
     /// <param name="direction">Which way to sort, as sent.</param>
@@ -59,9 +118,7 @@ public sealed class IndexModel : PageModel
         [FromQuery(Name = ListQuery.SortKey)] string? sort,
         [FromQuery(Name = ListQuery.DirectionKey)] string? direction)
     {
-        this.SortedBy = ListQuery.ParseOrDefault(sort, GridSampleColumn.Name);
-        this.Direction = ListQuery.ParseOrDefault(direction, NaturalDirection(this.SortedBy));
-        this.Rows = Order(this.SortedBy, this.Direction);
+        this.SortSamples(sort, direction);
 
         // One URL answers with two different bodies, so a cache must keep them apart by the header that chooses.
         HtmxHeaders.VaryByRequestType(this.Response);
@@ -71,7 +128,53 @@ public sealed class IndexModel : PageModel
         }
 
         this.HeadingFocused = HtmxHeaders.IsHtmxRequest(this.Request);
+        this.Toast = TempDataToasts.Take(this.TempData, "#" + StockFragment);
+        this.StockRows = Array.ConvertAll(this._shelf.Items(), this.CountedRow);
         return this.Page();
+    }
+
+    /// <summary>
+    /// Saves how many of one item are on hand. An item the shelf does not have answers 404. A count that fails answers
+    /// 422 with the row, its field marked. A count saved answers HTMX with the row and a toast, and the browser on its
+    /// own with a redirect back to the page, at the stock grid, which shows the toast.
+    /// </summary>
+    /// <param name="item">The item's number, which the row's form names in its address.</param>
+    /// <param name="sort">The column the sample grid is sorted by, as sent.</param>
+    /// <param name="direction">Which way the sample grid is sorted, as sent.</param>
+    /// <returns>The row, the page or the redirect.</returns>
+    public IActionResult OnPostSave(
+        long item,
+        [FromQuery(Name = ListQuery.SortKey)] string? sort,
+        [FromQuery(Name = ListQuery.DirectionKey)] string? direction)
+    {
+        StockItem? found = this._shelf.Find(item);
+        if (found is null)
+        {
+            return this.NotFound();
+        }
+
+        this.SortSamples(sort, direction);
+        if (!this.ModelState.IsValid)
+        {
+            return this.Refuse(found);
+        }
+
+        StockItem counted = this._shelf.Count(item, this.Input.OnHand ?? 0) ?? found;
+        string onHand = counted.OnHand.ToString("N0", CultureInfo.CurrentCulture);
+        Toast toast = new Toast { Message = $"{counted.Name}: {onHand} on hand." };
+        if (!HtmxHeaders.IsPartialRequest(this.Request))
+        {
+            TempDataToasts.Leave(this.TempData, toast);
+            return this.RedirectToPage(
+                pageName: null,
+                pageHandler: null,
+                routeValues: this.KeptSort(),
+                fragment: StockFragment);
+        }
+
+        this.SavedRow = this.CountedRow(counted);
+        this.Toast = toast;
+        return this.Partial(StockSavedPartial, this);
     }
 
     /// <summary>
@@ -141,5 +244,87 @@ public sealed class IndexModel : PageModel
                 GridSamples.All.OrderBy(static sample => sample.Name, StringComparer.Ordinal),
         };
         return [.. ordered.ThenBy(static sample => sample.Name, StringComparer.Ordinal)];
+    }
+
+    /// <summary>
+    /// Sorts the sample grid as the query string says. A column or a direction it does not know falls back to the
+    /// default.
+    /// </summary>
+    /// <param name="sort">The column to sort by, as sent.</param>
+    /// <param name="direction">Which way to sort, as sent.</param>
+    private void SortSamples(string? sort, string? direction)
+    {
+        this.SortedBy = ListQuery.ParseOrDefault(sort, GridSampleColumn.Name);
+        this.Direction = ListQuery.ParseOrDefault(direction, NaturalDirection(this.SortedBy));
+        this.Rows = Order(this.SortedBy, this.Direction);
+    }
+
+    /// <summary>
+    /// Writes the sample grid's sort as the query string holds it, and nothing for the default, by name from A to Z,
+    /// so that the default view's address stays plain.
+    /// </summary>
+    /// <returns>The query string's values.</returns>
+    private Dictionary<string, string> KeptSort()
+    {
+        if (this.SortedBy == GridSampleColumn.Name && this.Direction == SortDirection.Ascending)
+        {
+            return [];
+        }
+
+        return new Dictionary<string, string>
+        {
+            [ListQuery.SortKey] = ListQuery.Name(this.SortedBy),
+            [ListQuery.DirectionKey] = ListQuery.Name(this.Direction),
+        };
+    }
+
+    /// <summary>
+    /// Writes the query string of the address an item's row posts to: its number, and the sample grid's sort.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <returns>The query string's values.</returns>
+    private Dictionary<string, string> SaveRoute(StockItem item)
+    {
+        Dictionary<string, string> route = this.KeptSort();
+        route[ItemKey] = item.Number.ToString(CultureInfo.InvariantCulture);
+        return route;
+    }
+
+    /// <summary>
+    /// Draws an item's row as the shelf holds it.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <returns>The row, its field showing the count on hand.</returns>
+    private GridStockRow CountedRow(StockItem item)
+    {
+        return new GridStockRow
+        {
+            Item = item,
+            SaveRoute = this.SaveRoute(item),
+            Value = item.OnHand.ToString(CultureInfo.InvariantCulture),
+        };
+    }
+
+    /// <summary>
+    /// Answers a refused save with 422: the row alone for HTMX, the whole page otherwise, the row's field showing what
+    /// was posted and marked with the message.
+    /// </summary>
+    /// <param name="item">The item whose row was refused.</param>
+    /// <returns>The row or the page.</returns>
+    private IActionResult Refuse(StockItem item)
+    {
+        ModelStateEntry? entry = this.ModelState[OnHandField];
+        GridStockRow refused = new GridStockRow
+        {
+            Item = item,
+            SaveRoute = this.SaveRoute(item),
+            Value = entry?.AttemptedValue,
+            Message = entry?.Errors.Count > 0 ? entry.Errors[0].ErrorMessage : null,
+        };
+        this.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
+        this.StockRows = Array.ConvertAll(
+            this._shelf.Items(),
+            shelved => shelved.Number == item.Number ? refused : this.CountedRow(shelved));
+        return HtmxHeaders.IsPartialRequest(this.Request) ? this.Partial(StockRowPartial, refused) : this.Page();
     }
 }

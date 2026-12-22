@@ -11,7 +11,7 @@
     view names them in the grid attribute on the elements it writes, so changing them there changes every grid in the
     application. The page shows the three grids the brand draws (brand-htmlx-pages, Grid): one that sorts, with every
     part a row can have; one with a selection column; and one that is read-only. The samples are invented people,
-    GridSamples.cs, with no record pages.
+    GridSamples.cs, with no record pages. The HTMX section ends with a fourth, of items whose rows each save a count.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -198,9 +198,47 @@
                 and the actions column's header is there for screen readers alone.
             </li>
             <li>
+                A field in a row has no label beside it, so its own names the column and the row, as in "On hand, Mock
+                mugs", and so does the row's Save. A refused field names its message with
+                <code>aria-describedby</code>.
+            </li>
+            <li>
                 The brand puts a select-all box in the selection column's header, which needs script. The application
                 has none yet, so that header names the column for screen readers alone.
             </li>
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            A grid is swapped at two sizes. A sort changes every row, so the first grid above swaps its whole card: each
+            header is a link the card boosts (<code>hx-boost:inherited</code>), and the sort goes in the address. A
+            save changes one row, so a row of the grid below swaps itself alone (<code>hx-target="closest tr"</code>,
+            <code>outerHTML</code>), and what is typed in the other rows stays as it is.
+        </p>
+        <p>
+            HTML has no place for a form around a row's cells, so each row's form sits in its last cell, around Save,
+            and the field in another cell names it with the <code>form</code> attribute. The browser and HTMX both post
+            the field with that form, antiforgery token included, and Enter in the field sends it. Every field has the
+            same name, since only its own row's form posts.
+        </p>
+        <p>
+            An SPA's grid would keep the rows in client state, track which of them is being edited, and check each
+            count in the browser and again on the server; here the server checks it once and answers with the row as
+            saved, or with 422 and the row's field marked. Without HTMX the same form posts, and the redirect back
+            draws the page at this grid, sorted as it was. The shelf is shared by everyone who opens the page.
+        </p>
+    </div>
+    <partial name="_StockSample" model="Model" />
+</section>
+
+@* A save without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

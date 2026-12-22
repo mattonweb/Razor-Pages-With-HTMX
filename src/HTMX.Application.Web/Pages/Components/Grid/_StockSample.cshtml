@@ -1,0 +1,27 @@
+@model HTMX.Application.Web.Pages.Components.Grid.IndexModel
+@using HTMX.Application.Web.Pages.Components.Grid
+@*
+    The stock grid, at the end of the HTMX section's card: a grid whose rows each save how many of an item are on hand.
+    Each row is a partial, with its form in its last cell: the page draws every row, and a save gets its row alone.
+*@
+<section id="@IndexModel.StockFragment" class="border-t border-line" aria-labelledby="stock-heading">
+    <div card="body"><h3 id="stock-heading">Items on hand</h3></div>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">Items, with how many of each are on hand</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">On hand</th>
+                    <th scope="col"><span class="sr-only">Save</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (GridStockRow row in Model.StockRows)
+                {
+                    <partial name="_StockSampleRow" model="row" />
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
