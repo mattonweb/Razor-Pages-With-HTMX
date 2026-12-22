@@ -14,7 +14,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// Contains integration tests for the Rows page, at /components/field-rows, run through the whole application: an
 /// invented person's telephone numbers, a row for each, drawn by the rows' tag helper in the page's own folder, which
 /// Add and Remove draw again and Save checks, keeping nothing, with HTMX and without it, and, in Edge, where the
-/// keyboard goes after each and what Enter in a row presses.
+/// keyboard goes after each and what Enter in a row presses. The same goes for the lines of its order, whose fields
+/// post with their positions in their names, which model binding reads in order and Remove numbers afresh.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
@@ -25,6 +26,16 @@ public sealed class IndexTests : IDisposable
     private const string Address = "/components/field-rows";
     private const string AddAddress = "/components/field-rows?handler=AddPhoneNumber";
     private const string RemoveAddress = "/components/field-rows?handler=RemovePhoneNumber";
+
+    // The address the order is sent to, and its lines' Remove.
+    private const string OrderAddress = "/components/field-rows?handler=Order";
+    private const string RemoveLineAddress = "/components/field-rows?handler=RemoveLine";
+
+    // The order's first submit button, which Enter in a field presses: hidden, and doing what Send the order does.
+    private const string HiddenDefaultButton = "<button type=\"submit\" hidden>";
+
+    // What the toast says once an order of two lines, of two items and three, is received.
+    private const string ReceivedTwo = "Received an order of 2 lines and 5 items.";
 
     // What the toast says after a Save of the two numbers the form starts with.
     private const string SavedTwo = "Save would keep 2 phone numbers for Pat Example. Nothing was saved.";
@@ -94,9 +105,9 @@ public sealed class IndexTests : IDisposable
 
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own is the whole page, with its heading
-    /// left unfocused, and that the rows' tag helper, found by the application in its new folder, draws the list,
-    /// leaving no element with the attribute, with a row for each number as kept, a Remove for each and Add; and that
-    /// the form's first submit button is the hidden one that does what Save does.
+    /// left unfocused, and that the rows' tag helper, found by the application in its new folder, draws both lists,
+    /// the numbers' and the order's, leaving no element with the attribute, with a row for each number as kept, a
+    /// Remove for each and Add; and that the form's first submit button is the hidden one that does what Save does.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [TestMethod]
@@ -117,9 +128,9 @@ public sealed class IndexTests : IDisposable
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), UndrawnRows.Count(page.Body)),
             "The page should arrive whole, its heading unfocused, with nothing left undrawn.");
         Assert.AreEqual(
-            (1, "555-0142|555-0143", 2, true, " type=\"submit\" hidden"),
+            (2, "555-0142|555-0143", 2, true, " type=\"submit\" hidden"),
             (DrawnRows.Count(page.Body), Rows(page.Body), removes, add, defaultButton),
-            "The list should be drawn once with the two numbers, a Remove each, Add, and the hidden button first.");
+            "Both lists should be drawn, one with two numbers, a Remove each, Add, and the hidden button first.");
     }
 
     /// <summary>
@@ -381,6 +392,261 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Integration test to verify that Remove, posted for the middle of three lines, answers with two lines numbered 0
+    /// and 1, the second drawn with the third line's quantity rather than the one the removed line posted at its
+    /// position: HTMX gets the lines alone, the browser on its own the page.
+    /// </summary>
+    /// <param name="kind">What sends the request, by its name in <see cref="HtmxRequest"/>.</param>
+    /// <param name="wholePage">Whether the answer should be the whole page.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [DataRow(nameof(HtmxRequest.Partial), false, DisplayName = "With HTMX")]
+    [DataRow(nameof(HtmxRequest.None), true, DisplayName = "Without HTMX")]
+    public async Task PostRemoveLine_MiddleOfThree_AnswersTheLinesNumberedAfresh(string kind, bool wholePage)
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        string token = await Requests.ReadAntiforgeryTokenAsync(browser, Address).ConfigureAwait(false);
+        List<KeyValuePair<string, string>> fields =
+        [
+            .. Line(0, "Sample paper", "2"),
+            .. Line(1, "Mock mugs", "3"),
+            .. Line(2, "Placeholder pens", "5"),
+            Field("removeLine", "1"),
+        ];
+
+        // Act (When)
+        HtmxRequest sender = Enum.Parse<HtmxRequest>(kind);
+        Answer answer = await Requests.PostAsync(browser, RemoveLineAddress, sender, Html.Form(token, fields))
+            .ConfigureAwait(false);
+        bool thirdLine = answer.Body.Contains("Order.Lines[2]", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, wholePage, false),
+            (answer.Status, Html.IsWholePage(answer.Body), thirdLine),
+            "The answer should be the lines or the page, with no third line.");
+        Assert.Contains(
+            "name=\"Order.Lines[1].Quantity\" value=\"5\"",
+            answer.Body,
+            "The second line should be drawn with the third line's quantity.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that model binding reads lines in order from position 0 and stops at the first
+    /// position missing, so that a line after a gap is lost: the reason Add and Remove number the lines afresh.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task PostOrder_GapInThePositions_ReceivesOnlyTheLinesBeforeIt()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        string token = await Requests.ReadAntiforgeryTokenAsync(browser, Address).ConfigureAwait(false);
+        List<KeyValuePair<string, string>> fields = [.. Line(0, "Sample paper", "2"), .. Line(2, "Mock mugs", "3")];
+
+        // Act (When)
+        Answer answer = await Requests.PostAsync(browser, OrderAddress, HtmxRequest.Partial, Html.Form(token, fields))
+            .ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            HttpStatusCode.OK,
+            answer.Status,
+            "The order should be received.");
+        Assert.Contains(
+            "Received an order of 1 line and 2 items.",
+            answer.Body,
+            "The line after the gap should be lost.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that removing the middle of three lines leaves two, the second holding the
+    /// third's values and the keyboard, with HTMX, without HTMX's script, and with script off, when the browser posts
+    /// the form to Remove's handler itself. The console reports no error.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.WithoutHtmx), DisplayName = "Without HTMX's script")]
+    [DataRow(nameof(Scripting.Off), DisplayName = "With script off")]
+    public async Task RemoveLine_InTheMiddle_LeavesTheKeyboardOnTheLineInItsPlace(string scripting)
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Enum.Parse<Scripting>(scripting))
+            .ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await FillLineAsync(page, 0, "Sample paper", "2").ConfigureAwait(false);
+            await AddLineAsync(page, 1).ConfigureAwait(false);
+            await FillLineAsync(page, 1, "Mock mugs", "3").ConfigureAwait(false);
+            await AddLineAsync(page, 2).ConfigureAwait(false);
+            await FillLineAsync(page, 2, "Placeholder pens", "5").ConfigureAwait(false);
+
+            // Act (When)
+            await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Remove line 2" })
+                .ClickAsync()
+                .ConfigureAwait(false);
+            await page.Locator("#Order_Lines_2__Product").WaitForAsync(Gone()).ConfigureAwait(false);
+            await page.WaitForLoadStateAsync().ConfigureAwait(false);
+            string product = await page.Locator("#Order_Lines_1__Product").InputValueAsync().ConfigureAwait(false);
+            string quantity = await page.Locator("#Order_Lines_1__Quantity").InputValueAsync().ConfigureAwait(false);
+            string? focused = await page.Locator(":focus").GetAttributeAsync("aria-label").ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("Placeholder pens", "5", "Product, line 2"),
+                (product, quantity, focused),
+                "The second line should hold the third's values, and the keyboard.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Integration test to verify that the order form's first submit button, the one Enter in a field presses, is the
+    /// hidden button that sends the order, ahead of the lines' Remove and Add.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_TheOrderForm_StartsWithAHiddenButtonThatSends()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, HiddenDefaultButton),
+            (page.Status, Html.DefaultButton(page.Body, OrderAddress)),
+            "The form's first submit button should be the hidden one.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that Enter in the second line's quantity sends the order rather than pressing
+    /// the first line's Remove: the toast says the order of two lines came, and a new form of one line follows, with
+    /// HTMX, without HTMX's script, and with script off. The console reports no error.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.WithoutHtmx), DisplayName = "Without HTMX's script")]
+    [DataRow(nameof(Scripting.Off), DisplayName = "With script off")]
+    public async Task Press_EnterInAQuantity_SendsTheOrder(string scripting)
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Enum.Parse<Scripting>(scripting))
+            .ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await FillLineAsync(page, 0, "Sample paper", "2").ConfigureAwait(false);
+            await AddLineAsync(page, 1).ConfigureAwait(false);
+            await FillLineAsync(page, 1, "Mock mugs", "3").ConfigureAwait(false);
+
+            // Act (When)
+            await page.Locator("#Order_Lines_1__Quantity").PressAsync("Enter").ConfigureAwait(false);
+            await edge.Toast.WaitForAsync().ConfigureAwait(false);
+            string said = await edge.Toast.InnerTextAsync().ConfigureAwait(false);
+            int secondLines = await page.Locator("#Order_Lines_1__Product").CountAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (true, 0),
+                (said.Contains(ReceivedTwo, StringComparison.Ordinal), secondLines),
+                "Enter should send the order of two lines, and a new form of one line follow.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that while the order Enter sent is held back, every submit button in the form
+    /// is disabled, the hidden one included, and Send the order alone says it is busy, so that Enter pressed again
+    /// sends nothing: the browser posts the form once.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Press_EnterAgainWhileTheOrderIsHeld_SendsOneOrder()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await FillLineAsync(page, 0, "Sample paper", "2").ConfigureAwait(false);
+            HeldForm expected = new HeldForm { Posts = 1, SubmitButtons = 3, Disabled = 3, Busy = "order-send" };
+
+            // Act (When)
+            HeldForm held = await HeldPosts
+                .PressEnterTwiceAsync(page, Address, "#order form", page.Locator("#Order_Lines_0__Quantity"))
+                .ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                expected,
+                held,
+                "Every submit button should be disabled and Send the order busy while it goes, and one order sent.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Integration test to verify that a line sent with no product and a quantity past the most is refused with 422,
+    /// both messages drawn and its product taking the keyboard: HTMX gets the order alone, the browser on its own the
+    /// page, with the telephone numbers as kept.
+    /// </summary>
+    /// <param name="kind">What sends the request, by its name in <see cref="HtmxRequest"/>.</param>
+    /// <param name="wholePage">Whether the answer should be the whole page.</param>
+    /// <param name="numbers">The telephone numbers the answer should draw.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [DataRow(nameof(HtmxRequest.Partial), false, "", DisplayName = "With HTMX")]
+    [DataRow(nameof(HtmxRequest.None), true, "555-0142|555-0143", DisplayName = "Without HTMX")]
+    public async Task PostOrder_ALineRefused_Answers422WithItsMessages(string kind, bool wholePage, string numbers)
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        string token = await Requests.ReadAntiforgeryTokenAsync(browser, Address).ConfigureAwait(false);
+        List<KeyValuePair<string, string>> fields = [.. Line(0, "Sample paper", "2"), .. Line(1, string.Empty, "100")];
+
+        // Act (When)
+        HtmxRequest sender = Enum.Parse<HtmxRequest>(kind);
+        Answer answer = await Requests.PostAsync(browser, OrderAddress, sender, Html.Form(token, fields))
+            .ConfigureAwait(false);
+        bool messages = answer.Body.Contains(">Choose a product.</span>", StringComparison.Ordinal)
+            && answer.Body.Contains(">Enter a quantity from 1 to 99.</span>", StringComparison.Ordinal);
+        bool focused = Html.Focused(answer.Body, "Order_Lines_1__Product");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.UnprocessableEntity, wholePage, true, true, numbers),
+            (answer.Status, Html.IsWholePage(answer.Body), messages, focused, Rows(answer.Body)),
+            "The order should be refused, the second line's messages drawn and its product taking the keyboard.");
+    }
+
+    /// <summary>
     /// Stops the application and deletes its database.
     /// </summary>
     public void Dispose()
@@ -391,6 +657,70 @@ public sealed class IndexTests : IDisposable
     #endregion Public Methods
 
     #region Private Methods
+
+    /// <summary>
+    /// Says to wait until an element has left the page.
+    /// </summary>
+    /// <returns>The wait's options.</returns>
+    private static LocatorWaitForOptions Gone()
+    {
+        return new LocatorWaitForOptions { State = WaitForSelectorState.Detached };
+    }
+
+    /// <summary>
+    /// Chooses a line's product and writes its quantity, in the browser.
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <param name="position">The line's position, from 0.</param>
+    /// <param name="product">The product to choose.</param>
+    /// <param name="quantity">The quantity to write.</param>
+    /// <returns>A task that completes when both are set.</returns>
+    private static async Task FillLineAsync(IPage page, int position, string product, string quantity)
+    {
+        await page.Locator($"#Order_Lines_{position}__Product").SelectOptionAsync(product).ConfigureAwait(false);
+        await page.Locator($"#Order_Lines_{position}__Quantity").FillAsync(quantity).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Presses Add a line, in the browser, and waits for the new line.
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <param name="position">The new line's position, from 0.</param>
+    /// <returns>A task that completes when the new line is on the page.</returns>
+    private static async Task AddLineAsync(IPage page, int position)
+    {
+        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Add a line" })
+            .ClickAsync()
+            .ConfigureAwait(false);
+        await page.Locator($"#Order_Lines_{position}__Product").WaitForAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Makes one of a form's fields.
+    /// </summary>
+    /// <param name="name">The field's name.</param>
+    /// <param name="value">Its value.</param>
+    /// <returns>The field.</returns>
+    private static KeyValuePair<string, string> Field(string name, string value)
+    {
+        return new KeyValuePair<string, string>(name, value);
+    }
+
+    /// <summary>
+    /// Makes one line's fields, named with its position as the form names them.
+    /// </summary>
+    /// <param name="position">The line's position, from 0.</param>
+    /// <param name="product">The line's product.</param>
+    /// <param name="quantity">The line's quantity.</param>
+    /// <returns>The fields.</returns>
+    private static KeyValuePair<string, string>[] Line(int position, string product, string quantity)
+    {
+        return
+        [
+            Field($"Order.Lines[{position}].Product", product),
+            Field($"Order.Lines[{position}].Quantity", quantity),
+        ];
+    }
 
     /// <summary>
     /// Writes the rows' fields as the browser posts them: each with the same name, in order.
