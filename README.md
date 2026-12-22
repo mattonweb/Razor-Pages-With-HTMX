@@ -264,7 +264,13 @@ out any class no page uses.
   `Pages/Components/Grid/`, also holds `GridTagHelper.cs`, which draws every grid in the application, and the samples
   it shows, `GridSamples.cs`. Its Parts table, like each component page's table of parts, states, tones, looks or sizes
   and the Components page's own list, is a stacking grid, `grid="stack"`: on a card narrower than 576px each row stacks,
-  its sentence under its name, rather than squeezing the sentence into a column a word wide.
+  its sentence under its name, rather than squeezing the sentence into a column a word wide. Its HTMX section ends with
+  a grid of four invented items and how many of each are on hand, on one shelf shared by everyone, each row saving its
+  own count from 0 to 999. A form can't hold a table row's cells, so each row's form sits in its last cell around
+  **Save**, and the count's field names it with the `form` attribute; the browser and HTMX both post the field with
+  that form, antiforgery token included. With HTMX the answer is the row alone and a toast, and what is typed in the
+  other rows stays. Without it, a redirect back draws the page at that grid (`#stock`), with the toast and the first
+  grid sorted as it was. A refused count answers 422 with only its row marked.
 - **`/components/menu`** — the menu and its parts: an invented contact's actions (View, Edit, Duplicate and, after a
   line, Delete permanently in the danger color), opened by the ghost button at the right of its card's header. The
   menu is a popover, which its button opens with `popovertarget` and Escape or a click outside closes, with no script,
