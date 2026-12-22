@@ -9,7 +9,7 @@
     it, and a view names it in the field-rows attribute on the list inside a field's fieldset, so changing them there
     changes every field of rows in the application, a contact's telephone numbers among them. The sample is the brand's
     rows (brand-htmlx-pages, Rows): an invented person's telephone numbers, which Add, Remove and Save each post, with
-    HTMX and without it, and which nothing keeps.
+    HTMX and without it, and which nothing keeps. The HTMX section ends with rows of two fields each, an order's lines.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -133,7 +133,34 @@
     </div>
 </section>
 
-@* A Save without HTMX is redirected back here, and the toast it left shows. *@
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            Rows change on the server. Add and Remove are submit buttons with an <code>hx-post</code> of their own,
+            which posts the whole form, saves nothing, and swaps in the rows alone (<code>outerHTML</code>), a row more
+            or a row less, with <code>autofocus</code> on the row that takes the keyboard. What the user has typed in
+            the other rows goes with the post and comes back.
+        </p>
+        <p>
+            The telephone numbers above hold one value a row, so every field has the same name and the rows need no
+            numbers. A line of the order below holds two, so its fields post with the line's position,
+            <code>Order.Lines[1].Quantity</code>, and model binding stops at the first position missing. Each answer
+            therefore numbers the lines afresh from 0, and clears ModelState first, or a line would show what was
+            posted at its position by the line removed.
+        </p>
+        <p>
+            An SPA would keep the rows in an array in client state, give each a key, and check them in the browser and
+            again on the server; here the form is the state, and one set of rules checks it. Without HTMX the same
+            buttons post to the same addresses (<code>formaction</code>), and the whole page comes back. The order
+            keeps nothing.
+        </p>
+    </div>
+    @* The order is a partial: the page draws it here, and HTMX gets it alone when it is sent. *@
+    <partial name="_OrderSample" model="Model" />
+</section>
+
+@* A Save or an order sent without HTMX is redirected back here, and the toast it left shows. *@
 @section Toasts {
     @if (Model.Toast is Toast toast)
     {

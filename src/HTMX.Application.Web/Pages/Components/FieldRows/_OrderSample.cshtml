@@ -1,0 +1,28 @@
+@model HTMX.Application.Web.Pages.Components.FieldRows.IndexModel
+@*
+    The order, at the end of the HTMX section's card: a form of lines, each a product and a quantity. HTMX replaces it
+    (outerHTML) with what Send answers: the order with 422 when a line is wrong, each wrong field marked and the first
+    taking the keyboard, or a new order and a toast once it is received. The lines are a partial of their own, which
+    Add and Remove answer HTMX with (_OrderSampleLines).
+
+    Like the telephone numbers' form, it starts with a hidden button that does what Send does, since Enter in a field
+    presses a form's first submit button, which would be a line's Remove or Add. Send is named by its id in
+    hx-indicator, so it shows the spinner whichever of the two sent the form, and hx-disable turns off every submit
+    button in the form while the order goes, the hidden one too, so a second Enter sends nothing.
+*@
+<section id="@IndexModel.OrderFragment" class="border-t border-line" aria-labelledby="order-heading">
+    <form method="post" action="@Model.SendAddress" asp-antiforgery="true" novalidate
+          hx-post="@Model.SendAddress" hx-target="#@IndexModel.OrderFragment" hx-swap="outerHTML"
+          hx-indicator="#order-send" hx-disable="findAll button[type=submit]">
+        <button type="submit" hidden></button>
+        <div card="body" class="grid gap-4">
+            <h3 id="order-heading">An order</h3>
+            <partial name="_OrderSampleLines" model="Model" />
+        </div>
+        <div form-actions>
+            <div form-actions="end">
+                <button button="primary" id="order-send" type="submit">Send the order</button>
+            </div>
+        </div>
+    </form>
+</section>
