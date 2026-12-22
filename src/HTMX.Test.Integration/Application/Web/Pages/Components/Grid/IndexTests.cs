@@ -7,14 +7,16 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using HTMX.Application.Web.Pages.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains integration tests for the Grid page, at /components/grid, run through the whole application: its grids,
 /// drawn by the grid's tag helper, which sits in the page's own folder; its sample grid, which sorts by the query
-/// string and answers HTMX with its card alone; and its Parts table, a stacking grid, whose rows stack on a narrow
-/// card.
+/// string and answers HTMX with its card alone; its Parts table, a stacking grid, whose rows stack on a narrow card; and
+/// its stock grid, whose rows' forms each post with the row's field, which names the form from another cell.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
@@ -23,6 +25,10 @@ public sealed class IndexTests : IDisposable
 
     // The page's address.
     private const string Address = "/components/grid";
+
+    // The address the Mock mugs row's form posts to, and the same with the sample grid sorted by its items.
+    private const string MugsSave = "/components/grid?item=10003&handler=Save";
+    private const string SortedMugsSave = "/components/grid?sort=items&dir=descending&item=10003&handler=Save";
 
     // The Parts table's caption, which names it for assistive technology.
     private const string PartsCaption = "The grid's parts, with the attribute that names each and what each is";
@@ -65,7 +71,7 @@ public sealed class IndexTests : IDisposable
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own is the whole page, with its heading
     /// left unfocused, and that the grid's tag helper, found by the application in its new folder, draws the page's
-    /// four tables, leaving no element with the attribute that names a grid or one of its parts.
+    /// five tables, leaving no element with the attribute that names a grid or one of its parts.
     /// </summary>
     [TestMethod]
     public async Task Get_LoadedByTheBrowser_DrawsEveryGridWithTheTagHelper()
@@ -80,9 +86,9 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (HttpStatusCode.OK, true, false, 0, 4),
+            (HttpStatusCode.OK, true, false, 0, 5),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn, drawn),
-            "The page should arrive whole, its heading unfocused, with its four tables drawn by the tag helper.");
+            "The page should arrive whole, its heading unfocused, with its five tables drawn by the tag helper.");
     }
 
     /// <summary>
@@ -162,6 +168,143 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Integration test to verify that a stock row's form, posted with its field and its token as HTMX sends them,
+    /// saves the count and answers with the row alone and a toast.
+    /// </summary>
+    [TestMethod]
+    public async Task PostSave_CountByHtmx_AnswersTheRowAndAToast()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        IEnumerable<KeyValuePair<string, string>> form = await CountAsync(browser, "15").ConfigureAwait(false);
+
+        // Act (When)
+        Answer answer = await Requests.PostAsync(browser, MugsSave, HtmxRequest.Partial, form).ConfigureAwait(false);
+        bool row = answer.Body.TrimStart().StartsWith("<tr", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, false, true),
+            (answer.Status, Html.IsWholePage(answer.Body), row),
+            "HTMX should get the row, not a page.");
+        Assert.Contains(
+            "Mock mugs: 15 on hand.",
+            answer.Body,
+            "The answer should carry the toast that says what was saved.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that a count out of range, posted without HTMX, answers 422 with the whole page, in
+    /// which only the row it was posted for is marked, and the sample grid is still sorted as it was.
+    /// </summary>
+    [TestMethod]
+    public async Task PostSave_CountOutOfRangeWithoutHtmx_MarksOnlyItsRowAndKeepsTheSort()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        IEnumerable<KeyValuePair<string, string>> form = await CountAsync(browser, "1500").ConfigureAwait(false);
+
+        // Act (When)
+        Answer answer = await Requests.PostAsync(browser, SortedMugsSave, HtmxRequest.None, form)
+            .ConfigureAwait(false);
+        int marked = answer.Body.Split("aria-invalid=\"true\"").Length - 1;
+        bool sorted = answer.Body.Contains("aria-sort=\"descending\"", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.UnprocessableEntity, true, 1, true),
+            (answer.Status, Html.IsWholePage(answer.Body), marked, sorted),
+            "The page should come back refused, with one field marked and the sample grid sorted as it was.");
+        Assert.Contains(
+            "aria-describedby=\"on-hand-10003-error\"",
+            answer.Body,
+            "The Mock mugs row's field should be the one marked, naming its message.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that Enter in a stock row's field, which names a form in another cell, sends
+    /// that form on a page whose sample grid is sorted: the count is saved, the toast says so, and the address keeps
+    /// the sort, with HTMX and with script off, when the browser posts the form itself and follows the redirect back
+    /// to the stock grid. The console reports no error.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <param name="fragment">What the address should end with after the save.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), "", DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.Off), "#stock", DisplayName = "With script off")]
+    public async Task Enter_InAStockRowsField_SavesAndKeepsTheSort(string scripting, string fragment)
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Enum.Parse<Scripting>(scripting))
+            .ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            string sorted = $"{Address}?sort=items&dir=descending";
+            await page.GotoAsync(sorted).ConfigureAwait(false);
+            ILocator field = page.Locator("#on-hand-10003");
+
+            // Act (When)
+            await field.FillAsync("15").ConfigureAwait(false);
+            await field.PressAsync("Enter").ConfigureAwait(false);
+            await edge.Toast.WaitForAsync().ConfigureAwait(false);
+            string? said = await edge.Toast.TextContentAsync().ConfigureAwait(false);
+            Uri now = new Uri(page.Url);
+
+            // Assert (Then)
+            StockShelf shelf = this._application.Services.GetRequiredService<StockShelf>();
+            Assert.AreEqual(
+                ("Mock mugs: 15 on hand.", 15, sorted + fragment),
+                (said?.Trim(), shelf.Find(10003)?.OnHand, now.PathAndQuery + now.Fragment),
+                "The count should be saved, the toast say so, and the address keep the sort.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that a stock row's save swaps that row alone: a count typed in another row and
+    /// not saved stays there, and the keyboard comes back to the Save that was pressed.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Press_SaveOnAStockRow_LeavesTheOtherRowsAsTyped()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await page.Locator("#on-hand-10001").FillAsync("77").ConfigureAwait(false);
+            await page.Locator("#on-hand-10003").FillAsync("15").ConfigureAwait(false);
+
+            // Act (When)
+            await page.Locator("#save-10003").ClickAsync().ConfigureAwait(false);
+            await edge.Toast.WaitForAsync().ConfigureAwait(false);
+            string focused = await PageWaits.ForFocusAsync(page, "save-10003").ConfigureAwait(false);
+            string typed = await page.Locator("#on-hand-10001").InputValueAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("save-10003", "77"),
+                (focused, typed),
+                "The keyboard should come back to Save, and the other row keep what was typed in it.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
     /// Stops the application and deletes its database.
     /// </summary>
     public void Dispose()
@@ -170,4 +313,20 @@ public sealed class IndexTests : IDisposable
     }
 
     #endregion Public Methods
+
+    #region Private Methods
+
+    /// <summary>
+    /// Fills in a stock row's form as the page draws it: the count, and the antiforgery token.
+    /// </summary>
+    /// <param name="browser">The browser that will post it.</param>
+    /// <param name="count">The count typed.</param>
+    /// <returns>The form's fields.</returns>
+    private static async Task<IEnumerable<KeyValuePair<string, string>>> CountAsync(HttpClient browser, string count)
+    {
+        string token = await Requests.ReadAntiforgeryTokenAsync(browser, Address).ConfigureAwait(false);
+        return Html.Form(token, [new KeyValuePair<string, string>("Input.OnHand", count)]);
+    }
+
+    #endregion Private Methods
 }
