@@ -385,9 +385,15 @@ out any class no page uses.
   and keeps nothing: a wrong number answers 422 with the field's message and only that row marked, and a Save that
   passes says in a toast how many numbers it would keep, the form as kept and the keyboard on Save with HTMX, or,
   without HTMX, after a redirect back to the page. Enter in a row presses Save, not a row's Remove, since the form
-  starts with a hidden button that does what Save does, and Enter presses a form's first submit button. Its folder,
-  `Pages/Components/FieldRows/`, also holds `FieldRowsTagHelper.cs`, which draws every field of rows in the application,
-  the contact form's too.
+  starts with a hidden button that does what Save does, and Enter presses a form's first submit button. Its HTMX
+  section ends with an order of up to five lines, each a product and a quantity of 1 to 99, which says what it received
+  in a toast and keeps nothing. A line holds two fields, so they post with its position in their names,
+  `Order.Lines[1].Quantity`; **Add a line** and each line's **Remove** clear ModelState and draw the lines again,
+  numbered afresh, since model binding stops at the first position missing. A refused order answers 422 with each wrong
+  field marked and its message under the lines, with its line's number. Without HTMX an order received redirects back
+  to the page at the order (`#order`). The order binds as a parameter of its own handlers, so that Save does not check
+  it. Its folder, `Pages/Components/FieldRows/`, also holds `FieldRowsTagHelper.cs`, which draws every field of rows in
+  the application, the contact form's too.
 - **`/components/list`** — the list and its parts: the Grid page's invented people, each led by an icon with a
   second line, a status chip and an Email link, and three notes, newest first, in an `ol` with neither. Its HTMX
   section says a list needs no HTMX of its own, and ends with one that grows as it scrolls: the active organizations
