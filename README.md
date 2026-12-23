@@ -256,7 +256,13 @@ out any class no page uses.
 - **`/components/alert`** — the alert, a banner about a state that lasts, in each tone (neutral, info, warning,
   success and danger), standing between the page header and the content as an alert does, with its tones, its parts
   and its roles. Its folder, `Pages/Components/Alert/`, also holds `AlertTagHelper.cs`, which draws every alert in the
-  application.
+  application. Its HTMX section ends with an alert that says how many of sixteen invented notices are new, on one board
+  shared by everyone, over the notices. Each new notice marks itself seen as it scrolls into view
+  (`hx-trigger="revealed"`), which answers 204; its New chip and the alert's count stay until they are drawn again.
+  That request has no form around it, so the list sends the antiforgery token in the `RequestVerificationToken` header
+  through `hx-headers:inherited`. The alert's **Mark all as seen** and **Mark all as new** are forms, which draw the
+  alert and the notices together with HTMX, and redirect back to them (`#notices`) without it, when nothing marks
+  itself.
 - **`/components/grid`** — the grid's parts and the three grids the brand draws, of invented people: one that sorts
   by Name, Updated and Items, with a chip, an archived row, a column of numbers and a menu on each row; one with a
   selection column, whose checked rows are tinted with no script; and one that is read-only. The first sorts as a
