@@ -74,10 +74,9 @@ textarea { height: auto; min-height: 96px; padding: var(--space-2) var(--space-3
 }
 input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent-fill); }
 
-/* Two of the browser's defaults that Tailwind's reset takes away and the brand keeps: a modal dialog sits in the
-   middle of the window, and a file field keeps the browser's own button until the brand draws one. */
+/* One of the browser's defaults that Tailwind's reset takes away and the brand keeps: a modal dialog sits in the
+   middle of the window. */
 dialog { margin: auto; }
-::file-selector-button { all: revert; }
 
 /* Without script. A control that only script makes work says so with data-action, or data-select-all on a grid's
    select-all box, and leaves the page when the browser runs no script, so that nothing on it does nothing when

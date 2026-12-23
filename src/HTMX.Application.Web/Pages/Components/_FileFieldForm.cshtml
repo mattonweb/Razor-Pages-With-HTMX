@@ -30,7 +30,8 @@
             </div>
             <div field>
                 <label asp-for="Input.File"></label>
-                <input asp-for="Input.File" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf"
+                <input file-input asp-for="Input.File"
+                       accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf"
                        aria-describedby="@describedBy" hx-preserve="@(Model.FileKept ? "true" : null)" />
                 <p field="hint" id="file-hint">A PNG or JPEG image, or a PDF document, of 1 MB or less.</p>
                 @if (Model.ChooseFileAgain)

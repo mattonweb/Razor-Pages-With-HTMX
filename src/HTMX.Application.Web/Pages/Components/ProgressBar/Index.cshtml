@@ -6,9 +6,9 @@
 }
 @*
     The Progress bar component is this folder: ProgressBarTagHelper.cs holds the utilities of the bar, so changing them
-    there changes every progress bar in the application, the File field's among them. The samples are invented tasks
-    held still at three points on their way, so that each can be looked at, and, in the HTMX section, a pretend job
-    whose bar the server moves, a partial (_Job) that the page and each answer to the job draw alike.
+    there changes every progress bar in the application, the File input page's among them. The samples are
+    invented tasks held still at three points on their way, so that each can be looked at, and, in the HTMX section, a
+    pretend job whose bar the server moves, a partial (_Job) that the page and each answer to the job draw alike.
 
     Each bar is a <progress> in a field, named by the field's label, which says how far the task has got in words or
     figures too, so the bar is never the only way to tell. The element gives it the progressbar role, its value and its
@@ -110,8 +110,8 @@
             An SPA would keep the job's state in the browser, poll an API for JSON on a timer of its own, and draw the
             bar from it; here the server draws the bar, and HTMX does the asking. Without HTMX, Start redirects to the
             job's address, and the job's Check again link loads the page as the job stands then. The
-            <a asp-page="/Components/FileField">File field</a> fills its bar from the browser's own upload progress
-            instead, which HTMX 4 does not report.
+            <a asp-page="/Components/FileInput/Index">File input</a> page's form fills its bar from the browser's own
+            upload progress instead, which HTMX 4 does not report.
         </p>
     </div>
     @* The job is a partial: the page draws it here, and HTMX's Start and each of its polls get it alone. *@

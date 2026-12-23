@@ -98,6 +98,7 @@ public static class MegamenuGroups
                 Link("Rating", "Rating", "A score from one to five stars"),
                 Link("Range slider", "RangeSlider", "A number chosen along a line"),
                 Link("OTP", "Otp", "A one-time code, a box for each figure"),
+                Link("File input", "FileInput", "A file chosen from the user's device"),
                 Link("Calendar", "Calendar", "A day chosen from a month in weeks"),
                 Link("Rows", "FieldRows", "Several values of one kind, a row for each"),
                 Link("Relation field", "Relation", "Another record, chosen by its name"),

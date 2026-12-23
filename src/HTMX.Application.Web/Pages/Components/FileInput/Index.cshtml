@@ -1,0 +1,109 @@
+@page "/components/file-input"
+@model HTMX.Application.Web.Pages.Components.FileInput.IndexModel
+@{
+    ViewData["Title"] = "File input";
+    ViewData["Section"] = "Components";
+}
+@*
+    The File input component is this folder: FileInputTagHelper.cs holds its utilities, so changing them there changes
+    every file input in the application. The samples are the states the brand gives (brand-htmlx-pages, File input),
+    each in a field of its own, and none of them is in a form, so nothing chosen there is sent. The form in the HTMX
+    section sends its file, which the page model checks and does not keep.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">File input</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">File input</h1>
+    </div>
+    <p class="text-fg-muted">
+        A file chosen from the user's device, in the browser's own file input, drawn by one tag helper, which sits
+        beside this page. The form at the end sends one.
+    </p>
+</header>
+
+<section card aria-labelledby="states-heading">
+    <header card="header"><h2 id="states-heading">States</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            Each is an <code>&lt;input type="file"&gt;</code> that says <code>file-input</code>, in a field. The
+            browser writes the button's label and the file's name, in the user's language. Nothing chosen in these is
+            sent.
+        </p>
+        <div fields>
+            <div field>
+                <label for="one-file">One file</label>
+                <input file-input type="file" id="one-file" />
+            </div>
+            <div field>
+                <label for="several-files">Several files</label>
+                <input file-input type="file" id="several-files" multiple aria-describedby="several-files-hint" />
+                <p field="hint" id="several-files-hint">It says <code>multiple</code>, and counts the files chosen.</p>
+            </div>
+            <div field>
+                <label for="disabled-file">Disabled</label>
+                <input file-input type="file" id="disabled-file" disabled />
+            </div>
+            <div field>
+                <label for="invalid-file">Invalid</label>
+                <input file-input type="file" id="invalid-file" aria-invalid="true"
+                       aria-describedby="invalid-file-error" />
+                <span field="message" id="invalid-file-error">Choose a file of 1 MB or less.</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The control is the browser's own, named by its label. Space or Enter opens the file picker, and a file
+                can be dropped on it.
+            </li>
+            <li>
+                A hint says which kinds of file it takes and how large, and <code>aria-describedby</code> ties it to
+                the control, so a screen reader reads the limits before a file is chosen.
+            </li>
+            <li>
+                <code>accept</code> has the picker offer only those kinds. It is a convenience, not a check: the server
+                looks at the file, and the field's message says what it would take instead.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            A form that sends a file says <code>enctype="multipart/form-data"</code>, and HTMX sends it as it is, file
+            included. No browser lets a page fill in a file input, so a form drawn again after a refused save has lost
+            its file. When the file itself was fine, the answer's file input says <code>hx-preserve</code>, and HTMX
+            keeps the one already on the page, with its file: send the form below with a file and no title.
+        </p>
+        <p>
+            HTMX 4 sends with <code>fetch</code>, which does not report how much of an upload has gone. So the
+            application's script sends this form itself, in the place HTMX leaves for it, and fills in a progress bar
+            as the file goes. HTMX does everything else as before.
+        </p>
+        <p>
+            An SPA keeps the chosen file in its state and builds the request by hand, and needs the same workaround
+            to show its progress. Without HTMX the same form posts, and the browser shows the upload's progress itself.
+            A file received redirects back to the form with a toast. A refused form comes back as the whole page, which
+            asks for the file to be chosen again.
+        </p>
+    </div>
+    @* The form is a partial: the page draws it here, and the answer to a form that HTMX sent draws it alone. *@
+    <partial name="_SendFile" model="Model" />
+</section>
+
+@* A file received without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}
