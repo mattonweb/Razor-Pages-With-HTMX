@@ -1,0 +1,26 @@
+@page "/components/app-shell/clock"
+@model HTMX.Application.Web.Pages.Components.AppShell.ClockModel
+@{
+    ViewData["Title"] = "Visitor's clock";
+    ViewData["Section"] = "Components";
+}
+@*
+    The visitor's clock on a page of its own: where Check the time on the App shell page leads without HTMX. With HTMX
+    that page asks this address for the clock alone.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><a asp-page="/Components/AppShell/Index">App shell</a></li><li><span aria-current="page">Visitor's clock</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Visitor's clock</h1>
+    </div>
+    <p class="text-fg-muted">
+        The server's time, which only a signed-in visitor may see. It is part of the App shell page's sample.
+    </p>
+</header>
+
+<section card aria-labelledby="time-heading">
+    <header card="header"><h2 id="time-heading">Time</h2></header>
+    <partial name="_Clock" model="Model.Reading" />
+</section>

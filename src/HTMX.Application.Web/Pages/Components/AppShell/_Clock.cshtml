@@ -1,0 +1,42 @@
+@model HTMX.Application.Web.Pages.Components.AppShell.ClockReading
+@using System.Globalization
+@*
+    The visitor's clock: a link that asks the clock's own address for the time (hx-get), which answers HTMX with this
+    partial alone (outerHTML). The link keeps its id, so HTMX gives the keyboard back to it. The App shell page draws
+    the clock with no time in it, and links to the address, which only a signed-in visitor may ask.
+
+    With no visitor's sign-in, or once it has expired, that request meets the sign-in's challenge. HTMX gets 204 and
+    HX-Redirect naming the sign-in page, with the page the link is on, from HX-Current-URL, as the address to come back
+    to, and loads it with a reload. A redirect would put the whole sign-in page, its shell too, inside this element:
+    fetch follows a redirect itself. Without HTMX the link loads the clock's own page, and the browser follows the
+    redirect as it would anywhere.
+*@
+@{
+    string? address = Url.Page("/Components/AppShell/Clock");
+    string? now = Model.Now?.ToString("T", CultureInfo.CurrentCulture);
+    string? ends = Model.Ends?.ToString("T", CultureInfo.CurrentCulture);
+}
+<section id="visitor-clock" aria-labelledby="visitor-clock-heading">
+    <div card="body" class="grid gap-4">
+        <h3 id="visitor-clock-heading">@(now is null ? "The server's time" : "Signed in as a visitor")</h3>
+        @if (now is null)
+        {
+            <p>Only a signed-in visitor may see it. Without a sign-in, the link goes to the sign-in page, and back here.</p>
+        }
+        else
+        {
+            <p>The server's time is <strong>@now</strong>.</p>
+        }
+        @if (ends is not null)
+        {
+            <p>
+                The sign-in ends at <strong>@ends</strong>. After that, Check again goes to the sign-in page, and back
+                here.
+            </p>
+        }
+        <p>
+            <a id="visitor-clock-check" href="@address"
+               hx-get="@address" hx-target="#visitor-clock" hx-swap="outerHTML">@(now is null ? "Check the time" : "Check again")</a>
+        </p>
+    </div>
+</section>
