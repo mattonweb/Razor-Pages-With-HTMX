@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 /// <summary>
 /// The App shell page, at /components/app-shell: the frame around every page, this one included, which is its sample,
 /// drawn in the layout by <see cref="AppShellTagHelper"/>, which sits beside this page, so that the component is one
-/// folder. Its HTMX section ends with a clock only a signed-in visitor may read, which <see cref="ClockModel"/> answers.
+/// folder. Its HTMX section ends with a clock only a signed-in visitor may read, which <see cref="ClockModel"/> answers,
+/// and a room only a visitor with a pass may enter, which <see cref="RoomModel"/> answers.
 /// </summary>
 public sealed class IndexModel : PageModel
 {

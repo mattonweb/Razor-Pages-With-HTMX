@@ -14,7 +14,8 @@
     The nav's look and its links are the side nav's, and the avatar at the header's end is the avatar's; the layout
     draws both with their own components' tag helpers.
 
-    The HTMX section ends with the visitor's clock, whose own page, Clock.cshtml, only a signed-in visitor may see.
+    The HTMX section ends with the visitor's clock, whose own page, Clock.cshtml, only a signed-in visitor may see, and
+    the Visitors' room, whose own page, Room.cshtml, only a visitor with a pass may see.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -179,9 +180,26 @@
             thirty seconds. Without HTMX its link loads the clock's own page, and the browser is redirected to the
             sign-in and back there.
         </p>
+        <p>
+            A signed-in user can still be refused, as when a permission is withdrawn while the page is open. The policy
+            on the room's page refuses a visitor without a pass before its handler runs, and the same cookie event sends
+            HTMX to the access-denied page the same way. Its <strong>Sign in again</strong> comes back here.
+        </p>
+        <p>
+            An SPA guards the route in the browser, sends a 403 to its forbidden route, and still needs the server to
+            check; here the server's check is the only one. To be refused, sign in without a pass from the clock, then
+            enter the room before the thirty seconds are up. Without HTMX the room's link loads its own page, and the
+            browser is redirected to the access-denied page.
+        </p>
     </div>
-    @* The clock is a partial: the page draws it here, with no time in it, and HTMX gets it alone from its own page. *@
+    @*
+        The clock and the room are partials: the page draws them here, with no time in them, and HTMX gets each alone
+        from its own page.
+    *@
     <div class="border-t border-line">
         <partial name="_Clock" model="new ClockReading()" />
+    </div>
+    <div class="border-t border-line">
+        <partial name="_Room" model="null" />
     </div>
 </section>

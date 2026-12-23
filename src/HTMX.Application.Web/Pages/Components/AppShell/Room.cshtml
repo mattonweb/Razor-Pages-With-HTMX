@@ -1,0 +1,26 @@
+@page "/components/app-shell/room"
+@model HTMX.Application.Web.Pages.Components.AppShell.RoomModel
+@{
+    ViewData["Title"] = "Visitors' room";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Visitors' room on a page of its own: where Enter the room on the App shell page leads without HTMX. With HTMX
+    that page asks this address for the room alone.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><a asp-page="/Components/AppShell/Index">App shell</a></li><li><span aria-current="page">Visitors' room</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Visitors' room</h1>
+    </div>
+    <p class="text-fg-muted">
+        A room only a visitor with a pass may enter. It is part of the App shell page's sample.
+    </p>
+</header>
+
+<section card aria-labelledby="room-heading">
+    <header card="header"><h2 id="room-heading">Room</h2></header>
+    <partial name="_Room" model="Model.Now" />
+</section>

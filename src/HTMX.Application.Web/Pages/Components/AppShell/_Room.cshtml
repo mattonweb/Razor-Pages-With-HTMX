@@ -1,0 +1,39 @@
+@model DateTimeOffset?
+@using System.Globalization
+@*
+    The Visitors' room: a link that asks the room's own address for it (hx-get), which answers HTMX with this partial
+    alone (outerHTML). The model is the server's time, or null for the App shell page, which draws the room before
+    anyone has entered it. The link keeps its id, so HTMX gives the keyboard back to it.
+
+    When the visitor has no pass, that request meets the sign-in's forbid before the handler runs. HTMX gets 204 and
+    HX-Redirect naming the access-denied page, with the page the link is on, from HX-Current-URL, as the address to come
+    back to, and loads it with a reload. A redirect would put the whole access-denied page, its shell too, inside this
+    element: fetch follows a redirect itself. Without HTMX the link loads the room's own page, and the browser follows
+    the redirect as it would anywhere.
+*@
+@{
+    string? address = Url.Page("/Components/AppShell/Room");
+    string? now = Model?.ToString("T", CultureInfo.CurrentCulture);
+    string link = now is null ? "Enter the room" : "Check again";
+}
+<section id="visitors-room" aria-labelledby="visitors-room-heading">
+    <div card="body" class="grid gap-4">
+        <h3 id="visitors-room-heading">@(now is null ? "The Visitors' room" : "In the room with a pass")</h3>
+        @if (now is null)
+        {
+            <p>
+                Only a visitor signed in with a pass may enter. Without a pass, the link goes to the access-denied page,
+                and without a sign-in, to the sign-in page.
+            </p>
+        }
+        else
+        {
+            <p>The server's time in the room is <strong>@now</strong>.</p>
+            <p>Sign in again without a pass, in another tab, and Check again goes to the access-denied page.</p>
+        }
+        <p>
+            <a id="visitors-room-enter" href="@address"
+               hx-get="@address" hx-target="#visitors-room" hx-swap="outerHTML">@link</a>
+        </p>
+    </div>
+</section>
