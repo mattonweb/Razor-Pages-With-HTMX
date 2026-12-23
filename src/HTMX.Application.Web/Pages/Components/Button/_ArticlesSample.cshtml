@@ -1,0 +1,80 @@
+@model HTMX.Application.Web.Pages.Components.Button.IndexModel
+@using HTMX.Application.Web.Pages.Components.Button
+@*
+    The articles, at the end of the HTMX section's card, as the signed-in user may use them: a row's Publish or
+    Unpublish shows only when the Publishing policy says the user may publish, which the page model asks once for each
+    request. Each is a one-button form that posts with HTMX or without it. With HTMX it replaces this section
+    (outerHTML), the smallest element that holds everything its answer can change, since a refusal changes every row. A
+    row's Publish and Unpublish share an id, so HTMX gives the keyboard back to the one that takes its place.
+
+    A permission withdrawn after the section was drawn leaves its buttons here until it is drawn again. Pressing one
+    then is refused with 403: the answer is this section without them, and a toast that says why. The button that had
+    the keyboard is gone, so the section's heading takes it.
+*@
+<section id="@IndexModel.ArticlesFragment" class="border-t border-line" aria-labelledby="articles-heading">
+    <div card="body" class="grid gap-4">
+        <h3 id="articles-heading" tabindex="-1" autofocus="@Model.ArticlesHeadingFocused">Articles</h3>
+        @if (Model.MayPublish)
+        {
+            <p>
+                You may publish articles, and make a published one a draft again. Withdraw that on the
+                <a asp-page="/Components/PublishingPermission">Publishing permission</a> page in another tab, as an
+                administrator would, then press a button here.
+            </p>
+        }
+        else
+        {
+            <p>
+                You may not publish articles, so the list offers no Publish. The
+                <a asp-page="/Components/PublishingPermission">Publishing permission</a> page grants it again.
+            </p>
+        }
+    </div>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">Articles, with whether each is published</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Article</th>
+                    <th scope="col">Status</th>
+                    @if (Model.MayPublish)
+                    {
+                        <th scope="col"><span class="sr-only">Publish</span></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (Article article in Model.Articles)
+                {
+                    <tr id="article-@article.Number">
+                        <td grid="title">@article.Title</td>
+                        <td>
+                            @if (article.Published)
+                            {
+                                <span chip="success">Published</span>
+                            }
+                            else
+                            {
+                                <span chip="neutral">Draft</span>
+                            }
+                        </td>
+                        @if (Model.MayPublish)
+                        {
+                            string handler = article.Published ? "Unpublish" : "Publish";
+                            object row = new { article = article.Number };
+                            string? action = Url.Page("/Components/Button/Index", handler, row);
+                            <td grid="actions">
+                                <form method="post" action="@action" asp-antiforgery="true"
+                                      hx-post="@action" hx-target="#@IndexModel.ArticlesFragment" hx-swap="outerHTML">
+                                    <button button="secondary" type="submit" id="publish-@article.Number">
+                                        @handler<span class="sr-only"> @article.Title</span>
+                                    </button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

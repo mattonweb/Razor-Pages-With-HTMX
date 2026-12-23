@@ -1,0 +1,10 @@
+@model HTMX.Application.Web.Pages.Components.Button.IndexModel
+@*
+    What Publish and Unpublish answer HTMX with: the articles, as the user may now use them, and, for the layout's toast
+    region, the toast that says what the action did or why it was refused.
+*@
+<partial name="_ArticlesSample" model="Model" />
+@if (Model.Toast is Toast toast)
+{
+    <partial name="_ToastUpdate" model="toast" />
+}

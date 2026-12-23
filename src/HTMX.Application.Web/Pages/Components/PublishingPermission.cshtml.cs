@@ -9,12 +9,12 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 /// <summary>
 /// The Publishing permission page, at /components/publishing-permission: whether the signed-in user may publish the
-/// Not allowed page's articles, with a button that withdraws the permission or grants it again, as an administrator's
-/// page would.
+/// articles on the Button and Not allowed pages, with a button that withdraws the permission or grants it again, as an
+/// administrator's page would.
 /// </summary>
 /// <remarks>
-/// It changes the permission and nothing else. The Not allowed page, open in another tab, keeps what it drew until it
-/// is drawn again, which is how a page comes to offer what its user may no longer do.
+/// It changes the permission and nothing else. Either page, open in another tab, keeps what it drew until it is
+/// drawn again, which is how a page comes to offer what its user may no longer do.
 /// </remarks>
 public sealed class PublishingPermissionModel : PageModel
 {

@@ -7,8 +7,9 @@
 @*
     The Button component is this folder: ButtonTagHelper.cs holds every look's Tailwind utilities, and a view names the
     look in the element's button attribute, so changing a look there changes every button in the application. This
-    page shows each look and state as the brand gives them (brand-htmlx-pages, Buttons). The samples are buttons of
-    type button outside any form, so pressing one does nothing; the link is the one sample that goes somewhere.
+    page shows each look and state as the brand gives them (brand-htmlx-pages, Buttons). Those samples are buttons of
+    type button outside any form, so pressing one does nothing; the link is the one that goes somewhere. The HTMX
+    section ends with buttons that do post: Publish and Unpublish, on a list of articles.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -18,8 +19,8 @@
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Button</h1>
     </div>
     <p class="text-fg-muted">
-        Every button in the application is drawn by one tag helper, which sits beside this page. The samples do nothing
-        when pressed.
+        Every button in the application is drawn by one tag helper, which sits beside this page. The samples of looks
+        and states do nothing when pressed; the articles' buttons at the end of the page do.
     </p>
 </header>
 
@@ -146,3 +147,40 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            A button that changes something is a submit button in a form that posts, and HTMX sends that post when the
+            form says <code>hx-post</code>. While it waits the button is busy, as above, and the answer is the part of
+            the page the action changed. Each Publish below swaps the whole list (<code>hx-swap="outerHTML"</code>) and
+            brings a toast, and the keyboard comes back to the row's button by its id.
+        </p>
+        <p>
+            The list offers a button only for what the user may do, which the server asks its policy as it draws the
+            list. A permission can be withdrawn after that, so the handler asks again. A refused action answers 403 with
+            the list drawn as the user may now use it, a toast that says why, and the keyboard on the list's heading,
+            since the button that had it is gone. HTMX 4 swaps a 403 as it does any answer.
+        </p>
+        <p>
+            An SPA keeps a copy of the user's permissions to decide which buttons to show, and has to fetch it again when
+            a 403 proves it stale. Here the refusal is the new list, so there is no copy to mend. Without HTMX the
+            same form posts: the browser is redirected back to the list, or, when refused, gets this page with the
+            toast. The articles are shared by everyone who opens the page.
+        </p>
+    </div>
+    @* The articles are a partial: the page draws them here, and each action's answer draws them alone. *@
+    <partial name="_ArticlesSample" model="Model" />
+</section>
+
+@*
+    An action without HTMX is redirected back here, and the toast it left shows. A refused one is answered with this
+    page, its toast saying why.
+*@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}
