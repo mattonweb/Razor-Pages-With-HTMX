@@ -230,7 +230,12 @@ out any class no page uses.
 - **`/components/button`** — every look of the button (secondary, primary, ghost, danger, icon, and the ghost and
   icon looks for an inverse surface such as a toast) and its states (disabled, a link with nowhere to go, busy, and a
   link drawn as a button), with the attribute or markup that gives each. Its folder, `Pages/Components/Button/`, also
-  holds `ButtonTagHelper.cs`, which draws every button in the application, so the component is one folder.
+  holds `ButtonTagHelper.cs`, which draws every button in the application, so the component is one folder. Its HTMX
+  section ends with three invented articles, shared by everyone, each with **Publish** or **Unpublish** for a user the
+  Publishing policy lets publish, which the page asks as it draws the list and the handler asks again. **Withdraw the
+  permission** at `/components/publishing-permission`, in another tab, and the next Publish answers 403 with the list
+  drawn without its buttons, the keyboard on its heading and a toast that says why: the list alone with HTMX, the whole
+  page without it. An action that runs without HTMX is redirected back to the articles, with its toast.
 - **`/components/icon`** — every icon in the sprite, by the groups `wwwroot/icons.svg` puts them in, with its name;
   each size (20px, 16px with `size="sm"`, 18px in a button, 40px in an empty state); the logo, which the app shell
   draws in its own colors; and how to add an icon. Its folder, `Pages/Components/Icon/`, also holds
