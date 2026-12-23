@@ -1,5 +1,6 @@
 @page "/components/dialog"
 @model HTMX.Application.Web.Pages.Components.Dialog.IndexModel
+@using HTMX.Application.Web.Pages.Components.Dialog
 @{
     ViewData["Title"] = "Dialog";
     ViewData["Section"] = "Components";
@@ -11,9 +12,9 @@
     and Preview dialog) has a card here, with a button that opens one; each dialog follows the button that opens it.
 
     A button opens its dialog with commandfor and command="show-modal", and Cancel closes it with command="close", as
-    on the record pages: invoker commands, which need no script. Nothing on this page is saved, so each dialog's form
-    says method="dialog", whose submit button closes the dialog and sends nothing, and which HTMX leaves alone. A
-    record page's dialog posts its form instead, with HTMX or without it.
+    on the record pages: invoker commands, which need no script. The dialogs in those cards save nothing, so each one's
+    form says method="dialog", whose submit button closes the dialog and sends nothing, and which HTMX leaves alone. The
+    HTMX section ends with files whose dialogs post, with HTMX or without it, as a record page's do.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -24,8 +25,8 @@
     </div>
     <p class="text-fg-muted">
         A modal box for a short task that must finish before the page goes on, and its two variants, the confirm
-        dialog and the preview dialog, drawn by one tag helper, which sits beside this page. Each button below opens
-        one, with no script.
+        dialog and the preview dialog, drawn by one tag helper, which sits beside this page. Each button in the cards
+        below opens one, with no script, and the files at the end are deleted from one.
     </p>
 </header>
 
@@ -271,9 +272,9 @@
             </li>
             <li>
                 <p>
-                    Nothing on this page is saved, so each dialog's form says <code>method="dialog"</code>: its submit
-                    button closes the dialog and sends nothing. A record page's dialog posts its form instead, with HTMX
-                    or without it, as the <a asp-page="/Components/ConfirmationPage">Confirmation page</a> shows.
+                    The dialogs above save nothing, so each one's form says <code>method="dialog"</code>: its submit
+                    button closes the dialog and sends nothing. A dialog that saves posts its form instead, with HTMX or
+                    without it, as the <a href="#@IndexModel.FilesFragment">files</a> below do.
                 </p>
             </li>
         </ul>
@@ -298,3 +299,37 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            Opening and closing a dialog needs no HTMX, since the browser does both. HTMX sends the form inside it: each
+            file's dialog below posts with <code>hx-post</code>, and the answer swaps the list, dialogs included
+            (<code>hx-swap="outerHTML"</code>), so the dialog is gone because its file is. The keyboard goes to the
+            Delete of the row now in its place, and a toast says what was deleted.
+        </p>
+        <p>
+            A browser without invoker commands would leave a Delete button that does nothing. So each Delete is a link
+            to a page that asks the same question and posts to the same handler. A <code>&lt;template&gt;</code> beside
+            the link holds the dialog's button, and a few lines of script put it in the link's place where the browser
+            can use it. With script off, the link stays.
+        </p>
+        <p>
+            An SPA keeps which dialog is open, and for which file, in its state, and removes the row from its own copy
+            of the list once the server agrees. Here each file's dialog is in the page, already naming its file, and the
+            server's answer is the list. Without HTMX the dialog's form posts, and the browser is redirected back to the
+            files with the toast. The files are shared by everyone who opens the page.
+        </p>
+    </div>
+    @* The files are a partial: the page draws them here, and a change's answer draws them alone. *@
+    <partial name="_FilesSample" model="Model" />
+</section>
+
+@* A change without HTMX, or from a file's confirmation page, is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

@@ -1,0 +1,59 @@
+@page "/components/dialog/delete/{file:long}"
+@model HTMX.Application.Web.Pages.Components.Dialog.DeleteModel
+@using HTMX.Application.Web.Pages.Components.Dialog
+@{
+    ViewData["Title"] = Model.Asked is SavedFile asked ? $"Delete {asked.Name}" : "File not found";
+    ViewData["Section"] = "Components";
+    string heading = Model.Asked is null ? "File not found" : "Delete a file";
+}
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol>
+            <li><a asp-page="/Index">Home</a></li>
+            <li><a asp-page="/Components/Index">Components</a></li>
+            <li><a asp-page="./Index">Dialog</a></li>
+            <li><span aria-current="page">Delete</span></li>
+        </ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">@heading</h1>
+    </div>
+</header>
+
+@*
+    The file's dialog, as a page of its own, for a browser without invoker commands or with script off: the same
+    question, and a form that posts to the same Delete, whose redirect goes back to the files, where the toast it left
+    in TempData shows. Cancel is a link back to them. The files end a long page, so both name them in a fragment and
+    say hx-boost="false": the browser loads the page itself, and moves the view and the keyboard to the files.
+*@
+@if (Model.Asked is SavedFile file)
+{
+    string? delete = Url.Page("./Index", "Delete", new { file = file.Number });
+    <section card aria-labelledby="confirm-heading" aria-describedby="confirm-text">
+        <header card="header"><h2 id="confirm-heading">Delete @file.Name for good?</h2></header>
+        <form method="post" action="@delete" asp-antiforgery="true" hx-boost="false">
+            <div card="body">
+                <p id="confirm-text">This removes @file.Name for good. It cannot be undone.</p>
+            </div>
+            <div form-actions>
+                <div form-actions="end">
+                    <a button="secondary" asp-page="./Index" asp-fragment="@IndexModel.FilesFragment"
+                       hx-boost="false">Cancel</a>
+                    <button button="danger" type="submit">Delete permanently</button>
+                </div>
+            </div>
+        </form>
+    </section>
+}
+else
+{
+    <section card aria-labelledby="gone-heading">
+        <header card="header"><h2 id="gone-heading">That file is already deleted</h2></header>
+        <div card="body">
+            <p>
+                There is nothing to delete.
+                <a asp-page="./Index" asp-fragment="@IndexModel.FilesFragment" hx-boost="false">Back to the files</a>.
+            </p>
+        </div>
+    </section>
+}

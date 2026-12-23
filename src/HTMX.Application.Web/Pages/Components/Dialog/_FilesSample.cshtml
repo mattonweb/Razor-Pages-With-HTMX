@@ -1,0 +1,98 @@
+@model HTMX.Application.Web.Pages.Components.Dialog.IndexModel
+@using HTMX.Application.Web.Pages.Components.Dialog
+@*
+    The files, at the end of the HTMX section's card. Each row's Delete is a link to the file's confirmation page, which
+    asks the dialog's question as a page, and which any browser can follow, with script or without it. The template
+    beside the link holds the button that opens the file's dialog with commandfor, which only a browser with invoker
+    commands can use; the application's script puts it in the link's place in such a browser, as the page loads and
+    after each swap. The link and the button look alike and share an id, so the swap moves nothing on the screen.
+
+    Each dialog's form posts to Delete with HTMX, and the answer replaces this section, which closes the dialog; the
+    keyboard goes to the Delete of the row now in the deleted row's place. The dialogs come after the table, so that
+    the row's autofocus comes before each dialog's Cancel, which says autofocus too. Put them all back keeps its id.
+*@
+@{
+    string? putBack = Url.Page("/Components/Dialog/Index", "PutBack");
+}
+<section id="@IndexModel.FilesFragment" class="border-t border-line" aria-labelledby="files-heading">
+    <div card="body" class="grid gap-4">
+        <h3 id="files-heading" tabindex="-1" autofocus="@Model.FilesHeadingFocused">Files</h3>
+        @if (Model.Files.Length == 0)
+        {
+            <p>No files are left. Put them all back to try again.</p>
+        }
+        else
+        {
+            <p>Each Delete asks first, then removes the file for good.</p>
+        }
+    </div>
+    @if (Model.Files.Length > 0)
+    {
+        <div grid="scroll">
+            <table grid>
+                <caption class="sr-only">Files, each with Delete</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">File</th>
+                        <th scope="col"><span class="sr-only">Delete</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (SavedFile file in Model.Files)
+                    {
+                        long number = file.Number;
+                        bool focused = Model.FocusedFile == number;
+                        string? confirm = Url.Page("/Components/Dialog/Delete", new { file = number });
+                        <tr id="file-@number">
+                            <td grid="title">@file.Name</td>
+                            <td grid="actions">
+                                <a button="danger" id="delete-@number" href="@confirm" data-dialog-link
+                                   autofocus="@focused">
+                                    Delete<span class="sr-only"> @file.Name</span>
+                                </a>
+                                <template>
+                                    <button button="danger" id="delete-@number" type="button"
+                                            commandfor="delete-file-@number" command="show-modal">
+                                        Delete<span class="sr-only"> @file.Name</span>
+                                    </button>
+                                </template>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @foreach (SavedFile file in Model.Files)
+        {
+            long number = file.Number;
+            string dialog = $"delete-file-{number}";
+            string? delete = Url.Page("/Components/Dialog/Index", "Delete", new { file = number });
+            <dialog dialog="confirm" id="@dialog" aria-labelledby="@dialog-title" aria-describedby="@dialog-text">
+                <form method="post" action="@delete" asp-antiforgery="true"
+                      hx-post="@delete" hx-target="#@IndexModel.FilesFragment" hx-swap="outerHTML"
+                      hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+                    <header dialog="header"><h2 id="@dialog-title">Delete @file.Name for good?</h2></header>
+                    <div dialog="confirm-body">
+                        <span dialog="icon">
+                            <icon name="trash" />
+                        </span>
+                        <div dialog="message" id="@dialog-text">
+                            <p>This removes @file.Name for good. It cannot be undone.</p>
+                        </div>
+                    </div>
+                    <footer dialog="footer">
+                        <button button="secondary" type="button" commandfor="@dialog" command="close"
+                                autofocus>Cancel</button>
+                        <button button="danger" type="submit">Delete permanently</button>
+                    </footer>
+                </form>
+            </dialog>
+        }
+    }
+    <div card="body">
+        <form method="post" action="@putBack" asp-antiforgery="true"
+              hx-post="@putBack" hx-target="#@IndexModel.FilesFragment" hx-swap="outerHTML">
+            <button button="secondary" type="submit" id="put-back">Put them all back</button>
+        </form>
+    </div>
+</section>
