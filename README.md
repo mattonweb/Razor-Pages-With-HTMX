@@ -658,7 +658,12 @@ out any class no page uses.
   beside the Demo sign-in. With no sign-in, or once it has expired, **Check the time** gets 204 and `HX-Redirect`, so
   that HTMX loads the sign-in page in the window rather than drawing it, shell and all, inside the clock, and the
   sign-in comes back to the App shell page, which `HX-Current-URL` named. Without HTMX the link loads the clock's page,
-  and the browser is redirected to the sign-in and back there.
+  and the browser is redirected to the sign-in and back there. Below the clock is the Visitors' room, which only a
+  visitor signed in with a pass may enter, by a policy that names the visitor's cookie sign-in, and which has a page of
+  its own at `/components/app-shell/room`. A visitor without a pass is refused before that page's handler runs:
+  **Enter the room** gets 204 and `HX-Redirect`, so that HTMX loads `/components/visitor-access-denied` in the window,
+  whose **Sign in again** comes back to the App shell page. Without HTMX the browser is redirected to the same page,
+  and comes back to the room's own.
 - **`/components/avatar`** — the avatar: the signed-in user's initials, drawn again beside the name they stand for, as
   the header shows them on every page. It is an image to a screen reader, named "Signed in as" and the user's name, and
   the only avatar the brand has: everywhere else a user is shown by name. It needs no script and no HTMX. Its folder,
