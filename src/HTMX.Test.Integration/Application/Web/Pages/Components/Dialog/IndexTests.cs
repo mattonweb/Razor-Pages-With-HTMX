@@ -50,7 +50,8 @@ public sealed class IndexTests : IDisposable
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own is the whole page, with its heading
     /// left unfocused, and that the dialog's tag helper, found by the application in its new folder, draws the page's
-    /// five dialogs, leaving no element with the attribute that names a dialog or one of its parts.
+    /// five dialogs and one for each of its three files, leaving no element with the attribute that names a dialog or
+    /// one of its parts.
     /// </summary>
     [TestMethod]
     public async Task Get_LoadedByTheBrowser_DrawsEveryDialogWithTheTagHelper()
@@ -65,9 +66,9 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (HttpStatusCode.OK, true, false, 0, 5),
+            (HttpStatusCode.OK, true, false, 0, 8),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn, drawn),
-            "The page should arrive whole, its heading unfocused, with its five dialogs drawn by the tag helper.");
+            "The page should arrive whole, its heading unfocused, with its eight dialogs drawn by the tag helper.");
     }
 
     /// <summary>
