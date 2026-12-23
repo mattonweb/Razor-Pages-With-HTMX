@@ -10,7 +10,8 @@
     alert in the application. An alert goes between the page header and the content, so the samples stand there, one in
     each tone, as the brand gives them (brand-htmlx-pages, Alert). Their buttons are of type button outside any form,
     so pressing one does nothing. Each sample has the status role, the danger one too: an alert with the alert role
-    interrupts a screen reader, and these report nothing that happened.
+    interrupts a screen reader, and these report nothing that happened. The HTMX section ends with one more, whose
+    buttons work.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -22,7 +23,7 @@
     <p class="text-fg-muted">
         A banner about a state that lasts, between the page header and the content, drawn by one tag helper, which sits
         beside this page. The samples below, one in each tone, stand where an alert goes; their buttons do nothing when
-        pressed.
+        pressed. The alert in the HTMX section works.
     </p>
 </header>
 
@@ -163,4 +164,30 @@
             <li>In forced colors its fill goes and its border stays, so the alert keeps its edge.</li>
         </ul>
     </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            An alert is about a state on the server, so an answer that changes the state draws the alert again with what
+            it is about. The one below says how many notices are new. Its buttons are forms that swap the alert and the
+            notices together (<code>hx-swap="outerHTML"</code>), so the count and the list always agree, and the
+            keyboard comes back to the button by its id.
+        </p>
+        <p>
+            Each new notice marks itself seen as it scrolls into view: it says <code>hx-post</code> and
+            <code>hx-trigger="revealed"</code>, and the answer is 204, with nothing to draw. The alert's count and the
+            notice's New chip stay until they are drawn again, so nothing moves under a reader, and a screen reader is
+            not told a new count at every line. That request has no form around it to bring the antiforgery token, so
+            the list sends the token in a header, through <code>hx-headers:inherited</code>.
+        </p>
+        <p>
+            An SPA would watch each notice with an <code>IntersectionObserver</code>, hold the count in client state and
+            keep it in step with the server; here the server counts. Without HTMX nothing marks itself, and the buttons
+            still post, with a redirect back to the notices. The board is shared by everyone who opens the page.
+        </p>
+    </div>
+    @* The notices are a partial: the page draws them here, and each of the alert's buttons gets them alone. *@
+    <partial name="_NoticesSample" model="Model" />
 </section>
