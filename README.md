@@ -255,9 +255,15 @@ out any class no page uses.
   and the redirect back draws the page at that card (`#note-card`), with the notes as they are then.
 - **`/components/dialog`** — the dialog and its parts, with a card for each kind: a dialog holding a short form; a
   confirm dialog in each of its tones, danger for a permanent delete, warning for an action that is not allowed and
-  info for one that removes nothing; and a preview dialog with a diff. Each button opens its dialog with `commandfor`,
-  with no script, and each dialog's form says `method="dialog"`, so nothing is sent. Its folder,
-  `Pages/Components/Dialog/`, also holds `DialogTagHelper.cs`, which draws every dialog in the application.
+  info for one that removes nothing; and a preview dialog with a diff. Each of their buttons opens its dialog with
+  `commandfor`, with no script, and each of those dialogs' forms says `method="dialog"`, so nothing is sent. Its folder,
+  `Pages/Components/Dialog/`, also holds `DialogTagHelper.cs`, which draws every dialog in the application. Its HTMX
+  section ends with three invented files on one list shared by everyone, each with a **Delete** that asks first. Delete
+  is a link to the file's page at `/components/dialog/delete/{file}`, which asks the same question and posts to the
+  same handler, so it works on any browser, with script or without it. A `<template>` beside it holds the button that
+  opens the file's `<dialog>`, and `app.js` puts that button in the link's place when the browser has invoker
+  commands. The dialog's form deletes with HTMX and leaves the keyboard on the next row's Delete; the page's form is
+  redirected back to the files (`#files`) with its toast. **Put them all back** starts again.
 - **`/components/alert`** — the alert, a banner about a state that lasts, in each tone (neutral, info, warning,
   success and danger), standing between the page header and the content as an alert does, with its tones, its parts
   and its roles. Its folder, `Pages/Components/Alert/`, also holds `AlertTagHelper.cs`, which draws every alert in the
