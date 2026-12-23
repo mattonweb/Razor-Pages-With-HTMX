@@ -652,7 +652,13 @@ out any class no page uses.
   rail in a narrower one, and fills a narrow window when the menu button opens it, until Escape or a link closes it.
   Its one HTMX attribute is `hx-boost:inherited` on the body: the server draws the shell with every page, its current
   link marked, and HTMX swaps it in whole. Its folder, `Pages/Components/AppShell/`, also holds
-  `AppShellTagHelper.cs`, which the layout draws the shell with.
+  `AppShellTagHelper.cs`, which the layout draws the shell with. Its HTMX section ends with a clock, the server's time,
+  which only a signed-in visitor may see, and which has a page of its own at `/components/app-shell/clock`. The visitor
+  signs in at `/components/visitor-sign-in` for thirty seconds that do not slide, through a cookie scheme of its own
+  beside the Demo sign-in. With no sign-in, or once it has expired, **Check the time** gets 204 and `HX-Redirect`, so
+  that HTMX loads the sign-in page in the window rather than drawing it, shell and all, inside the clock, and the
+  sign-in comes back to the App shell page, which `HX-Current-URL` named. Without HTMX the link loads the clock's page,
+  and the browser is redirected to the sign-in and back there.
 - **`/components/avatar`** — the avatar: the signed-in user's initials, drawn again beside the name they stand for, as
   the header shows them on every page. It is an image to a screen reader, named "Signed in as" and the user's name, and
   the only avatar the brand has: everywhere else a user is shown by name. It needs no script and no HTMX. Its folder,
