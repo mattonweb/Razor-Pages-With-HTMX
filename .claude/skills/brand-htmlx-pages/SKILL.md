@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.37.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, file input, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.38.0
 visibility: public
 ---
 
@@ -1115,6 +1115,26 @@ a row of boxes, a digit to each, in a field (Field) with its label and a hint th
   cannot or the user would rather press it. A code refused empties the field, keeps the keyboard there, and says why
   under it; the server decides, and limits how many tries a code gets.
 - Use it only for a code the user was sent. A number the user knows, such as an order number, is a field.
+
+#### File input
+
+A file, or several, chosen from the user's device: the browser's own file input, drawn as the text inputs are (Form
+controls), in a field (Field) with its label and a hint that says which kinds of file it takes and how large.
+- **Button**: the browser's own, at the control's left edge and as high as the control inside its border: `--surface`
+  with its label semibold in `--text`, 12px of padding at each side and a 1px `--border-input` line at its right;
+  `--surface-hover` under the pointer. The browser writes its label, in the user's language.
+- **Name**: the chosen file's name, or that none is chosen, 12px after the button and 12px from the right edge, in
+  `--text`. The browser writes this too, shortens a name too long for the field, and says how many files when there
+  are several.
+- The whole control opens the browser's file picker, and a file can be dropped on it.
+- **Disabled**: as any control, and its button `--neutral-subtle` with `--text-disabled` text, unchanged under the
+  pointer. **Invalid**: the control's `--danger` border; the button's line stays as it is.
+- **Accessibility**: named by its label and described by its hint, so the limits are heard before a file is chosen.
+  The picker offers only the kinds it takes, which is a convenience: the server decides, and a refusal says in the
+  field's message which kind or size would be taken.
+- **A form that comes back** never makes the user choose a good file twice where it can keep it; where it cannot, the
+  field says to choose the file again. While a file is sent, a progress bar in the form says how much has gone.
+- Use it for a file the server keeps or reads. For a choice among pictures the application already has, use choices.
 
 #### Calendar
 
