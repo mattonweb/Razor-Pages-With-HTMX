@@ -642,7 +642,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 70 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 71 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -656,7 +656,7 @@ out any class no page uses.
   (`hx-trigger="every 1s"`) and shows the brand's busy bar and its steps done on the bar; the finished job is drawn
   without the trigger, which stops the polling, and comes with a toast. Without HTMX its **Check again** link loads the
   page at the job. Its folder, `Pages/Components/ProgressBar/`, also holds `ProgressBarTagHelper.cs`, which draws every
-  progress bar in the application, the File field's among them.
+  progress bar in the application, the File input page's among them.
 - **`/components/app-shell`** — the app shell: the frame around every page, which is the page's own sample, so it
   points at the parts around it rather than drawing a second frame. The header sticks to the top with the menu button,
   the product and, at its end, the theme controller and the avatar; the side nav is full in a wide window and an icon
@@ -735,6 +735,17 @@ out any class no page uses.
   Undo takes the opposite action, and pushes the new address. Without HTMX the handler redirects, the toast waiting
   in TempData. The sample keeps nothing: which tasks are done and which archived is in the address. Its folder,
   `Pages/Components/BulkBar/`, also holds `BulkBarTagHelper.cs`, which draws every bulk bar in the application.
+- **`/components/file-input`** — the file input: the browser's own, in a field, with its button drawn as the brand's,
+  for one file, for several, disabled and invalid. Its folder, `Pages/Components/FileInput/`, also holds
+  `FileInputTagHelper.cs`, which draws every file input in the application. Its HTMX section ends with a form that sends
+  a title and a file, a PNG or JPEG image or a PDF document of 1 MB or less, and says what it received in a toast; it
+  keeps nothing. The handler tells the file's kind by its first bytes, not its name. A form refused for its title keeps
+  the chosen file: with HTMX the answer's file input says `hx-preserve`, and HTMX keeps the one on the page; without
+  HTMX the page asks for the file again. The page caps a request at 10 MB: a larger one is refused before it is read,
+  and the browser sees the connection lost. HTMX 4 sends with `fetch`, which reports no upload progress, so `app.js`
+  sends this form itself, with `XMLHttpRequest`, through the `ctx.fetch` HTMX sends each request with, and fills in a
+  progress bar, and the amount its label gives, hidden until then. A file received without HTMX is redirected back to
+  the form (`#send-file`), with its toast.
 
 ## Sample data
 
