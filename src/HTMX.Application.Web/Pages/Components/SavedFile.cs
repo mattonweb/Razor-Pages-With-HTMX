@@ -1,7 +1,7 @@
 namespace HTMX.Application.Web.Pages.Components;
 
 /// <summary>
-/// One file on the Confirmation page's list: its number and its name.
+/// One file on the Dialog page's list: its number and its name.
 /// </summary>
 public sealed record SavedFile
 {

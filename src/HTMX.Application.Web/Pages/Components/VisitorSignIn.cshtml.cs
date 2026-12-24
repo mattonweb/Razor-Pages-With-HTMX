@@ -16,7 +16,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 public sealed class VisitorSignInModel : PageModel
 {
     // Where a sign-in goes when it was not sent from a page of this site.
-    private const string DefaultPage = "/components/sign-in-expiry";
+    private const string DefaultPage = "/components/app-shell";
 
     private readonly TimeProvider _clock;
 

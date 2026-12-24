@@ -92,7 +92,7 @@ public sealed class Program
 
         // The visitors' own sign-in, a cookie that lasts thirty seconds, and the authorization that sends a request
         // without it to the sign-in page, and a visitor without a pass from the Visitors' room to the access-denied
-        // page. The Publishing policy, which the Not allowed page asks before it offers or runs an action that
+        // page. The Publishing policy, which the Button page asks before it offers or runs an action that
         // publishes, is met for the users the Publishing permission page says may.
         authentication.AddCookie(VisitorSignIn.SchemeName, VisitorSignIn.Configure);
         services.AddAuthorization(AddPolicies);
@@ -106,10 +106,10 @@ public sealed class Program
         };
         services.AddCustomersAdapter(customers);
 
-        // The Components pages' own state, one of each for the application: the Long job page's pretend jobs,
-        // counted by the system clock, the Reload on event page's notes, the Stock table page's shelf, the Seen
-        // notices page's board, the Not allowed page's articles, the Confirmation page's files, the Swap page's
-        // sessions and the Chat bubble page's thread.
+        // The Components pages' own state, one of each for the application: the Progress bar page's pretend
+        // jobs, counted by the system clock, the Card page's notes, the Grid page's shelf, the Alert page's notices,
+        // the Button page's articles, the Dialog page's files, the Swap page's sessions and the Chat bubble page's
+        // thread.
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<LongJobs>();
         services.AddSingleton<NoteBoard>();

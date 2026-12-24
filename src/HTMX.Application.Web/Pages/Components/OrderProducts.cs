@@ -3,7 +3,7 @@ namespace HTMX.Application.Web.Pages.Components;
 using System.Collections.Generic;
 
 /// <summary>
-/// The products the Order lines page offers, invented for the demonstration.
+/// The products the Rows page's order form offers, invented for the demonstration.
 /// </summary>
 public static class OrderProducts
 {

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using HTMX.Adapter.Customers.Contracts;
 
 /// <summary>
-/// Who may publish the Not allowed page's articles: Demo User at first, until the Publishing permission page withdraws
+/// Who may publish the Button page's articles: Demo User at first, until the Publishing permission page withdraws
 /// it. An application keeps such a grant with its users, in its database; one set for the whole application stands in
 /// for that here.
 /// </summary>

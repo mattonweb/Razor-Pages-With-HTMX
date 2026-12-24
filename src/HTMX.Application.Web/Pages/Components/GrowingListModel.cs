@@ -9,8 +9,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 /// <summary>
 /// What a list that grows ten rows at a time shares: the active organizations by name, ten at first and up to a
-/// hundred, with every row it has shown kept. The Load more page grows when Load more is pressed; the Load on scroll
-/// page, and the list in the List page's HTMX section, also grow as their last row comes into view.
+/// hundred, with every row it has shown kept. The list in the List page's HTMX section grows when Load more
+/// is pressed, and as its last row comes into view.
 /// </summary>
 /// <remarks>
 /// The address holds how many rows the page shows, <c>?shown=20</c>, which loads the page with that many on its own.
@@ -87,13 +87,13 @@ public abstract class GrowingListModel : PageModel
     public long? Last { get; private set; }
 
     /// <summary>
-    /// Gets the address the last row asks for the next rows at as it comes into view, or <see langword="null"/>: on a
-    /// page that grows only when asked, or when the list may grow no more.
+    /// Gets the address the last row asks for the next rows at as it comes into view, or <see langword="null"/>
+    /// when the list may grow no more.
     /// </summary>
     public string? GrowsFrom { get; private set; }
 
     /// <summary>
-    /// Gets the page's name, such as <c>./LoadMore</c>, for the addresses its answers name.
+    /// Gets the page's name, such as <c>/Components/ItemList/Index</c>, for the addresses its answers name.
     /// </summary>
     protected abstract string PageName { get; }
 
@@ -101,11 +101,6 @@ public abstract class GrowingListModel : PageModel
     /// Gets the partial that answers a load: the new rows, and whatever the page draws again with them.
     /// </summary>
     protected abstract string AnswerPartial { get; }
-
-    /// <summary>
-    /// Gets a value indicating whether the page also grows as its last row comes into view.
-    /// </summary>
-    protected abstract bool GrowsOnScroll { get; }
 
     /// <summary>
     /// Shows the first rows, as many as the address asks, or, for a load HTMX sends, the next ten after the
@@ -154,14 +149,14 @@ public abstract class GrowingListModel : PageModel
     }
 
     /// <summary>
-    /// Works out where the last row asks for the next rows as it comes into view: nowhere on a page that grows only
-    /// when asked, when no organization follows the last row, or when the next ten would pass a hundred.
+    /// Works out where the last row asks for the next rows as it comes into view: nowhere when no organization
+    /// follows the last row, or when the next ten would pass a hundred.
     /// </summary>
     /// <returns>The address, or <see langword="null"/>.</returns>
     private string? NextGrowth()
     {
         int next = this.Shown + Step;
-        if (!this.GrowsOnScroll || !this.More || next > PageSize.Largest)
+        if (!this.More || next > PageSize.Largest)
         {
             return null;
         }

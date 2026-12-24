@@ -1,7 +1,7 @@
 namespace HTMX.Application.Web.Pages.Components;
 
 /// <summary>
-/// One note on the Reload on event page's board: its number, in the order the notes were written, and its text.
+/// One note on the Card page's board: its number, in the order the notes were written, and its text.
 /// </summary>
 public sealed record Note
 {

@@ -3,7 +3,7 @@ namespace HTMX.Application.Web.Pages.Components;
 using System;
 
 /// <summary>
-/// The Seen notices page's board: invented notices, each new until it has been seen, one board for everyone who opens
+/// The Alert page's board: invented notices, each new until it has been seen, one board for everyone who opens
 /// the page.
 /// </summary>
 public sealed class NoticeBoard

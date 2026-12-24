@@ -8,8 +8,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 
 /// <summary>
 /// The visitors' own sign-in: a cookie that signs a pretend visitor in for thirty seconds, with a pass or without one.
-/// The Sign-in expiry page shows with it what a request meets once a sign-in has expired, and the Visitors' room what
-/// a request meets when its visitor has no pass. It sits beside the Demo sign-in every other page uses.
+/// The App shell page's clock shows with it what a request meets once a sign-in has expired, and its Visitors' room
+/// what a request meets when its visitor has no pass. It sits beside the Demo sign-in every other page uses.
 /// </summary>
 public static class VisitorSignIn
 {

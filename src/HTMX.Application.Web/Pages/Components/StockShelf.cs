@@ -3,7 +3,7 @@ namespace HTMX.Application.Web.Pages.Components;
 using System;
 
 /// <summary>
-/// The Stock table page's shelf: a few invented items and how many of each are on hand, one shelf for everyone who
+/// The Grid page's shelf: a few invented items and how many of each are on hand, one shelf for everyone who
 /// opens the page.
 /// </summary>
 public sealed class StockShelf

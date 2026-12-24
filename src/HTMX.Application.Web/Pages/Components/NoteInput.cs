@@ -3,7 +3,7 @@ namespace HTMX.Application.Web.Pages.Components;
 using System.ComponentModel.DataAnnotations;
 
 /// <summary>
-/// The Reload on event page's form as it posts: one note's text.
+/// The Card page's form as it posts: one note's text.
 /// </summary>
 public sealed class NoteInput
 {

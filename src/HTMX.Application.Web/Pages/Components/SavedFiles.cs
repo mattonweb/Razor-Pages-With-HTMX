@@ -3,7 +3,7 @@ namespace HTMX.Application.Web.Pages.Components;
 using System.Collections.Generic;
 
 /// <summary>
-/// The Confirmation page's files: a few invented ones, which a delete removes for good, until Put them all back brings
+/// The Dialog page's files: a few invented ones, which a delete removes for good, until Put them all back brings
 /// them back. One list for everyone who opens the page.
 /// </summary>
 public sealed class SavedFiles

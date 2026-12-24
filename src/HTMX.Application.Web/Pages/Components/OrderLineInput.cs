@@ -3,7 +3,7 @@ namespace HTMX.Application.Web.Pages.Components;
 using System.ComponentModel.DataAnnotations;
 
 /// <summary>
-/// One line of the Order lines page's form: a product and how many of it. Its fields post with the line's position in
+/// One line of the Rows page's order form: a product and how many of it. Its fields post with the line's position in
 /// their names, such as <c>Input.Lines[1].Quantity</c>.
 /// </summary>
 public sealed class OrderLineInput

@@ -3,7 +3,7 @@ namespace HTMX.Application.Web.Pages.Components;
 using System;
 
 /// <summary>
-/// The Not allowed page's desk: a few invented articles, each published or a draft, one desk for everyone who opens
+/// The Button page's desk: a few invented articles, each published or a draft, one desk for everyone who opens
 /// the page.
 /// </summary>
 public sealed class ArticleDesk

@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
 
 /// <summary>
-/// The File field page's form as it posts: a title, and the file the form sends.
+/// The File input page's form as it posts: a title, and the file the form sends.
 /// </summary>
 public sealed class FileFieldInput
 {

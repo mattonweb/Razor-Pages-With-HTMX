@@ -1,7 +1,7 @@
 namespace HTMX.Application.Web.Pages.Components;
 
 /// <summary>
-/// One article on the Not allowed page's desk: its number, its title and whether it is published.
+/// One article on the Button page's desk: its number, its title and whether it is published.
 /// </summary>
 public sealed record Article
 {

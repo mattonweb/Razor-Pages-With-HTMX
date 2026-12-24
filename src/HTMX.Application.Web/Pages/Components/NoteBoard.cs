@@ -4,11 +4,11 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// The Reload on event page's notes: one board for everyone who opens the page, keeping the newest notes only.
+/// The Card page's notes: one board for everyone who opens the page, keeping the newest notes only.
 /// </summary>
 /// <remarks>
 /// One instance serves the application, so a note one visitor writes is on the board the next reads, which is why the
-/// page's list loads itself again: other people change it too.
+/// page's card of notes loads itself again: other people change it too.
 /// </remarks>
 public sealed class NoteBoard
 {

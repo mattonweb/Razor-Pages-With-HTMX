@@ -29,7 +29,4 @@ public sealed class IndexModel : GrowingListModel
 
     /// <inheritdoc/>
     protected override string AnswerPartial => "_GrowingAnswer";
-
-    /// <inheritdoc/>
-    protected override bool GrowsOnScroll => true;
 }

@@ -3,7 +3,7 @@ namespace HTMX.Application.Web.Pages.Components;
 using System.ComponentModel.DataAnnotations;
 
 /// <summary>
-/// What one row of the Stock table posts: how many of its item are on hand.
+/// What one row of the Grid page's stock grid posts: how many of its item are on hand.
 /// </summary>
 public sealed class StockInput
 {

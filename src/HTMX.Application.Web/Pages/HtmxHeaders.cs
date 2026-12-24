@@ -101,8 +101,8 @@ public static class HtmxHeaders
     /// is local, since the header is the sender's to write.
     /// </summary>
     /// <param name="request">The request.</param>
-    /// <returns>The path and query, such as <c>/components/sign-in-expiry</c>, or <see langword="null"/> when HTMX did
-    /// not name an absolute address.</returns>
+    /// <returns>The path and query, such as <c>/components/app-shell</c>, or <see langword="null"/> when HTMX did not
+    /// name an absolute address.</returns>
     public static string? CurrentPage(HttpRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);

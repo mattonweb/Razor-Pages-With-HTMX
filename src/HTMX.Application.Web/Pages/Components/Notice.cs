@@ -1,7 +1,7 @@
 namespace HTMX.Application.Web.Pages.Components;
 
 /// <summary>
-/// One notice on the Seen notices page's board: its number, its text, and whether it has been seen.
+/// One notice on the Alert page's board: its number, its text, and whether it has been seen.
 /// </summary>
 public sealed record Notice
 {

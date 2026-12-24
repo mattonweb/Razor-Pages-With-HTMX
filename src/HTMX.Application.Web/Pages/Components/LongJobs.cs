@@ -5,8 +5,9 @@ using System.Collections.Concurrent;
 using System.Linq;
 
 /// <summary>
-/// The Long job page's pretend jobs: each takes <see cref="Steps"/> steps of a second, counted from when it started,
-/// and does nothing else. The page is about asking how far a job has got, so a job's progress is only the time it has had.
+/// The Progress bar page's pretend jobs: each takes <see cref="Steps"/> steps of a second, counted from when it
+/// started, and does nothing else. The sample is about asking how far a job has got, so a job's progress is only the
+/// time it has had.
 /// </summary>
 /// <remarks>
 /// One instance serves the application, so a job started in one request is found by the next. It keeps the newest

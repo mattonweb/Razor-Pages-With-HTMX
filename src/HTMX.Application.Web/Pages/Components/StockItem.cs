@@ -1,7 +1,7 @@
 namespace HTMX.Application.Web.Pages.Components;
 
 /// <summary>
-/// One item on the Stock table page's shelf: its number, its name and how many are on hand.
+/// One item on the Grid page's shelf: its number, its name and how many are on hand.
 /// </summary>
 public sealed record StockItem
 {
