@@ -15,6 +15,8 @@ an SPA would do instead.
 
 Run the application, then open these pages. Try each one again with script turned off in the browser.
 
+- **`/comparison`** — how an SPA and this application each meet the same needs, when an SPA is the better choice, and
+  what this approach costs.
 - **`/organizations`** — a list that filters, sorts and pages in place, with the view kept in its address. Archive a
   row, then press **Undo**.
 - **`/contacts/10017/edit`** — a form with a picker that searches as you type and rows you can add and remove. Save it
@@ -177,6 +179,11 @@ out any class no page uses.
   with `HX-Location` after a save). A username takes letters, digits, dots, hyphens and underscores. A username or an
   email address another user has, however it is capitalized, is refused with 422 under its own field. An archived user
   can't be edited, so their page offers no Edit and their edit page says why.
+- **`/comparison`** — the comparison with an SPA, in the side nav and on the home page: a card for each of nine needs,
+  such as validation or a sign-in that expires, with what an SPA usually does, what this application does, and links to
+  the HTMX sections that show it. Two more cards say when an SPA is the better choice and what this approach costs. The
+  links to a section say `hx-boost="false"`, by inheritance from the row that holds them, so the browser loads the page
+  itself and starts the keyboard at the section, where HTMX would put it on the page's heading.
 - **`/components`** — the Components section, in the side nav: pages that each show one component on its own,
   apart from the records, with HTMX and without it.
 - **`/components/button`** — every look of the button (secondary, primary, ghost, danger, icon, and the ghost and
@@ -755,7 +762,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   a filter typed again while the first answer is held back, a second Enter while a save is held back, which sends
   nothing, Publish refused once the permission was withdrawn, the Visitors' room entered without a pass, and an answer
   that holds a script, swapped in without running it, a boosted link whose answer holds a script from a file, as
-  Visual Studio writes, loading its page without the file, a file sent over a slowed connection, whose progress bar
+  Visual Studio writes, loading its page without the file, a link from the Comparison page starting the keyboard at the
+  section it names, a file sent over a slowed connection, whose progress bar
   and its label show part of it gone, the List page's organizations growing as the last item comes into view, up to a
   hundred, and the Dialog page's Delete asking in its dialog with invoker commands, and on its own page without them
   or with script off, the menu button switching the side nav, and in a window 320px wide filling the window with it
