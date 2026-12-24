@@ -1,4 +1,5 @@
-﻿@using HTMX.Application.Web.Pages.Components.ThemeController
+﻿@using HTMX.Application.Web.Pages.Components.AppShell
+@using HTMX.Application.Web.Pages.Components.ThemeController
 @using HTMX.Application.Web.Security
 @*
     The mode the user chose in the theme controller, kept in a cookie: the root element says it in data-theme, which
@@ -59,12 +60,13 @@
     @*
         The application shell: the header across the top, the side nav, and the page's main content beside it, drawn
         by the App shell component's tag helper (Pages/Components/AppShell). The nav is full from lg, 1024px, and an
-        icon rail below that; the menu button switches it, and the application's script records the choice in
-        data-nav. Below lg the full nav fills the window under the header, over the page, which keeps its place and
-        its scroll but is hidden while the window stands still, until the menu button or Escape closes the nav or a
-        link loads its page, with the nav a rail again.
+        icon rail below that; the menu button switches it, and the application's script records the choice in data-nav
+        and, from lg, keeps a rail in a cookie, from which the shell is drawn a rail here. Below lg the full nav fills
+        the window under the header, over the page, which keeps its place and its scroll but is hidden while the window
+        stands still, until the menu button or Escape closes the nav or a link loads its page, with the nav a rail
+        again.
     *@
-    <div id="app-shell" app-shell>
+    <div id="app-shell" app-shell data-nav="@NavCookie.ShellValue(Context.Request)">
         <header app-shell="header">
             <button button="icon" type="button" data-action="toggle-nav" aria-label="Main menu" aria-controls="app-nav">
                 <icon name="menu" />

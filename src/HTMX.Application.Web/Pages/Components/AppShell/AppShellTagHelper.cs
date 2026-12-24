@@ -13,11 +13,12 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <remarks>
 /// The nav is full from <c>lg</c> and an icon rail below that; the menu button switches it, and the application's
 /// script records the choice in <c>data-nav</c> on the shell, which the <c>rail:</c> and <c>menu:</c> variants in
-/// app.css read. <c>--nav</c> holds the nav's width for the grid. Below <c>lg</c> the full nav fills the window under
-/// the header (the <c>menu:</c> variant), and the page keeps its place under it, hidden, while the root stops the
-/// window scrolling. The nav's look and its links are the side nav's (Pages/Components/SideNav). Tailwind finds the
-/// class names it generates by reading this file, so each is written out whole. It sits beside the App shell page, so
-/// that the component is one folder; the base class it shares with the other components stays in TagHelpers.
+/// app.css read, and keeps a rail for the next page (<see cref="NavCookie"/>). <c>--nav</c> holds the nav's width for
+/// the grid. Below <c>lg</c> the full nav fills the window under the header (the <c>menu:</c> variant), and the page
+/// keeps its place under it, hidden, while the root stops the window scrolling. The nav's look and its links are the
+/// side nav's (Pages/Components/SideNav). Tailwind finds the class names it generates by reading this file, so each is
+/// written out whole. It sits beside the App shell page, so that the component is one folder; the base class it shares
+/// with the other components stays in TagHelpers.
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class AppShellTagHelper : ComponentTagHelper

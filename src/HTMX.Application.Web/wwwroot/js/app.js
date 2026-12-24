@@ -1,14 +1,14 @@
 // The script the application keeps. What HTMX marks busy says so to assistive technology, as it shows it to the eye.
-// The menu button switches the side nav between its full width and an icon rail, and Escape closes the full nav where
-// it fills a narrow window, a toast goes when Dismiss is pressed or when it has faded out and rises above a bar it
-// would cover, a dialog opened from a menu gives the keyboard back to the menu's button, a dialog's button takes the
-// place of the link that stands in for it where the browser can use it, a request HTMX sends that fails says so in a
-// toast, a form that sends a file shows how much of it has gone, Escape hides a tooltip, a range slider's value shows
-// as it moves, a countdown counts down, a one-time code field sends its form once it is full, the page takes the
-// mode the theme controller chose, a calendar's days are one stop for Tab, moved along by the arrow keys, and a code
-// sample's Copy copies its lines. Every listener is on the document, or on the window for its size, and the observer
-// watches the whole document, rather than an element, because when the back button restores a page, HTMX swaps in a
-// new body and with it new elements.
+// The menu button switches the side nav between its full width and an icon rail, which it keeps, and Escape closes the
+// full nav where it fills a narrow window, a toast goes when Dismiss is pressed or when it has faded out and rises
+// above a bar it would cover, a dialog opened from a menu gives the keyboard back to the menu's button, a dialog's
+// button takes the place of the link that stands in for it where the browser can use it, a request HTMX sends that
+// fails says so in a toast, a form that sends a file shows how much of it has gone, Escape hides a tooltip, a range
+// slider's value shows as it moves, a countdown counts down, a one-time code field sends its form once it is full, the
+// page takes the mode the theme controller chose, a calendar's days are one stop for Tab, moved along by the arrow
+// keys, and a code sample's Copy copies its lines. Every listener is on the document, or on the window for its size,
+// and the observer watches the whole document, rather than an element, because when the back button restores a page,
+// HTMX swaps in a new body and with it new elements.
 (() => {
   // HTMX loads before this script. When it has not, say so on the root, so that the brand's CSS shows the Apply
   // buttons that a form HTMX would otherwise send as you go needs without it.
@@ -42,6 +42,15 @@
     }).observe(document.documentElement, { subtree: true, attributeFilter: ["class"] });
   }
 
+  // The menu button switches the side nav between full and a rail. In a window at least Tailwind's lg wide, 64rem, as
+  // app.css has it, the choice is kept in a cookie, from which the server draws the next page's nav (NavCookie.cs):
+  // rail is kept for a year, and full, which such a window has anyway, takes the cookie away. In a narrower one the
+  // full nav fills the window over the page until a link closes it, so nothing is kept there.
+  const narrow = window.matchMedia("(width < 64rem)");
+  const keepNav = (value, seconds) => {
+    document.cookie = `nav=${value}; Path=/; Max-Age=${seconds}; SameSite=Lax; Secure`;
+  };
+
   const toggleSelector = "[data-action='toggle-nav']";
   const navIsFull = () => document.getElementById("app-nav").offsetWidth > 100;
   const describeButton = () =>
@@ -56,14 +65,15 @@
     const isRail = !navIsFull();
     document.getElementById("app-shell").dataset.nav = isRail ? "full" : "rail";
     button.setAttribute("aria-expanded", String(isRail));
+    if (!narrow.matches) {
+      keepNav(isRail ? "" : "rail", isRail ? 0 : 365 * 24 * 60 * 60);
+    }
   });
   document.addEventListener("DOMContentLoaded", describeButton);
   document.addEventListener("htmx:after:swap", describeButton);
 
-  // Below Tailwind's lg, 64rem, as app.css has it, the full nav fills the window and hides the page, so Escape
-  // closes it as the menu button does, and gives the keyboard to the button when it was in the nav. A link needs
-  // nothing here: its page comes with a new nav.
-  const narrow = window.matchMedia("(width < 64rem)");
+  // In a narrow window the full nav hides the page, so Escape closes it as the menu button does, and gives the keyboard
+  // to the button when it was in the nav. A link needs nothing here: its page comes with a new nav.
   document.addEventListener("keydown", (event) => {
     const button = document.querySelector(toggleSelector);
     if (event.key !== "Escape" || !button || !narrow.matches || !navIsFull()) {

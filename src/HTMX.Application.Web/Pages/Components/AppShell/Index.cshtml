@@ -40,7 +40,8 @@
             </li>
             <li>
                 The <strong>side nav</strong> sticks below the header and scrolls on its own. It is full in a wide
-                window and an icon rail in a narrower one, and the menu button switches it until the next page loads.
+                window and an icon rail in a narrower one, and the menu button switches it. In a wide window every
+                page after keeps the choice.
             </li>
             <li>
                 In a window narrower than 1024px, the full nav fills the window under the header, and the page waits
@@ -163,8 +164,9 @@
             form in the application loads over HTMX. A link fetches the next page and swaps its body into this one,
             keeps the address bar and Back in step, and takes the new page's title. An SPA keeps its shell mounted
             while its router swaps the content and works out which link is current. Here the server draws the shell
-            with every page, the current section's link marked, and HTMX swaps it in whole, so the shell holds no state
-            in the browser but the nav's width, which the menu button sets until the next page. Without HTMX every link
+            with every page, the current section's link marked, and HTMX swaps it in whole, so what the browser changed
+            in the shell is gone with the next page. That is why the menu button's choice is in a cookie: the server
+            reads it and draws the nav a rail from the start, with no flash of the full one. Without HTMX every link
             loads its page as it always did, in the same shell.
         </p>
         <p>
