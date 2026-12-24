@@ -2,6 +2,10 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-23 (attended session with Matt): component parity is reached, and the 12 pattern pages are gone.** Every
+  page under `/components` is a component's, in a folder with its tag helper, and each pattern is in its host's HTMX
+  section, as Component parity below lists. The types a host's sample uses, such as `StockShelf`, and the pages two
+  samples share or lead to, such as `VisitorSignIn`, stay in `Pages/Components/` itself.
 - **2026-12-10, later (attended session with Matt): the project is a comparison with SPA technologies.** The
   purpose below now says so, and a new section, Component parity, plans a page for each of daisyUI's 68
   components with an HTMX section on each, the 12 pattern pages to be folded into them and deleted last. The brand
@@ -78,26 +82,26 @@ here. HTMX is an invisible layer: the pages are Razor Pages, and HTMX makes them
 Everything in the tree may be shown on a screen to an audience. Build it so that it reads well that way:
 conventional, and explained by its own code and comments rather than by anything outside the repository.
 
-## Component parity (planned 2026-12-10 with Matt)
+## Component parity (planned 2026-12-10 with Matt, reached 2026-12-23)
 
-`/components` is to have a page for every component [daisyUI](https://daisyui.com/components/) lists, all 68,
+`/components` has a page for every component [daisyUI](https://daisyui.com/components/) lists, all 68,
 under the brand's own name where it has one (daisyUI's Modal is our dialog, Table our grid, Pagination our pager).
 Each component page ends with an **HTMX** section that says which HTMX pattern the component uses and how, or that
-it needs none. Work in this order:
+it needs none. It was done in this order:
 
-1. **Build every missing component**, each specified in `brand-htmlx-pages` first, as the brand requires, and drawn
-   by a tag helper beside its page. The 34 missing are Accordion, Aura, Calendar, Carousel, Chat bubble, Collapse,
-   Countdown, Divider, Dock, FAB / Speed Dial, Footer, Hover 3D Card, Hover Gallery, Indicator, Kbd, List, Mask,
-   Megamenu, the browser, code, phone and window mockups, OTP, Radial progress, Range slider, Rating, Skeleton,
-   Stack, Stat, Steps, Swap, Text Rotate, Theme Controller and Tooltip. Components the brand specifies but
-   `/components` does not show yet (the app shell, avatar, switch, choices, progress bar, toast and others) get
-   their pages too.
-2. **Move each HTMX pattern into its host component's HTMX section**, with its tests and its `README.md` entry:
-   File field to the file input; Long job to the progress bar; Load more to the pager; Load on scroll to the list;
-   Reload on event to the card; Order lines to rows; Stock table to the grid; Seen notices to the alert; Sign-in
-   expiry and Visitors' room to the app shell; Not allowed to the button; Confirmation page to the dialog. A host
-   may change when its page is built; this list says where each pattern goes until then.
-3. **Delete the 12 pattern pages last**, only once every one of them has a host that shows it.
+1. **Every missing component was built** (done 2026-12-19), each specified in `brand-htmlx-pages` first, as the brand
+   requires, and drawn by a tag helper beside its page. The 34 missing were Accordion, Aura, Calendar, Carousel, Chat
+   bubble, Collapse, Countdown, Divider, Dock, FAB / Speed Dial, Footer, Hover 3D Card, Hover Gallery, Indicator, Kbd,
+   List, Mask, Megamenu, the browser, code, phone and window mockups, OTP, Radial progress, Range slider, Rating,
+   Skeleton, Stack, Stat, Steps, Swap, Text Rotate, Theme Controller and Tooltip. Components the brand specifies but
+   `/components` did not show (the app shell, avatar, switch, choices, progress bar, toast and others) got their pages
+   too.
+2. **Each HTMX pattern moved into its host component's HTMX section** (done 2026-12-23), with its tests and its
+   `README.md` entry: File field to the file input; Long job to the progress bar; Load more to the pager; Load on
+   scroll to the list; Reload on event to the card; Order lines to rows; Stock table to the grid; Seen notices to the
+   alert; Sign-in expiry and Visitors' room to the app shell; Not allowed to the button; Confirmation page to the
+   dialog.
+3. **The 12 pattern pages were deleted last** (done 2026-12-23), once every one of them had a host that shows it.
 
 ## Working agreement — Matt commits; you never do
 
