@@ -623,6 +623,8 @@ out any class no page uses.
   points at the parts around it rather than drawing a second frame. The header sticks to the top with the menu button,
   the product and, at its end, the theme controller and the avatar; the side nav is full in a wide window and an icon
   rail in a narrower one, and fills a narrow window when the menu button opens it, until Escape or a link closes it.
+  In a window at least 1024px wide the menu button's choice lasts from page to page: the script keeps a rail in a
+  cookie named `nav` for a year, and `NavCookie.cs`, beside the page, reads it as the layout draws the shell.
   Its one HTMX attribute is `hx-boost:inherited` on the body: the server draws the shell with every page, its current
   link marked, and HTMX swaps it in whole. Its folder, `Pages/Components/AppShell/`, also holds
   `AppShellTagHelper.cs`, which the layout draws the shell with. Its HTMX section ends with a clock, the server's time,
@@ -769,8 +771,9 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   section it names, a file sent over a slowed connection, whose progress bar
   and its label show part of it gone, the List page's organizations growing as the last item comes into view, up to a
   hundred, and the Dialog page's Delete asking in its dialog with invoker commands, and on its own page without them
-  or with script off, the menu button switching the side nav, and in a window 320px wide filling the window with it
-  until Escape, a toast leaving on Dismiss and once it has faded, Edge drawing the favicon from its SVG, the
+  or with script off, the menu button switching the side nav, for the pages after too, and in a window 320px wide
+  filling the window with it until Escape or a link, a toast leaving on Dismiss and once it has faded, Edge drawing
+  the favicon from its SVG, the
   keyboard's focus drawn as an outline on each kind of control, in the page's own colors and in the forced colors of a
   Windows contrast theme, a link in a paragraph underlined and a grid's title not, the Grid page's Parts table
   stacking its rows in a window 320px wide and keeping its table, rows, headers and cells for a screen reader, a
