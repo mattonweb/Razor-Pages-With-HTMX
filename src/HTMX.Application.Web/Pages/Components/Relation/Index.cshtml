@@ -142,3 +142,20 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The picker is a dialog the browser opens, and the form inside it says <code>hx-get</code>, so Choose asks
+            for the field's card alone, which HTMX swaps in, and whose address, with the lead in it, it pushes. The
+            picker is in that card, so the answer closes it by replacing it. HTMX 4 checks a form before it sends it, so
+            Choose with nobody checked says so and sends nothing.
+        </p>
+        <p>
+            An SPA would keep the choice, and whether the picker is open, in its state, and fetch the people as JSON;
+            here the address holds the choice, and the server draws the people. Without HTMX the picker opens the same
+            way, and its GET form loads the page with the lead chosen.
+        </p>
+    </div>
+</section>

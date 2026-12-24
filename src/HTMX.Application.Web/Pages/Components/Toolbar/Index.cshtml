@@ -96,3 +96,22 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The row has none of its own: its card says what HTMX does for the controls inside it, once
+            (<code>hx-boost:inherited</code>, <code>hx-target:inherited="this"</code>,
+            <code>hx-swap:inherited="outerHTML"</code>), and each answer is the card. Neither control may undo the
+            other, so the box sends the whole form with <code>hx-include="closest form"</code>, where a hidden input
+            holds any view but the default, and each segment's link carries the filter.
+        </p>
+        <p>
+            They share the card's queue (<code>hx-sync:inherited="this:replace"</code>), so the newest answer wins
+            whichever control asked. An SPA would keep the filter and the view in one store and fetch when either
+            changes; here the address holds both. Without HTMX the box's form and the segments' links load the page with
+            the same address.
+        </p>
+    </div>
+</section>

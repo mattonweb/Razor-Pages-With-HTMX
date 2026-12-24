@@ -96,3 +96,20 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            Each tab is a link with its section in the address. The card says <code>hx-boost:inherited</code>,
+            <code>hx-target:inherited="this"</code> and <code>hx-swap:inherited="outerHTML"</code>, so HTMX asks for the
+            card alone, swaps it in with the tab marked, and pushes the address. Only the section asked for is read and
+            sent.
+        </p>
+        <p>
+            An SPA would nest a route for each tab, and fetch each section's data when its component is first shown;
+            here a tab is an address the server already answers. Without HTMX each tab loads the whole page, at its
+            section.
+        </p>
+    </div>
+</section>

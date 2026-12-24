@@ -128,3 +128,20 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            None to open or close it: the browser does both. What HTMX sends is an item. In a record list, a row's menu
+            holds a form that posts with <code>hx-post</code>, and its button is the item, as on the
+            <a asp-page="/Organizations/Index">Organizations</a> page. The answer is the list drawn again, menus
+            included, so the open menu closes because it has been replaced.
+        </p>
+        <p>
+            An SPA would keep which row's menu is open in its state, and listen for the click outside that closes it;
+            here the page holds a menu for each row, and the browser knows which is open. Without HTMX the menu opens
+            the same way, and its form posts and is redirected back to the list.
+        </p>
+    </div>
+</section>

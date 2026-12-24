@@ -132,3 +132,21 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The card names itself in <code>hx-indicator:inherited</code>, so while a request from inside it is on its
+            way HTMX puts <code>htmx-request</code> on the card, and the stylesheet runs the bar. Ask again says
+            <code>hx-get</code>, and its answer is the card drawn afresh, so nothing has to stop the bar: the card it
+            ran in is gone. <code>hx-sync:inherited="this:replace"</code> lets a newer request replace one still on its
+            way.
+        </p>
+        <p>
+            An SPA would set a loading flag before each request and clear it after, on a failure too, and draw the bar
+            from it; here the request is the state. Without HTMX there is no bar to run, since the browser shows its own
+            progress as the page loads.
+        </p>
+    </div>
+</section>

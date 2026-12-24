@@ -96,3 +96,19 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            Each segment is a link with its view in the address. The card says <code>hx-boost:inherited</code>,
+            <code>hx-target:inherited="this"</code> and <code>hx-swap:inherited="outerHTML"</code>, so HTMX follows a
+            segment's link, asks for the card alone, swaps it in and pushes the address. The segments are in the card,
+            so the current one and every count are drawn again with the list they describe.
+        </p>
+        <p>
+            An SPA would keep the view in its state, filter its rows or call an API, and write the address itself; here
+            the address is the state. Without HTMX each segment loads the whole page, in its view.
+        </p>
+    </div>
+</section>

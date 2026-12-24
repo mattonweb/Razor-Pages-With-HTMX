@@ -160,6 +160,29 @@
     </div>
 </section>
 
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The form says <code>hx-post</code>, and the server checks it. A refused form is answered with 422 and the
+            form's card, its messages drawn and what was typed still in it, and HTMX 4 swaps a 422 as it does any
+            answer. Start project is busy and disabled until the answer comes (<code>hx-indicator</code> and
+            <code>hx-disable</code>).
+        </p>
+        <p>
+            The name is also checked as it is typed, since only the server knows which names are taken. Its input posts
+            to a handler of its own once typing pauses, and again when you leave the field (<code>hx-trigger="input
+            changed delay:500ms, change"</code>). The answer is that one field, which <code>hx-swap="outerMorph"</code>
+            updates in place, so nothing typed meanwhile is lost.
+        </p>
+        <p>
+            An SPA would hold every value in a form library's state and write its rules twice, once in the browser and
+            once on the server; here the rules are on the form's model alone. Without HTMX the same form posts, the page
+            comes back with the same messages, and the name is checked with the rest.
+        </p>
+    </div>
+</section>
+
 @* A form that passed without HTMX is redirected back here, and the toast it left shows. *@
 @section Toasts {
     @if (Model.Toast is Toast toast)

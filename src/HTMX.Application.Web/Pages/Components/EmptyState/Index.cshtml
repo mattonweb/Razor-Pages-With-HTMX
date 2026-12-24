@@ -135,3 +135,20 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            None of its own. The server knows how many rows it found, so it draws the empty state or the table, and a
+            list's answer over HTMX is whichever of the two it is, in the same place. An SPA would choose between them
+            in the browser, and has a third case to draw, the moment before its rows arrive; here the page arrives with
+            its rows, or without them.
+        </p>
+        <p>
+            Clear filter is a link to the list without its filter. In a list's card, as on the
+            <a asp-page="/Components/FilterBox/Index">Filter box</a> page, the card boosts it, so HTMX swaps the card
+            alone. Without HTMX it loads the list's page.
+        </p>
+    </div>
+</section>

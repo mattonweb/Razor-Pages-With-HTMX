@@ -120,6 +120,23 @@
     </div>
 </section>
 
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The bar has none of its own; its buttons do. The form says <code>hx-post</code> for Save changes. Duplicate
+            and Archive act on the record, not on what was typed, so each says an <code>hx-post</code> of its own and
+            belongs to a second, empty form, which it names with the <code>form</code> attribute. HTMX then sends that
+            form, antiforgery token included, and none of the fields. Each answer is the form again, and a toast.
+        </p>
+        <p>
+            An SPA would give each button a click handler that calls an API, and would keep track of which one is
+            waiting; here HTMX marks the button that is. Without HTMX the same buttons post to the same addresses
+            (<code>formaction</code>), and the browser is redirected back here with the toast.
+        </p>
+    </div>
+</section>
+
 @* A button pressed without HTMX is redirected back here, and the toast it left shows. *@
 @section Toasts {
     @if (Model.Toast is Toast toast)

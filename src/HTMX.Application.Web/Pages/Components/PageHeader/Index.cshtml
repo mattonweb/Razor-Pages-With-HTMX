@@ -129,3 +129,19 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            None of its own. Its links are boosted with every other link in the application. When a boosted link brings
+            a page, the server draws its heading with <code>autofocus</code>, which HTMX follows after the swap, so the
+            keyboard starts at the new page's title; a page the browser loads itself has no need of it. HTMX takes the
+            window's title from the new page too.
+        </p>
+        <p>
+            An SPA's router swaps the view and leaves the keyboard where it was, or on nothing, so each application
+            moves it, and sets the title, in code of its own. Without HTMX the browser loads the page and does both.
+        </p>
+    </div>
+</section>

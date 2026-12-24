@@ -145,3 +145,18 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            None of its own. The trail's links are boosted with every other link in the application, so HTMX loads the
+            page a link leads to in place, pushes its address, and brings that page's own trail with it. An SPA would
+            work the trail out from its router's current route, and would need the record's name in its state to end it
+            with; here the server writes the trail as it draws the page, so the trail cannot disagree with it.
+        </p>
+        <p>
+            Without HTMX each link loads its page, with the same trail.
+        </p>
+    </div>
+</section>

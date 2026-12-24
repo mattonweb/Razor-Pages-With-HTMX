@@ -107,3 +107,21 @@
         </ul>
     </div>
 </section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-3">
+        <p>
+            The box says <code>hx-get</code> and <code>hx-trigger="input changed delay:300ms, search"</code>, so HTMX
+            sends it once typing pauses, and at once when its clear button empties it. The answer is the list's card
+            alone, swapped in, and <code>hx-push-url</code> puts the filter in the address.
+            <code>hx-sync:inherited="this:replace"</code> lets a newer filter replace one still on its way, so an older
+            answer never lands on a newer one.
+        </p>
+        <p>
+            An SPA would debounce the keys, cancel the older request and copy the filter into its router, each in code
+            of its own; here each is an attribute, and the address is the state. Without HTMX the box is in a GET form,
+            which Enter or Apply sends, and the page loads filtered.
+        </p>
+    </div>
+</section>
