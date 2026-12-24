@@ -331,6 +331,7 @@ public sealed class LayoutTests : IDisposable
     [TestMethod]
     [TestCategory("Browser")]
     [DoNotParallelize]
+    [DataRow("/comparison", nameof(Scripting.On), DisplayName = "Comparison, whose two sides stack")]
     [DataRow("/organizations", nameof(Scripting.On), DisplayName = "Organizations, whose segmented control wraps")]
     [DataRow(
         "/organizations",
