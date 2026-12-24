@@ -1,18 +1,28 @@
 namespace HTMX.Test.Integration.Application.Web.Pages.Components;
 
 using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
-/// Contains integration tests for the Components page, at /components, run in Edge against the whole application:
-/// every link is boosted, so HTMX loads the next page in place and the keyboard goes to its heading, Back included.
+/// Contains integration tests for the Components page, at /components, run through the whole application: every page
+/// it lists says how its component uses HTMX. In Edge, every link is boosted, so HTMX loads the next page in place and
+/// the keyboard goes to its heading, Back included.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
 {
     #region Private Fields
+
+    // A component page the table lists, by the address its link leads to.
+    private static readonly Regex ListedPage = new Regex(
+        "<a[^>]*\\shref=\"(/components/[^\"]+)\"",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
 
     // The application, started on the first request with a database of its own and stopped when the test ends.
     private readonly ApplicationFactory _application = new ApplicationFactory();
@@ -62,6 +72,36 @@ public sealed class IndexTests : IDisposable
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
         }
+    }
+
+    /// <summary>
+    /// Integration test to verify that every component page the Components page lists has an HTMX section, which says
+    /// how the component uses HTMX or that it needs none.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_EveryPageListed_HasAnHtmxSection()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        Answer components = await Requests.GetAsync(browser, "/components", HtmxRequest.None).ConfigureAwait(false);
+        MatchCollection listed = ListedPage.Matches(components.Body);
+        List<string> without = [];
+
+        // Act (When)
+        foreach (Match link in listed)
+        {
+            string address = link.Groups[1].Value;
+            Answer page = await Requests.GetAsync(browser, address, HtmxRequest.None).ConfigureAwait(false);
+            if (!page.Body.Contains("<h2 id=\"htmx-heading\">HTMX</h2>", StringComparison.Ordinal))
+            {
+                without.Add(address);
+            }
+        }
+
+        // Assert (Then)
+        Assert.IsNotEmpty(listed, "The Components page should list the component pages.");
+        Assert.IsEmpty(without, "Pages with no HTMX section: " + string.Join(", ", without));
     }
 
     /// <summary>
