@@ -34,8 +34,9 @@ public sealed class IndexTests : IDisposable
         TimeSpan.FromSeconds(1));
 
     // Each landmark of the shell, drawn, in the order the layout writes them: the header, the nav and the main content.
+    // With no cookie the shell's data-nav is empty, so that the window's width decides between the full nav and a rail.
     private static readonly Regex Landmarks = new Regex(
-        "<div id=\"app-shell\" class=\"grid min-h-screen [^\"]*\">\\s*"
+        "<div id=\"app-shell\" data-nav=\"\" class=\"grid min-h-screen [^\"]*\">\\s*"
         + "<header class=\"sticky top-0 [^\"]*\">.*?</header>\\s*"
         + "<nav id=\"app-nav\" aria-label=\"Main\" class=\"sticky top-header [^\"]*\">.*?</nav>\\s*"
         + "<main id=\"main\" class=\"col-start-2 [^\"]*\">",
