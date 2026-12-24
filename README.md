@@ -754,8 +754,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   the demo.
 - **Tests:** MSTest 4.5.3. The integration tests start the whole application in memory with `WebApplicationFactory`
   (Microsoft.AspNetCore.Mvc.Testing 10.0.13, the version of the ASP.NET Core it runs on) and send requests as the
-  browser and HTMX would: each kind of request's answer, the antiforgery check, the Content Security Policy, and what
-  an archive and a create answer. Each test's application has a database of its own, named through the
+  browser and HTMX would: each kind of request's answer, the antiforgery check, the Content Security Policy, the HTML's
+  compression, and what an archive and a create answer. Each test's application has a database of its own, named through the
   `Customers:DatabaseName` setting that `Program` reads; nothing sets it when the application runs, so its database
   is `Customers`. The browser tests (category `Browser`) start the application on Kestrel at a port of its own and
   drive the installed Microsoft Edge, headless, with Playwright (Microsoft.Playwright 1.65.1), so no browser is
@@ -867,6 +867,13 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `dotnet watch` adds without a nonce, by its path, and lets its WebSocket reach `dotnet watch` or Visual Studio on
   another port of `localhost`. Visual Studio's Browser Link is refused, so leave it off: hot reload does what it
   would.
+- **The HTML is compressed**, whole pages and HTMX's partials alike, except in Development, where hot reload adds its
+  script to it. Each row repeats the same utility classes, so ten organizations go from 87 KB to 6 KB. ASP.NET Core
+  leaves compression over HTTPS off until asked, because the size of a compressed answer can give away a secret on a
+  page that also repeats something from its address (the BREACH attack). The secrets in these pages, the antiforgery
+  token and the policy's nonce, are written differently in every answer, so there is nothing to guess; a page that
+  shows a secret that stays the same should not be compressed. The level is `Optimal`: the default compresses each
+  piece Razor writes on its own, and sends about twice as much. The build compresses the static files.
 - **Who is signed in.** There is no sign-in page: `DemoAuthenticationHandler` signs every request in as Demo User
   (10001), and a page reads who made a change from its `User`, as it would behind a real sign-in.
 
