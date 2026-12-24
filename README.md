@@ -1,8 +1,32 @@
 # Razor Pages With HTMX
 
-A prototype ASP.NET Core Razor Pages application whose create, read, update, delete and list operations are made
-interactive with [HTMX](https://htmx.org/). Built as the worked example for a presentation on enhancing Razor Pages
-with HTMX, and kept small enough to read on a screen.
+ASP.NET Core Razor Pages with [HTMX](https://htmx.org/) is a viable alternative to a single-page application (SPA),
+and this repository makes that case with a working application. Its create, read, update, delete and list pages
+filter as you type, save in place and offer an Undo, as an SPA's would. The server draws the HTML for all of it: there
+is no JSON API, no client-side router or store, and no Node in the build. HTMX is a layer over ordinary Razor Pages,
+so every page still works without it.
+
+To make the comparison a fair one, the application also has a page for every component
+[daisyUI](https://daisyui.com/components/) lists, so that nothing an SPA starter kit offers is missing here. Many of
+those pages end with an HTMX section, which says how the component uses HTMX and what an SPA would do instead.
+
+## Where to start
+
+Run the application, then open these pages. Try each one again with script turned off in the browser.
+
+- **`/organizations`** — a list that filters, sorts and pages in place, with the view kept in its address. Archive a
+  row, then press **Undo**.
+- **`/contacts/10017/edit`** — a form with a picker that searches as you type and rows you can add and remove. Save it
+  from two tabs to see how a conflict is shown.
+- **`/components/grid`** — rows edited in place, each saved on its own.
+- **`/components/list`** — a list that loads more as it scrolls.
+- **`/components/progress-bar`** — a long job that reports its progress.
+- **`/components/app-shell`** — a sign-in that expires, and a page the user may not see.
+
+[Pages](#pages) describes every page in detail, and [Versions and choices](#versions-and-choices) gives the reasons
+behind the stack.
+
+## What is in the repository
 
 - `src/HTMX Pages Solution.slnx` — the solution: the Razor Pages application in `src/HTMX.Application.Web/`, the
   customer database and everything that reads and writes it in `src/HTMX.Adapter.Customers/`, the unit tests in
