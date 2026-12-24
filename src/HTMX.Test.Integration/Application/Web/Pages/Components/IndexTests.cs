@@ -41,10 +41,10 @@ public sealed class IndexTests : IDisposable
             ILocator focusedHeading = page.Locator("h1:focus");
 
             // Act (When)
-            await page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Load more", Exact = true })
+            await page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Pager", Exact = true })
                 .ClickAsync()
                 .ConfigureAwait(false);
-            await page.WaitForURLAsync("**/components/load-more").ConfigureAwait(false);
+            await page.WaitForURLAsync("**/components/pager").ConfigureAwait(false);
             string? forward = await focusedHeading.TextContentAsync().ConfigureAwait(false);
             await page.GoBackAsync().ConfigureAwait(false);
             await page.WaitForURLAsync("**/components").ConfigureAwait(false);
@@ -55,7 +55,7 @@ public sealed class IndexTests : IDisposable
 
             // Assert (Then)
             Assert.AreEqual(
-                ("Load more", "Components"),
+                ("Pager", "Components"),
                 (forward, back),
                 "Each page's heading should take the keyboard, Back's included.");
             Assert.IsEmpty(

@@ -123,8 +123,8 @@ public sealed class ContentSecurityPolicyTests : IDisposable
         await using (edge.ConfigureAwait(false))
         {
             IPage page = edge.Page;
-            await page.GotoAsync("/components/load-more").ConfigureAwait(false);
-            await page.RouteAsync("**/components/load-more?*after=*", static route => route.FulfillAsync(Planted()))
+            await page.GotoAsync("/components/pager").ConfigureAwait(false);
+            await page.RouteAsync("**/components/pager?*last=*", static route => route.FulfillAsync(Planted()))
                 .ConfigureAwait(false);
 
             // Act (When)

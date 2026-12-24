@@ -81,12 +81,12 @@ public sealed class HtmxHeadersTests
         HttpResponse response = http.Response;
 
         // Act (When)
-        HtmxHeaders.PushAddress(response, "/components/long-job?job=10001");
+        HtmxHeaders.PushAddress(response, "/components/progress-bar?job=10001");
 
         // Assert (Then)
         IHeaderDictionary headers = response.Headers;
         Assert.AreEqual(
-            "/components/long-job?job=10001",
+            "/components/progress-bar?job=10001",
             headers["HX-Push-Url"].ToString(),
             "The address should go in HX-Push-Url.");
     }

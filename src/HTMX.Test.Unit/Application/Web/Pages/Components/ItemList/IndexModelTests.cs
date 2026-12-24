@@ -108,6 +108,30 @@ public sealed class IndexModelTests
             "HTMX should get items 11 to 20, the first taking the keyboard only when pressed, and the new address.");
     }
 
+    /// <summary>
+    /// Unit test to verify that when no organization follows the last item the page asks for nothing more as it
+    /// scrolls, on the page and in a load's answer alike.
+    /// </summary>
+    /// <param name="kind">What sent the request, by its name in <see cref="HtmxRequest"/>.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [DataRow(nameof(HtmxRequest.None), DisplayName = "The page")]
+    [DataRow(nameof(HtmxRequest.Partial), DisplayName = "A load")]
+    public async Task OnGetAsync_NothingFollows_GrowsNoFurther(string kind)
+    {
+        // Arrange (Given)
+        StubOrganizationService organizations = new StubOrganizationService(organizations: CreateOrganizations(10));
+        IndexModel page = CreatePage(organizations, Enum.Parse<HtmxRequest>(kind));
+
+        // Act (When)
+        await page.OnGetAsync(20, after: 10010, CancellationToken.None).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.IsNull(
+            page.GrowsFrom,
+            "With no organization after the last item, the page should ask for nothing more.");
+    }
+
     #endregion Public Methods
 
     #region Private Methods

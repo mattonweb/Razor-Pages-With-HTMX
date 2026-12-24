@@ -4,7 +4,7 @@ using HTMX.Application.Web.Pages.Components;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
-/// Contains unit tests for verifying the behavior of the <see cref="ArticleDesk"/> class: the Not allowed page's
+/// Contains unit tests for verifying the behavior of the <see cref="ArticleDesk"/> class: the Button page's
 /// articles, each published or a draft.
 /// </summary>
 [TestClass]

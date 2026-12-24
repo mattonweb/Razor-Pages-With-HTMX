@@ -5,7 +5,7 @@ using HTMX.Application.Web.Pages.Components;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
-/// Contains unit tests for verifying the behavior of the <see cref="SavedFiles"/> class: the Confirmation page's files,
+/// Contains unit tests for verifying the behavior of the <see cref="SavedFiles"/> class: the Dialog page's files,
 /// which a delete removes for good until Put them all back.
 /// </summary>
 [TestClass]

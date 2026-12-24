@@ -6,7 +6,7 @@ using HTMX.Application.Web.Pages.Components;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
-/// Contains unit tests for verifying the behavior of the <see cref="NoteBoard"/> class: the Reload on event page's
+/// Contains unit tests for verifying the behavior of the <see cref="NoteBoard"/> class: the Card page's
 /// shared notes, which keeps the newest ten.
 /// </summary>
 [TestClass]

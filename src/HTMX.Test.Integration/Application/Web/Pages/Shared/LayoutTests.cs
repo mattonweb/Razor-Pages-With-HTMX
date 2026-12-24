@@ -22,8 +22,8 @@ public sealed class LayoutTests : IDisposable
 {
     #region Private Fields
 
-    // A page that raises a toast with no Undo: saving a row of the Stock table says so in one.
-    private const string StockTable = "/components/stock-table";
+    // A page that raises a toast with no Undo: saving a row of the Grid page's stock grid says so in one.
+    private const string GridPage = "/components/grid";
 
     // A page that scrolls, with a form at its top whose action bar sticks above the window's bottom.
     private const string FieldPage = "/components/field";
@@ -300,7 +300,7 @@ public sealed class LayoutTests : IDisposable
             IPage page = edge.Page;
 
             // Act (When)
-            await page.GotoAsync("/components/not-allowed").ConfigureAwait(false);
+            await page.GotoAsync("/components/button").ConfigureAwait(false);
             string inText = await DecorationAsync(page.Locator("main p a").First).ConfigureAwait(false);
             await page.GotoAsync("/organizations").ConfigureAwait(false);
             string alone = await DecorationAsync(page.Locator("main td a").First).ConfigureAwait(false);
@@ -341,11 +341,11 @@ public sealed class LayoutTests : IDisposable
         "/organizations/10003/history",
         nameof(Scripting.On),
         DisplayName = "An organization's history, whose diff scrolls")]
-    [DataRow(StockTable, nameof(Scripting.On), DisplayName = "Stock table, whose rows' buttons have hidden labels")]
+    [DataRow(GridPage, nameof(Scripting.On), DisplayName = "Grid, whose stock rows' buttons have hidden labels")]
     [DataRow(
-        "/components/not-allowed",
+        "/components/button",
         nameof(Scripting.On),
-        DisplayName = "Not allowed, whose rows' buttons have hidden labels")]
+        DisplayName = "Button, whose articles' buttons have hidden labels")]
     public async Task Load_InAWindow320PixelsWide_DoesNotScrollSideways(string path, string scripting)
     {
         // Arrange (Given)
@@ -579,14 +579,14 @@ public sealed class LayoutTests : IDisposable
     }
 
     /// <summary>
-    /// Saves a row of the Stock table, and waits for the toast that says so.
+    /// Saves a row of the stock grid, and waits for the toast that says so.
     /// </summary>
     /// <param name="edge">The browser.</param>
     /// <returns>A task that completes when the toast is on the page.</returns>
     private static async Task RaiseToastAsync(BrowserSession edge)
     {
         IPage page = edge.Page;
-        await page.GotoAsync(StockTable).ConfigureAwait(false);
+        await page.GotoAsync(GridPage).ConfigureAwait(false);
         ILocator field = page.Locator("#on-hand-10003");
         await field.FillAsync("15").ConfigureAwait(false);
         await field.PressAsync("Enter").ConfigureAwait(false);

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Time.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
-/// Contains unit tests for verifying the behavior of the <see cref="LongJobs"/> class: the Long job page's pretend
+/// Contains unit tests for verifying the behavior of the <see cref="LongJobs"/> class: the Progress bar page's pretend
 /// jobs, whose progress is the time they have had.
 /// </summary>
 [TestClass]

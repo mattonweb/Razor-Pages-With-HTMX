@@ -5,7 +5,7 @@ using HTMX.Application.Web.Pages.Components;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
-/// Contains unit tests for verifying the behavior of the <see cref="StockShelf"/> class: the Stock table page's items
+/// Contains unit tests for verifying the behavior of the <see cref="StockShelf"/> class: the Grid page's items
 /// and how many of each are on hand.
 /// </summary>
 [TestClass]

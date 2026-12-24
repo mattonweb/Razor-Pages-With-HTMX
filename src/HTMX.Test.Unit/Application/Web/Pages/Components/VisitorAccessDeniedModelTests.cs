@@ -32,7 +32,7 @@ public sealed class VisitorAccessDeniedModelTests
         {
             PageContext = context,
             MetadataProvider = new EmptyModelMetadataProvider(),
-            ReturnUrl = "/components/visitors-room",
+            ReturnUrl = "/components/app-shell/room",
         };
 
         // Act (When)

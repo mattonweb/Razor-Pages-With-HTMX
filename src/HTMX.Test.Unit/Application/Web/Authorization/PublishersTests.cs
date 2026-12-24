@@ -5,8 +5,8 @@ using HTMX.Application.Web.Authorization;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
-/// Contains unit tests for verifying the behavior of the <see cref="Publishers"/> class: who may publish the Not
-/// allowed page's articles.
+/// Contains unit tests for verifying the behavior of the <see cref="Publishers"/> class: who may publish the Button
+/// page's articles.
 /// </summary>
 [TestClass]
 public sealed class PublishersTests

@@ -5,7 +5,7 @@ using HTMX.Application.Web.Pages.Components;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
-/// Contains unit tests for verifying the behavior of the <see cref="NoticeBoard"/> class: the Seen notices page's
+/// Contains unit tests for verifying the behavior of the <see cref="NoticeBoard"/> class: the Alert page's
 /// notices, each new until it has been seen.
 /// </summary>
 [TestClass]
