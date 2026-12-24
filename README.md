@@ -152,81 +152,8 @@ out any class no page uses.
   with `HX-Location` after a save). A username takes letters, digits, dots, hyphens and underscores. A username or an
   email address another user has, however it is capitalized, is refused with 422 under its own field. An archived user
   can't be edited, so their page offers no Edit and their edit page says why.
-- **`/components`** — the Components section, in the side nav: pages that each show one pattern or component on its
-  own, apart from the records, with HTMX and without it.
-- **`/components/file-field`** — a form that sends a title and a file, a PNG or JPEG image or a PDF document of 1 MB
-  or less, and says what it received in a toast; it keeps nothing. The form says `enctype="multipart/form-data"`, so
-  HTMX sends it as it is. The handler tells the file's kind by its first bytes, not its name. A form refused for its
-  title keeps the chosen file: with HTMX the answer's file input says `hx-preserve`, and HTMX keeps the one on the
-  page; without HTMX the page asks for the file again. The page caps a request at 10 MB: a larger one is refused before
-  it is read, and the browser sees the connection lost. HTMX 4 sends with `fetch`, which reports no upload progress,
-  so `app.js` sends this form itself, with `XMLHttpRequest`, through the `ctx.fetch` HTMX sends each request with,
-  and fills in a progress bar, and the amount its label gives, hidden until then; HTMX does the rest as before.
-- **`/components/long-job`** — a pretend job that takes ten seconds, a step a second, counted from when it started.
-  **Start the job** goes to the job's own address, `?job=10001`: by a redirect without HTMX, and with HTMX by the job's
-  card and `HX-Push-Url`. While the job runs, the card polls that address every second (`hx-trigger="every 1s"`) and
-  shows the brand's busy bar, and a progress bar of the steps done; the card for a finished job is drawn without the
-  trigger, which stops the polling, and comes with a toast. Without HTMX the card's **Check again** link loads the
-  page. The application keeps the newest hundred jobs.
-- **`/components/load-more`** — the active organizations by name, ten at first, and **Load more** for the next ten,
-  up to a hundred. The address says how many rows show, `?shown=20`. Without HTMX, Load more is a link to that
-  address, at the first new row (`#more-11`). With HTMX it asks for the ten after the last row, by key, adds them to
-  the table (`hx-swap="beforeend"`), draws the footer again in the same answer through an `<hx-partial>`, names the new
-  address in `HX-Replace-Url`, and puts the keyboard on the first new row; `hx-sync="this:drop"` drops a second press
-  while the first is on its way.
-- **`/components/load-on-scroll`** — the same list, which also grows as its last row comes into view
-  (`hx-trigger="revealed"`), sharing the table body's queue with Load more (`hx-sync="#more-rows:drop"`). A load the
-  user did not ask for, marked `&scrolled=true`, moves no keyboard and writes what came into a status line that a
-  screen reader says; its rows come after the last row, so Tab goes on into them. The count and Load more sit above
-  the list, so that nothing under it falls out of reach as it grows; it still stops at a hundred rows.
-- **`/components/reload-on-event`** — a form that writes a note and a list of the newest ten, on one board shared by
-  everyone who opens the page. With HTMX the form's answer is the form, empty again, and `HX-Trigger: notes-changed`;
-  the list, which listens with `hx-trigger="notes-changed from:document"`, asks for itself again at the page's own
-  address and moves no keyboard. The form knows nothing of the list. A refused note raises nothing. Without HTMX the
-  form posts and the redirect back draws the list as it is then.
-- **`/components/order-lines`** — an order of up to five lines, each a product and a quantity of 1 to 99, which says
-  what it received in a toast; it keeps nothing. A line's fields post with its position in their names,
-  `Input.Lines[1].Quantity`. **Add a line** and each line's **Remove** post the form to handlers of their own, which
-  clear ModelState and draw the lines again, numbered afresh: the lines alone with HTMX, the page without it. The new
-  line, or the line in the removed one's place, takes the keyboard. A refused order answers 422 with each wrong field
-  marked and its message under the lines, with its line's number. Enter in a field sends the order rather than
-  pressing a line's **Remove**, by a hidden first submit button, as on the contact forms.
-- **`/components/stock-table`** — four invented items and how many of each are on hand, on one shelf shared by
-  everyone, each row saving its own count from 0 to 999. A form can't hold a table row's cells, so each row's form
-  sits in its last cell around **Save**, and the count's field names it with the `form` attribute; the browser and
-  HTMX both post the field with that form, antiforgery token included. With HTMX the answer is the row alone and a
-  toast; without it, a redirect back with the toast. A refused count answers 422 with only its row marked.
-- **`/components/seen-notices`** — sixteen invented notices on one board shared by everyone, each marking itself
-  seen as it scrolls into view (`hx-trigger="revealed"`), which answers 204; its New chip goes the next time the
-  list is drawn. That request has no form around it, so the list sends the antiforgery token in the
-  `RequestVerificationToken` header through `hx-headers:inherited`. Without HTMX nothing marks itself, and **Mark all
-  as seen** and **Mark all as new** are forms that work either way.
-- **`/components/sign-in-expiry`** — a page only a signed-in visitor may see, with a card whose **Check again** asks
-  the server for the time with `hx-get`. The visitor signs in at `/components/visitor-sign-in`, with a pass or
-  without one, for thirty seconds that do not slide, through a cookie scheme of its own beside the Demo sign-in. Once
-  the sign-in has expired, the browser on its own is redirected to the sign-in page, and HTMX gets 204 and
-  `HX-Redirect` instead, so that it loads the sign-in page with a reload rather than drawing it inside the card;
-  either way the sign-in comes back to the page, and only to a page of this site.
-- **`/components/visitors-room`** — a page only a visitor signed in with a pass may see, by a policy that names the
-  visitor's cookie sign-in, with a card whose **Check again** asks the server for the time. The sign-in page's
-  **Sign in with a pass** posts `Pass=true` as its own name and value, with HTMX or without it. A visitor who signs in
-  again without a pass, in another tab, is refused before the page's handler runs: the browser on its own is
-  redirected to `/components/visitor-access-denied`, and HTMX gets 204 and `HX-Redirect` instead, so that it loads
-  that page with a reload rather than drawing it inside the card. Its **Sign in again** comes back to the room.
-- **`/components/not-allowed`** — three invented articles on one desk shared by everyone, each row with **Publish**
-  or **Unpublish** for a user the Publishing policy lets publish. Its authorization handler reads who may publish on
-  every request, and the page asks the policy as it draws the list, so it offers only what the user may do.
-  **Withdraw the permission** at `/components/publishing-permission`, in another tab as an administrator would, and
-  the list still offers Publish until it is drawn again; Publish then answers 403 with the list drawn without its
-  buttons, the keyboard on its heading and a toast that says why: the list alone with HTMX, the whole page without
-  it. The handler refuses the action itself rather than with `Forbid()`, whose answer is the sign-in's.
-- **`/components/confirmation-page`** — three invented files on one list shared by everyone, each with a **Delete**
-  that asks first. Delete is a link to the file's page at `/components/confirmation-page/delete/{file}`, which asks
-  the same question and posts to the same handler, so it works on any browser, with script or without it. A
-  `<template>` beside it holds the button that opens the file's `<dialog>` with `commandfor`, and `app.js` puts that
-  button in the link's place when the browser has invoker commands. The dialog's form deletes with HTMX and leaves
-  the keyboard on the next row's Delete; the page's form goes back to the list with its toast. **Put them all back**
-  starts again.
+- **`/components`** — the Components section, in the side nav: pages that each show one component on its own,
+  apart from the records, with HTMX and without it.
 - **`/components/button`** — every look of the button (secondary, primary, ghost, danger, icon, and the ghost and
   icon looks for an inverse surface such as a toast) and its states (disabled, a link with nowhere to go, busy, and a
   link drawn as a button), with the attribute or markup that gives each. Its folder, `Pages/Components/Button/`, also
@@ -783,8 +710,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
 - **.NET 10** (SDK 10.0.402) and **C# 14**.
 - **Browsers:** current Chrome, Edge, Firefox and Safari. The pages use `<dialog>`, popovers and invoker commands
   (`commandfor`), which every current browser has had only since December 2025; on an older one, a button that opens a
-  dialog does nothing. The Confirmation page shows how a page reaches older browsers too, through a link to a page
-  that asks the dialog's question.
+  dialog does nothing. The Dialog page's files show how a page reaches older browsers too, through a link to a
+  page that asks the dialog's question.
 - **Persistence: Entity Framework Core 10.0.15 over SQLite, in memory.** The database, named `Customers` and owned by
   `HTMX.Adapter.Customers`, is created when the application starts and filled from seed data written in C#; it
   disappears when the application stops. Nothing is written to
@@ -798,22 +725,22 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   is `Customers`. The browser tests (category `Browser`) start the application on Kestrel at a port of its own and
   drive the installed Microsoft Edge, headless, with Playwright (Microsoft.Playwright 1.65.1), so no browser is
   downloaded. Each checks the console for errors and runs on its own, and some run again without HTMX's script or
-  with script off: the keyboard after Remove on Order lines, Enter in a Stock table row, Enter in the contact forms
-  and on Order lines, notices marked seen as they scroll into view, a boosted link and Back, a filter typed again
-  while the first answer is held back, a second Enter while a save is held back, which sends nothing, Publish
-  refused once the permission was withdrawn, the Visitors' room's Check again once the visitor has no pass, and an
-  answer that holds a script, swapped in without running it, a boosted link whose answer holds a script from a file,
-  as Visual Studio writes, loading its page without the file, a file sent over a slowed connection, whose progress bar
-  and its label show part of it gone, the Load on scroll list growing as its last row comes into view, up to a
-  hundred, and the Confirmation page's Delete asking in its dialog with invoker commands, and on its own page without
-  them or with script off, the menu button switching the side nav, and in a window 320px wide filling the window with
-  it until Escape, a toast leaving on Dismiss and once it has faded, Edge drawing the favicon from its SVG, the
+  with script off: the keyboard after Remove on the Rows page's order, Enter in a row of the Grid page's stock grid,
+  Enter in the contact forms and in that order, notices marked seen as they scroll into view, a boosted link and Back,
+  a filter typed again while the first answer is held back, a second Enter while a save is held back, which sends
+  nothing, Publish refused once the permission was withdrawn, the Visitors' room entered without a pass, and an answer
+  that holds a script, swapped in without running it, a boosted link whose answer holds a script from a file, as
+  Visual Studio writes, loading its page without the file, a file sent over a slowed connection, whose progress bar
+  and its label show part of it gone, the List page's organizations growing as the last item comes into view, up to a
+  hundred, and the Dialog page's Delete asking in its dialog with invoker commands, and on its own page without them
+  or with script off, the menu button switching the side nav, and in a window 320px wide filling the window with it
+  until Escape, a toast leaving on Dismiss and once it has faded, Edge drawing the favicon from its SVG, the
   keyboard's focus drawn as an outline on each kind of control, in the page's own colors and in the forced colors of a
-  Windows contrast theme, a link in a paragraph underlined and a grid's title not, the Grid page's Parts table stacking
-  its rows in a window 320px wide and keeping its table, rows, headers and cells for a screen reader, a required field
-  named without its asterisk and said to be required, and pages that grew too wide fitting a window 320px wide without
-  scrolling sideways. They find what they check by role, text, id or a `data-` attribute, never by a class, so restyling
-  a page cannot break one; the application's script finds what it works on the same way.
+  Windows contrast theme, a link in a paragraph underlined and a grid's title not, the Grid page's Parts table
+  stacking its rows in a window 320px wide and keeping its table, rows, headers and cells for a screen reader, a
+  required field named without its asterisk and said to be required, and pages that grew too wide fitting a window
+  320px wide without scrolling sideways. They find what they check by role, text, id or a `data-` attribute, never by
+  a class, so restyling a page cannot break one; the application's script finds what it works on the same way.
 - **Look:** the HTMLX Pages brand, `.claude/skills/brand-htmlx-pages`. Its icon sprite was copied from the skill's
   `assets/` into `wwwroot`, and its tokens into `Styles/tokens.css`. Tailwind's theme in `Styles/app.css` is those
   tokens and nothing else, so `bg-accent` is the brand's accent and there is no `bg-red-500`, and each utility reads
