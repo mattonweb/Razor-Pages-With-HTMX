@@ -99,6 +99,10 @@
                aria-current="@(ViewData["Section"] as string == "Components" ? "page" : null)">
                 <icon name="palette" /><span side-nav="label">Components</span>
             </a>
+            <a side-nav="link" asp-page="/Comparison" title="Comparison"
+               aria-current="@(ViewData["Section"] as string == "Comparison" ? "page" : null)">
+                <icon name="list" /><span side-nav="label">Comparison</span>
+            </a>
             <div side-nav="foot">
                 <a side-nav="link" href="https://github.com/mattonweb/Razor-Pages-With-HTMX" target="_blank" rel="noopener"
                    title="GitHub (opens in a new tab)">

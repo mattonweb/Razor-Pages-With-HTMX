@@ -1,0 +1,324 @@
+@page
+@model ComparisonModel
+@{
+    ViewData["Title"] = "Comparison";
+    ViewData["Section"] = "Comparison";
+}
+@*
+    The comparison page: what the repository is for, made in one place. A card for each need says how a single-page
+    application usually meets it and how this one does, and links to the HTMX section of the components that show it. Two
+    cards after them say when an SPA is the better choice, and what this approach costs. Each need's two sides are
+    fields, side by side on a wide card and one above the other on a narrow one.
+
+    Those links lead into the middle of a page, so they are not boosted. HTMX would scroll to the section but put the
+    keyboard on the page's heading, far above it, as after any boosted link; the browser, loading the page itself,
+    starts the keyboard at the section too.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><span aria-current="page">Comparison</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Comparison</h1>
+    </div>
+    <p class="text-fg-muted">
+        How a single-page application (SPA) and this application, Razor Pages with HTMX, each meet the same needs. Every
+        need links to components that show this side of it. SPA frameworks differ, so the other side describes what
+        is usual.
+    </p>
+</header>
+
+<section card aria-labelledby="state-heading">
+    <header card="header"><h2 id="state-heading">State and the address</h2></header>
+    <div card="body">
+        <dl fields class="@@3xl:grid-cols-2">
+            <div>
+                <dt>In an SPA</dt>
+                <dd>
+                    The filter, the sort and the page are state in the browser. The application, or a library it adds,
+                    copies them into the address and reads them back, so that Back and a bookmark work.
+                </dd>
+            </div>
+            <div>
+                <dt>Here</dt>
+                <dd>
+                    The address is the state. A filter or a sort asks for a new address, and the server draws the list
+                    that address names, so Back, a reload and a bookmark all return to it.
+                </dd>
+            </div>
+            <div class="col-span-full flex flex-wrap gap-x-4" hx-boost:inherited="false">
+                <dt class="basis-full">See it on</dt>
+                <dd><a asp-page="/Components/FilterBox/Index" asp-fragment="htmx-heading">Filter box</a></dd>
+                <dd><a asp-page="/Components/Segmented/Index" asp-fragment="htmx-heading">Segmented control</a></dd>
+                <dd><a asp-page="/Components/Grid/Index" asp-fragment="htmx-heading">Grid</a></dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section card aria-labelledby="routing-heading">
+    <header card="header"><h2 id="routing-heading">Moving between pages</h2></header>
+    <div card="body">
+        <dl fields class="@@3xl:grid-cols-2">
+            <div>
+                <dt>In an SPA</dt>
+                <dd>
+                    A router in the browser swaps the view. Setting the page's title, and moving the keyboard to the new
+                    view for a screen reader, fall to the framework or to the application.
+                </dd>
+            </div>
+            <div>
+                <dt>Here</dt>
+                <dd>
+                    Every view is a page with an address of its own. HTMX loads it in place, with its title, and the
+                    server's markup says that its heading takes the keyboard.
+                </dd>
+            </div>
+            <div class="col-span-full flex flex-wrap gap-x-4" hx-boost:inherited="false">
+                <dt class="basis-full">See it on</dt>
+                <dd><a asp-page="/Components/AppShell/Index" asp-fragment="htmx-heading">App shell</a></dd>
+                <dd><a asp-page="/Components/PageHeader/Index" asp-fragment="htmx-heading">Page header</a></dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section card aria-labelledby="forms-heading">
+    <header card="header"><h2 id="forms-heading">Forms and validation</h2></header>
+    <div card="body">
+        <dl fields class="@@3xl:grid-cols-2">
+            <div>
+                <dt>In an SPA</dt>
+                <dd>
+                    The form's values are held in state, often by a form library, and its rules are written for the
+                    browser. The server cannot trust the browser, so the API checks them all again.
+                </dd>
+            </div>
+            <div>
+                <dt>Here</dt>
+                <dd>
+                    The rules are on the form's model, and the server checks them once. A refused form comes back with
+                    its messages drawn and what was typed still in it. A field that needs an answer sooner is checked as
+                    you type, by the same rules.
+                </dd>
+            </div>
+            <div class="col-span-full flex flex-wrap gap-x-4" hx-boost:inherited="false">
+                <dt class="basis-full">See it on</dt>
+                <dd><a asp-page="/Components/Field/Index" asp-fragment="htmx-heading">Field</a></dd>
+                <dd><a asp-page="/Components/FieldRows/Index" asp-fragment="htmx-heading">Rows</a></dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section card aria-labelledby="change-heading">
+    <header card="header"><h2 id="change-heading">Showing what changed</h2></header>
+    <div card="body">
+        <dl fields class="@@3xl:grid-cols-2">
+            <div>
+                <dt>In an SPA</dt>
+                <dd>
+                    After a save the application updates its own copy of the data, or fetches it again, and the
+                    components that read that copy draw themselves again.
+                </dd>
+            </div>
+            <div>
+                <dt>Here</dt>
+                <dd>
+                    The answer to the save is the part of the page it changed, already drawn. One answer can change
+                    several places, and can name an event that other parts of the page listen for. The browser keeps no
+                    copy to go stale.
+                </dd>
+            </div>
+            <div class="col-span-full flex flex-wrap gap-x-4" hx-boost:inherited="false">
+                <dt class="basis-full">See it on</dt>
+                <dd><a asp-page="/Components/Toasts/Index" asp-fragment="htmx-heading">Toast</a></dd>
+                <dd><a asp-page="/Components/Card/Index" asp-fragment="htmx-heading">Card</a></dd>
+                <dd><a asp-page="/Components/Grid/Index" asp-fragment="htmx-heading">Grid</a></dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section card aria-labelledby="lists-heading">
+    <header card="header"><h2 id="lists-heading">Long lists</h2></header>
+    <div card="body">
+        <dl fields class="@@3xl:grid-cols-2">
+            <div>
+                <dt>In an SPA</dt>
+                <dd>
+                    A script watches the end of the list, fetches the next rows as JSON, and draws them. The rows are
+                    gone after a reload unless the application stores how many it had.
+                </dd>
+            </div>
+            <div>
+                <dt>Here</dt>
+                <dd>
+                    An attribute asks for the next rows as the end comes into view, and the server draws them. The
+                    address says how many rows show, so a reload shows as many.
+                </dd>
+            </div>
+            <div class="col-span-full flex flex-wrap gap-x-4" hx-boost:inherited="false">
+                <dt class="basis-full">See it on</dt>
+                <dd><a asp-page="/Components/ItemList/Index" asp-fragment="htmx-heading">List</a></dd>
+                <dd><a asp-page="/Components/Pager/Index" asp-fragment="htmx-heading">Pager</a></dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section card aria-labelledby="sign-in-heading">
+    <header card="header"><h2 id="sign-in-heading">A sign-in that expires</h2></header>
+    <div card="body">
+        <dl fields class="@@3xl:grid-cols-2">
+            <div>
+                <dt>In an SPA</dt>
+                <dd>
+                    Code around every request catches the 401 and sends the router to the sign-in page, and the
+                    application remembers where to come back to.
+                </dd>
+            </div>
+            <div>
+                <dt>Here</dt>
+                <dd>
+                    One event on the server answers for every page: HTMX loads the sign-in page, and the user comes back
+                    to the page they were on.
+                </dd>
+            </div>
+            <div class="col-span-full flex flex-wrap gap-x-4" hx-boost:inherited="false">
+                <dt class="basis-full">See it on</dt>
+                <dd><a asp-page="/Components/AppShell/Index" asp-fragment="htmx-heading">App shell</a></dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section card aria-labelledby="permissions-heading">
+    <header card="header"><h2 id="permissions-heading">What the user may do</h2></header>
+    <div card="body">
+        <dl fields class="@@3xl:grid-cols-2">
+            <div>
+                <dt>In an SPA</dt>
+                <dd>
+                    The browser holds a copy of the user's permissions, to decide which buttons to show. The API checks
+                    again, and a refusal means the copy is out of date.
+                </dd>
+            </div>
+            <div>
+                <dt>Here</dt>
+                <dd>
+                    The server asks its policy as it draws the page, so a button the user may not press is not there.
+                    The action asks again, and a refusal answers with the page as the user may now use it.
+                </dd>
+            </div>
+            <div class="col-span-full flex flex-wrap gap-x-4" hx-boost:inherited="false">
+                <dt class="basis-full">See it on</dt>
+                <dd><a asp-page="/Components/Button/Index" asp-fragment="htmx-heading">Button</a></dd>
+                <dd><a asp-page="/Components/AppShell/Index" asp-fragment="htmx-heading">App shell</a></dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section card aria-labelledby="jobs-heading">
+    <header card="header"><h2 id="jobs-heading">Work that takes a while</h2></header>
+    <div card="body">
+        <dl fields class="@@3xl:grid-cols-2">
+            <div>
+                <dt>In an SPA</dt>
+                <dd>
+                    The application keeps the job's progress in state, asks an API for it on a timer, and draws the bar
+                    from the answer.
+                </dd>
+            </div>
+            <div>
+                <dt>Here</dt>
+                <dd>
+                    An attribute asks every second, and each answer is the bar a step further. A file's upload progress
+                    is the exception: HTMX 4 does not report it, so this application's own script fills in that bar.
+                </dd>
+            </div>
+            <div class="col-span-full flex flex-wrap gap-x-4" hx-boost:inherited="false">
+                <dt class="basis-full">See it on</dt>
+                <dd><a asp-page="/Components/ProgressBar/Index" asp-fragment="htmx-heading">Progress bar</a></dd>
+                <dd><a asp-page="/Components/FileInput/Index" asp-fragment="htmx-heading">File input</a></dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section card aria-labelledby="no-script-heading">
+    <header card="header"><h2 id="no-script-heading">When the script does not run</h2></header>
+    <div card="body">
+        <dl fields class="@@3xl:grid-cols-2">
+            <div>
+                <dt>In an SPA</dt>
+                <dd>
+                    The page is blank until the script has loaded, unless a server also renders it, and then its buttons
+                    wait for the script.
+                </dd>
+            </div>
+            <div>
+                <dt>Here</dt>
+                <dd>
+                    Every page is HTML that already works: its links load pages and its forms post. HTMX improves on
+                    that when it is there, and each component's page says what happens when it is not.
+                </dd>
+            </div>
+            <div class="col-span-full flex flex-wrap gap-x-4" hx-boost:inherited="false">
+                <dt class="basis-full">See it on</dt>
+                <dd><a asp-page="/Components/Dialog/Index" asp-fragment="htmx-heading">Dialog</a></dd>
+                <dd><a asp-page="/Components/FilterBox/Index" asp-fragment="htmx-heading">Filter box</a></dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section card aria-labelledby="choose-spa-heading">
+    <header card="header"><h2 id="choose-spa-heading">When an SPA is the better choice</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The application has to work offline, or on a connection that comes and goes: here every action needs the
+                server.
+            </li>
+            <li>
+                Most of the work happens in the browser between saves, as in a drawing tool, a document editor or a map,
+                where waiting for a server at each step would be felt.
+            </li>
+            <li>
+                Many people edit the same thing at once and see each other's changes as they are made.
+            </li>
+            <li>
+                An API has to exist anyway, for a phone application or for other companies, and the web pages can be one
+                more client of it.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="costs-heading">
+    <header card="header"><h2 id="costs-heading">What this approach costs</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                Each interaction is a request, so a slow connection shows in all of them. The application marks what is
+                waiting, but it cannot make the wait shorter.
+            </li>
+            <li>
+                The server draws HTML for every answer, which is more work for it, and often more to send, than JSON.
+            </li>
+            <li>
+                The answers fit these pages alone. Another client would need an API of its own.
+            </li>
+            <li>
+                HTMX's attributes are text, which no compiler checks, so a wrong target shows only when the page runs.
+                This application's browser tests are there for that.
+            </li>
+            <li>
+                What happens in the browser alone, such as moving the keyboard inside a component or following an
+                upload, still takes some script.
+            </li>
+        </ul>
+    </div>
+</section>
