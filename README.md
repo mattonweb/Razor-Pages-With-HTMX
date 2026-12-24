@@ -7,8 +7,9 @@ is no JSON API, no client-side router or store, and no Node in the build. HTMX i
 so every page still works without it.
 
 To make the comparison a fair one, the application also has a page for every component
-[daisyUI](https://daisyui.com/components/) lists, so that nothing an SPA starter kit offers is missing here. Many of
-those pages end with an HTMX section, which says how the component uses HTMX and what an SPA would do instead.
+[daisyUI](https://daisyui.com/components/) lists, so that nothing an SPA starter kit offers is missing here. Each
+of those pages ends with an HTMX section, which says how the component uses HTMX, or that it needs none, and often what
+an SPA would do instead.
 
 ## Where to start
 
