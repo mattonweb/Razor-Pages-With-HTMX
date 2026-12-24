@@ -305,32 +305,32 @@
                 <tr>
                     <td>First visit, to Organizations</td>
                     <td grid="number">8</td>
-                    <td grid="number">131 KB</td>
-                    <td grid="number">109 KB</td>
+                    <td grid="number">49.7 KB</td>
+                    <td grid="number">27.8 KB</td>
                 </tr>
                 <tr>
                     <td>Move to Users</td>
                     <td grid="number">1</td>
-                    <td grid="number">57 KB</td>
-                    <td grid="number">57 KB</td>
+                    <td grid="number">6.3 KB</td>
+                    <td grid="number">6.3 KB</td>
                 </tr>
                 <tr>
                     <td>Sort the organizations</td>
                     <td grid="number">1</td>
-                    <td grid="number">69 KB</td>
-                    <td grid="number">89 KB</td>
+                    <td grid="number">4.4 KB</td>
+                    <td grid="number">6.8 KB</td>
                 </tr>
                 <tr>
                     <td>Filter them</td>
                     <td grid="number">1</td>
-                    <td grid="number">69 KB</td>
-                    <td grid="number">89 KB</td>
+                    <td grid="number">4.5 KB</td>
+                    <td grid="number">6.9 KB</td>
                 </tr>
                 <tr>
                     <td>Save one without a name</td>
                     <td grid="number">2</td>
-                    <td grid="number">12 KB</td>
-                    <td grid="number">27 KB</td>
+                    <td grid="number">4.2 KB</td>
+                    <td grid="number">5.1 KB</td>
                 </tr>
             </tbody>
         </table>
@@ -343,8 +343,12 @@
                 was typed.
             </li>
             <li>
-                The HTML is sent uncompressed, and it is most of every figure. Ten organizations are 87 KB of it, which
-                gzip would make 7 KB, because every row repeats the same utility classes.
+                The HTML is sent compressed. Ten organizations are 87 KB of it, and 6 KB as sent, because every row
+                repeats the same utility classes.
+            </li>
+            <li>
+                The script adds 22 KB to the first visit, headers included, and a sort or a filter then saves about 2.
+                HTMX is here for how the page behaves, not to send less.
             </li>
             <li>
                 Measured on December 24, 2026, in Microsoft Edge, on a Release build with ten rows to a page. No SPA was
