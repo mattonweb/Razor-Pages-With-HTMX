@@ -181,7 +181,10 @@ out any class no page uses.
   can't be edited, so their page offers no Edit and their edit page says why.
 - **`/comparison`** — the comparison with an SPA, in the side nav and on the home page: a card for each of nine needs,
   such as validation or a sign-in that expires, with what an SPA usually does, what this application does, and links to
-  the HTMX sections that show it. Two more cards say when an SPA is the better choice and what this approach costs. The
+  the HTMX sections that show it. Three more cards give the requests and bytes this application sends, say when an SPA
+  is the better choice, and say what this approach costs. The figures were measured on 2026-12-24 and nothing keeps them
+  current. To measure them again, publish a Release build, run it, and read each step in the Network panel of Edge's
+  developer tools, from an empty cache, then again with script turned off; KB is 1,000 bytes, headers included. The
   links to a section say `hx-boost="false"`, by inheritance from the row that holds them, so the browser loads the page
   itself and starts the keyboard at the section, where HTMX would put it on the page's heading.
 - **`/components`** — the Components section, in the side nav: pages that each show one component on its own,
