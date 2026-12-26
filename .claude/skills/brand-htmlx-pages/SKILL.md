@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, OTP, file input, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.42.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.43.0
 visibility: public
 ---
 
@@ -180,9 +180,9 @@ full ring (Inputs). Focus is never hidden without that replacement.
   an accessible name.
 - **The sprite's names:** `logo`, `menu`, `home`, `users`, `user`, `building`, `palette`, `list`, `external`,
   `chevron-left`, `chevron-right`, `chevron-down`, `arrow-up`, `arrow-down`, `sort`, `search`, `filter`, `plus`,
-  `more`, `eye`, `edit`, `archive`, `restore`, `trash`, `copy`, `history`, `x`, `check`, `info`, `check-circle`,
-  `alert`, `x-circle`, `inbox`, `star`, `monitor`, `sun`, `moon`. A missing icon is drawn into the sprite on the same
-  grid as plain strokes, never fetched from an icon set.
+  `minus`, `more`, `eye`, `eye-off`, `edit`, `archive`, `restore`, `trash`, `copy`, `history`, `x`, `check`, `calendar`,
+  `upload`, `file`, `info`, `check-circle`, `alert`, `x-circle`, `inbox`, `star`, `monitor`, `sun`, `moon`. A missing
+  icon is drawn into the sprite on the same grid as plain strokes, never fetched from an icon set.
 
 ### Favicon
 
@@ -1203,6 +1203,22 @@ and forced colors draw it.
   itself tells assistive technology its value.
 - For an exact number, use a field. For a choice among a few named values, use a segmented control or a select.
 
+#### Number field
+
+A small number the user nudges up or down, such as how many seats to book: an input group (Input group) of a minus
+button, the number and a plus button.
+- **The number** is the browser's own number input, with its least, its most and its step, its figures centered and of
+  equal width. The group is as wide as its field, or 192px where the field is wide, and never wraps.
+- **Buttons**: secondary, holding the `minus` and `plus` icons, each named by what it does, such as "One seat fewer".
+  A press moves the number one step and counts as a change the user made. At the least or the most, the button that
+  would pass it says `aria-disabled="true"` and looks disabled, but keeps the keyboard.
+- **Keyboard**: Tab reaches the number alone, since its arrow keys do what the buttons do.
+- **Without script** the buttons are not shown, and the browser's own arrows are; with it they are not.
+- **Out of range**: a number typed outside the limits is kept as typed and is invalid, and the message says the limits.
+  It is never changed to the nearest one without a word.
+- Use it where a step or two is the usual change. A price, a year or a telephone number is a plain field, and a number
+  that need not be exact is a range slider.
+
 #### OTP
 
 A one-time code the user was sent, such as six digits that prove an email address is theirs: one text input drawn as
@@ -1220,6 +1236,26 @@ a row of boxes, a digit to each, in a field (Field) with its label and a hint th
   cannot or the user would rather press it. A code refused empties the field, keeps the keyboard there, and says why
   under it; the server decides, and limits how many tries a code gets.
 - Use it only for a code the user was sent. A number the user knows, such as an order number, is a field.
+
+#### Password field
+
+A password, typed out of sight, in an input group (Input group) with a button that shows it.
+- **Show**: a secondary button holding the `eye` icon, or `eye-off` while the password shows. It is named "Show
+  password" either way and says in `aria-pressed` whether it is on. The keyboard stays on it. The password is hidden
+  again as the form is sent, and the button is not on the page without script.
+- **The browser is told which password it is**, the current one or a new one (`autocomplete`), so that a password
+  manager can fill it in or offer one. Pasting is never refused.
+- **Strength**, for a new password only, 8px under the input: three bars, 4px high at `--radius-full`, 4px apart and
+  sharing the width, on `--neutral-line`, then the strength in a word. Weak fills one bar in `--danger`, fair two in
+  `--warning` and strong three in `--success`. The bars are one meter, named "Strength", whose value is the word; in
+  forced colors each has a border and a filled one is `Highlight`.
+- **Rules**: under the strength, a list with a line for each: a 16px `check` in `--success` where it is met, or an `x`
+  in `--icon` where it is not yet, and for a screen reader "Met" or "Not met" before the words. A rule not met yet is no
+  error: the field turns invalid only when the form is refused.
+- **What makes one strong** is its length and how hard it is to guess, never a set mix of capitals, figures and signs.
+  The server decides, and says so as the user types, in a polite live region that reads the word alone. The password
+  travels in a request's body, never in an address, and is written nowhere on the way.
+- A form asks for a new password once: with Show, typing it twice proves nothing more.
 
 #### File input
 
@@ -1241,6 +1277,28 @@ controls), in a field (Field) with its label and a hint that says which kinds of
   field says to choose the file again. While a file is sent, a progress bar in the form says how much has gone.
 - Use it for a file the server keeps or reads. For a choice among pictures the application already has, use choices.
 
+#### Drop zone
+
+Several files dropped or chosen together, and listed before they are sent: a file input (File input) drawn as a large
+area, in a field (Field) with its label.
+- **The area**: the field's full width, `--surface`, a 1px `--border-input` border, `--radius-lg`, 24px of padding, and
+  in its middle an `upload` icon in `--icon`, "Choose files or drop them here", its first two words semibold in `--accent`,
+  and the hint that says which kinds it takes, how large and how many. The whole area is the browser's own file input,
+  out of sight: a click or the keyboard opens the picker, and it takes a drop.
+- **Under the pointer** it is `--surface-hover`. **While files are dragged over it**: `--accent-subtle` with an
+  `--accent` border. **Focus**: the ring goes round the area. **Invalid**: a `--danger` border, and the message under it. No state
+  has a dashed border.
+- **The files**: under the area, how many there are and their size in all, in a polite live region, then a list (List)
+  with a row for each: a 40px picture of it at `--radius-sm`, or the `file` icon where there is none; its name and,
+  under it, its size; and a ghost icon-only Remove with the `x` icon, named by its file. Files chosen later join the
+  list, and the same file twice is one.
+- **Remove** takes the file out before it is sent. The keyboard goes to the next file's Remove, then to the one before,
+  and to the area when none is left.
+- **Refused**: the message names the files that are wrong and says what would be taken; the files stay listed, so the
+  user removes those and sends the rest.
+- **Without script** the browser's own file input shows in the area, drawn as a file input, and names the files itself.
+- For one file, use a file input.
+
 #### Calendar
 
 A day chosen from a month laid out in weeks, such as the date of a call back: a month's name between Previous month
@@ -1259,6 +1317,9 @@ and Next month, over a table of its days.
 - **Today**: a 1px `--accent` border, and its name ends ", today".
 - **Chosen**: an `--accent-fill` face with `--on-accent` text, `--accent-fill-hover` under the pointer, and it says
   `aria-current="date"`; in forced colors, the theme's highlight.
+- **Between**, in a range of days: the first and the last are chosen, their names ending ", first day" and ", last day",
+  and each day between them has an `--accent-subtle` face, its name ending ", chosen"; in forced colors, a 1px border in
+  the theme's highlight.
 - **Unavailable**, such as a day already past: its number in `--text-disabled`, not a link; in forced colors,
   `GrayText`.
 - **Keyboard**: without script, Tab visits every day. Where the page's script can, Tab reaches the table once, on the
@@ -1268,6 +1329,28 @@ and Next month, over a table of its days.
   The page says the day chosen in words beside the calendar, such as the form's value it fills.
 - At 320px, in a card beside the rail, the columns are about 30px each, so the calendar never scrolls sideways. Use
   it to choose a day near now; a date the user knows, such as a birthday, is a field.
+
+#### Date field
+
+A day in a form, typed or chosen from a calendar: an input group (Input group) of the browser's own date input and a
+button that opens a calendar (Calendar).
+- **The input** is written in the user's own order of day, month and year, which the browser knows. Its own calendar
+  button is not shown, since the group has one, so that the calendar is the same in every browser and knows which days
+  can be chosen.
+- **The button**: secondary, holding the `calendar` icon, named "Open the calendar". It says whether the calendar is
+  open.
+- **The calendar** opens over the page, 4px below the button with their right edges aligned, or above it when there is
+  no room: `--surface`, a 1px `--border`, `--radius-lg`, `--shadow-popup`, 12px of padding. It shows the month of the
+  day in the input, or this month. Tab goes from the button into it; Escape or a click outside closes it.
+- **A day chosen** fills the input and closes the calendar, and the keyboard goes back to the button. Changing the month
+  leaves it open, the keyboard on the button pressed and the month's name read out; at the first or the last month that
+  button is disabled in place (`aria-disabled="true"`) rather than removed.
+- **A range**: a fieldset whose legend names it, with two inputs, each with its own name, and "to" between them, sharing
+  one calendar. The first day chosen fills the first input and leaves the calendar open; the second fills the other and
+  closes it. A day before the first starts the range again, as does any day once both are chosen.
+- **Typed days** are checked like any field's: a day that cannot be chosen, or a last day before the first, is invalid
+  and says why.
+- A date long past or far off, such as a birthday, is a plain date input with no calendar.
 
 #### Rows
 
