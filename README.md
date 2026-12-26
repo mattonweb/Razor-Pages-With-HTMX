@@ -182,9 +182,10 @@ out any class no page uses.
 - **`/comparison`** — the comparison with an SPA, in the side nav and on the home page: a card for each of nine needs,
   such as validation or a sign-in that expires, with what an SPA usually does, what this application does, and links to
   the HTMX sections that show it. Three more cards give the requests and bytes this application sends, say when an SPA
-  is the better choice, and say what this approach costs. The figures were measured on 2026-12-24 and nothing keeps them
+  is the better choice, and say what this approach costs. The figures were measured on 2026-12-26 and nothing keeps them
   current. To measure them again, publish a Release build, run it, and read each step in the Network panel of Edge's
   developer tools, from an empty cache, then again with script turned off; KB is 1,000 bytes, headers included. The
+  save is on an organization's edit page: empty its name, wait a second, and press Save. The
   links to a section say `hx-boost="false"`, by inheritance from the row that holds them, so the browser loads the page
   itself and starts the keyboard at the section, where HTMX would put it on the page's heading.
 - **`/components`** — the Components section, in the side nav: a card for each component, in alphabetical order,
@@ -379,6 +380,31 @@ out any class no page uses.
 - **`/components/option-cards`** — option cards: answers worth comparing, a card for each around its radio button or its
   checkbox, all of it the click target. It has no HTMX of its own. Its folder, `Pages/Components/OptionCards/`, also
   holds `OptionCardsTagHelper.cs`, which draws every option card in the application.
+- **`/components/number-field`** — the number field: a small number between a minus and a plus button, with its limits
+  and its step. The server prices an invented workshop's seats at each change: the buttons, in
+  `wwwroot/js/form-fields.js`, step the browser's own input and raise its `change`, which sends the GET form, and
+  HTMX morphs it in place, so the keyboard stays where it was. A number typed outside the limits is refused with 422.
+  Without script the browser's own arrows are there instead, and an Apply button sends the form. Its folder,
+  `Pages/Components/NumberField/`, also holds `NumberFieldTagHelper.cs`, which draws every number field in the
+  application.
+- **`/components/password-field`** — the password field: a button that shows what was typed, and a new password's
+  strength, with the rules it meets and those it does not, which the server works out as it is typed. The check is a
+  post, so a password is in no address, and no answer holds one. A refused form is morphed and keeps the password; one
+  that passes answers with `HX-Reswap: outerHTML`, which empties it. No password is kept. Without HTMX the strength is
+  checked when the form is sent. Its folder, `Pages/Components/PasswordField/`, also holds
+  `PasswordFieldTagHelper.cs`, which draws every password field in the application, and `PasswordChecks.cs`, the rules.
+- **`/components/date-field`** — the date field: an invented visit's day, and time off as a range of days, typed or
+  chosen from the calendar that the field's button opens. Each day and each month in the calendar is a submit button of
+  the field's own GET form, so what was typed goes with it. A morph keeps the calendar open while the month changes;
+  once the last day is chosen, `HX-Reswap: outerHTML` replaces the form, so the calendar closes and the keyboard is
+  back on the button. Without HTMX each press loads the page. Its folder, `Pages/Components/DateField/`, also holds
+  `DateFieldTagHelper.cs`, which draws every date field in the application.
+- **`/components/drop-zone`** — the drop zone: several files dropped or chosen together, each listed with its picture
+  or an icon, its size and a Remove button. `wwwroot/js/form-fields.js` draws the list by copying a row the server drew
+  in a `<template>`, and keeps the browser's own file input holding what the list shows, so the form sends just that.
+  The server checks the number, size and kind of the files and keeps none. A refused form is morphed, so the input keeps
+  its files. Without script the browser's own input shows in the area. Its folder, `Pages/Components/DropZone/`, also
+  holds `DropZoneTagHelper.cs`, which draws every drop zone in the application.
 - **`/components/form-actions`** — the form action bar: a long form that edits an invented project, Atlas, and
   ends with the bar, which sticks above the bottom of the window until the form's end comes into view, except
   in a window narrower than 768px, where it wraps and would cover too much of the window. Duplicate and
@@ -552,7 +578,8 @@ out any class no page uses.
   as the target, so Previous month, Next month and each day ask for the card alone. The links keep their ids, so the
   keyboard stays on the one pressed; where Previous month or Next month has gone, at either end, the other is marked
   `autofocus`, read from `HX-Source`. Each day is named by its whole date, the chosen one says `aria-current="date"`,
-  and `app.js` makes the days one stop for Tab, moved along by the arrow keys. Its folder,
+  and `app.js` makes the days one stop for Tab, moved along by the arrow keys. In a date field the days are submit
+  buttons, and those inside a range are marked as between its ends. Its folder,
   `Pages/Components/Calendar/`, also holds `CalendarTagHelper.cs`, which draws every calendar in the application, and
   `CalendarWeeks.cs`, which lays a month out.
 - **`/components/footer`** — the footer: the foot a front page for this application would have, shown at the end of
@@ -638,7 +665,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 76 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 80 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
