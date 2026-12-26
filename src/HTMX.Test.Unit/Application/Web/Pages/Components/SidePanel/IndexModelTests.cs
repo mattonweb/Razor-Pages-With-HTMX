@@ -3,9 +3,11 @@ namespace HTMX.Test.Unit.Application.Web.Pages.Components.SidePanel;
 using System;
 using System.Linq;
 using HTMX.Application.Web.Pages.Components.SidePanel;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -131,6 +133,77 @@ public sealed class IndexModelTests
             "The link should be named by the supplier's id.");
     }
 
+    /// <summary>
+    /// Unit test to verify that a request that passes answers HTMX with the closed panel in place of the open one, its
+    /// form empty, the button that opens it focused, and a toast.
+    /// </summary>
+    [TestMethod]
+    public void OnPost_ARequestByHtmx_AnswersTheClosedPanelAndTheToast()
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.Partial);
+        page.Input = new SupplierRequestInput { Name = "Test Tiles", Email = "tiles@example.com" };
+
+        // Act (When)
+        IActionResult result = page.OnPost();
+        string swap = page.Response.Headers["HX-Reswap"].ToString();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (IndexModel.RequestedPartial, "outerHTML", string.Empty, true, false),
+            ((result as PartialViewResult)?.ViewName, swap, page.Input.Name, page.OpenerFocused, page.RequestRefused),
+            "HTMX should get the closed, empty panel in place of the open one, its button focused.");
+        Assert.AreEqual(
+            "Request for Test Tiles checked. Nothing was saved.",
+            page.Toast?.Message,
+            "The toast should name the supplier asked for.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a request that passes without HTMX redirects back to the page, with the toast waiting.
+    /// </summary>
+    [TestMethod]
+    public void OnPost_ARequestWithoutHtmx_RedirectsWithTheToast()
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.None);
+        page.Input = new SupplierRequestInput { Name = "Test Tiles", Email = "tiles@example.com" };
+
+        // Act (When)
+        IActionResult result = page.OnPost();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, "Request for Test Tiles checked. Nothing was saved."),
+            (result is RedirectToPageResult, page.TempData["ToastMessage"] as string),
+            "The browser should be sent back to the page, the toast waiting in TempData.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a refused request answers 422 with its panel drawn open, alone for HTMX and within the
+    /// page without it.
+    /// </summary>
+    /// <param name="kind">What sent the request, by its name in <see cref="HtmxRequest"/>.</param>
+    /// <param name="partial">Whether the panel should come alone.</param>
+    [TestMethod]
+    [DataRow(nameof(HtmxRequest.Partial), true, DisplayName = "With HTMX")]
+    [DataRow(nameof(HtmxRequest.None), false, DisplayName = "Without HTMX")]
+    public void OnPost_ARefusedRequest_KeepsItsPanelOpen(string kind, bool partial)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(Enum.Parse<HtmxRequest>(kind));
+        page.ModelState.AddModelError("Input.Email", "Enter an email address.");
+
+        // Act (When)
+        IActionResult result = page.OnPost();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (StatusCodes.Status422UnprocessableEntity, partial, true),
+            (page.Response.StatusCode, result is PartialViewResult, page.RequestRefused),
+            "A refused request should answer 422 with its panel open.");
+    }
+
     #endregion Public Methods
 
     #region Private Methods
@@ -142,10 +215,12 @@ public sealed class IndexModelTests
     /// <returns>The page.</returns>
     private static IndexModel CreatePage(HtmxRequest kind)
     {
+        PageContext context = PageRequests.Create(kind, "/Components/SidePanel/Index");
         return new IndexModel
         {
-            PageContext = PageRequests.Create(kind, "/Components/SidePanel/Index"),
+            PageContext = context,
             MetadataProvider = new EmptyModelMetadataProvider(),
+            TempData = new TempDataDictionary(context.HttpContext, new StubTempDataProvider()),
         };
     }
 

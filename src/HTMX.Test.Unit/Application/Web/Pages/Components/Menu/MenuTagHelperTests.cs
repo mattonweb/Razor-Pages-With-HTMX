@@ -29,7 +29,10 @@ public sealed class MenuTagHelperTests
     [TestMethod]
     [DataRow(null, "min-w-[180px]", DisplayName = "Menu, at least 180px wide")]
     [DataRow(null, "[position-area:bottom_span-left]", DisplayName = "Menu, below its button, right edges in line")]
-    [DataRow(null, "[position-try-fallbacks:flip-block]", DisplayName = "Menu, above its button when there is no room")]
+    [DataRow(
+        null,
+        "[position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline]",
+        DisplayName = "Menu, on another side of its button when there is no room")]
     [DataRow(
         null,
         "not-supports-[position-area:bottom]:m-auto",
@@ -38,6 +41,14 @@ public sealed class MenuTagHelperTests
     [DataRow("item", "text-fg", DisplayName = "Item")]
     [DataRow("item", "[&>svg]:text-icon", DisplayName = "Item, its icon")]
     [DataRow("item", "hover:bg-surface-hover", DisplayName = "Item, under the pointer")]
+    [DataRow("item", "disabled:text-fg-disabled", DisplayName = "Item, disabled")]
+    [DataRow("choice", "has-disabled:text-fg-disabled", DisplayName = "Choice, disabled with its input")]
+    [DataRow("choice", "h-control", DisplayName = "Choice, as high as an item")]
+    [DataRow("header", "border-b", DisplayName = "Header, a line below")]
+    [DataRow("title", "text-xs", DisplayName = "Title, small")]
+    [DataRow("title", "text-fg-muted", DisplayName = "Title, muted")]
+    [DataRow("hint", "ml-auto", DisplayName = "Hint, at the right")]
+    [DataRow("hint", "htmx:inline-flex", DisplayName = "Hint, shown where script runs")]
     [DataRow("danger", "text-danger", DisplayName = "Danger item")]
     [DataRow("danger", "[&>svg]:text-danger", DisplayName = "Danger item, its icon")]
     public void Process_PartNamed_AddsThePartsUtilities(string? part, string utility)

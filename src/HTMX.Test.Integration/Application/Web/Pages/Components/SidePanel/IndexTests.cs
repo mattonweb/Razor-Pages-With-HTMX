@@ -245,6 +245,48 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Browser test to verify, in Edge, that a request refused in the modal panel keeps the panel open and what was
+    /// typed, with the keyboard on the input to mend, and that one mended closes it, with HTMX and with script off.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.Off), DisplayName = "With script off")]
+    public async Task Send_ARequestThenMendIt_KeepsThePanelOpenUntilItPasses(string scripting)
+    {
+        // Arrange (Given)
+        Scripting mode = Enum.Parse<Scripting>(scripting);
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, mode).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await page.ClickAsync("#request-open").ConfigureAwait(false);
+            await page.FillAsync("#Input_Name", "Test Tiles").ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync("#request-send").ConfigureAwait(false);
+            await page.Locator("#Input_Email[aria-invalid=true]").WaitForAsync().ConfigureAwait(false);
+            string focused = await PageWaits.ForFocusAsync(page, "Input_Email").ConfigureAwait(false);
+            string kept = await page.InputValueAsync("#Input_Name").ConfigureAwait(false);
+            await page.FillAsync("#Input_Email", "tiles@example.com").ConfigureAwait(false);
+            await page.ClickAsync("#request-send").ConfigureAwait(false);
+            await edge.Toast.WaitForAsync().ConfigureAwait(false);
+            int open = await page.Locator("#request-panel[open]").CountAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("Input_Email", "Test Tiles", 0),
+                (focused, kept, open),
+                "The panel should stay open with what was typed until the request passes, and then close.");
+        }
+    }
+
+    /// <summary>
     /// Stops the application and deletes its database.
     /// </summary>
     public void Dispose()

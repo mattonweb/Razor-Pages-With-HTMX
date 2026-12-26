@@ -33,6 +33,12 @@ public sealed class TooltipTagHelperTests
     [DataRow("tip", "border-transparent", DisplayName = "A tooltip, with a border for forced colors")]
     [DataRow("tip", "bottom-full", DisplayName = "A tooltip, above its control")]
     [DataRow("tip", "before:top-full", DisplayName = "A tooltip, reaching down across the gap")]
+    [DataRow("tip-left", "right-full", DisplayName = "Left of its control")]
+    [DataRow("tip-left", "mr-1.5", DisplayName = "Left, 6px away")]
+    [DataRow("tip-left", "before:left-full", DisplayName = "Left, reached across the gap")]
+    [DataRow("tip-right", "left-full", DisplayName = "Right of its control")]
+    [DataRow("tip-right", "ml-1.5", DisplayName = "Right, 6px away")]
+    [DataRow("tip-right", "before:right-full", DisplayName = "Right, reached across the gap")]
     [DataRow("tip-below", "top-full", DisplayName = "A tooltip below, under its control")]
     [DataRow("tip-below", "before:bottom-full", DisplayName = "A tooltip below, reaching up across the gap")]
     public void Process_APart_AddsItsUtilities(string part, string utility)
@@ -82,7 +88,7 @@ public sealed class TooltipTagHelperTests
     public void Process_AnUnknownPart_ThrowsInvalidOperationException()
     {
         // Arrange (Given)
-        TagHelperAttribute attribute = AttributeFor("tip-left");
+        TagHelperAttribute attribute = AttributeFor("tip-corner");
         bool exceptionThrown = false;
 
         // Act (When)
@@ -98,7 +104,7 @@ public sealed class TooltipTagHelperTests
         // Assert (Then)
         Assert.IsTrue(
             exceptionThrown,
-            "A tooltip's parts are tip and tip-below, so tip-left should be refused.");
+            "A tooltip has four sides and no corners, so tip-corner should be refused.");
     }
 
     #endregion Public Methods

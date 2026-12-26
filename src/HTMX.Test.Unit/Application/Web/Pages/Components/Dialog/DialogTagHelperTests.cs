@@ -111,5 +111,88 @@ public sealed class DialogTagHelperTests
             "A part the dialog does not have should be refused.");
     }
 
+    /// <summary>
+    /// Unit test to verify that each size gives the dialog its utilities.
+    /// </summary>
+    /// <param name="size">The size, or <see langword="null"/> for the default.</param>
+    /// <param name="utility">One of its utilities.</param>
+    [TestMethod]
+    [DataRow(null, "w-xl", DisplayName = "Medium without a size")]
+    [DataRow("medium", "w-xl", DisplayName = "Medium, 576px")]
+    [DataRow("small", "w-[24rem]", DisplayName = "Small, 384px")]
+    [DataRow("large", "w-3xl", DisplayName = "Large, 768px")]
+    [DataRow("large", "max-md:h-dvh", DisplayName = "Large, a phone's full height")]
+    [DataRow("large", "max-md:w-screen", DisplayName = "Large, a phone's full width")]
+    [DataRow("extra-large", "w-[64rem]", DisplayName = "Extra large, 1024px")]
+    [DataRow("extra-large", "max-md:max-h-none", DisplayName = "Extra large, filling a phone")]
+    public void Process_ASize_AddsItsUtilities(string? size, string utility)
+    {
+        // Arrange (Given)
+        DialogTagHelper helper = new DialogTagHelper { Size = size };
+        TagHelperAttribute attribute = new TagHelperAttribute("dialog");
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(helper, attribute);
+        bool added = ComponentRuns.ClassesOf(output).Contains(utility);
+
+        // Assert (Then)
+        Assert.IsTrue(
+            added,
+            $"The dialog should have the utility {utility}.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a size the dialog does not have is refused rather than drawn.
+    /// </summary>
+    [TestMethod]
+    public void Process_AnUnknownSize_ThrowsInvalidOperationException()
+    {
+        // Arrange (Given)
+        DialogTagHelper helper = new DialogTagHelper { Size = "huge" };
+        TagHelperAttribute attribute = new TagHelperAttribute("dialog");
+        bool exceptionThrown = false;
+
+        // Act (When)
+        try
+        {
+            ComponentRuns.Process(helper, attribute);
+        }
+        catch (InvalidOperationException)
+        {
+            exceptionThrown = true;
+        }
+
+        // Assert (Then)
+        Assert.IsTrue(
+            exceptionThrown,
+            "A size the dialog does not have should be refused.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a confirm dialog, which has one size, refuses another.
+    /// </summary>
+    [TestMethod]
+    public void Process_AConfirmDialogWithASize_ThrowsInvalidOperationException()
+    {
+        // Arrange (Given)
+        DialogTagHelper helper = new DialogTagHelper { Size = "large" };
+        bool exceptionThrown = false;
+
+        // Act (When)
+        try
+        {
+            ComponentRuns.Process(helper, new TagHelperAttribute("dialog", new HtmlString("confirm")));
+        }
+        catch (InvalidOperationException)
+        {
+            exceptionThrown = true;
+        }
+
+        // Assert (Then)
+        Assert.IsTrue(
+            exceptionThrown,
+            "A confirm dialog has one size, so another should be refused.");
+    }
+
     #endregion Public Methods
 }

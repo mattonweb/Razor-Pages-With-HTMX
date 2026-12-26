@@ -51,7 +51,7 @@ public sealed class IndexTests : IDisposable
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own arrives whole, with its heading left
     /// unfocused, every tooltip drawn and hidden at first, each in a marked holder and named by its control: the four
-    /// icon-only buttons by the tooltip that is their name, and Restore by the one that describes it.
+    /// icon-only buttons by the tooltip that is their name, and the rest by one that describes them.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [TestMethod]
@@ -68,14 +68,15 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (HttpStatusCode.OK, true, false, 0, 5),
+            (HttpStatusCode.OK, true, false, 0, 9),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn, holders),
-            "The page should arrive whole, its heading unfocused, with five holders drawn and nothing left undrawn.");
+            "The page should arrive whole, its heading unfocused, with nine holders drawn and nothing left undrawn.");
         Assert.AreEqual(
             "labelledby:Edit|labelledby:Copy|labelledby:History|labelledby:Archive|"
-            + "describedby:Puts the record back in the list",
+            + "describedby:Puts the record back in the list|describedby:On the left|describedby:Over it|"
+            + "describedby:Under it|describedby:On the right",
             named,
-            "Each control should name its tooltip, the icon-only buttons as their name and Restore as its description.");
+            "Each control should name its tooltip, an icon-only button as its name and any other as its description.");
     }
 
     /// <summary>

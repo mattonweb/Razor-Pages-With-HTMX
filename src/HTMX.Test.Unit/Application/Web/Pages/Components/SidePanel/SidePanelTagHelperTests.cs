@@ -36,6 +36,10 @@ public sealed class SidePanelTagHelperTests
     [DataRow("", "starting:translate-x-full", DisplayName = "The panel, sliding in from the right")]
     [DataRow("", "in-[.htmx-swapping]:translate-x-full", DisplayName = "The panel, sliding out while HTMX waits")]
     [DataRow("", "motion-reduce:transition-none", DisplayName = "The panel, still with reduced motion")]
+    [DataRow("modal", "backdrop:bg-scrim", DisplayName = "A modal panel, over a scrim")]
+    [DataRow("modal", "open:flex", DisplayName = "A modal panel, drawn only while open")]
+    [DataRow("modal", "starting:open:translate-x-full", DisplayName = "A modal panel, sliding in")]
+    [DataRow("modal", "transition-discrete", DisplayName = "A modal panel, drawn until it has slid out")]
     [DataRow("header", "border-b", DisplayName = "The header, a line below")]
     [DataRow("header", "gap-3", DisplayName = "The header, 12px before the close button")]
     [DataRow("header", "p-4", DisplayName = "The header, 16px of padding")]
@@ -88,6 +92,58 @@ public sealed class SidePanelTagHelperTests
         Assert.IsTrue(
             exceptionThrown,
             "The close button is an icon button, not a part, so close should be refused.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that each size gives the panel its utilities.
+    /// </summary>
+    /// <param name="size">The size, or <see langword="null"/> for the default.</param>
+    /// <param name="utility">One of its utilities.</param>
+    [TestMethod]
+    [DataRow(null, "w-[420px]", DisplayName = "420px without a size")]
+    [DataRow("medium", "w-[420px]", DisplayName = "Medium, 420px")]
+    [DataRow("wide", "w-xl", DisplayName = "Wide, 576px")]
+    public void Process_ASize_AddsItsUtilities(string? size, string utility)
+    {
+        // Arrange (Given)
+        SidePanelTagHelper helper = new SidePanelTagHelper { Size = size };
+        TagHelperAttribute attribute = new TagHelperAttribute("side-panel", new HtmlString("modal"));
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(helper, attribute);
+        bool added = ComponentRuns.ClassesOf(output).Contains(utility);
+
+        // Assert (Then)
+        Assert.IsTrue(
+            added,
+            $"The panel should have the utility {utility}.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a size the panel does not have is refused rather than drawn.
+    /// </summary>
+    [TestMethod]
+    public void Process_AnUnknownSize_ThrowsInvalidOperationException()
+    {
+        // Arrange (Given)
+        SidePanelTagHelper helper = new SidePanelTagHelper { Size = "huge" };
+        TagHelperAttribute attribute = new TagHelperAttribute("side-panel", new HtmlString("modal"));
+        bool exceptionThrown = false;
+
+        // Act (When)
+        try
+        {
+            ComponentRuns.Process(helper, attribute);
+        }
+        catch (InvalidOperationException)
+        {
+            exceptionThrown = true;
+        }
+
+        // Assert (Then)
+        Assert.IsTrue(
+            exceptionThrown,
+            "A size the panel does not have should be refused.");
     }
 
     #endregion Public Methods
