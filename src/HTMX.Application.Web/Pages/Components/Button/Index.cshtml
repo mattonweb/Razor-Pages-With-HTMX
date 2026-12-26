@@ -1,15 +1,17 @@
 @page "/components/button"
 @model HTMX.Application.Web.Pages.Components.Button.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Button";
     ViewData["Section"] = "Components";
 }
 @*
-    The Button component is this folder: ButtonTagHelper.cs holds every look's Tailwind utilities, and a view names the
-    look in the element's button attribute, so changing a look there changes every button in the application. This
-    page shows each look and state as the brand gives them (brand-htmlx-pages, Buttons). Those samples are buttons of
-    type button outside any form, so pressing one does nothing; the link is the one that goes somewhere. The HTMX
-    section ends with buttons that do post: Publish and Unpublish, on a list of articles.
+    The Button component is this folder: ButtonTagHelper.cs holds the utilities of every look, design and size, and a view
+    names them on the element, so changing one there changes every button in the application. ButtonGroupTagHelper.cs
+    joins a few. Each example is a view of its own beside this page, _PrimaryExample and so on, which _Example.cshtml
+    draws as it looks and as its code. Their buttons are of type button outside any form, so pressing one does nothing;
+    only the links go somewhere. The HTMX section ends with buttons that do post: Publish and Unpublish, on a list of
+    articles.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -19,115 +21,207 @@
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Button</h1>
     </div>
     <p class="text-fg-muted">
-        Every button in the application is drawn by one tag helper, which sits beside this page. The samples of looks
-        and states do nothing when pressed; the articles' buttons at the end of the page do.
+        Every button in the application, drawn by one tag helper, which sits beside this page. Each option below has an
+        example, as it looks and as its code. The examples do nothing when pressed; the articles' buttons at the end do.
     </p>
 </header>
 
-<section card aria-labelledby="looks-heading">
-    <header card="header"><h2 id="looks-heading">Looks</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The button's looks, with the attribute that names each and when to use it</caption>
+            <caption class="sr-only">The button's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
-                    <th scope="col">Sample</th>
                     <th scope="col">Attribute</th>
-                    <th scope="col">Use it for</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td><button button="secondary" type="button">Cancel</button></td>
                     <td class="whitespace-nowrap"><code>button="secondary"</code></td>
+                    <td><span chip="success" chip-dot="false">Look</span></td>
                     <td>Most actions. It is the default look.</td>
                 </tr>
                 <tr>
-                    <td><button button="primary" type="button">Save</button></td>
                     <td class="whitespace-nowrap"><code>button="primary"</code></td>
+                    <td><span chip="success" chip-dot="false">Look</span></td>
                     <td>The view's main action, and only one per view.</td>
                 </tr>
                 <tr>
-                    <td><button button="ghost" type="button"><icon name="plus" />Add</button></td>
                     <td class="whitespace-nowrap"><code>button="ghost"</code></td>
+                    <td><span chip="success" chip-dot="false">Look</span></td>
                     <td>Actions on a row, in a toolbar or a header, and Add and Remove in a form.</td>
                 </tr>
                 <tr>
-                    <td><button button="danger" type="button"><icon name="trash" />Delete permanently</button></td>
                     <td class="whitespace-nowrap"><code>button="danger"</code></td>
+                    <td><span chip="success" chip-dot="false">Look</span></td>
                     <td>Only an action that cannot be undone. An action that can be undone is never danger.</td>
                 </tr>
                 <tr>
-                    <td><button button="icon" type="button" aria-label="Edit"><icon name="edit" /></button></td>
                     <td class="whitespace-nowrap"><code>button="icon"</code></td>
+                    <td><span chip="success" chip-dot="false">Look</span></td>
                     <td>An icon alone, in a square, named by its <code>aria-label</code>.</td>
                 </tr>
                 <tr>
-                    <td>
-                        <span class="inline-flex rounded-lg bg-inverse p-1 forced-colors:border">
-                            <button button="ghost-inverse" type="button">Undo</button>
-                        </span>
-                    </td>
                     <td class="whitespace-nowrap"><code>button="ghost-inverse"</code></td>
+                    <td><span chip="success" chip-dot="false">Look</span></td>
                     <td>The ghost look on an inverse surface, such as Undo in a toast.</td>
                 </tr>
                 <tr>
-                    <td>
-                        <span class="inline-flex rounded-lg bg-inverse p-1 forced-colors:border">
-                            <button button="icon-inverse" type="button" aria-label="Dismiss"><icon name="x" /></button>
-                        </span>
-                    </td>
                     <td class="whitespace-nowrap"><code>button="icon-inverse"</code></td>
+                    <td><span chip="success" chip-dot="false">Look</span></td>
                     <td>The icon look on an inverse surface, such as a toast's Dismiss.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>button-design="soft"</code></td>
+                    <td><span chip="info" chip-dot="false">Design</span></td>
+                    <td>A pale face, for a primary or a danger button.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>button-design="outline"</code></td>
+                    <td><span chip="info" chip-dot="false">Design</span></td>
+                    <td>A border on the surface, for a danger button.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>button-size="small"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>24px high, with smaller type.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>button-size="large"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>40px high, with larger type. Without either a button is medium, 32px, as every input is.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>button-group</code></td>
+                    <td><span chip="neutral" chip-dot="false">Group</span></td>
+                    <td>On the element that holds a few secondary buttons: joins them edge to edge.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>disabled</code></td>
+                    <td><span chip="neutral" chip-dot="false">State</span></td>
+                    <td>Turns the button gray, with a not-allowed cursor, whatever its look.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>aria-disabled="true"</code></td>
+                    <td><span chip="neutral" chip-dot="false">State</span></td>
+                    <td>The same on a <code>&lt;span&gt;</code> that stands in for a link with nowhere to go.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>aria-busy="true"</code></td>
+                    <td><span chip="neutral" chip-dot="false">State</span></td>
+                    <td>Hides the label under a spinner, keeps the width and ignores clicks.</td>
                 </tr>
             </tbody>
         </table>
     </div>
 </section>
 
-<section card aria-labelledby="states-heading">
-    <header card="header"><h2 id="states-heading">States</h2></header>
-    <div grid="scroll">
-        <table grid="stack">
-            <caption class="sr-only">The button's states, with the markup that gives each and what it does</caption>
-            <thead>
-                <tr>
-                    <th scope="col">Sample</th>
-                    <th scope="col">Markup</th>
-                    <th scope="col">What it does</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td><button button="secondary" type="button" disabled>Save</button></td>
-                    <td class="whitespace-nowrap"><code>disabled</code></td>
-                    <td>Turns gray, with a not-allowed cursor, and does not change under the pointer, whatever its look.</td>
-                </tr>
-                <tr>
-                    <td><span button="secondary" aria-disabled="true"><icon name="chevron-left" />Previous</span></td>
-                    <td class="whitespace-nowrap"><code>&lt;span&gt;</code> with <code>aria-disabled="true"</code></td>
-                    <td>
-                        Stands in for a link with nowhere to go, such as Previous on the first page, which is no link at
-                        all.
-                    </td>
-                </tr>
-                <tr>
-                    <td><button button="primary" type="button" aria-busy="true">Save</button></td>
-                    <td class="whitespace-nowrap"><code>aria-busy="true"</code></td>
-                    <td>
-                        Waits for an answer: it keeps its width, hides its label, shows a spinner and ignores clicks.
-                        HTMX marks a button waiting for its request <code>htmx-request</code>, which draws the same, and
-                        the application's script adds <code>aria-busy="true"</code> to it.
-                    </td>
-                </tr>
-                <tr>
-                    <td><a button="secondary" asp-page="/Components/Index">Components</a></td>
-                    <td class="whitespace-nowrap"><code>&lt;a href&gt;</code></td>
-                    <td>Goes somewhere rather than doing something: a link that looks like a button.</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+<section class="my-8" aria-labelledby="looks-heading">
+    <h2 id="looks-heading" class="text-sm text-fg-muted">Looks</h2>
+    <h3 id="secondary-heading" class="text-lg">Secondary</h3>
+    <p class="mt-1 mb-3">
+        The default, for most actions.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "secondary", Folder = "Button", View = "_SecondaryExample" }' />
+
+    <h3 id="primary-heading" class="mt-6 text-lg">Primary</h3>
+    <p class="mt-1 mb-3">
+        The view's main action. A view has one at most, so that the eye finds it.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "primary", Folder = "Button", View = "_PrimaryExample" }' />
+
+    <h3 id="ghost-heading" class="mt-6 text-lg">Ghost</h3>
+    <p class="mt-1 mb-3">
+        No face until the pointer is over it, for actions on a row, in a toolbar or a header, and Add and Remove
+        in a form.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "ghost", Folder = "Button", View = "_GhostExample" }' />
+
+    <h3 id="danger-heading" class="mt-6 text-lg">Danger</h3>
+    <p class="mt-1 mb-3">
+        Only for an action that cannot be undone.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "danger", Folder = "Button", View = "_DangerExample" }' />
+
+    <h3 id="icon-heading" class="mt-6 text-lg">Icon alone</h3>
+    <p class="mt-1 mb-3">
+        A square with an icon in it, named by its <code>aria-label</code>.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "icon", Folder = "Button", View = "_IconExample" }' />
+
+    <h3 id="inverse-heading" class="mt-6 text-lg">On an inverse surface</h3>
+    <p class="mt-1 mb-3">
+        The ghost and icon looks in the colors of a surface that reverses the page's, such as a toast.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "inverse", Folder = "Button", View = "_InverseExample" }' />
+</section>
+
+<section class="my-8" aria-labelledby="designs-heading">
+    <h2 id="designs-heading" class="text-sm text-fg-muted">Designs and sizes</h2>
+    <h3 id="soft-heading" class="text-lg">Soft</h3>
+    <p class="mt-1 mb-3">
+        A pale face: <code>button-design="soft"</code>. Soft primary is for an action worth a look that is not
+        the main one, and soft danger for a button that only opens the question.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "soft", Folder = "Button", View = "_SoftExample" }' />
+
+    <h3 id="outline-heading" class="mt-6 text-lg">Outline</h3>
+    <p class="mt-1 mb-3">
+        A border and no fill, for a danger button repeated on every row: <code>button-design="outline"</code>.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "outline", Folder = "Button", View = "_OutlineExample" }' />
+
+    <h3 id="sizes-heading" class="mt-6 text-lg">Sizes</h3>
+    <p class="mt-1 mb-3">
+        Small, medium and large, in any look. The controls in a row are all one size, and a form's are medium.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "sizes", Folder = "Button", View = "_SizesExample" }' />
+
+    <h3 id="icon-place-heading" class="mt-6 text-lg">Icon before or after</h3>
+    <p class="mt-1 mb-3">
+        The icon stands where it is written. It goes first when it says what the button does, and last when it
+        says where the button leads.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "icon-place", Folder = "Button", View = "_IconPlaceExample" }' />
+
+    <h3 id="full-width-heading" class="mt-6 text-lg">Full width</h3>
+    <p class="mt-1 mb-3">
+        A class of the view's own, <code>w-full</code>, fills a narrow space. The tag helper keeps any class it
+        finds.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "full-width", Folder = "Button", View = "_FullWidthExample" }' />
+
+    <h3 id="group-heading" class="mt-6 text-lg">Group</h3>
+    <p class="mt-1 mb-3">
+        A few related actions, joined. Each button acts; a choice of one among a few is a segmented control.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "group", Folder = "Button", View = "_GroupExample" }' />
+</section>
+
+<section class="my-8" aria-labelledby="states-heading">
+    <h2 id="states-heading" class="text-sm text-fg-muted">States</h2>
+    <h3 id="disabled-heading" class="text-lg">Disabled</h3>
+    <p class="mt-1 mb-3">
+        It does not change under the pointer, whatever its look. Previous on the first page is no link at all,
+        but a <code>&lt;span&gt;</code> that says <code>aria-disabled="true"</code>.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "disabled", Folder = "Button", View = "_DisabledExample" }' />
+
+    <h3 id="busy-heading" class="mt-6 text-lg">Busy</h3>
+    <p class="mt-1 mb-3">
+        Waiting for an answer. HTMX marks a button waiting for its request <code>htmx-request</code>, which
+        draws the same, and the application's script adds <code>aria-busy="true"</code> to it.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "busy", Folder = "Button", View = "_BusyExample" }' />
+
+    <h3 id="link-heading" class="mt-6 text-lg">A link</h3>
+    <p class="mt-1 mb-3">
+        It goes somewhere rather than doing something, so it is a link that looks like a button.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "link", Folder = "Button", View = "_LinkExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -143,6 +237,10 @@
                 <code>aria-disabled="true"</code>, and a busy button says <code>aria-busy="true"</code>, so each state is
                 announced as well as shown.
             </li>
+            <li>
+                A button group has the group role and a name, and each button in it is still a stop for the Tab key.
+            </li>
+            <li>A small button is 24px high, the least a control may be to be pressed with ease.</li>
             <li>Every look shows the focus ring when it has keyboard focus, and keeps it in forced colors.</li>
         </ul>
     </div>

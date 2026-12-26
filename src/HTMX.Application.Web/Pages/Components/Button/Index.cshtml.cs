@@ -9,9 +9,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 /// <summary>
-/// The Button page, at /components/button: every look and state of the button, each drawn by
-/// <see cref="ButtonTagHelper"/>, which sits beside this page, so that the component is one folder. Its HTMX section
-/// ends with a list of articles, each with Publish or Unpublish for a user who may publish.
+/// The Button page, at /components/button: each look, design, size and state of the button as an example with its code,
+/// drawn by <see cref="ButtonTagHelper"/>, which sits beside this page, so that the component is one folder. Its HTMX
+/// section ends with a list of articles, each with Publish or Unpublish for a user who may publish.
 /// </summary>
 /// <remarks>
 /// Every signed-in user may see the page. Publishing needs the Publishing policy, which the page asks as it draws the
