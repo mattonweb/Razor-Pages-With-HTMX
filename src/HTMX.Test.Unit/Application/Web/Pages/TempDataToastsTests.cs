@@ -15,7 +15,8 @@ public sealed class TempDataToastsTests
     #region Public Methods
 
     /// <summary>
-    /// Unit test to verify that a toast with Undo comes back with its message, its Undo and the element Undo replaces.
+    /// Unit test to verify that a toast with Undo comes back with its message, its tone, its Undo and the element
+    /// Undo replaces.
     /// </summary>
     [TestMethod]
     public void Take_ToastLeftWithUndo_ReturnsItAsItWasLeft()
@@ -25,6 +26,7 @@ public sealed class TempDataToastsTests
         Toast left = new Toast
         {
             Message = "Pat Example archived.",
+            Tone = ToastTone.Success,
             UndoAction = "/users/10007?handler=Restore",
             UndoTarget = "#user",
         };

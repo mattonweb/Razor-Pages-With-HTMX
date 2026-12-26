@@ -28,6 +28,9 @@ public sealed class IndexTests : IDisposable
     // Where the toast's Undo posts.
     private const string WithdrawAddress = "/components/toast?handler=Withdraw";
 
+    // Where an example's button for a toast in a tone posts.
+    private const string ShowAddress = "/components/toast?handler=Show";
+
     // What a sent reminder's toast says.
     private const string SentMessage = "Reminder sent to the workshop's 12 guests.";
 
@@ -59,6 +62,13 @@ public sealed class IndexTests : IDisposable
     private static readonly Regex Undo = new Regex(
         "<form method=\"post\" action=\"/components/toast\\?handler=Withdraw\" "
         + "hx-post=\"/components/toast\\?handler=Withdraw\" hx-target=\"#reminder\" hx-swap=\"outerHTML\">",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
+    // A warning toast's icon, drawn before its message and skipped by a screen reader.
+    private static readonly Regex WarningIcon = new Regex(
+        "<div data-toast class=\"[^\"]*text-warning-on-inverse[^\"]*\">\\s*<svg[^>]*aria-hidden=\"true\"[^>]*>"
+        + "<use href=\"/icons\\.svg(?:\\?[^#\"]*)?#alert\"",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -154,6 +164,31 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, true, true, WithdrawnMessage, false),
             (answer.Status, unsent, FocusedSend.IsMatch(answer.Body), message, Undo.IsMatch(answer.Body)),
             "HTMX should get the card, not sent and focused, and a toast with nothing to undo.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that an example's button HTMX posts is answered with a toast for the region alone,
+    /// with its tone's icon.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Post_ShowByHtmx_AnswersTheToastWithItsIcon()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        IEnumerable<KeyValuePair<string, string>> form = await FormAsync(browser).ConfigureAwait(false);
+        KeyValuePair<string, string>[] warning = [.. form, new KeyValuePair<string, string>("tone", "Warning")];
+
+        // Act (When)
+        Answer answer = await Requests.PostAsync(browser, ShowAddress, HtmxRequest.Partial, warning)
+            .ConfigureAwait(false);
+        bool region = answer.Body.Contains("<hx-partial hx-target=\"#toasts\"", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, false, true, true),
+            (answer.Status, Html.IsWholePage(answer.Body), region, WarningIcon.IsMatch(answer.Body)),
+            "HTMX should get the toast alone, for the region, with the warning's icon.");
     }
 
     /// <summary>

@@ -52,6 +52,32 @@ public sealed class ProgressBarTagHelperTests
     }
 
     /// <summary>
+    /// Unit test to verify that a tone colors the part done in both browsers' pseudo-elements, in place of the accent.
+    /// </summary>
+    /// <param name="tone">The tone, as a view names it.</param>
+    [TestMethod]
+    [DataRow("success", DisplayName = "Finished")]
+    [DataRow("warning", DisplayName = "Held up")]
+    [DataRow("danger", DisplayName = "Stopped short")]
+    public void Process_ATone_ColorsThePartDone(string tone)
+    {
+        // Arrange (Given)
+        TagHelperAttribute attribute = new TagHelperAttribute("progress-bar", new HtmlString(tone));
+
+        // Act (When)
+        string[] classes = ComponentRuns.ClassesOf(ComponentRuns.Process(new ProgressBarTagHelper(), attribute));
+        bool webkit = classes.Contains($"[&::-webkit-progress-value]:bg-{tone}");
+        bool gecko = classes.Contains($"[&::-moz-progress-bar]:bg-{tone}");
+        bool accent = classes.Contains("[&::-webkit-progress-value]:bg-accent");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, true, false),
+            (webkit, gecko, accent),
+            "The part done should be in the tone in both browsers, and not in the accent.");
+    }
+
+    /// <summary>
     /// Unit test to verify that a part the progress bar does not have is refused rather than drawn.
     /// </summary>
     [TestMethod]
@@ -74,7 +100,7 @@ public sealed class ProgressBarTagHelperTests
         // Assert (Then)
         Assert.IsTrue(
             exceptionThrown,
-            "A progress bar has no parts or kinds, so small should be refused.");
+            "A progress bar has tones and no sizes, so small should be refused.");
     }
 
     #endregion Public Methods

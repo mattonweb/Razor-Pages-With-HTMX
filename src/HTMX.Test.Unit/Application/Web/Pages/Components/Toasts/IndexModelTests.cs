@@ -1,6 +1,7 @@
 namespace HTMX.Test.Unit.Application.Web.Pages.Components.Toasts;
 
 using System;
+using HTMX.Application.Web.Pages;
 using HTMX.Application.Web.Pages.Components.Toasts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -152,6 +153,53 @@ public sealed class IndexModelTests
             (true, null, IndexModel.WithdrawnMessage),
             (result is not null, result?.RouteValues?["sent"], page.TempData["ToastMessage"]),
             "A withdrawal without HTMX should redirect to the page, not sent, with its toast waiting in TempData.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that an example's button HTMX posts is answered with the toast alone, in the tone it names.
+    /// </summary>
+    /// <param name="tone">The tone, by its name in <see cref="ToastTone"/>.</param>
+    [TestMethod]
+    [DataRow(nameof(ToastTone.Neutral), DisplayName = "Neutral")]
+    [DataRow(nameof(ToastTone.Success), DisplayName = "Success")]
+    [DataRow(nameof(ToastTone.Warning), DisplayName = "Warning")]
+    [DataRow(nameof(ToastTone.Danger), DisplayName = "Danger")]
+    public void OnPostShow_WithHtmx_AnswersTheToastInItsTone(string tone)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.Partial);
+        ToastTone asked = Enum.Parse<ToastTone>(tone);
+
+        // Act (When)
+        PartialViewResult? result = page.OnPostShow(asked) as PartialViewResult;
+        Toast? toast = result?.Model as Toast;
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("_ToastUpdate", asked),
+            (result?.ViewName, toast?.Tone),
+            "HTMX should get the toast alone, in the tone asked for.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that an example's button posted without HTMX is redirected back to the examples, its toast
+    /// waiting with its tone, which the page then shows without moving the keyboard to the reminder.
+    /// </summary>
+    [TestMethod]
+    public void OnPostShow_WithoutHtmx_RedirectsToTheExampleWithItsToast()
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.None);
+
+        // Act (When)
+        RedirectToPageResult? result = page.OnPostShow(ToastTone.Warning) as RedirectToPageResult;
+        page.OnGet(sent: false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("tones-heading", ToastTone.Warning, false),
+            (result?.Fragment, page.Toast?.Tone, page.SendFocused),
+            "The page should come back at the example with the toast in its tone, the reminder's button unfocused.");
     }
 
     #endregion Public Methods

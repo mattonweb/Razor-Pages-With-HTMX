@@ -23,6 +23,10 @@ public sealed class IndexTests : IDisposable
     // The page's address.
     private const string Address = "/components/progress-bar";
 
+    // What the page's bars say, each label beside its bar's own figures.
+    private const string Said = "0 of 10 steps done = 0/10 | 42% = 42/100 | 7 of 10 steps done = 7/10"
+        + " | 10 of 10 steps done = 10/10 | paused at 64% = 64/100 | stopped at 3 of 10 steps = 3/10";
+
     // An element that still carries the progress-bar attribute, which the tag helper takes away when it draws the bar.
     // Each attribute before it is read whole, its value too, so that no value that names it counts.
     private static readonly Regex UndrawnBar = new Regex(
@@ -80,7 +84,7 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (HttpStatusCode.OK, true, false, 0, "0 of 10 steps done = 0/10 | 42% = 42/100 | 7 of 10 steps done = 7/10"),
+            (HttpStatusCode.OK, true, false, 0, Said),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn, said),
             "The page should arrive whole, its heading unfocused, every bar drawn and named by a label that agrees.");
     }
