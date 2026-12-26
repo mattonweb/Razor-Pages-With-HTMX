@@ -36,6 +36,9 @@ public sealed class ChoicesTagHelperTests
     [DataRow("choice", "*:focus-visible:outline-none", DisplayName = "A choice, no ring round the box")]
     [DataRow("choice", "has-focus-visible:outline-2", DisplayName = "A choice, the ring round the pill")]
     [DataRow("choice", "cursor-pointer", DisplayName = "A choice, the click target")]
+    [DataRow("list", "grid", DisplayName = "The stacked list, a column")]
+    [DataRow("item", "grid-cols-[auto_1fr]", DisplayName = "A stacked choice, its box before its label")]
+    [DataRow("item", "[&>p]:col-start-2", DisplayName = "A stacked choice, its hint under its label")]
     public void Process_APart_AddsItsUtilities(string part, string utility)
     {
         // Arrange (Given)

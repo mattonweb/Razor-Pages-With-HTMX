@@ -58,9 +58,9 @@ public sealed class IndexTests : IDisposable
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
-    // A control marked invalid, its id, the description it names, and whether it says autofocus.
+    // One of the form's controls marked invalid, its id, the description it names, and whether it says autofocus.
     private static readonly Regex InvalidControl = new Regex(
-        "<(?:input|select)(?=[^>]*\\saria-invalid=\"true\")(?=[^>]*\\sid=\"(?<id>[^\"]+)\")"
+        "<(?:input|select)(?=[^>]*\\saria-invalid=\"true\")(?=[^>]*\\sid=\"(?<id>Input_[^\"]+)\")"
         + "(?=[^>]*\\saria-describedby=\"(?<described>[^\"]+)\")"
         + "(?<focused>(?=[^>]*\\sautofocus(?:=\"autofocus\")?[\\s/>]))?[^>]*>",
         RegexOptions.CultureInvariant,
@@ -73,9 +73,10 @@ public sealed class IndexTests : IDisposable
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
-    // A control that says it is required, and its id.
+    // One of the form's controls that says it is required, and its id.
     private static readonly Regex RequiredControl = new Regex(
-        "<(?:input|select|textarea)(?=[^>]*\\saria-required=\"true\")(?=[^>]*\\sid=\"(?<id>[^\"]+)\")[^>]*>",
+        "<(?:input|select|textarea)(?=[^>]*\\saria-required=\"true\")"
+        + "(?=[^>]*\\sid=\"(?<id>Input_[^\"]+)\")[^>]*>",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -95,8 +96,9 @@ public sealed class IndexTests : IDisposable
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own is the whole page, with its heading
     /// left unfocused, and that the field's tag helper, found by the application in its new folder, draws each of the
-    /// form's seven fields, its four hints and its five messages, each message with the id its own tag helper gives
-    /// it, leaving no element with the attribute that names the field or one of its parts, and no control invalid.
+    /// form's seven fields and the examples' eight, their hints and their messages, each of the form's with the id its own
+    /// tag helper gives it, leaving no element with the attribute that names the field or one of its parts, and none
+    /// of the form's controls invalid.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [TestMethod]
@@ -104,7 +106,8 @@ public sealed class IndexTests : IDisposable
     {
         // Arrange (Given)
         HttpClient browser = this._application.CreateBrowser();
-        string messages = "Input_Name-error Input_Code-error Input_Kind-error Input_Starts-error Input_Ends-error";
+        string messages = "Input_Name-error Input_Code-error Input_Kind-error Input_Starts-error Input_Ends-error "
+            + "look-invalid-message";
 
         // Act (When)
         Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
@@ -118,9 +121,9 @@ public sealed class IndexTests : IDisposable
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn),
             "The page should arrive whole, its heading unfocused, with nothing left undrawn.");
         Assert.AreEqual(
-            (7, "code-hint ends-hint owner-hint status-hint", messages, 0),
+            (15, "code-hint ends-hint owner-hint status-hint look-hint-words", messages, 0),
             (drawn, Joined(DrawnHint, page.Body), Joined(DrawnMessage, page.Body), invalid),
-            "The seven fields, their hints and their messages should be drawn, with no control invalid.");
+            "The fields, their hints and their messages should be drawn, with none of the form's invalid.");
     }
 
     /// <summary>
