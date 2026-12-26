@@ -21,6 +21,10 @@ public sealed class ComparisonTests : IDisposable
     private const string Address = "/comparison";
     private const string SectionId = "htmx-heading";
 
+    // Says whether the browser has gone to the section: it does so once the stylesheet is there and the page can be
+    // drawn, which can be after the page has been read whole.
+    private const string AtSection = "id => document.querySelector(':target')?.id === id";
+
     // Says whether the keyboard is on something inside the HTMX section.
     private const string KeyboardInSection =
         "() => document.activeElement.closest('[aria-labelledby=\"htmx-heading\"]') !== null";
@@ -91,6 +95,7 @@ public sealed class ComparisonTests : IDisposable
                 .ClickAsync()
                 .ConfigureAwait(false);
             await PageWaits.ForAddressAsync(page, "/components/dialog").ConfigureAwait(false);
+            await page.WaitForFunctionAsync(AtSection, SectionId).ConfigureAwait(false);
             await page.Keyboard.PressAsync("Tab").ConfigureAwait(false);
             bool inSection = await page.EvaluateAsync<bool>(KeyboardInSection).ConfigureAwait(false);
 
