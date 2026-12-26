@@ -1,0 +1,1095 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!--
+    HTMLX Pages illustrations: a small drawing of each component, for the cards at /components. Each symbol's id is
+    the component's folder under Pages/Components. Drawn on a 192 by 112 grid and shown at that size, with lines on
+    half pixels so that they stay sharp.
+    Every color is one of the brand's tokens, read from the page that uses the symbol, so a drawing follows the
+    page's light or dark theme. Words are bars: the input border's gray for a title, the neutral line's for text. The
+    part the component is about has a color: the accent, or the violet or a tone where the component has one.
+    Use: <svg aria-hidden="true"><use href="/illustrations.svg#Card"></use></svg>
+  -->
+
+  <!-- The first of three sections is open -->
+  <symbol id="Accordion" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M25 59.5h142M25 79.5h142" stroke="var(--neutral-line)"/>
+    <path d="m36 22 4 4 4-4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M55 24h46" stroke="var(--accent-fill)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M38 38h110M38 48h78" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="m38 65.5 4 4-4 4" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m38 85.5 4 4-4 4" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M55 69.5h44M55 89.5h58" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A warning's banner -->
+  <symbol id="Alert" viewBox="0 0 192 112">
+    <rect x="16.5" y="28.5" width="159" height="55" rx="6" fill="var(--warning-subtle)" stroke="var(--warning-line)"/>
+    <path d="M37 42.5 47 60H27z" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M37 49v4.5m0 3v.01" stroke="var(--warning)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M62 46h50" stroke="var(--warning)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M61 58h86M61 68h60" stroke="var(--warning-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="m157 42 6 6m0-6-6 6" stroke="var(--warning)" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- The header, the nav with its current link, and the page -->
+  <symbol id="AppShell" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M66 31h101v62a6 6 0 0 1-6 6H66z" fill="var(--bg)"/>
+    <path d="M25 30.5h142M65.5 31v68" stroke="var(--neutral-line)"/>
+    <rect x="32" y="17" width="9" height="9" rx="2" fill="var(--brand)"/>
+    <path d="M47 21.5h20" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="156" cy="21.5" r="5.5" fill="var(--brand-subtle)"/><circle cx="156" cy="21.5" r="2" fill="var(--brand-text)"/>
+    <rect x="29" y="36" width="32" height="12" rx="3" fill="var(--accent-subtle)"/>
+    <path d="M35 42h18" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M35 56h20M35 68h14M35 80h18" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M77 42h34" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <rect x="74.5" y="53.5" width="84" height="36" rx="4" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M84 65h62M84 77h44" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- The light on the ring around a card, its head at the top and its tail behind it -->
+  <symbol id="Aura" viewBox="0 0 192 112">
+    <rect x="42.5" y="18.5" width="107" height="75" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <g fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round">
+      <path d="M96 14H48a10 10 0 0 0-10 10v64" opacity=".25"/>
+      <path d="M96 14H48a10 10 0 0 0-10 10v30" opacity=".5"/>
+      <path d="M96 14H48a10 10 0 0 0-10 10"/>
+    </g>
+    <circle cx="96" cy="14" r="4" fill="var(--accent)"/>
+    <path d="M57 36h40" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M56 50h78M56 62h64M56 74h72" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Initials on the brand's pale violet, before two others -->
+  <symbol id="Avatar" viewBox="0 0 192 112">
+    <circle cx="50" cy="56" r="19.5" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <circle cx="142" cy="56" r="19.5" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <g fill="var(--neutral-line)">
+      <circle cx="50" cy="51" r="5"/><path d="M40 67a10 9 0 0 1 20 0z"/>
+      <circle cx="142" cy="51" r="5"/><path d="M132 67a10 9 0 0 1 20 0z"/>
+    </g>
+    <circle cx="96" cy="56" r="33" fill="var(--bg)"/>
+    <circle cx="96" cy="56" r="29" fill="var(--brand-subtle)"/>
+    <path d="m79 66 7-20 7 20m-11.5-7h9M101 46v20m0-20h5.5a5 5 0 0 1 0 10H101m6 0a5 5 0 0 1 0 10H101" fill="none" stroke="var(--brand-text)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- Two links and the page they lead down to, over its title -->
+  <symbol id="Breadcrumbs" viewBox="0 0 192 112">
+    <path d="M22 38h24M66 38h36" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M122 38h46" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="m58 32-4 12m59-12-4 12" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 60h84" stroke="var(--neutral-line)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M21 80h142" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A page in a browser's window, under its address -->
+  <symbol id="BrowserFrame" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M25 32.5h142" stroke="var(--neutral-line)"/>
+    <g fill="var(--border-input)"><circle cx="35" cy="22.5" r="2.5"/><circle cx="43" cy="22.5" r="2.5"/><circle cx="51" cy="22.5" r="2.5"/></g>
+    <rect x="62.5" y="17.5" width="96" height="10" rx="5" fill="var(--bg)" stroke="var(--neutral-line)"/>
+    <path d="M70 22.5h42" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+    <rect x="36" y="43" width="48" height="44" rx="4" fill="var(--accent-subtle)"/>
+    <path d="m36 79 14-16 12 12 8-7 14 13v2a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4z" fill="var(--accent-fill)"/>
+    <circle cx="70" cy="55" r="4" fill="var(--accent-fill)"/>
+    <path d="M97 49h40" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M96 62h58M96 72h46M96 82h52" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Two rows checked, and what can be done to them in the bar over the grid -->
+  <symbol id="BulkBar" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M25 33h142v40H25z" fill="var(--accent-subtle)"/>
+    <path d="M25 32.5h142M25 52.5h142M25 72.5h142" stroke="var(--neutral-line)"/>
+    <rect x="34.5" y="17.5" width="10" height="10" rx="2" fill="var(--surface)" stroke="var(--border-input)"/>
+    <rect x="34" y="37" width="11" height="11" rx="2" fill="var(--accent-fill)"/>
+    <rect x="34" y="57" width="11" height="11" rx="2" fill="var(--accent-fill)"/>
+    <path d="m36.5 42.5 2 2 4-4m-6 22 2 2 4-4" fill="none" stroke="var(--on-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56 22.5h44M56 42.5h56M56 62.5h38M130 22.5h24M130 42.5h18M130 62.5h26" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="44.5" y="78.5" width="103" height="25" rx="6" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M56 91h24" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="89.5" y="84.5" width="24" height="13" rx="3" fill="none" stroke="var(--border-input)"/>
+    <rect x="118" y="84" width="24" height="14" rx="3" fill="var(--danger-fill)"/>
+  </symbol>
+
+  <!-- The line that runs along the toolbar while the rows under it wait, faded -->
+  <symbol id="BusyBar" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="34.5" y="19.5" width="60" height="12" rx="3" fill="none" stroke="var(--border-input)"/>
+    <path d="M41 25.5h24" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M25 39.5h142" stroke="var(--neutral-line)"/>
+    <path d="M70 39.5h48" stroke="var(--accent)" stroke-width="4"/>
+    <g opacity=".5">
+      <path d="M25 59.5h142M25 79.5h142" stroke="var(--neutral-line)"/>
+      <path d="M36 50h48M36 70h62M36 90h40M122 50h32M122 70h22M122 90h28" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </symbol>
+
+  <!-- The primary button, under the pointer, beside a secondary one -->
+  <symbol id="Button" viewBox="0 0 192 112">
+    <rect x="22" y="40" width="80" height="32" rx="4" fill="var(--accent-fill)"/>
+    <path d="M42 56h40" stroke="var(--on-accent)" stroke-width="6" stroke-linecap="round"/>
+    <rect x="112.5" y="40.5" width="57" height="31" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M129 56h24" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M86 62v21l5-4.5 3.5 7.5 4-2-3.5-7h7z" fill="var(--text)" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- A month in weeks, with the day chosen -->
+  <symbol id="Calendar" viewBox="0 0 192 112">
+    <rect x="36.5" y="8.5" width="119" height="95" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M78 21h36" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="m51 17-4 4 4 4m90-8 4 4-4 4" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M37 33.5h118" stroke="var(--neutral-line)"/>
+    <rect x="103" y="59" width="18" height="14" rx="3" fill="var(--accent-fill)"/>
+    <g stroke-width="5" stroke-linecap="round" stroke-dasharray="0 16">
+      <path d="M80 42h65M48 54h97M48 66h97M48 78h97M48 90h49" stroke="var(--neutral-line)"/>
+    </g>
+    <circle cx="112" cy="66" r="2.5" fill="var(--on-accent)"/>
+  </symbol>
+
+  <!-- A title, the text, and the actions at its foot -->
+  <symbol id="Card" viewBox="0 0 192 112">
+    <rect x="34.5" y="12.5" width="123" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M35 34.5h122M35 74.5h122" stroke="var(--neutral-line)"/>
+    <path d="M49 23.5h44" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M48 46h94M48 55h80M48 64h52" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="46" y="80" width="36" height="14" rx="3" fill="var(--accent-fill)"/>
+    <path d="M55 87h18" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="88.5" y="80.5" width="32" height="13" rx="3" fill="none" stroke="var(--border-input)"/>
+    <path d="M97 87h15" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A slide between Previous and Next, over a dot for each slide -->
+  <symbol id="Carousel" viewBox="0 0 192 112">
+    <rect x="40.5" y="10.5" width="111" height="69" rx="6" fill="var(--accent-subtle)" stroke="var(--neutral-line)"/>
+    <circle cx="119.92" cy="30.7" r="6.9" fill="var(--accent-fill)"/>
+    <path d="m55.54 69.34 27.75-28.98 18.87 16.56 11.1-8.97 22.2 21.39z" fill="var(--accent-fill)"/>
+    <circle cx="26" cy="45" r="9" fill="var(--surface)" stroke="var(--border-input)"/>
+    <circle cx="166" cy="45" r="9" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="m28 41-4 4 4 4m136-8 4 4-4 4" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="78" cy="95" r="3" fill="var(--neutral-line)"/>
+    <circle cx="90" cy="95" r="3" fill="var(--accent-fill)"/>
+    <circle cx="102" cy="95" r="3" fill="var(--neutral-line)"/>
+    <circle cx="114" cy="95" r="3" fill="var(--neutral-line)"/>
+  </symbol>
+
+  <!-- Someone's message at the start of the line, and the user's answer at its end -->
+  <symbol id="ChatBubble" viewBox="0 0 192 112">
+    <circle cx="31" cy="27" r="8" fill="var(--brand-subtle)"/>
+    <circle cx="31" cy="27" r="3" fill="var(--brand-text)"/>
+    <path d="M52.5 16.5h64a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6h-68a2 2 0 0 1-2-2v-22a6 6 0 0 1 6-6z" fill="var(--neutral-subtle)" stroke="var(--neutral-line)"/>
+    <path d="M58 27h52M58 36h34" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M78.5 60.5h82a6 6 0 0 1 6 6v26a2 2 0 0 1-2 2h-86a6 6 0 0 1-6-6v-22a6 6 0 0 1 6-6z" fill="var(--accent-subtle)" stroke="var(--accent)"/>
+    <path d="M84 72h70M84 83h44" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A chip in each of three tones, each with its dot -->
+  <symbol id="Chip" viewBox="0 0 192 112">
+    <rect x="16.5" y="44.5" width="49" height="23" rx="11.5" fill="var(--success-subtle)" stroke="var(--success-line)"/>
+    <circle cx="28" cy="56" r="3.5" fill="var(--success)"/>
+    <path d="M38 56h16" stroke="var(--success)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="71.5" y="44.5" width="49" height="23" rx="11.5" fill="var(--warning-subtle)" stroke="var(--warning-line)"/>
+    <circle cx="83" cy="56" r="3.5" fill="var(--warning)"/>
+    <path d="M93 56h16" stroke="var(--warning)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="126.5" y="44.5" width="49" height="23" rx="11.5" fill="var(--neutral-subtle)" stroke="var(--neutral-line)"/>
+    <circle cx="138" cy="56" r="3.5" fill="var(--border-input)"/>
+    <path d="M148 56h16" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Pills with a checkbox in each, two of them checked -->
+  <symbol id="Choices" viewBox="0 0 192 112">
+    <rect x="28.5" y="28.5" width="60" height="23" rx="11.5" fill="var(--accent-subtle)" stroke="var(--accent)"/>
+    <rect x="38" y="35" width="10" height="10" rx="2" fill="var(--accent-fill)"/>
+    <path d="m40.5 40 2 2 3.5-4" fill="none" stroke="var(--on-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56 40h18" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="96.5" y="28.5" width="68" height="23" rx="11.5" fill="var(--surface)" stroke="var(--border-input)"/>
+    <rect x="106.5" y="35.5" width="9" height="9" rx="2" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M124 40h26" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="28.5" y="60.5" width="72" height="23" rx="11.5" fill="var(--surface)" stroke="var(--border-input)"/>
+    <rect x="38.5" y="67.5" width="9" height="9" rx="2" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M56 72h30" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="108.5" y="60.5" width="56" height="23" rx="11.5" fill="var(--accent-subtle)" stroke="var(--accent)"/>
+    <rect x="118" y="67" width="10" height="10" rx="2" fill="var(--accent-fill)"/>
+    <path d="m120.5 72 2 2 3.5-4" fill="none" stroke="var(--on-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M136 72h14" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Lines of code under a head that names them, with a button that copies them -->
+  <symbol id="CodeSample" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M25 34.5h142" stroke="var(--neutral-line)"/>
+    <path d="M37 23.5h34" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <rect x="147.5" y="18.5" width="8" height="8" rx="2" fill="var(--surface)" stroke="var(--border-input)"/>
+    <rect x="150.5" y="21.5" width="8" height="8" rx="2" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="m37 45 4 4-4 4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 49h26" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M86 49h34" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M50 63h56M116 63h24" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M50 77h18" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M78 77h44" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M38 89h30" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A title that has opened the section under it -->
+  <symbol id="Collapse" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M25 38.5h142" stroke="var(--neutral-line)"/>
+    <path d="M55 25.5h56" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="m36 23.5 4 4 4-4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M38 53h112M38 65h96M38 77h108M38 89h52" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- What was typed, and the matches under it, the first one chosen -->
+  <symbol id="ComboBox" viewBox="0 0 192 112">
+    <rect x="32.5" y="10.5" width="128" height="27" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M44 24h30" stroke="var(--text)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M82.5 17v14" stroke="var(--accent)" stroke-width="2"/>
+    <path d="m143 22 4 4 4-4" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="32.5" y="42.5" width="128" height="61" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="37" y="47" width="119" height="17" rx="3" fill="var(--accent-subtle)"/>
+    <path d="M46 55.5h30" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M84 55.5h34" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M46 73h66M46 90h50" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Minutes and seconds in two boxes, a colon between them -->
+  <symbol id="Countdown" viewBox="0 0 192 112">
+    <rect x="28.5" y="28.5" width="59" height="55" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="104.5" y="28.5" width="59" height="55" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M40 46a5 5 0 0 1 10 0v20a5 5 0 0 1-10 0zM64 44l5-3v30" fill="none" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="96" cy="48" r="3" fill="var(--border-input)"/>
+    <circle cx="96" cy="64" r="3" fill="var(--border-input)"/>
+    <path d="M116 46a5 5 0 0 1 10 0c0 8-10 14-10 25h10M139 46a5 5 0 0 1 10 0v20a5 5 0 0 1-10 0z" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- A date and its calendar button, which has opened a month under it -->
+  <symbol id="DateField" viewBox="0 0 192 112">
+    <rect x="32.5" y="8.5" width="128" height="27" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M44 22h14M66 22h14M88 22h22" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M133.5 9v27" stroke="var(--border-input)"/>
+    <rect x="141.5" y="16.5" width="11" height="11" rx="2" fill="none" stroke="var(--accent)"/>
+    <path d="M142 20.5h10M144.5 14v4M149.5 14v4" stroke="var(--accent)"/>
+    <rect x="66.5" y="42.5" width="94" height="61" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M98 51.5h30" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="78" cy="65" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="90" cy="65" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="102" cy="65" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="114" cy="65" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="126" cy="65" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="138" cy="65" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="150" cy="65" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="78" cy="78" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="90" cy="78" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="102" cy="78" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="126" cy="78" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="138" cy="78" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="150" cy="78" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="78" cy="91" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="90" cy="91" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="102" cy="91" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="114" cy="91" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="126" cy="91" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="138" cy="91" r="2.5" fill="var(--neutral-line)"/>
+    <circle cx="150" cy="91" r="2.5" fill="var(--neutral-line)"/>
+    <rect x="106" y="71" width="16" height="14" rx="3" fill="var(--accent-fill)"/>
+    <circle cx="114" cy="78" r="2.5" fill="var(--on-accent)"/>
+  </symbol>
+
+  <!-- A short task over the page, which waits behind it -->
+  <symbol id="Dialog" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M36 25h40M36 87h116" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="25" y="13" width="142" height="86" rx="5.5" fill="var(--scrim)"/>
+    <rect x="44.5" y="22.5" width="103" height="67" rx="6" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M57 34h38" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="m131 31 5 5m0-5-5 5" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56 48h78M56 58h56" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="76.5" y="69.5" width="28" height="13" rx="3" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M84.12 76h11.76" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="110" y="69" width="28" height="14" rx="3" fill="var(--accent-fill)"/>
+    <path d="M117.56 76h12.88" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A value before, struck through, and after -->
+  <symbol id="Diffs" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M25 33.5h142M25 66.5h142M61.5 13v86M114.5 13v86" stroke="var(--neutral-line)"/>
+    <path d="M34 23.5h18M71 23.5h22M124 23.5h18" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M34 50h16M34 83h18" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="68" y="43" width="38" height="14" rx="3" fill="var(--danger-subtle)"/>
+    <path d="M75 50h24" stroke="var(--danger)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M71 50h32" stroke="var(--danger)"/>
+    <rect x="121" y="43" width="38" height="14" rx="3" fill="var(--success-subtle)"/>
+    <path d="M128 50h24" stroke="var(--success)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="68" y="76" width="38" height="14" rx="3" fill="var(--danger-subtle)"/>
+    <path d="M75 83h16" stroke="var(--danger)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M71 83h24" stroke="var(--danger)"/>
+    <rect x="121" y="76" width="38" height="14" rx="3" fill="var(--success-subtle)"/>
+    <path d="M128 83h20" stroke="var(--success)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A line between two groups, with a word in its middle -->
+  <symbol id="Divider" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M38 28h114M38 39h82" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M37 56.5h41M114 56.5h41" stroke="var(--accent)" stroke-width="2"/>
+    <path d="M89 56.5h14" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M38 74h104M38 85h66" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- The bar along the bottom of a phone's screen, its first place current -->
+  <symbol id="Dock" viewBox="0 0 192 112">
+    <path d="M46.5 0v93a8 8 0 0 0 8 8h83a8 8 0 0 0 8-8V0" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M60 14h72M60 26h54M60 38h64" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M47 58.5h98" stroke="var(--neutral-line)"/>
+    <rect x="53" y="58" width="26" height="3" rx="0" fill="var(--accent)"/>
+    <path d="m59 78 7-6 7 6v9H59z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M61 94h10" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="96" cy="77" r="3.5" fill="none" stroke="var(--border-input)" stroke-width="2"/>
+    <path d="M89 87a7 6 0 0 1 14 0" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M119 74h14M119 80h14M119 86h9" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M91 94h10M121 94h10" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Files dropped on an area, and the ones it holds listed under it -->
+  <symbol id="DropZone" viewBox="0 0 192 112">
+    <rect x="24.5" y="8.5" width="143" height="55" rx="6" fill="var(--accent-subtle)" stroke="var(--accent)"/>
+    <path d="M96 41V22m-7 7 7-7 7 7M83 42v6h26v-6" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="24.5" y="70.5" width="143" height="15" rx="3" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="24.5" y="90.5" width="143" height="15" rx="3" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M48 78h46M48 98h34" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M33 73.5h4l3 3v6h-7zM33 93.5h4l3 3v6h-7z" fill="none" stroke="var(--border-input)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m153 75.5 5 5m0-5-5 5" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m153 95.5 5 5m0-5-5 5" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- A picture, a heading, a line that says why, and one action -->
+  <symbol id="EmptyState" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M84 36h6l2 4h8l2-4h6M84 36l4-13h16l4 13v10H84z" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M75 59h42" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M64 70h64" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="80" y="79" width="32" height="14" rx="3" fill="var(--accent-fill)"/>
+    <path d="M88.64 86h14.72" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- The round button at the corner, its actions open above it -->
+  <symbol id="Fab" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M37 26h40" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M36 42h64M36 54h52M36 66h60M36 78h40" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="148" cy="81" r="15" fill="var(--accent-fill)"/>
+    <path d="M148 74v14M141 81h14" fill="none" stroke="var(--on-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="148" cy="53" r="8" fill="var(--surface)" stroke="var(--border-input)"/>
+    <circle cx="148" cy="32" r="8" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M145 53h6M145 32h6m-3-3v6" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M121 53h12M115 32h18" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A label, the control under it, and a hint -->
+  <symbol id="Field" viewBox="0 0 192 112">
+    <path d="M35 28h44" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="92" cy="26" r="2.5" fill="var(--danger)"/>
+    <rect x="32.5" y="40.5" width="128" height="27" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
+    <rect x="33.5" y="41.5" width="126" height="25" rx="3" fill="none" stroke="var(--accent)"/>
+    <path d="M46 54h50" stroke="var(--text)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M105.5 47v14" stroke="var(--accent)" stroke-width="2"/>
+    <path d="M34 81h86" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A row for each value, each with its Remove button, and an Add button -->
+  <symbol id="FieldRows" viewBox="0 0 192 112">
+    <rect x="24.5" y="10.5" width="117" height="21" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="m153 18.5 5 5m0-5-5 5" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="24.5" y="38.5" width="117" height="21" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="m153 46.5 5 5m0-5-5 5" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 21h52M36 49h38" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="24.5" y="66.5" width="117" height="21" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
+    <path d="M36.5 70v14" stroke="var(--accent)" stroke-width="2"/>
+    <path d="m153 74.5 5 5m0-5-5 5" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M31 99h8m-4-4v8" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 99h24" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Labels, each over its value, in two columns -->
+  <symbol id="Fields" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M38 28h26M102 28h34M38 54h34M102 54h22M38 80h22M102 80h30" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M39 38h42M103 38h48M39 64h48M39 90h36M103 90h44" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M103 64h38" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A button that chooses a file, and the name of the one chosen -->
+  <symbol id="FileInput" viewBox="0 0 192 112">
+    <path d="M35 31h40" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <rect x="32.5" y="42.5" width="128" height="27" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M36 43h44v26H36a3 3 0 0 1-3-3V46a3 3 0 0 1 3-3z" fill="var(--accent-subtle)"/>
+    <path d="M80.5 43v26" stroke="var(--border-input)"/>
+    <path d="M45 56h24" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M91 48.5h6l5 5v10H91zm6 0v5h5" fill="none" stroke="var(--border-input)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M111 56h34" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M34 82h70" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Words being typed, and the rows they leave -->
+  <symbol id="FilterBox" viewBox="0 0 192 112">
+    <rect x="24.5" y="10.5" width="103" height="25" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
+    <path d="M34 18h12l-4.5 5v5l-3-1.5V23z" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56 23h24" stroke="var(--text)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M88.5 16v14" stroke="var(--accent)" stroke-width="2"/>
+    <rect x="24.5" y="43.5" width="143" height="57" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M25 71.5h142" stroke="var(--neutral-line)"/>
+    <path d="M38 57.5h22" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M70 57.5h40M130 57.5h22" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M38 85.5h22" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M70 85.5h28M130 85.5h16" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Groups of links at the foot of a page, the product at their left -->
+  <symbol id="Footer" viewBox="0 0 192 112">
+    <rect x="24.5" y="8.5" width="143" height="95" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M38 20h106M38 31h74" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M25 44h142v53a6 6 0 0 1-6 6H31a6 6 0 0 1-6-6z" fill="var(--bg)"/>
+    <path d="M25 43.5h142" stroke="var(--neutral-line)"/>
+    <rect x="37" y="54" width="11" height="11" rx="3" fill="var(--brand)"/>
+    <path d="M38 75h26M38 85h18" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M84 59h16M127 59h16" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M84 71h24M84 81h18M84 91h22M127 71h20M127 81h26M127 91h16" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- The bar at the foot of a form, over the fields that scroll behind it -->
+  <symbol id="FormActions" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M38 23h24M102 23h20" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="36.5" y="30.5" width="53" height="15" rx="3" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="100.5" y="30.5" width="53" height="15" rx="3" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M38 55h24M102 55h28" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="36.5" y="61.5" width="53" height="15" rx="3" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="100.5" y="61.5" width="53" height="15" rx="3" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="34.5" y="72.5" width="123" height="29" rx="6" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M47 87h16" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="84.5" y="80.5" width="28" height="13" rx="3" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M92.12 87h11.76" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="118" y="80" width="30" height="14" rx="3" fill="var(--accent-fill)"/>
+    <path d="M126.1 87h13.8" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A heading for each column, the first sorted, over rows of records -->
+  <symbol id="Grid" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M31 13h130a6 6 0 0 1 6 6v14H25V19a6 6 0 0 1 6-6z" fill="var(--bg)"/>
+    <path d="M25 33.5h142M25 55.5h142M25 77.5h142" stroke="var(--neutral-line)"/>
+    <path d="M37 23.5h20" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <path d="m67 25 3-3 3 3" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M89 23.5h20M133 23.5h16" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M37 44.5h34M89 44.5h26M133 44.5h20M37 66.5h28M89 66.5h32M133 66.5h14M37 88.5h38M89 88.5h20M133 88.5h18" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A picture beside the words that open a page, and its main action -->
+  <symbol id="Hero" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <circle cx="62" cy="56" r="25" fill="var(--accent-subtle)"/>
+    <path d="m55 47-9 9 9 9m14-18 9 9-9 9m-4-21-7 25" fill="none" stroke="var(--accent-fill)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M103 33h44" stroke="var(--border-input)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M101 48h52M101 58h42" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="99" y="70" width="34" height="16" rx="3" fill="var(--accent-fill)"/>
+    <path d="M108.18 78h15.64" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Three pictures in one frame, the pointer over the strip of the second -->
+  <symbol id="HoverGallery" viewBox="0 0 192 112">
+    <rect x="28.5" y="14.5" width="135" height="83" rx="6" fill="var(--accent-subtle)" stroke="var(--neutral-line)"/>
+    <circle cx="125.2" cy="38.9" r="8.3" fill="var(--accent-fill)"/>
+    <path d="m46.9 85.38 33.75-34.86 22.95 19.92 13.5-10.79 27 25.73z" fill="var(--accent-fill)"/>
+    <path d="M73.5 14v83M118.5 14v83" stroke="var(--accent)"/>
+    <rect x="74" y="14.5" width="44" height="4" rx="0" fill="var(--accent-fill)"/>
+    <path d="M94 58v21l5-4.5 3.5 7.5 4-2-3.5-7h7z" fill="var(--text)" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- Six of the icons, one of them in the accent -->
+  <symbol id="Icon" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="m48 29-9 7v9h18v-9z" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m96 37m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0m8-4v4l3 2" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m136 31h16M136 38h16M136 45h10" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m39 68h18M41 68v13h14V68M45 63h6" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m144 62v16m-7-7 7-7 7 7M136 81h16" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M96 59 99.2 66.6 107.4 67.3 101.1 72.7 103.1 80.7 96 76.4 88.9 80.7 90.9 72.7 84.6 67.3 92.8 66.6z" fill="var(--accent-fill)"/>
+  </symbol>
+
+  <!-- A count on the corner of a button, and a dot on the corner of another -->
+  <symbol id="Indicator" viewBox="0 0 192 112">
+    <rect x="38.5" y="34.5" width="47" height="43" rx="6" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M53 50h5l2 4h4l2-4h5M53 50l3-7h12l3 7v13H53z" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="85" cy="35" r="11" fill="var(--danger-fill)"/>
+    <path d="m83 32 3-2v10" fill="none" stroke="var(--on-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="108.5" y="34.5" width="47" height="43" rx="6" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M131.5 45a7 7 0 0 1 7 7v6l3 5h-20l3-5v-6a7 7 0 0 1 7-7zm-3 22h6" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="154" cy="36" r="6" fill="var(--accent-fill)" stroke="var(--surface)" stroke-width="2"/>
+  </symbol>
+
+  <!-- An input joined to the words before it and the button after it -->
+  <symbol id="InputGroup" viewBox="0 0 192 112">
+    <rect x="20.5" y="42.5" width="151" height="27" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M24 43h30v26H24a3 3 0 0 1-3-3V46a3 3 0 0 1 3-3z" fill="var(--neutral-subtle)"/>
+    <path d="M132 42h36a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4h-36z" fill="var(--accent-fill)"/>
+    <path d="M54.5 43v26" stroke="var(--border-input)"/>
+    <path d="M31 56h13" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M66 56h40" stroke="var(--text)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M143 56h18" stroke="var(--on-accent)" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Items one under another, a mark and two lines to each -->
+  <symbol id="ItemList" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M25 41.5h142M25 70.5h142" stroke="var(--neutral-line)"/>
+    <circle cx="43" cy="27" r="8" fill="var(--accent-subtle)"/>
+    <circle cx="43" cy="56" r="8" fill="var(--accent-subtle)"/>
+    <circle cx="43" cy="85" r="8" fill="var(--accent-subtle)"/>
+    <circle cx="43" cy="27" r="3" fill="var(--accent-fill)"/>
+    <circle cx="43" cy="56" r="3" fill="var(--accent-fill)"/>
+    <circle cx="43" cy="85" r="3" fill="var(--accent-fill)"/>
+    <path d="M62 22.5h48M62 51.5h38M62 80.5h54" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M62 32h78M62 61h64M62 90h72" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Three keys pressed together -->
+  <symbol id="Kbd" viewBox="0 0 192 112">
+    <rect x="26.5" y="39.5" width="45" height="33" rx="5" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M29 71h40" stroke="var(--border-input)" stroke-width="3"/>
+    <rect x="86.5" y="39.5" width="31" height="33" rx="5" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M89 71h26" stroke="var(--border-input)" stroke-width="3"/>
+    <rect x="132.5" y="39.5" width="31" height="33" rx="5" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M135 71h26" stroke="var(--border-input)" stroke-width="3"/>
+    <path d="M75 56h6m-3-3v6m43-3h6m-3-3v6" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M39 54h20" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M96 55.5h11m-5.5-6-5.5 6 5.5 6" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m143 60 4.5-12 4.5 12m-7.5-4h6" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- A picture cut to a hexagon, the rest of it left out -->
+  <symbol id="Mask" viewBox="0 0 192 112">
+    <rect x="58.5" y="18.5" width="75" height="75" rx="2" fill="none" stroke="var(--neutral-line)"/>
+    <path d="M96 18 131 37v38L96 94 61 75V37z" fill="var(--accent-subtle)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="110" cy="42" r="6" fill="var(--accent-fill)"/>
+    <path d="m63 74 20-24 15 16 9-9 22 18-33 18z" fill="var(--accent-fill)"/>
+  </symbol>
+
+  <!-- A bar of places, one of them open on a panel of links -->
+  <symbol id="Megamenu" viewBox="0 0 192 112">
+    <rect x="20.5" y="10.5" width="151" height="21" rx="5" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M32 21h24" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <path d="m63 22 3-3 3 3" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="26" y="29" width="48" height="2.5" rx="0" fill="var(--accent)"/>
+    <path d="M86 21h20M124 21h22" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="20.5" y="36.5" width="151" height="67" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M34 50h26M82 50h22M130 50h26" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M34 61h34M82 61h34M130 61h28" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M34 79h20M82 79h28M130 79h18" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M34 90h30M82 90h26M130 90h32" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Actions under the button that opened them, the first under the pointer -->
+  <symbol id="Menu" viewBox="0 0 192 112">
+    <rect x="116.5" y="8.5" width="40" height="19" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <circle cx="128" cy="18" r="2" fill="var(--border-input)"/>
+    <circle cx="136" cy="18" r="2" fill="var(--border-input)"/>
+    <circle cx="144" cy="18" r="2" fill="var(--border-input)"/>
+    <rect x="56.5" y="32.5" width="100" height="72" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="61" y="37" width="91" height="18" rx="3" fill="var(--accent-subtle)"/>
+    <circle cx="72" cy="46" r="3.5" fill="var(--accent-fill)"/>
+    <path d="M84 46h40" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="72" cy="64" r="3.5" fill="var(--border-input)"/>
+    <path d="M84 64h50" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M57 75.5h100" stroke="var(--neutral-line)"/>
+    <circle cx="72" cy="89" r="3.5" fill="var(--danger)"/>
+    <path d="M84 89h34" stroke="var(--danger)" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- The values chosen, each a tag that can be taken away, and one more being typed -->
+  <symbol id="MultiSelect" viewBox="0 0 192 112">
+    <path d="M23 18h42" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <rect x="20.5" y="28.5" width="151" height="47" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <rect x="26" y="33" width="54" height="16" rx="8" fill="var(--accent-subtle)"/>
+    <path d="M36 41h20" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+    <path d="m67 38.5 5 5m0-5-5 5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="86" y="33" width="64" height="16" rx="8" fill="var(--accent-subtle)"/>
+    <path d="M96 41h30" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+    <path d="m137 38.5 5 5m0-5-5 5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="26" y="54" width="60" height="16" rx="8" fill="var(--accent-subtle)"/>
+    <path d="M36 62h26" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+    <path d="m73 59.5 5 5m0-5-5 5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M98 62h14" stroke="var(--text)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M120.5 56v13" stroke="var(--accent)" stroke-width="2"/>
+    <path d="M22 88h72" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A number between a minus button and a plus button -->
+  <symbol id="NumberField" viewBox="0 0 192 112">
+    <rect x="36.5" y="38.5" width="119" height="35" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M71.5 39v34M120.5 39v34" stroke="var(--border-input)"/>
+    <path d="M49 56h10" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M133 56h10m-5-5v10" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M91 49l4-2.5v19" fill="none" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M103 50a3.5 3.5 0 0 1 7 0c0 5-7 9-7 15.5h7" fill="none" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- Two answers to compare, a card for each, the first chosen -->
+  <symbol id="OptionCards" viewBox="0 0 192 112">
+    <rect x="20.5" y="20.5" width="72" height="71" rx="6" fill="var(--accent-subtle)" stroke="var(--accent)"/>
+    <circle cx="35" cy="36" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+    <circle cx="35" cy="36" r="2.5" fill="var(--accent-fill)"/>
+    <path d="M49 36h28" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M34 54h42M34 65h32M34 76h38" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="99.5" y="20.5" width="72" height="71" rx="6" fill="var(--surface)" stroke="var(--border-input)"/>
+    <circle cx="114" cy="36" r="5" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M128 36h24" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M113 54h40M113 65h44M113 76h28" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A box for each figure of a code, four of them filled -->
+  <symbol id="Otp" viewBox="0 0 192 112">
+    <rect x="18.5" y="38.5" width="21" height="35" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <rect x="45.5" y="38.5" width="21" height="35" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <rect x="72.5" y="38.5" width="21" height="35" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <rect x="99.5" y="38.5" width="21" height="35" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <rect x="126.5" y="38.5" width="21" height="35" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
+    <rect x="153.5" y="38.5" width="21" height="35" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <rect x="127.5" y="39.5" width="19" height="33" rx="3" fill="none" stroke="var(--accent)"/>
+    <circle cx="29" cy="56" r="3.5" fill="var(--text)"/>
+    <circle cx="56" cy="56" r="3.5" fill="var(--text)"/>
+    <circle cx="83" cy="56" r="3.5" fill="var(--text)"/>
+    <circle cx="110" cy="56" r="3.5" fill="var(--text)"/>
+    <path d="M137 49v14" stroke="var(--accent)" stroke-width="2"/>
+    <path d="M20 88h84" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- The trail, the title with its actions, and a line under them -->
+  <symbol id="PageHeader" viewBox="0 0 192 112">
+    <path d="M24 28h16M50 28h20" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M80 28h28" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="m47 24-3 8m32-8-3 8" fill="none" stroke="var(--border-input)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 52h66" stroke="var(--border-input)" stroke-width="10" stroke-linecap="round"/>
+    <rect x="104.5" y="45.5" width="28" height="13" rx="3" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M112.12 52h11.76" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="138" y="45" width="30" height="14" rx="3" fill="var(--accent-fill)"/>
+    <path d="M146.1 52h13.8" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M24 74h108" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M22 92.5h148" stroke="var(--neutral-line)"/>
+  </symbol>
+
+  <!-- Previous and Next, and the numbers of the pages between them -->
+  <symbol id="Pager" viewBox="0 0 192 112">
+    <path d="M23 30h30" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M131 30h16" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="m158 28 4 4 4-4" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="18.5" y="46.5" width="21" height="21" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <rect x="45.5" y="46.5" width="21" height="21" rx="4" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="72.5" y="46.5" width="21" height="21" rx="4" fill="var(--accent-fill)" stroke="var(--accent-fill)"/>
+    <rect x="99.5" y="46.5" width="21" height="21" rx="4" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="126.5" y="46.5" width="21" height="21" rx="4" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="153.5" y="46.5" width="21" height="21" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="m30 53-4 4 4 4m132-8 4 4-4 4" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M53 57h6M107 57h6M134 57h6" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M80 57h6" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A password as dots, the button that shows it, and how strong it is -->
+  <symbol id="PasswordField" viewBox="0 0 192 112">
+    <rect x="24.5" y="30.5" width="143" height="29" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <circle cx="39" cy="45" r="3" fill="var(--text)"/>
+    <circle cx="50" cy="45" r="3" fill="var(--text)"/>
+    <circle cx="61" cy="45" r="3" fill="var(--text)"/>
+    <circle cx="72" cy="45" r="3" fill="var(--text)"/>
+    <circle cx="83" cy="45" r="3" fill="var(--text)"/>
+    <circle cx="94" cy="45" r="3" fill="var(--text)"/>
+    <circle cx="105" cy="45" r="3" fill="var(--text)"/>
+    <path d="M136.5 31v28" stroke="var(--border-input)"/>
+    <path d="M143 45c4-6 14-6 18 0-4 6-14 6-18 0z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="152" cy="45" r="2.5" fill="var(--accent-fill)"/>
+    <path d="M27 74h28M65 74h28M103 74h28" stroke="var(--success)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M141 74h24" stroke="var(--neutral-line)" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A screen inside a phone -->
+  <symbol id="PhoneFrame" viewBox="0 0 192 112">
+    <rect x="66.5" y="5.5" width="59" height="101" rx="10" fill="var(--bg)" stroke="var(--border-input)"/>
+    <rect x="71.5" y="11.5" width="49" height="89" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M80 20h18" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="108" y="17" width="6" height="6" rx="2" fill="var(--brand)"/>
+    <path d="M72 28.5h48" stroke="var(--neutral-line)"/>
+    <rect x="77.5" y="34.5" width="37" height="23" rx="3" fill="var(--accent-subtle)" stroke="var(--neutral-line)"/>
+    <circle cx="103.64" cy="40.9" r="2.3" fill="var(--accent-fill)"/>
+    <path d="m82.18 53.78 9.25-9.66 6.29 5.52 3.7-2.99 7.4 7.13z" fill="var(--accent-fill)"/>
+    <path d="M80 67h30M80 76h22" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="78" y="84" width="36" height="10" rx="3" fill="var(--accent-fill)"/>
+    <path d="M87.72 89h16.56" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A panel beside the button that opened it, the page still there around it -->
+  <symbol id="Popover" viewBox="0 0 192 112">
+    <path d="M24 18h34M24 30h24" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="76.5" y="8.5" width="48" height="19" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
+    <path d="M87 18h26" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="76.5" y="33.5" width="92" height="70" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M90 46h34" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M89 58h64M89 68h48" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="88.5" y="80.5" width="28" height="13" rx="3" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M96.12 87h11.76" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="122" y="80" width="34" height="14" rx="3" fill="var(--accent-fill)"/>
+    <path d="M131.18 87h15.64" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A line, two thirds of it done, under what it measures -->
+  <symbol id="ProgressBar" viewBox="0 0 192 112">
+    <path d="M27 44h56" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M147 44h18" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M28 62h136" stroke="var(--neutral-line)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M28 62h88" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M26 79h70" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A ring, two thirds of it done, around its figure -->
+  <symbol id="RadialProgress" viewBox="0 0 192 112">
+    <circle cx="96" cy="56" r="36" fill="none" stroke="var(--neutral-line)" stroke-width="9"/>
+    <path d="M96 20a36 36 0 1 1-31.2 54" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M85 53h22" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M88 64h16" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Three answers, the second chosen -->
+  <symbol id="RadioGroup" viewBox="0 0 192 112">
+    <path d="M35 20h64" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="40" cy="42" r="6.5" fill="var(--surface)" stroke="var(--border-input)"/>
+    <circle cx="40" cy="66" r="6.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
+    <circle cx="40" cy="66" r="3.2" fill="var(--accent-fill)"/>
+    <circle cx="40" cy="90" r="6.5" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M58 42h60M58 90h72" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M58 66h86" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A line with its handle, and the number chosen over it -->
+  <symbol id="RangeSlider" viewBox="0 0 192 112">
+    <path d="M29 36h46" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M147 36h16" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M29 60h134" stroke="var(--neutral-line)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M29 60h76" stroke="var(--accent-fill)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="108" cy="60" r="10" fill="var(--accent-fill)" stroke="var(--surface)" stroke-width="3"/>
+    <path d="M28 82h8M156 82h8" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Five stars, three of them filled -->
+  <symbol id="Rating" viewBox="0 0 192 112">
+    <path d="M36 44 39.4 52.3 48.4 53 41.6 58.8 43.6 67.5 36 62.9 28.4 67.5 30.4 58.8 23.6 53 32.6 52.3z" fill="var(--warning)"/>
+    <path d="M66 44 69.4 52.3 78.4 53 71.6 58.8 73.6 67.5 66 62.9 58.4 67.5 60.4 58.8 53.6 53 62.6 52.3z" fill="var(--warning)"/>
+    <path d="M96 44 99.4 52.3 108.4 53 101.6 58.8 103.6 67.5 96 62.9 88.4 67.5 90.4 58.8 83.6 53 92.6 52.3z" fill="var(--warning)"/>
+    <path d="M126 45 129.2 52.6 137.4 53.3 131.1 58.7 133.1 66.7 126 62.4 118.9 66.7 120.9 58.7 114.6 53.3 122.8 52.6z" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M156 45 159.2 52.6 167.4 53.3 161.1 58.7 163.1 66.7 156 62.4 148.9 66.7 150.9 58.7 144.6 53.3 152.8 52.6z" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- The name of another record, after the icon of its kind -->
+  <symbol id="Related" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M38 30h34" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="36" y="43" width="120" height="28" rx="6" fill="var(--accent-subtle)"/>
+    <circle cx="53" cy="52" r="4" fill="var(--accent-fill)"/>
+    <path d="M45 65a8 7 0 0 1 16 0z" fill="var(--accent-fill)"/>
+    <path d="M72 56.5h54" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+    <path d="m139 61 7-8m-5.5 0h5.5v5.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M38 85h96" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A field that holds another record, with buttons to change it and take it out -->
+  <symbol id="Relation" viewBox="0 0 192 112">
+    <path d="M27 30h44" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <rect x="24.5" y="42.5" width="143" height="31" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <circle cx="42" cy="51.5" r="4" fill="var(--accent-fill)"/>
+    <path d="M34 64.5a8 7 0 0 1 16 0z" fill="var(--accent-fill)"/>
+    <path d="M60 57.5h44" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+    <path d="m124 62 1-4 8-8 3 3-8 8z" fill="none" stroke="var(--border-input)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m149 55 5 5m0-5-5 5" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M26 86h78" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A list, one of its rows held by its handle between two others -->
+  <symbol id="Reorder" viewBox="0 0 192 112">
+    <rect x="28.5" y="10.5" width="135" height="23" rx="4" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="28.5" y="80.5" width="135" height="23" rx="4" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <circle cx="38" cy="17" r="1.5" fill="var(--border-input)"/>
+    <circle cx="43" cy="17" r="1.5" fill="var(--border-input)"/>
+    <circle cx="38" cy="22" r="1.5" fill="var(--border-input)"/>
+    <circle cx="43" cy="22" r="1.5" fill="var(--border-input)"/>
+    <circle cx="38" cy="27" r="1.5" fill="var(--border-input)"/>
+    <circle cx="43" cy="27" r="1.5" fill="var(--border-input)"/>
+    <circle cx="38" cy="87" r="1.5" fill="var(--border-input)"/>
+    <circle cx="43" cy="87" r="1.5" fill="var(--border-input)"/>
+    <circle cx="38" cy="92" r="1.5" fill="var(--border-input)"/>
+    <circle cx="43" cy="92" r="1.5" fill="var(--border-input)"/>
+    <circle cx="38" cy="97" r="1.5" fill="var(--border-input)"/>
+    <circle cx="43" cy="97" r="1.5" fill="var(--border-input)"/>
+    <path d="M58 22h70M58 92h54" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="36.5" y="42.5" width="135" height="27" rx="5" fill="var(--surface)" stroke="var(--accent)"/>
+    <circle cx="47" cy="51" r="1.5" fill="var(--accent)"/>
+    <circle cx="52" cy="51" r="1.5" fill="var(--accent)"/>
+    <circle cx="47" cy="56" r="1.5" fill="var(--accent)"/>
+    <circle cx="52" cy="56" r="1.5" fill="var(--accent)"/>
+    <circle cx="47" cy="61" r="1.5" fill="var(--accent)"/>
+    <circle cx="52" cy="61" r="1.5" fill="var(--accent)"/>
+    <path d="M67 56h62" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="m152 53 4-4 4 4m-8 6 4 4 4-4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- Three views of one thing, the second the one shown -->
+  <symbol id="Segmented" viewBox="0 0 192 112">
+    <rect x="20" y="38" width="152" height="36" rx="6" fill="var(--neutral-subtle)"/>
+    <rect x="70.5" y="42.5" width="51" height="27" rx="4" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M33 56h24M133 56h26" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M84 56h24" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- The places down the left, the first one current -->
+  <symbol id="SideNav" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M78 13h83a6 6 0 0 1 6 6v74a6 6 0 0 1-6 6H78z" fill="var(--bg)"/>
+    <path d="M77.5 13v86" stroke="var(--neutral-line)"/>
+    <rect x="25" y="22" width="52" height="17" rx="0" fill="var(--accent-subtle)"/>
+    <rect x="25" y="22" width="3" height="17" rx="0" fill="var(--accent)"/>
+    <circle cx="38" cy="30.5" r="3.5" fill="var(--accent-fill)"/>
+    <path d="M50 30.5h18" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="38" cy="48.5" r="3.5" fill="var(--border-input)"/>
+    <circle cx="38" cy="66.5" r="3.5" fill="var(--border-input)"/>
+    <circle cx="38" cy="84.5" r="3.5" fill="var(--border-input)"/>
+    <path d="M49 48.5h20M49 66.5h14M49 84.5h18" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M92 31h34M92 47h60M92 59h48M92 71h56" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A panel over the right of the page it was opened from -->
+  <symbol id="SidePanel" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M25 34.5h64M25 56.5h64M25 78.5h64" stroke="var(--neutral-line)"/>
+    <path d="M37 23.5h30" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M36 45.5h42M36 67.5h34M36 89.5h40" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M88.5 12.5h73a6 6 0 0 1 6 6v75a6 6 0 0 1-6 6h-73z" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="M101 26h32" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+    <path d="m150 23.5 5 5m0-5-5 5" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M89 38.5h78" stroke="var(--neutral-line)"/>
+    <path d="M100 51h20M100 74h26" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M100 60h42M100 83h34" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Pale shapes where a picture and its words will be -->
+  <symbol id="Skeleton" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <g fill="var(--neutral-line)">
+      <circle cx="49" cy="37" r="12"/>
+      <rect x="72" y="28" width="62" height="7" rx="2"/>
+      <rect x="72" y="41" width="40" height="7" rx="2"/>
+      <rect x="37" y="62" width="118" height="7" rx="2" opacity=".7"/>
+      <rect x="37" y="75" width="118" height="7" rx="2" opacity=".45"/>
+      <rect x="37" y="88" width="70" height="7" rx="2" opacity=".25"/>
+    </g>
+  </symbol>
+
+  <!-- A ring with an arc that turns, beside a word -->
+  <symbol id="Spinner" viewBox="0 0 192 112">
+    <circle cx="66" cy="56" r="18" fill="none" stroke="var(--neutral-line)" stroke-width="5"/>
+    <path d="M66 38a18 18 0 0 1 18 18" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M103 56h40" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A card over the edges of the next two -->
+  <symbol id="Stack" viewBox="0 0 192 112">
+    <rect x="52.5" y="70.5" width="87" height="31" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="44.5" y="62.5" width="103" height="31" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="36.5" y="12.5" width="119" height="73" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M51 28h40" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M50 43h90M50 54h70M50 65h80" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Two figures, each under its label and over how it changed -->
+  <symbol id="Stat" viewBox="0 0 192 112">
+    <rect x="18.5" y="20.5" width="74" height="71" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M31 34h32" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="99.5" y="20.5" width="74" height="71" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M112 34h32" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="m36 51 5-4v19" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 50a4 4 0 0 1 8 0c0 6-8 9-8 16h8" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M113 48h10l-6 18M132 49a4.5 4.5 0 0 1 9 0v12a4.5 4.5 0 0 1-9 0z" fill="none" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34 82v-6m-3 3 3-3 3 3" fill="none" stroke="var(--border-input)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M115 76v6m-3-3 3 3 3-3" fill="none" stroke="var(--border-input)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M45 79h30M126 79h24" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A dot in a tone, beside each of three names -->
+  <symbol id="StatusDot" viewBox="0 0 192 112">
+    <circle cx="48" cy="32" r="6" fill="var(--success)"/>
+    <path d="M67 32h62" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="48" cy="56" r="6" fill="var(--warning)"/>
+    <path d="M67 56h48" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="48" cy="80" r="6" fill="var(--danger)"/>
+    <path d="M67 80h70" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Two steps done, the third the current one, and one to come -->
+  <symbol id="Steps" viewBox="0 0 192 112">
+    <path d="M32 46h84" stroke="var(--accent-fill)" stroke-width="3"/>
+    <path d="M116 46h44" stroke="var(--neutral-line)" stroke-width="3"/>
+    <circle cx="32" cy="46" r="11" fill="var(--accent-fill)"/>
+    <circle cx="74" cy="46" r="11" fill="var(--accent-fill)"/>
+    <path d="m28 46 3 3 5-6" fill="none" stroke="var(--on-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m70 46 3 3 5-6" fill="none" stroke="var(--on-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="116" cy="46" r="10" fill="var(--surface)" stroke="var(--accent-fill)" stroke-width="3"/>
+    <circle cx="116" cy="46" r="3.5" fill="var(--accent-fill)"/>
+    <circle cx="160" cy="46" r="10" fill="var(--surface)" stroke="var(--border-input)" stroke-width="2"/>
+    <path d="M23 72h18M65 72h18M151 72h18" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M105 72h22" stroke="var(--border-input)" stroke-width="5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A star not chosen, and the same star chosen -->
+  <symbol id="Swap" viewBox="0 0 192 112">
+    <rect x="28.5" y="34.5" width="47" height="43" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M52 45 55.2 52.6 63.4 53.3 57.1 58.7 59.1 66.7 52 62.4 44.9 66.7 46.9 58.7 40.6 53.3 48.8 52.6z" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M86 56h18m-5-5 5 5-5 5" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="116.5" y="34.5" width="47" height="43" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M140 44 143.4 52.3 152.4 53 145.6 58.8 147.6 67.5 140 62.9 132.4 67.5 134.4 58.8 127.6 53 136.6 52.3z" fill="var(--warning)"/>
+  </symbol>
+
+  <!-- A switch that is on over one that is off -->
+  <symbol id="Switch" viewBox="0 0 192 112">
+    <rect x="34" y="26" width="44" height="24" rx="12" fill="var(--accent-fill)"/>
+    <circle cx="66" cy="38" r="9" fill="var(--on-accent)"/>
+    <path d="M97 38h52" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <rect x="34" y="62" width="44" height="24" rx="12" fill="var(--border-input)"/>
+    <circle cx="46" cy="74" r="9" fill="var(--on-accent)"/>
+    <path d="M96 74h42" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Sections of a page, the bar under the first showing it is current -->
+  <symbol id="Tabs" viewBox="0 0 192 112">
+    <path d="M31 26h26" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M79 26h24M125 26h30" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M20 40.5h152" stroke="var(--neutral-line)"/>
+    <rect x="24" y="38" width="40" height="4" rx="1" fill="var(--accent)"/>
+    <path d="M25 58h134M25 70h108M25 82h122M25 94h64" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A sentence whose last word is one of a few that take turns -->
+  <symbol id="TextRotate" viewBox="0 0 192 112">
+    <path d="M25 56h34M73 56h16" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <rect x="104.5" y="42.5" width="63" height="27" rx="4" fill="var(--accent-subtle)" stroke="var(--accent)"/>
+    <path d="M116 56h38" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M116 30h30M116 82h24" stroke="var(--neutral-line)" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- The system, light and dark, the light one chosen -->
+  <symbol id="ThemeController" viewBox="0 0 192 112">
+    <rect x="30" y="36" width="132" height="40" rx="6" fill="var(--neutral-subtle)"/>
+    <rect x="75.5" y="40.5" width="41" height="31" rx="4" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M43 48h18v12H43zm9 12v4m-5 0h10" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="96" cy="56" r="4.5" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <path d="M96 46v1m0 18v1M86 56h1m18 0h1M89 49l.7.7m12.6 12.6.7.7m0-14-.7.7M89.7 62.3 89 63" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M143 64a8.5 8.5 0 1 1-5-15 7 7 0 0 0 5 15z" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- A card that leans away from the pointer at its corner -->
+  <symbol id="TiltCard" viewBox="0 0 192 112">
+    <path d="m46 24 92-8a5 5 0 0 1 6 5l6 66a5 5 0 0 1-5 6l-94-3a6 6 0 0 1-6-6l-4-54a6 6 0 0 1 5-6z" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="m56 41 46-3" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m56 55 74-3m-73 14 62-1m-61 13 70-1" fill="none" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M134 70v21l5-4.5 3.5 7.5 4-2-3.5-7h7z" fill="var(--text)" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- Versions down a line, newest first, the current one filled -->
+  <symbol id="Timelines" viewBox="0 0 192 112">
+    <path d="M45 24v64" stroke="var(--neutral-line)" stroke-width="2"/>
+    <circle cx="45" cy="24" r="7" fill="var(--brand)"/>
+    <circle cx="45" cy="56" r="6" fill="var(--surface)" stroke="var(--border-input)" stroke-width="2"/>
+    <circle cx="45" cy="88" r="6" fill="var(--surface)" stroke="var(--border-input)" stroke-width="2"/>
+    <rect x="62" y="17" width="24" height="14" rx="3" fill="var(--brand)"/>
+    <path d="M70 24h8" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="62" y="49" width="24" height="14" rx="3" fill="var(--brand-subtle)"/>
+    <rect x="62" y="81" width="24" height="14" rx="3" fill="var(--brand-subtle)"/>
+    <path d="M70 56h8M70 88h8" stroke="var(--brand-text)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M99 24h58" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M98 56h48M98 88h54" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- A short message at the foot of the page, with Undo and Dismiss -->
+  <symbol id="Toasts" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M38 26h60M38 38h104M38 50h82" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="34" y="66" width="124" height="26" rx="6" fill="var(--inverse)"/>
+    <circle cx="47" cy="79" r="4.5" fill="var(--success-on-inverse)"/>
+    <path d="M60 79h36" stroke="var(--on-inverse)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M112 79h16" stroke="var(--accent-on-inverse)" stroke-width="5" stroke-linecap="round"/>
+    <path d="m142 76.5 5 5m0-5-5 5" fill="none" stroke="var(--on-inverse)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- A filter box, a segmented control and an action over a list -->
+  <symbol id="Toolbar" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <rect x="33.5" y="20.5" width="46" height="15" rx="3" fill="var(--surface)" stroke="var(--accent)"/>
+    <path d="M40 28h18" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="86" y="20" width="42" height="16" rx="3" fill="var(--neutral-subtle)"/>
+    <rect x="88.5" y="22.5" width="17" height="11" rx="2" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M93 28h8" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M112 28h9" stroke="var(--border-input)" stroke-width="3" stroke-linecap="round"/>
+    <rect x="135" y="21" width="24" height="14" rx="3" fill="var(--accent-fill)"/>
+    <path d="M141.48 28h11.04" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M25 43.5h142M25 62.5h142M25 81.5h142" stroke="var(--neutral-line)"/>
+    <g opacity=".6">
+      <path d="M36 53h46M110 53h34M36 72h58M110 72h26M36 90.5h40M110 90.5h38" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </symbol>
+
+  <!-- A short label over the button the pointer is on -->
+  <symbol id="Tooltip" viewBox="0 0 192 112">
+    <rect x="62" y="20" width="68" height="22" rx="4" fill="var(--inverse)"/>
+    <path d="m90 42 6 6 6-6z" fill="var(--inverse)"/>
+    <path d="M75 31h42" stroke="var(--on-inverse)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="78.5" y="54.5" width="35" height="31" rx="4" fill="var(--surface)" stroke="var(--border-input)"/>
+    <path d="m88 75 1.5-5 9-9 3.5 3.5-9 9z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M103 72v21l5-4.5 3.5 7.5 4-2-3.5-7h7z" fill="var(--text)" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- A folder open on the folder and the files inside it -->
+  <symbol id="Tree" viewBox="0 0 192 112">
+    <path d="m32 18 4 4 4-4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M46 15h7l2 3h11v10H46z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M77 21h48" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M36.5 32v62" stroke="var(--neutral-line)"/>
+    <path d="m52 40 4 4-4 4" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M64 37h7l2 3h11v10H64z" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M94 44h46" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M65 59h7l4 4v9H65zM65 82h7l4 4v9H65z" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="56" y="55" width="108" height="21" rx="4" fill="var(--accent-subtle)"/>
+    <path d="M65 59h7l4 4v9H65z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M88 66h56" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M88 89h40" stroke="var(--neutral-line)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Versions of a record, the current one filled -->
+  <symbol id="Version" viewBox="0 0 192 112">
+    <rect x="24" y="42" width="42" height="28" rx="5" fill="var(--brand-subtle)"/>
+    <rect x="75" y="42" width="42" height="28" rx="5" fill="var(--brand-subtle)"/>
+    <rect x="126" y="42" width="42" height="28" rx="5" fill="var(--brand)"/>
+    <path d="m35 53 4 8 4-8m9 0-1 0" fill="none" stroke="var(--brand-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m86 53 4 8 4-8" fill="none" stroke="var(--brand-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m137 53 4 8 4-8" fill="none" stroke="var(--on-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m50 53 3-2v10" fill="none" stroke="var(--brand-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M100 53a3 3 0 0 1 6 0c0 3-6 4-6 8h6" fill="none" stroke="var(--brand-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M151 51h6l-3 4a3 3 0 1 1-3 5" fill="none" stroke="var(--on-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- A console in a window, under its title -->
+  <symbol id="WindowFrame" viewBox="0 0 192 112">
+    <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M25 32.5h142" stroke="var(--neutral-line)"/>
+    <path d="M37 22.5h42" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M125 23h6m6-3h6v6h-6zm12 0 6 6m0-6-6 6" fill="none" stroke="var(--border-input)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="34" y="41" width="124" height="49" rx="4" fill="var(--neutral-subtle)"/>
+    <path d="m42 48 4 4-4 4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56 52h46" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M44 65h72M44 77h54" stroke="var(--border-input)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+</svg>

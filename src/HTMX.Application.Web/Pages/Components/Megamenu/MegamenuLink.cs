@@ -19,4 +19,10 @@ public sealed record MegamenuLink
     /// Gets the line under the name, about the component, such as "The surface every list and form sits on".
     /// </summary>
     required public string About { get; init; }
+
+    /// <summary>
+    /// Gets the name of the component's drawing in <c>wwwroot/illustrations.svg</c>, which is its folder's, such as
+    /// "TiltCard". Its card on the Components page shows it.
+    /// </summary>
+    required public string Illustration { get; init; }
 }

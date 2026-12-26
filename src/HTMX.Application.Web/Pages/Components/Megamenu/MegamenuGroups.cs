@@ -149,6 +149,12 @@ public static class MegamenuGroups
     /// <returns>The link.</returns>
     private static MegamenuLink Link(string name, string folder, string about)
     {
-        return new MegamenuLink { Name = name, Page = $"/Components/{folder}/Index", About = about };
+        return new MegamenuLink
+        {
+            Name = name,
+            Page = $"/Components/{folder}/Index",
+            About = about,
+            Illustration = folder,
+        };
     }
 }

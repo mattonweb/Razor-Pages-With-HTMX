@@ -4,6 +4,21 @@
 @{
     ViewData["Title"] = "Components";
     ViewData["Section"] = "Components";
+
+    // The tokens the drawings are painted with, as the system's colors when it forces its own. Set once, on the list.
+    const string Forced =
+        "forced-colors:[--accent-fill:Highlight] forced-colors:[--accent-on-inverse:Canvas] "
+        + "forced-colors:[--accent-subtle:Canvas] forced-colors:[--accent:Highlight] forced-colors:[--bg:Canvas] "
+        + "forced-colors:[--border-input:CanvasText] forced-colors:[--border:CanvasText] "
+        + "forced-colors:[--brand-subtle:GrayText] forced-colors:[--brand-text:Canvas] "
+        + "forced-colors:[--brand:Highlight] forced-colors:[--danger-fill:Highlight] "
+        + "forced-colors:[--danger-subtle:Canvas] forced-colors:[--danger:Highlight] forced-colors:[--inverse:CanvasText] "
+        + "forced-colors:[--neutral-line:GrayText] forced-colors:[--neutral-subtle:Canvas] "
+        + "forced-colors:[--on-accent:HighlightText] forced-colors:[--on-inverse:Canvas] forced-colors:[--scrim:Canvas] "
+        + "forced-colors:[--success-line:GrayText] forced-colors:[--success-on-inverse:Canvas] "
+        + "forced-colors:[--success-subtle:Canvas] forced-colors:[--success:Highlight] forced-colors:[--surface:Canvas] "
+        + "forced-colors:[--text:CanvasText] forced-colors:[--warning-line:GrayText] "
+        + "forced-colors:[--warning-subtle:Canvas] forced-colors:[--warning:Highlight]";
 }
 @*
     The Components section: one page for each component, in a folder of its own that also holds the component's tag
@@ -13,6 +28,10 @@
 
     A card's link is its name, which reaches over the whole card, so the card is pressed anywhere and a screen reader
     hears the name alone; the focus ring goes round the card.
+
+    The drawing over the name is decoration, hidden from assistive technology. It comes from wwwroot/illustrations.svg,
+    one file for them all, so the browser keeps it and the page stays small. It is painted with the brand's tokens,
+    which it reads from here, so it follows the theme; in forced colors those tokens are the system's own colors.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -24,12 +43,15 @@
     <p class="text-fg-muted">@Model.Links.Count components, each on a page of its own, working with HTMX and without it.</p>
 </header>
 
-<ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4 p-0" aria-label="Components, in alphabetical order">
+<ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4 p-0 @Forced" aria-label="Components, in alphabetical order">
     @foreach (MegamenuLink link in Model.Links)
     {
-        <li class="relative rounded-lg border border-line bg-surface p-4 shadow-card hover:bg-surface-hover has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
-            <a class="text-base font-semibold text-fg hover:no-underline focus-visible:outline-none after:absolute after:inset-0 after:rounded-lg" asp-page="@link.Page">@link.Name</a>
-            <p class="mt-1 text-fg-muted">@link.About</p>
+        <li class="relative overflow-hidden rounded-lg border border-line bg-surface shadow-card hover:bg-surface-hover has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+            <svg class="block h-28 w-full border-b border-line bg-page" aria-hidden="true"><use href="/illustrations.svg#@link.Illustration"></use></svg>
+            <div class="p-4">
+                <a class="text-base font-semibold text-fg hover:no-underline focus-visible:outline-none after:absolute after:inset-0 after:rounded-lg" asp-page="@link.Page">@link.Name</a>
+                <p class="mt-1 text-fg-muted">@link.About</p>
+            </div>
         </li>
     }
 </ul>
