@@ -84,12 +84,12 @@ out any class no page uses.
   names no organization gets the same page saying so, with the status 404 Not Found. **Archive** and **Restore** post
   to the page's named handlers (`?handler=Archive`, `?handler=Restore`), run at once, and say so in a toast whose
   **Undo** posts the opposite; each is a version in the organization's history. With HTMX one answer carries both the
-  page's content and the toast, in an `<hx-partial>`. Without HTMX the post is redirected back to the page, and the toast
-  waits in TempData for it. **Delete permanently**, beside Restore on an archived organization's page, works as a
+  page's content and the toast, in an `<hx-partial>`. Without HTMX the post is redirected back to the page, and the
+  toast waits in TempData for it. **Delete permanently**, beside Restore on an archived organization's page, works as a
   user's does: a confirm dialog with its own form, the version it shows, and the list afterwards with a toast. Only an
-  archived organization that no contact belongs to can be deleted, so Mockup Media's button opens a dialog that says
-  how many contacts keep it, with a link to its Contacts tab. A contact's history that names a deleted organization
-  keeps its identifier and shows it as a deleted organization.
+  archived organization that no contact belongs to can be deleted, so Mockup Media's button opens a dialog that says how
+  many contacts keep it, with a link to its Contacts tab. A contact's history that names a deleted organization keeps
+  its identifier and shows it as a deleted organization.
 - **`/organizations/{id}/contacts`** — the Contacts tab: the people who belong to the organization, in name order,
   archived ones muted among the rest, ten to a page, paged by key as the list is (`?after=10017`). Each row's menu
   archives or restores its contact at once, with a toast whose Undo does the opposite. The row's form posts to the
@@ -187,8 +187,9 @@ out any class no page uses.
   developer tools, from an empty cache, then again with script turned off; KB is 1,000 bytes, headers included. The
   links to a section say `hx-boost="false"`, by inheritance from the row that holds them, so the browser loads the page
   itself and starts the keyboard at the section, where HTMX would put it on the page's heading.
-- **`/components`** — the Components section, in the side nav: pages that each show one component on its own,
-  apart from the records, with HTMX and without it.
+- **`/components`** — the Components section, in the side nav: a card for each component, in alphabetical order,
+  leading to a page that shows the component on its own, apart from the records, with HTMX and without it. The cards
+  and the megamenu's sample read one list, `MegamenuGroups.cs`.
 - **`/components/button`** — every look of the button (secondary, primary, ghost, danger, icon, and the ghost and
   icon looks for an inverse surface such as a toast) and its states (disabled, a link with nowhere to go, busy, and a
   link drawn as a button), with the attribute or markup that gives each. Its folder, `Pages/Components/Button/`, also
@@ -226,30 +227,35 @@ out any class no page uses.
   opens the file's `<dialog>`, and `app.js` puts that button in the link's place when the browser has invoker
   commands. The dialog's form deletes with HTMX and leaves the keyboard on the next row's Delete; the page's form is
   redirected back to the files (`#files`) with its toast. **Put them all back** starts again.
-- **`/components/alert`** — the alert, a banner about a state that lasts, in each tone (neutral, info, warning,
-  success and danger), standing between the page header and the content as an alert does, with its tones, its parts
-  and its roles. Its folder, `Pages/Components/Alert/`, also holds `AlertTagHelper.cs`, which draws every alert in the
-  application. Its HTMX section ends with an alert that says how many of sixteen invented notices are new, on one board
-  shared by everyone, over the notices. Each new notice marks itself seen as it scrolls into view
-  (`hx-trigger="revealed"`), which answers 204; its New chip and the alert's count stay until they are drawn again.
-  That request has no form around it, so the list sends the antiforgery token in the `RequestVerificationToken` header
-  through `hx-headers:inherited`. The alert's **Mark all as seen** and **Mark all as new** are forms, which draw the
-  alert and the notices together with HTMX, and redirect back to them (`#notices`) without it, when nothing marks
-  itself.
+- **`/components/alert`** — the alert, a banner about a state that lasts, in three designs (soft, outline and solid)
+  and five tones (neutral, info, success, warning and danger). One table lists its options, and each has an example
+  under a heading and a sentence: without an icon, with a title, with a list, with actions, in a narrow space, and
+  dismissible. An example switches between **Preview** and **Code**, two radio buttons that need no script, and
+  **Copy** copies the code. Each is a view of its own, such as `_SolidExample.cshtml`, which `_Example.cshtml` draws
+  and whose text, embedded in the assembly, `ExampleSource.cs` reads, so the code shown is the code that ran.
+  **Dismiss** is a form: a cookie keeps the choice, HTMX swaps the alert alone and moves the keyboard to **Show it
+  again**, and without HTMX the browser is redirected back to the example (`#announcement`). Its folder,
+  `Pages/Components/Alert/`, also holds `AlertTagHelper.cs`, which draws every alert in the application. Its HTMX
+  section ends with an alert that says how many of sixteen invented notices are new, on one board shared by everyone,
+  over the notices. Each new notice marks itself seen as it scrolls into view (`hx-trigger="revealed"`), which answers
+  204; its New chip and the alert's count stay until they are drawn again. That request has no form around it, so the
+  list sends the antiforgery token in the `RequestVerificationToken` header through `hx-headers:inherited`. The alert's
+  **Mark all as seen** and **Mark all as new** are forms, which draw the alert and the notices together with HTMX, and
+  redirect back to them (`#notices`) without it, when nothing marks itself.
 - **`/components/grid`** — the grid's parts and the three grids the brand draws, of invented people: one that sorts
   by Name, Updated and Items, with a chip, an archived row, a column of numbers and a menu on each row; one with a
   selection column, whose checked rows are tinted with no script; and one that is read-only. The first sorts as a
   record list does, its sort in the query string, and HTMX replaces its card alone. Its folder,
   `Pages/Components/Grid/`, also holds `GridTagHelper.cs`, which draws every grid in the application, and the samples
-  it shows, `GridSamples.cs`. Its Parts table, like each component page's table of parts, states, tones, looks or sizes
-  and the Components page's own list, is a stacking grid, `grid="stack"`: on a card narrower than 576px each row stacks,
-  its sentence under its name, rather than squeezing the sentence into a column a word wide. Its HTMX section ends with
-  a grid of four invented items and how many of each are on hand, on one shelf shared by everyone, each row saving its
-  own count from 0 to 999. A form can't hold a table row's cells, so each row's form sits in its last cell around
-  **Save**, and the count's field names it with the `form` attribute; the browser and HTMX both post the field with
-  that form, antiforgery token included. With HTMX the answer is the row alone and a toast, and what is typed in the
-  other rows stays. Without it, a redirect back draws the page at that grid (`#stock`), with the toast and the first
-  grid sorted as it was. A refused count answers 422 with only its row marked.
+  it shows, `GridSamples.cs`. Its Parts table, like each component page's table of parts, states, tones, looks, sizes or
+  options, is a stacking grid, `grid="stack"`: on a card narrower than 576px each row stacks, its sentence under its
+  name, rather than squeezing the sentence into a column a word wide. Its HTMX section ends with a grid of four invented
+  items and how many of each are on hand, on one shelf shared by everyone, each row saving its own count from 0 to 999.
+  A form can't hold a table row's cells, so each row's form sits in its last cell around **Save**, and the count's field
+  names it with the `form` attribute; the browser and HTMX both post the field with that form, antiforgery token
+  included. With HTMX the answer is the row alone and a toast, and what is typed in the other rows stays. Without it, a
+  redirect back draws the page at that grid (`#stock`), with the toast and the first grid sorted as it was. A refused
+  count answers 422 with only its row marked.
 - **`/components/menu`** — the menu and its parts: an invented contact's actions (View, Edit, Duplicate and, after a
   line, Delete permanently in the danger color), opened by the ghost button at the right of its card's header. The
   menu is a popover, which its button opens with `popovertarget` and Escape or a click outside closes, with no script,
@@ -762,7 +768,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   is `Customers`. The browser tests (category `Browser`) start the application on Kestrel at a port of its own and
   drive the installed Microsoft Edge, headless, with Playwright (Microsoft.Playwright 1.65.1), so no browser is
   downloaded. Each checks the console for errors and runs on its own, and some run again without HTMX's script or
-  with script off: the keyboard after Remove on the Rows page's order, Enter in a row of the Grid page's stock grid,
+  with script off: an example on the Alert page switched to its code by an arrow key and its announcement dismissed,
+  the keyboard after Remove on the Rows page's order, Enter in a row of the Grid page's stock grid,
   Enter in the contact forms and in that order, notices marked seen as they scroll into view, a boosted link and Back,
   a filter typed again while the first answer is held back, a second Enter while a save is held back, which sends
   nothing, Publish refused once the permission was withdrawn, the Visitors' room entered without a pass, and an answer
