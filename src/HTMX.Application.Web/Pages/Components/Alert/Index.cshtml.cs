@@ -6,9 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 /// <summary>
-/// The Alert page, at /components/alert: the alert in each of its tones, each drawn by <see cref="AlertTagHelper"/>,
-/// which sits beside this page, so that the component is one folder. Its HTMX section ends with an alert that says how
-/// many notices are new, over the notices, each of which marks itself seen as it scrolls into view.
+/// The Alert page, at /components/alert: each design and option of the alert as an example with its code, drawn by
+/// <see cref="AlertTagHelper"/>, which sits beside this page, so that the component is one folder. One example is an
+/// announcement the user dismisses, which a cookie keeps. The HTMX section ends with an alert that says how many notices
+/// are new, over the notices, each of which marks itself seen as it scrolls into view.
 /// </summary>
 /// <remarks>
 /// A notice that comes into view is a request nobody sent with a form: HTMX sends it, by the <c>revealed</c> trigger,
@@ -23,6 +24,15 @@ public sealed class IndexModel : PageModel
     /// without HTMX lands, since the section ends a long page.
     /// </summary>
     public const string NoticesFragment = "notices";
+
+    /// <summary>
+    /// The id of the announcement's place, which its Dismiss and Show it again replace, and where the redirect after one
+    /// pressed without HTMX lands.
+    /// </summary>
+    public const string AnnouncementFragment = "announcement";
+
+    // The announcement, which the page draws as an example and its buttons get alone.
+    private const string AnnouncementPartial = "_DismissExample";
 
     // The notices' section, which the page draws and the alert's buttons get alone.
     private const string NoticesPartial = "_NoticesSample";
@@ -50,6 +60,17 @@ public sealed class IndexModel : PageModel
     public int NewNotices => Array.FindAll(this.Notices, static notice => !notice.Seen).Length;
 
     /// <summary>
+    /// Gets a value indicating whether the user has dismissed the announcement.
+    /// </summary>
+    public bool AnnouncementDismissed { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the announcement's button takes the focus: when HTMX has just put it in the place
+    /// of the one pressed, which is gone.
+    /// </summary>
+    public bool AnnouncementFocused { get; private set; }
+
+    /// <summary>
     /// Gets a value indicating whether the page's heading takes the focus: when HTMX loaded the page, as by a boosted
     /// link, since HTMX moves the keyboard nowhere itself, and not when the browser loaded it on its own.
     /// </summary>
@@ -62,6 +83,25 @@ public sealed class IndexModel : PageModel
     {
         this.HeadingFocused = HtmxHeaders.IsHtmxRequest(this.Request);
         this.Notices = this._board.All();
+        this.AnnouncementDismissed = AnnouncementCookie.IsDismissed(this.Request);
+    }
+
+    /// <summary>
+    /// Puts the announcement away.
+    /// </summary>
+    /// <returns>What takes its place for HTMX, or the redirect back to the page.</returns>
+    public IActionResult OnPostDismiss()
+    {
+        return this.KeepAnnouncement(dismissed: true);
+    }
+
+    /// <summary>
+    /// Shows the announcement again, so the sample can be tried once more.
+    /// </summary>
+    /// <returns>The announcement for HTMX, or the redirect back to the page.</returns>
+    public IActionResult OnPostShow()
+    {
+        return this.KeepAnnouncement(dismissed: false);
     }
 
     /// <summary>
@@ -94,6 +134,29 @@ public sealed class IndexModel : PageModel
     {
         this._board.MarkAll(seen: false);
         return this.Redraw();
+    }
+
+    /// <summary>
+    /// Keeps whether the announcement was dismissed, and draws its place again: that alone for HTMX, and, without it, a
+    /// redirect back to the page, at that place, so that a refresh does not post again.
+    /// </summary>
+    /// <param name="dismissed">Whether it was dismissed.</param>
+    /// <returns>The place or the redirect.</returns>
+    private IActionResult KeepAnnouncement(bool dismissed)
+    {
+        AnnouncementCookie.Write(this.Response, dismissed);
+        if (!HtmxHeaders.IsPartialRequest(this.Request))
+        {
+            return this.RedirectToPage(
+                pageName: null,
+                pageHandler: null,
+                routeValues: null,
+                fragment: AnnouncementFragment);
+        }
+
+        this.AnnouncementDismissed = dismissed;
+        this.AnnouncementFocused = true;
+        return this.Partial(AnnouncementPartial, this);
     }
 
     /// <summary>

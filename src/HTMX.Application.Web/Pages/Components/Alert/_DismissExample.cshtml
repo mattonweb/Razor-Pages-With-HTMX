@@ -1,0 +1,28 @@
+@model HTMX.Application.Web.Pages.Components.Alert.IndexModel
+@{
+    string? dismiss = Url.Page("/Components/Alert/Index", "Dismiss");
+    string? show = Url.Page("/Components/Alert/Index", "Show");
+}
+<div id="announcement">
+    @if (Model.AnnouncementDismissed)
+    {
+        <form method="post" action="@show" asp-antiforgery="true"
+              hx-post="@show" hx-target="#announcement" hx-swap="outerHTML">
+            <p class="mb-2">You dismissed the announcement, and it stays away when the page is loaded again.</p>
+            <button button="secondary" type="submit" autofocus="@Model.AnnouncementFocused">Show it again</button>
+        </form>
+    }
+    else
+    {
+        <div alert="info" role="status">
+            <icon name="info" />
+            <div alert="content"><p><strong>Reports have moved.</strong> They are now in the side nav, under Records.</p></div>
+            <form alert="dismiss" method="post" action="@dismiss" asp-antiforgery="true"
+                  hx-post="@dismiss" hx-target="#announcement" hx-swap="outerHTML">
+                <button button="icon" type="submit" aria-label="Dismiss" autofocus="@Model.AnnouncementFocused">
+                    <icon name="x" />
+                </button>
+            </form>
+        </div>
+    }
+</div>

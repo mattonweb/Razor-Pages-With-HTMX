@@ -1,0 +1,45 @@
+@model HTMX.Application.Web.Pages.Components.ComponentExample
+@using HTMX.Application.Web.Pages.Components
+@using HTMX.Application.Web.Pages.Components.CodeSample
+@*
+    One example on a component's page: a frame whose bar switches between Preview, the example as it looks, and Code, the
+    view that draws it, and copies the code. The page writes the heading, with the id the example names, and a line
+    about it, before the frame.
+
+    The switch is two radio buttons, and the stylesheet shows the part whose radio is checked, so it works with no
+    script, and the arrow keys move between the two. They look like a segmented control, whose segments are links.
+    autocomplete="off" stops a browser from bringing back the choice when the page is loaded again. Copy is the code
+    sample's: the application's script finds the lines by the data- attributes, whether or not they are showing.
+
+    The last alert, card or other component in the preview gives up the space it keeps below itself, whether it stands
+    alone or in one wrapper.
+*@
+@{
+    string heading = Model.Id + "-heading";
+    string code = Model.Id + "-code";
+    string segment = "relative inline-flex h-7 cursor-pointer items-center rounded-[3px] px-3 font-semibold "
+        + "text-fg-muted hover:text-fg has-checked:bg-surface has-checked:text-fg has-checked:shadow-card "
+        + "has-focus-visible:outline-2 has-focus-visible:outline-accent "
+        + "forced-colors:has-checked:bg-[color:Highlight] forced-colors:has-checked:text-[color:HighlightText] "
+        + "forced-colors:has-checked:forced-color-adjust-none forced-colors:has-checked:shadow-none";
+}
+<div card class="group/example" role="group" aria-labelledby="@heading" data-code-sample>
+    <div class="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
+        <fieldset class="m-0 mr-auto inline-flex min-w-0 gap-0.5 rounded-sm border-0 bg-neutral-subtle p-0.5">
+            <legend class="sr-only">Show the example as</legend>
+            <label class="@segment"><input type="radio" class="sr-only" name="@(Model.Id)-show" value="preview" autocomplete="off" checked />Preview</label>
+            <label class="@segment"><input type="radio" class="sr-only" name="@(Model.Id)-show" value="code" id="@code" autocomplete="off" data-show-code />Code</label>
+        </fieldset>
+        <span code-sample="status" class="text-xs text-fg-muted"></span>
+        <button button="ghost" type="button" data-action="copy-code" aria-describedby="@heading"><icon name="copy" />Copy</button>
+    </div>
+    <div class="rounded-b-lg bg-page p-4 group-has-[[data-show-code]:checked]/example:hidden [&>:last-child]:mb-0 [&>:last-child>:last-child]:mb-0">
+        <partial name="@($"{Model.Folder}/{Model.View}")" model="Model.Data" />
+    </div>
+    <pre code-sample="code" class="hidden bg-page group-has-[[data-show-code]:checked]/example:block" aria-labelledby="@heading"><code code-sample="lines">
+        @foreach (CodeLine line in ExampleSource.Read(Model))
+        {
+            <span code-sample="line">@line.Text</span>
+        }
+    </code></pre>
+</div>

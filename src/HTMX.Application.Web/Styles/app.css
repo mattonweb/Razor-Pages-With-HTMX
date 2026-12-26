@@ -67,6 +67,7 @@
   --color-success: var(--success);
   --color-success-subtle: var(--success-subtle);
   --color-success-line: var(--success-line);
+  --color-success-fill: var(--success-fill);
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
   --color-danger-line: var(--danger-line);
@@ -75,12 +76,16 @@
   --color-warning: var(--warning);
   --color-warning-subtle: var(--warning-subtle);
   --color-warning-line: var(--warning-line);
+  --color-warning-fill: var(--warning-fill);
+  --color-on-warning: var(--on-warning);
   --color-info: var(--info);
   --color-info-subtle: var(--info-subtle);
   --color-info-line: var(--info-line);
+  --color-info-fill: var(--info-fill);
   --color-neutral: var(--neutral);
   --color-neutral-subtle: var(--neutral-subtle);
   --color-neutral-line: var(--neutral-line);
+  --color-neutral-fill: var(--neutral-fill);
   --color-scrim: var(--scrim);
 
   --font-*: initial;

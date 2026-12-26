@@ -1,10 +1,14 @@
 namespace HTMX.Application.Web.Pages.Components;
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HTMX.Application.Web.Pages.Components.Megamenu;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 /// <summary>
-/// The Components section's first page, at /components: a list of pages that each show one component on its own,
-/// apart from the records, working with HTMX and without it.
+/// The Components section's first page, at /components: a card for each page that shows one component on its
+/// own, apart from the records, working with HTMX and without it.
 /// </summary>
 public sealed class IndexModel : PageModel
 {
@@ -15,7 +19,17 @@ public sealed class IndexModel : PageModel
     public bool HeadingFocused { get; private set; }
 
     /// <summary>
-    /// Shows the list.
+    /// Gets the component pages, in alphabetical order.
+    /// </summary>
+    public IReadOnlyList<MegamenuLink> Links { get; } =
+    [
+        .. MegamenuGroups.All
+            .SelectMany(static group => group.Links)
+            .OrderBy(static link => link.Name, StringComparer.OrdinalIgnoreCase),
+    ];
+
+    /// <summary>
+    /// Shows the cards.
     /// </summary>
     public void OnGet()
     {

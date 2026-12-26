@@ -6,6 +6,12 @@
     <ProjectReference Include="..\HTMX.Adapter.Customers\HTMX.Adapter.Customers.csproj" />
   </ItemGroup>
 
+  <!-- The examples on the components' pages, embedded as they are written, so that a page can show an example's code
+       beside it once the application is published, when its views are compiled into the assembly. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Pages\Components\**\*Example.cshtml" Exclude="Pages\Components\_Example.cshtml" />
+  </ItemGroup>
+
   <!--
     Tailwind CSS compiles Styles/app.css into wwwroot/css/app.css before each build. It runs as Tailwind's standalone
     CLI, one executable per operating system, so the build needs no Node. The first build on a machine downloads the
