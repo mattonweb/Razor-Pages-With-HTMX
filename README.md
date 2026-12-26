@@ -190,7 +190,12 @@ out any class no page uses.
   itself and starts the keyboard at the section, where HTMX would put it on the page's heading.
 - **`/components`** — the Components section, in the side nav: a card for each component, in alphabetical order,
   leading to a page that shows the component on its own, apart from the records, with HTMX and without it. The cards
-  and the megamenu's sample read one list, `MegamenuGroups.cs`.
+  and the megamenu's sample read one list, `MegamenuGroups.cs`. Each card is headed by a small drawing of its component,
+  drawn for this application. The drawings are symbols in one file, `wwwroot/illustrations.svg`, each under its
+  component's folder name, so the browser asks for them once and keeps them. They are painted with the brand's tokens
+  alone, which they read from the page, so they follow the theme with no second set for dark mode, and in forced colors
+  the page gives those tokens the system's own colors. A component added to the list needs its drawing, which an
+  integration test holds to the file.
 - **`/components/button`** — every look of the button (secondary, primary, ghost, danger, icon, and the ghost and
   icon looks for an inverse surface such as a toast), the quieter designs of primary (soft) and danger (soft and
   outline), three sizes, an icon before or after the label, full width, a group of buttons joined edge to edge, and the
