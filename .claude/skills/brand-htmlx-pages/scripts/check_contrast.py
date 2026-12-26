@@ -26,6 +26,7 @@ PAIRS = [
     ("on-warning", "warning-fill", 4.5),
     ("brand-text", "brand-subtle", 4.5), ("brand-text", "surface", 4.5), ("on-brand", "brand", 4.5),
     ("border-input", "surface", 3.0),
+    ("text", "accent-subtle", 4.5), ("text-muted", "accent-subtle", 4.5), ("text-muted", "neutral-subtle", 4.5),
     ("accent", "neutral-line", 3.0),
     ("on-inverse", "inverse", 4.5), ("accent-on-inverse", "inverse", 4.5),
     ("success-on-inverse", "inverse", 3.0), ("warning-on-inverse", "inverse", 3.0), ("danger-on-inverse", "inverse", 3.0),

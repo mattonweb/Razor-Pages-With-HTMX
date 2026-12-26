@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, file input, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.41.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, OTP, file input, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.42.0
 visibility: public
 ---
 
@@ -242,12 +242,16 @@ Images: [light](references/images/foundations/button-light.png), [dark](referenc
 - **Text inputs and selects**: `--control-height` high, 12px of padding at each side (8px in a select), a 1px
   `--border-input` border, `--radius-sm`, a `--surface` face and `--text`, in the body font. A textarea is at least
   96px high, with 8px of padding above and below, and resizes up and down only. A placeholder is `--text-muted`.
+- **Sizes**: medium, as above, is the default. **Small** is 24px high with 8px of padding at each side and `--text-xs`,
+  for a row or a card too tight for the default; **large** is 40px high with 16px of padding and `--text-base`, for a
+  page that is about one field. Both match a button's sizes, and the controls in a row are all one size. A form's are
+  medium.
 - **Checkboxes and radios** are 16px and take `--accent-fill` when checked.
 - **Disabled**: a `--neutral-subtle` face, a `--neutral-line` border, `--text-disabled` text and a not-allowed
   cursor. **Read-only**: a
   `--bg` face, so it never looks editable.
 - **Invalid**: a `--danger` border, and a 1px `--danger` ring when focused.
-- Every control looks the same wherever it appears; a form never restyles one.
+- Every control of a size looks the same wherever it appears; a form never restyles one.
 
 ### Page
 
@@ -1073,6 +1077,23 @@ message, 4px apart.
 - **A group of controls**, such as a switch, choices, rows or a relation field, is a fieldset with no frame of its
   own, whose legend names it and looks like a label, 4px above what it names.
 
+#### Input group
+
+A text input or a select joined to what completes it: words that are part of the value, such as `https://`, an icon, a
+select that chooses its unit, or the button that acts on it.
+- **Joined**: the parts sit edge to edge, sharing one 1px border between each two, with `--radius-sm` at the outer
+  corners only. The input takes the room left; every other part is as wide as its content. The part with the focus shows
+  its ring over its neighbors. The input is never narrower than 80px: a group with less room, as on a phone, wraps its
+  last parts onto a second line.
+- **Words**: `--neutral-subtle` with a 1px `--border-input` border and `--text-muted` text, 12px of padding at each side.
+  They are not in the label, so the input names them in its description.
+- **Icon**: 18px in `--icon`, inside the input at its start or its end, 12px from the edge and 8px from the text. It
+  only decorates; the label says what the field is.
+- **Button**: secondary, or icon-only with a name (Buttons).
+- **Sizes**: the form controls' (Form controls), one for the whole group, its button's too.
+- Every part keeps its own states: an invalid input has its border and ring, and a disabled one its face.
+- Use words for what is always the same; what the user may choose between is a select.
+
 #### Switch
 
 Images: [light](references/images/inputs/switch-light.png), [dark](references/images/inputs/switch-dark.png).
@@ -1089,7 +1110,40 @@ Images: [light](references/images/inputs/choices-light.png), [dark](references/i
 Several values from a short fixed list: a fieldset with its legend and a row of checkboxes drawn as pills, 8px apart
 and wrapping. A pill is 28px high, 12px of padding at each side, with a 1px `--border-input` border at `--radius-full`
 and its box 6px before the label. Checked: `--accent-subtle` with an `--accent` border and text. The focus ring goes
-round the pill, not the box. For one value from a list, use a select.
+round the pill, not the box.
+- **Stacked**: when a choice needs a hint, or its words are long, the choices are a column instead, 8px apart, each a
+  checkbox 8px before its label and its hint (Field) under the label. The hint is in the checkbox's description, not its
+  name.
+- For one value, use a radio group or a select.
+
+#### Radio group
+
+One value from two to five that are worth seeing at once, such as how an order is delivered: a fieldset whose legend asks
+the question, and a radio button for each answer.
+- **An answer**: its radio 8px before its label, the label a click target, with an optional hint (Field) under the label,
+  in the radio's description. Answers stack 8px apart; short ones with no hint may stand in a row, 16px apart, wrapping.
+- **One is chosen from the start** where there is a sensible one; where there is not, none is, and the form says so when
+  it is sent without an answer.
+- **Keyboard**: the radios share a name, so Tab reaches the group once and the arrow keys move and choose.
+- **Disabled**: the label in `--text-disabled`. An answer that cannot be chosen says why in its hint.
+- **Required**: the fieldset takes the radiogroup role and says it is required, and its legend is followed by the star
+  (Field).
+- **Invalid**: the message belongs to the group, after the answers, named in the fieldset's description.
+- More than five answers is a select; a view or a filter that changes at once is a segmented control; answers that need a
+  sentence or an icon to compare are option cards.
+
+#### Option cards
+
+A few answers worth comparing, such as a plan or a way to pay, each a card around its radio button, or its checkbox when
+several may be chosen.
+- **Cards** are 12px apart, as many to a row as fit at 220px or wider, and as high as the highest in the row.
+- **A card**: `--surface`, a 1px `--border-input` border, `--radius-lg`, 16px of padding, `--surface-hover` under the
+  pointer. Its radio or checkbox comes 12px before the label, semibold, with an optional 20px icon in `--icon` at the
+  right, and a hint (Field) under the label, in the control's description. The whole card is the click target.
+- **Checked**: `--accent-subtle` with an `--accent` border, the radio or check showing it too. The focus ring goes round
+  the card. In forced colors the border is the theme's highlight.
+- **Disabled**: `--neutral-subtle`, the label in `--text-disabled`; the hint says why.
+- They sit in a fieldset whose legend names the choice, and the radio group's rules hold.
 
 #### Swap
 
