@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.46.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, tree view, reorder list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, combo box, multi-select, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.47.0
 visibility: public
 ---
 
@@ -152,15 +152,15 @@ at its values.
 
 ### Motion
 
-A spinner turns once a second, steadily, as Tailwind CSS's spin does; the busy bar crosses in 1.1s, easing in
-and out; the side panel slides in and out over 0.2s, easing out; a switch, a swap's icons, a timeline's chevron, a
-collapse's chevron, a megamenu's chevron and a floating action button's plus move in 0.15s; a toast rises 8px as it
-fades in over 0.2s, easing out, and fades out over 0.3s, easing in; a text rotate's words take turns every 1.5s, once; a
-tilt card leans in 0.2s, easing out; an aura's light turns once every 3s, steadily, while the pointer is over it or the
-keyboard is in it. When the user asks for reduced motion, transitions stop (the side panel, a switch, a swap, a chevron,
-a floating action button's plus, a grid's fading rows), a text rotate shows its last word at once, a tilt card lies
-flat, an aura's light stays still, and busy indicators slow down (the spinner to 2s, the busy bar to 3s, a skeleton's
-fade to 4s) rather than vanish, so the state stays visible.
+A spinner turns once a second, steadily, as Tailwind CSS's spin does; the busy bar crosses in 1.1s, easing in and out;
+the side panel slides in and out over 0.2s, easing out; a switch, a swap's icons, a timeline's chevron, a collapse's
+chevron, a tree's chevron, a megamenu's chevron and a floating action button's plus move in 0.15s; a toast rises 8px
+as it fades in over 0.2s, easing out, and fades out over 0.3s, easing in; a text rotate's words take turns every 1.5s,
+once; a tilt card leans in 0.2s, easing out; an aura's light turns once every 3s, steadily, while the pointer is over
+it or the keyboard is in it. When the user asks for reduced motion, transitions stop (the side panel, a switch, a
+swap, a chevron, a floating action button's plus, a grid's fading rows), a text rotate shows its last word at once, a
+tilt card lies flat, an aura's light stays still, and busy indicators slow down (the spinner to 2s, the busy bar to
+3s, a skeleton's fade to 4s) rather than vanish, so the state stays visible.
 
 ### Focus
 
@@ -180,9 +180,10 @@ full ring (Inputs). Focus is never hidden without that replacement.
   an accessible name.
 - **The sprite's names:** `logo`, `menu`, `home`, `users`, `user`, `building`, `palette`, `list`, `external`,
   `chevron-left`, `chevron-right`, `chevron-down`, `arrow-up`, `arrow-down`, `sort`, `search`, `filter`, `plus`,
-  `minus`, `more`, `eye`, `eye-off`, `edit`, `archive`, `restore`, `trash`, `copy`, `history`, `x`, `check`, `calendar`,
-  `upload`, `file`, `info`, `check-circle`, `alert`, `x-circle`, `inbox`, `star`, `monitor`, `sun`, `moon`. A missing
-  icon is drawn into the sprite on the same grid as plain strokes, never fetched from an icon set.
+  `minus`, `more`, `eye`, `eye-off`, `edit`, `archive`, `restore`, `trash`, `copy`, `history`, `x`, `check`,
+  `calendar`, `upload`, `file`, `folder`, `grip`, `info`, `check-circle`, `alert`, `x-circle`, `inbox`, `star`,
+  `monitor`, `sun`, `moon`. A missing icon is drawn into the sprite on the same grid as plain strokes, never fetched
+  from an icon set.
 
 ### Favicon
 
@@ -892,6 +893,43 @@ It is a `ul`, or an `ol` when the order means something, with no bullets or numb
   highlight.
 - A list with no items shows an empty state in its place.
 
+#### Tree view
+
+Things inside things, such as folders and files or the pages of a section, each branch opened and closed where it
+stands. It is a list of lists, and each branch is a disclosure.
+- **A row**: at least `--control-height` high, 8px of padding at each side, `--radius-sm`, `--surface-hover` under the
+  pointer. A branch starts with a small `chevron-right`, which turns down as it opens; a leaf leaves the chevron's
+  room empty, so that names at one level line up. Then an optional small icon in `--icon`, the name, and an optional
+  fact about it at the right in `--text-xs` and `--text-muted`.
+- **A level** starts 16px in from the one above, along a 1px `--border` line under the chevron it belongs to.
+- **Current**: the link to the page shown is `--accent-subtle` with semibold `--accent` text, and says
+  `aria-current="page"`. Its branches are open. In forced colors it is outlined in the theme's highlight.
+- **Loaded as it opens**: a branch may ask for what is in it the first time it opens. Until that comes it holds a link
+  that shows the same things at an address of their own, for a slow or a failed request and for a page without script.
+- **Checkboxes** (optional): one before each row, 12px clear of the level's line, a leaf's name right after its own. A
+  branch's checks everything in it, and shows a dash while only some of it is checked. Only what the leaves say is
+  sent. A branch's own box needs script, so it is not on the page without it.
+- **Keyboard and accessibility**: Tab reaches each branch and link in turn, Enter or Space opens a branch, and it says
+  whether it is open. It does not take the tree role, which would promise arrow keys and one Tab stop.
+- More than about four levels is hard to follow: give the deeper ones a page of their own. One level is a list.
+
+#### Reorder list
+
+A list (List) whose order the user sets, such as the steps of a day or the fields of a form. It is an `ol`.
+- **The handle**: a `grip` icon in `--icon` at the row's start, 24px wide and as high as a control, with a grab
+  cursor. A row is dragged by its handle alone, so that its text can still be selected and a finger on it still
+  scrolls the page.
+- **Move up and Move down**: ghost, icon-only buttons with `arrow-up` and `arrow-down` at the row's end, each named
+  for its row. They do everything the drag does, for the keyboard, for a screen reader, and without script. The first
+  row's Move up and the last row's Move down are disabled in place (`aria-disabled="true"`), so that they keep the
+  keyboard.
+- **While dragging**, the row is `--accent-subtle` with `--shadow-popup`, and the others make room at once, with no
+  motion. In forced colors it is outlined in the theme's highlight. Escape puts it back.
+- **Saved as it is dropped**, or as a button is pressed, and a toast says what moved and where it is now. An order
+  that could not be saved goes back to what it was.
+- The handle is not on the page without script, and is hidden from a screen reader, which has the buttons.
+- For a list ordered by a fact, such as a date, use a grid that sorts.
+
 #### Fields
 
 Images: [light](references/images/data-display/fields-light.png),
@@ -1541,6 +1579,46 @@ Another record as a value, in a fieldset with its legend.
   height inside its border. With nothing chosen it holds "Not set" in `--text-muted` and a Choose button.
 - **The picker**, which Change and Choose open, is a dialog built from the list components: a filter box and a grid
   whose selection column holds radios. It lists only the records that can be chosen.
+
+#### Combo box
+
+A text input that suggests matches as the user types, for one value from a list too long for a select, such as a venue
+or a customer.
+- **The input** is a form's own text input (Form controls), with a `chevron-down` button inside its right end, 24px
+  and ghost, which shows every suggestion. The button is out of the Tab order, since the arrow keys do what it does.
+- **The suggestions** open 4px under the input at its width: `--surface`, a 1px `--border`, `--radius-lg` and
+  `--shadow-popup`, 4px of padding, scrolling past 280px high. At most eight show; a line in `--text-xs` and
+  `--text-muted` under them says how many more match.
+- **A suggestion**: at least `--control-height` high, 8px of padding at each side, `--radius-sm`, its name in `--text`
+  with an optional second line in `--text-xs` and `--text-muted`, and an optional picture or icon before both. The one
+  the arrow keys are on, or the pointer is over, is `--surface-hover`; in forced colors the arrow keys' is outlined in
+  the theme's highlight. The one already chosen has a `check` at its right.
+- **No match** says so in the suggestions' place, naming what was typed.
+- **Keyboard**: the focus stays in the input. Down and Up open the suggestions and move through them, round from the
+  last to the first; Enter chooses; Escape closes them and keeps the text. Nothing is chosen by typing or by leaving.
+- **Accessibility**: the input has the combobox role, says whether its suggestions are open and names the one the
+  arrow keys are on; the suggestions are a listbox named as the field is. How many match is read politely as it
+  changes.
+- **Sent as text**: what is typed is what counts. Text that names one record chooses it; text that names none, or
+  several, is invalid (Field), and the message is followed by the matches as small secondary buttons, one of which
+  chooses. So the field works without script, where it is a text input and those buttons.
+- For fewer than about ten answers use a select or a radio group. For a record that takes several facts to recognize,
+  use a relation field, whose picker is a grid.
+
+#### Multi-select
+
+Several values from a long list, each a tag that can be taken away: a combo box (Combo box) that keeps what it chose.
+- **The box** looks like a text input that grows: at least `--control-height` high, a 1px `--border-input` border,
+  `--radius-sm`, `--surface`, 4px of padding. It holds the tags, 4px apart and wrapping, then the input, with no
+  border of its own, in the room left and never narrower than 128px. The focus shows on the box, as on any form
+  control, and an invalid one has the invalid border.
+- **A tag** is a neutral chip with no dot (Chip), with an optional small picture and its Remove, named for what it
+  removes.
+- **Choosing** a suggestion adds its tag and empties the input, which keeps the keyboard, and the suggestions leave
+  out what is chosen. Remove gives the keyboard to the next tag's Remove, else the one before, else the input.
+- **A line under the box** says what the last press did and how many are chosen, read politely.
+- **Without script** an Add button after the box adds what is typed.
+- For a short fixed list use choices.
 
 #### Filter box
 
