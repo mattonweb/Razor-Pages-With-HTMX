@@ -214,15 +214,17 @@ out any class no page uses.
   (`?lead=any`): HTMX swaps the row alone, puts the address in the history and the keyboard on the next x, and without
   HTMX the link loads the page at the row (`#filters`). Its folder, `Pages/Components/Chip/`, also holds
   `ChipTagHelper.cs`, which draws every chip in the application.
-- **`/components/card`** — the card and its parts, the header and the body, on a page whose every section is a card:
-  one with a header, one whose header holds an action, and one with no header. Its folder, `Pages/Components/Card/`,
-  also holds `CardTagHelper.cs`, the first of the components drawn on the shared `ComponentTagHelper` to move out of
-  `TagHelpers/`, where that base class stays. Its HTMX section is followed by two cards on one board of notes shared
-  by everyone who opens the page, which keeps the newest ten. With HTMX the note's card answers with itself, empty
-  again, and `HX-Trigger: notes-changed`; the notes' card, which listens with
-  `hx-trigger="notes-changed from:document"`, asks for itself again at the page's own address and moves no keyboard.
-  The note's card knows nothing of the notes' card. A refused note raises nothing. Without HTMX the note's card posts,
-  and the redirect back draws the page at that card (`#note-card`), with the notes as they are then.
+- **`/components/card`** — the card's options, each an example: a header with an action, a footer, a picture above and
+  one beside, tabs in the header, three dense cards, and a card in each tone, soft and outline. A tone sets the card's
+  own `--border`, so every line inside it takes the color. The tabs keep the current one in the query string
+  (`?tab=items`), and HTMX replaces the order's card alone. The pictures here and on other pages, `wwwroot/images/`,
+  were drawn for this application. Its folder, `Pages/Components/Card/`, also holds `CardTagHelper.cs`, which draws
+  every card in the application. Its HTMX section is followed by two cards on one board of notes shared by everyone who
+  opens the page, which keeps the newest ten. With HTMX the note's card answers with itself, empty again, and
+  `HX-Trigger: notes-changed`; the notes' card, which listens with `hx-trigger="notes-changed from:document"`, asks for
+  itself again at the page's own address and moves no keyboard. The note's card knows nothing of the notes' card. A
+  refused note raises nothing. Without HTMX the note's card posts, and the redirect back draws the page at that card
+  (`#note-card`), with the notes as they are then.
 - **`/components/dialog`** — the dialog: one holding a short form; one of each other size, small, large and extra
   large, the last two of which fill a phone's window; a confirm dialog in each of its tones, danger for a permanent
   delete, warning for an action that is not allowed and info for one that removes nothing; one that Escape does not
@@ -465,14 +467,15 @@ out any class no page uses.
   keyboard on the first new item. Without HTMX, Load more is a link to the address that shows ten more. Its folder, `Pages/Components/ItemList/`, also holds `ListTagHelper.cs`, which draws every list in the application;
   the folder is not `List/`, since a namespace named `List` would hide `List<T>` from the rest of the Components
   namespace.
-- **`/components/collapse`** — the collapse and its parts: an order's details as three collapses in a column, the
-  middle one open, each a `details` whose `summary` is its title, led by a chevron that turns as it opens. The browser
-  opens and closes them with no script, which its HTMX section says. Its folder, `Pages/Components/Collapse/`, also
-  holds `CollapseTagHelper.cs`, which draws every collapse in the application.
+- **`/components/collapse`** — the collapse's options, each an example: an order's details as three collapses in a
+  column, the middle one open; one with an icon before its title; two whose chevron is at the right end; and Read more,
+  the rest of a text, whose summary says "Read less" once it is open and stays where it was. Each is a `details` whose
+  `summary` is its title, which the browser opens and closes with no script, as its HTMX section says. Its folder,
+  `Pages/Components/Collapse/`, also holds `CollapseTagHelper.cs`, which draws every collapse in the application.
 - **`/components/accordion`** — the accordion: three questions about the page in one frame, the first open, each a
-  collapse with the same `name`, so the browser closes the open one as another opens, with no script. Its folder,
-  `Pages/Components/Accordion/`, also holds `AccordionTagHelper.cs`, which frames the collapses and stands them
-  together.
+  collapse with the same `name`, so the browser closes the open one as another opens, with no script; then the same with
+  an icon before each title, and with the chevrons at the right end. Its folder, `Pages/Components/Accordion/`, also
+  holds `AccordionTagHelper.cs`, which frames the collapses and stands them together.
 - **`/components/skeleton`** — the skeleton and its shapes: this month's figures, which the server holds back for a
   second and a half on purpose, so the page arrives at once with three rows of gray shapes in their place. The shapes'
   element says `hx-get` with the Figures handler's address and `hx-trigger="load"`, so HTMX asks for the figures as
@@ -494,13 +497,13 @@ out any class no page uses.
   `wwwroot/js/app.js` hides it on Escape without moving the keyboard. It uses no HTMX, and its HTMX section says so.
   Its folder, `Pages/Components/Tooltip/`, also holds `TooltipTagHelper.cs`, which draws every tooltip in the
   application.
-- **`/components/stat`** — the stat and its parts: four invented figures for this week, month or year, each with
-  its change from the period before in words. A segmented control chooses the period, which is in the query string,
-  `?period=week` or `?period=year`; the card says `hx-boost:inherited`, so HTMX follows a segment's link, asks for
-  the card alone and pushes the address, and Back restores it. Without HTMX each segment loads the page. The tiles
-  go one, two or four to a row by the card's width, for which `Styles/app.css` gains Tailwind's `3xl` container
-  size. Its folder, `Pages/Components/Stat/`, also holds `StatTagHelper.cs`, which draws every stat in the
-  application.
+- **`/components/stat`** — the stat and its parts: four invented figures for this week, month or year, each with its
+  change from the period before in words. A segmented control chooses the period, which is in the query string,
+  `?period=week` or `?period=year`; the card says `hx-boost:inherited`, so HTMX follows a segment's link, asks for the
+  card alone and pushes the address, and Back restores it. Without HTMX each segment loads the page. The tiles go one,
+  two or four to a row by the card's width, for which `Styles/app.css` gains Tailwind's `3xl` container size. Examples
+  add an icon to each tile, a progress bar for a figure on its way to a total, and a link or a small button. Its folder,
+  `Pages/Components/Stat/`, also holds `StatTagHelper.cs`, which draws every stat in the application.
 - **`/components/rating`** — the rating: five radio buttons out of sight, each followed by a `star` icon as its
   label, which the stylesheet fills up to the one chosen, with no script of the page's own. The form says
   `hx-trigger="change, submit"`, so HTMX sends it as a star is chosen and swaps it in again with a toast, the
@@ -516,10 +519,11 @@ out any class no page uses.
   application's script keeps the value and `aria-valuetext` in step as the thumb moves. Without HTMX an Apply button
   sends the slider's form. Its folder, `Pages/Components/RangeSlider/`, also holds `RangeTagHelper.cs`, which draws
   every range slider in the application.
-- **`/components/divider`** — the divider: an `hr` across a card, a word such as "or" centered on a line, and an
-  `hr` between the items of a row that says `aria-orientation="vertical"`. Every line is a border, so forced colors
-  draw it. It needs no HTMX, and its page says so. Its folder, `Pages/Components/Divider/`, also holds
-  `DividerTagHelper.cs`, which draws every divider in the application.
+- **`/components/divider`** — the divider's kinds, each an example: an `hr` across a card, a word such as "or" centered
+  on a line, a date at the start of one, an `hr` between the items of a row that says `aria-orientation="vertical"`, and
+  a vertical line with a word in the middle. Every line is a border, so forced colors draw it. It needs no HTMX, and its
+  page says so. Its folder, `Pages/Components/Divider/`, also holds `DividerTagHelper.cs`, which draws every divider in
+  the application.
 - **`/components/kbd`** — the kbd: the keys this application answers to and what each does, each a `kbd` drawn
   as a keycap, a combination such as Shift + Tab a `kbd` around the keys' own, as HTML nests them, and an arrow key
   shown as its arrow and named in words to a screen reader. It needs no HTMX, and its page says so. Its folder,
@@ -565,14 +569,15 @@ out any class no page uses.
   pressed; at the first or last tip, where it has gone, Next or Start again is marked `autofocus`. The edges are
   hidden from a screen reader, which hears "Tip 2 of 5" in the card's heading. Its folder, `Pages/Components/Stack/`,
   also holds `StackTagHelper.cs`, which draws every stack in the application.
-- **`/components/chat-bubble`** — the chat bubble: a conversation with an invented help desk, your messages at the
-  end of the line and its answers at the start, each headed by who wrote it, "You" for yours, in a thread that is a
-  log, so that a screen reader reads what is added. The form posts the message with the number of the newest message
-  the page shows, in `after`; HTMX gets back every message after that one, the help desk's answer among them, and
-  adds them to the end of the thread with `hx-swap="beforeend"`, and the same answer draws the form again, empty and
-  with its field focused, in an `<hx-partial>`. An empty message answers 422 with the form alone, so HTMX adds
-  nothing. Without HTMX the post redirects to the page at the answer. Its folder, `Pages/Components/ChatBubble/`, also
-  holds `ChatBubbleTagHelper.cs`, which draws every chat in the application.
+- **`/components/chat-bubble`** — the chat bubble: a conversation with an invented help desk, your messages at the end
+  of the line and its answers at the start, each headed by who wrote it, "You" for yours, in a thread that is a log, so
+  that a screen reader reads what is added. The form posts the message with the number of the newest message the page
+  shows, in `after`; HTMX gets back every message after that one, the help desk's answer among them, and adds them to
+  the end of the thread with `hx-swap="beforeend"`, and the same answer draws the form again, empty and with its field
+  focused, in an `<hx-partial>`. An empty message answers 422 with the form alone, so HTMX adds nothing. Without HTMX
+  the post redirects to the page at the answer. Two examples show messages with their authors' avatars and a "Seen"
+  footer, and one with a file to download, whose link says `hx-boost="false"`. Its folder,
+  `Pages/Components/ChatBubble/`, also holds `ChatBubbleTagHelper.cs`, which draws every chat in the application.
 - **`/components/otp`** — the one-time code field: a code that verifies an invented address, typed into one input
   drawn over a row of six boxes, so that a paste, the browser's `autocomplete="one-time-code"` and a screen reader all
   meet one field. The boxes and the digits are measured in `ch`, so each digit lands in its box. The application's
@@ -606,21 +611,24 @@ out any class no page uses.
   breakpoint. It needs no HTMX of its own: its links are boosted with every other link on the page. The application's
   own pages have no footer, since the side nav holds every way on. Its folder, `Pages/Components/Footer/`, also holds
   `FooterTagHelper.cs`, which draws every footer in the application.
-- **`/components/carousel`** — the carousel: a tour of this application, five slides shown one at a time, each a
-  picture drawn from an icon over its caption. Previous and Next go round in a loop and a dot goes to each slide; the
-  slide is in the address (`?slide=2`). The controls declare `hx-boost:inherited` with the carousel as the target and
+- **`/components/carousel`** — the carousel: a tour of this application, five slides shown one at a time, each a picture
+  drawn from an icon over its caption. Previous and Next go round in a loop and a dot goes to each slide; the slide is
+  in the address (`?slide=2`). The controls declare `hx-boost:inherited` with the carousel as the target and
   `hx-swap:inherited="outerMorph"`, so HTMX asks for the carousel alone and morphs it into the page: the link pressed
   keeps the keyboard, and the frame, a polite live region, stays to read the new slide out. The slide says it is a
-  slide, named "2 of 5", and never moves by itself. Its folder, `Pages/Components/Carousel/`, also holds
-  `CarouselTagHelper.cs`, which draws every carousel in the application, and `CarouselSlides.cs`, the tour.
-- **`/components/code-sample`** — the code sample: the command that starts this application and what it prints,
-  and the Carousel page's controls numbered with the `outerMorph` line marked, each in a frame under a head that says
-  what the lines are. Each line keeps its spaces; lines too wide for the frame scroll inside it, and the frame takes
-  the keyboard, named by the head. The prompts are hidden from a screen reader and cannot be selected. It needs no
-  HTMX: Copy is `app.js`, which writes the lines to the clipboard without their prompts and says "Copied" in a
-  status, and it is not on the page without script. Its folder, `Pages/Components/CodeSample/`, also holds
-  `CodeSampleTagHelper.cs`, which draws every code sample in the application, and `_CodeSample.cshtml`, which draws
-  one for any page.
+  slide, named "2 of 5", and never moves by itself. Two examples show its other forms, with three pictures drawn for
+  this application: thumbnails and a count, which work as the dots do (`?picture=2`), and a strip of pictures to swipe,
+  a list that scrolls sideways with CSS scroll snap and takes the keyboard, with no script. Its folder,
+  `Pages/Components/Carousel/`, also holds `CarouselTagHelper.cs`, which draws every carousel in the application, and
+  `CarouselSlides.cs`, the tour.
+- **`/components/code-sample`** — the code sample: the command that starts this application and what it prints, and the
+  Carousel page's controls numbered with the `outerMorph` line marked, each in a frame under a head that says what the
+  lines are. Each line keeps its spaces; lines too wide for the frame scroll inside it, and the frame takes the
+  keyboard, named by the head. The prompts are hidden from a screen reader and cannot be selected. It needs no HTMX:
+  Copy is `app.js`, which writes the lines to the clipboard without their prompts and says "Copied" in a status, and it
+  is not on the page without script. A value to copy, such as a link to share, is a read-only field with Copy joined to
+  it, which the same script answers. Its folder, `Pages/Components/CodeSample/`, also holds `CodeSampleTagHelper.cs`,
+  which draws every code sample in the application, and `_CodeSample.cshtml`, which draws one for any page.
 - **`/components/fab`** — the floating action button: a round button fixed at the window's bottom right of a page
   about an invented project, Atlas, whose speed dial holds Add a note, Log time and Ask for a review. The dial is a
   popover that the button opens with `popovertarget`, so the browser opens it, closes it on Escape or a click outside
@@ -653,11 +661,11 @@ out any class no page uses.
   screen alone, keeps the keyboard, and moves `aria-current` to itself, while the screen's live region reads the new
   place out; Back steps through the places seen. Without HTMX each link loads the page. Its folder,
   `Pages/Components/Dock/`, also holds `DockTagHelper.cs`, which draws every dock in the application.
-- **`/components/mask`** — the mask: the application's illustration on a tile, cut to a hexagon, a diamond, a pentagon
-  and a five-pointed star. Each shape is a CSS `clip-path` polygon that the tag helper writes as a class, so it needs
-  no script and no HTMX; an integration test reads the stylesheet the application serves to prove that Tailwind
-  compiled every shape. Its folder, `Pages/Components/Mask/`, also holds `MaskTagHelper.cs`, which draws every mask
-  in the application.
+- **`/components/mask`** — the mask: the application's illustration on a tile, cut to a hexagon, a diamond, a pentagon,
+  a five-pointed star, a circle and a squircle, and three pictures that fill their shapes. Each shape is a CSS
+  `clip-path` that the tag helper writes as a class, so it needs no script and no HTMX; an integration test reads the
+  stylesheet the application serves to prove that Tailwind compiled every shape. Its folder, `Pages/Components/Mask/`,
+  also holds `MaskTagHelper.cs`, which draws every mask in the application.
 - **`/components/text-rotate`** — the text rotate: a heading whose four words take turns once, 1.5 seconds each,
   and a line whose two do. The motion is a CSS animation in the theme, which reads the number of words that the tag
   helper's classes count, so it needs no script and no HTMX. The words stop by 4.5 seconds, so nothing moves long
@@ -719,10 +727,12 @@ out any class no page uses.
   **Enter the room** gets 204 and `HX-Redirect`, so that HTMX loads `/components/visitor-access-denied` in the window,
   whose **Sign in again** comes back to the App shell page. Without HTMX the browser is redirected to the same page,
   and comes back to the room's own.
-- **`/components/avatar`** — the avatar: the signed-in user's initials, drawn again beside the name they stand for, as
-  the header shows them on every page. It is an image to a screen reader, named "Signed in as" and the user's name, and
-  the only avatar the brand has: everywhere else a user is shown by name. It needs no script and no HTMX. Its folder,
-  `Pages/Components/Avatar/`, also holds `AvatarTagHelper.cs`, which draws the header's avatar.
+- **`/components/avatar`** — the avatar's options, each an example: initials beside a name, a picture, three sizes, and
+  a group that ends in "+3". The signed-in user's is in every page's header, an image to a screen reader named "Signed
+  in as" and the user's name; an avatar beside a written name is hidden from a screen reader, which would read the name
+  twice. Grids and histories show names alone. It needs no script and no HTMX. Its folder, `Pages/Components/Avatar/`,
+  also holds `AvatarTagHelper.cs`, which draws every avatar in the application. The people are invented and their
+  pictures drawn for this application.
 - **`/components/side-nav`** — the side nav: the application's pages drawn again full and as an icon rail, with the
   group labels that the layout's short nav has no need of. The current section's link says `aria-current="page"`,
   which both a screen reader and the stylesheet read; in the rail the labels leave the screen but stay for a screen
@@ -755,9 +765,12 @@ out any class no page uses.
   partial that every record's History tab draws. Each entry is a `<details>` that opens on what that version changed,
   and Roll back opens its dialog with `commandfor`, neither needing script. The dialog's form posts with HTMX and
   replaces the sample's card, the new version at the top, with a toast whose Undo rolls back again; without HTMX it
-  redirects. The sample keeps nothing: each roll-back is a `back` value in the address, which HTMX pushes. Its folder,
-  `Pages/Components/Timelines/` (plural, so that its namespace does not hide the `Timeline` record), also holds
-  `TimelineTagHelper.cs`, which draws every record's history.
+  redirects. The sample keeps nothing: each roll-back is a `back` value in the address, which HTMX pushes. An example
+  shows the same component as an activity log: what invented people did, day by day, with an icon for each kind of
+  event. **Show more** asks for the log alone with four more events, the first of which takes the keyboard; without HTMX
+  it is a link to the page showing them (`?shown=8#event-5`). Its folder, `Pages/Components/Timelines/` (plural, so that
+  its namespace does not hide the `Timeline` record), also holds `TimelineTagHelper.cs`, which draws every record's
+  history.
 - **`/components/diff`** — the diff: what changed between two versions of an invented contact, only the fields that
   differ, the old value struck through and the new one beside it, in the shared `_Diff` partial that every record's
   history and roll-back dialog draw. The two versions are a GET form of two selects, so the address holds them,
@@ -852,6 +865,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   the keyboard after Remove on the Rows page's order, Enter in a row of the Grid page's stock grid,
   a column chosen and exported there, its report's header and first column staying as it scrolls, the keyboard after a
   page number and after Next on the Pager page, a switch and a current row on the List page,
+  the tabs in a card's header, older events added to the Timeline page's activity log, a thumbnail and the swiped strip on
+  the Carousel page, Read more on the Collapse page, a link copied on the Code sample page,
   Enter in the contact forms and in that order, notices marked seen as they scroll into view, a boosted link and Back,
   a filter typed again while the first answer is held back, a second Enter while a save is held back, which sends
   nothing, Publish refused once the permission was withdrawn, the Visitors' room entered without a pass, and an answer
