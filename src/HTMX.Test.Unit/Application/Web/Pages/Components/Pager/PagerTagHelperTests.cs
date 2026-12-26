@@ -39,6 +39,12 @@ public sealed class PagerTagHelperTests
     [DataRow("pages", "[grid-area:pages]", DisplayName = "Previous and Next, in the middle")]
     [DataRow("pages", "@max-xl:justify-self-center", DisplayName = "Previous and Next, centered on a narrow card")]
     [DataRow("pages", "@max-xl:mt-3", DisplayName = "Previous and Next, 12px below the first line")]
+    [DataRow("compact", "justify-between", DisplayName = "Compact, the range and the arrows at the ends of one line")]
+    [DataRow("numbers", "@max-xl:order-last", DisplayName = "Numbers, on a line of their own on a narrow card")]
+    [DataRow("number", "aria-[current=page]:bg-accent-subtle", DisplayName = "Number, the current one filled")]
+    [DataRow("number", "min-w-8", DisplayName = "Number, 32px wide")]
+    [DataRow("gap", "min-w-8", DisplayName = "Gap, as wide as a number")]
+    [DataRow("label", "@max-xl:sr-only", DisplayName = "Label, out of sight on a narrow card")]
     [DataRow("size", "justify-self-end", DisplayName = "Rows per page, at the right")]
     [DataRow("size", "[&>select]:tabular-nums", DisplayName = "Rows per page, in figures of equal width")]
     public void Process_PartNamed_AddsThePartsUtilities(string? part, string utility)

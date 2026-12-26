@@ -23,6 +23,15 @@ public sealed class IndexTests : IDisposable
     // The page's address.
     private const string Address = "/components/pager";
 
+    // A script that reads how many lines the page numbers take, the narrowest one's width, and how far the window
+    // scrolls sideways.
+    private const string NumbersLayout =
+        "() => { const items = [...document.querySelectorAll('#numbered-orders li')]; "
+        + "const boxes = items.map(l => l.getBoundingClientRect()); "
+        + "const page = document.documentElement; "
+        + "return [new Set(boxes.map(b => Math.round(b.top + b.height / 2))).size, "
+        + "Math.min(...boxes.map(b => b.width)), page.scrollWidth - page.clientWidth]; }";
+
     // An element that still carries the pager attribute, which the pager's tag helper takes away when it draws one.
     // Each attribute before it is read whole, its value too, so that no value that names it counts.
     private static readonly Regex UndrawnPager = new Regex(
@@ -36,9 +45,10 @@ public sealed class IndexTests : IDisposable
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
-    // Previous or Next as a link, by its rel, and where it goes, in whichever order the element writes them.
+    // Previous or Next as a link, by its rel, and where it goes, in whichever order the element writes them, but not
+    // the numbered orders', whose addresses name a page by its number.
     private static readonly Regex PageLink = new Regex(
-        "<a(?=[^>]*\\srel=\"(?<rel>prev|next)\")(?=[^>]*\\shref=\"(?<href>[^\"]+)\")[^>]*>",
+        "<a(?=[^>]*\\srel=\"(?<rel>prev|next)\")(?=[^>]*\\shref=\"(?<href>(?![^\"]*\\?at=)[^\"]+)\")[^>]*>",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -102,9 +112,9 @@ public sealed class IndexTests : IDisposable
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn),
             "The page should arrive whole, its heading unfocused, with nothing left undrawn.");
         Assert.AreEqual(
-            (2, "10001-10010", true, "next /components/pager?after=10010", 1),
+            (2, "10001-10010", true, "next /components/pager?after=10010", 3),
             (pagers, orders, summary, links, unavailable),
-            "A pager should be drawn under each list, with Next a link and Previous not.");
+            "A pager should be drawn under each list, with Next a link and Previous, here and in both examples, not.");
     }
 
     /// <summary>
@@ -258,13 +268,94 @@ public sealed class IndexTests : IDisposable
             string? row = await page.EvaluateAsync<string?>("() => document.activeElement.closest('tr')?.id")
                 .ConfigureAwait(false);
             string? summary = await page.Locator("#more-footer p").TextContentAsync().ConfigureAwait(false);
-            string? next = await page.Locator("a[rel=next]").GetAttributeAsync("href").ConfigureAwait(false);
+            string? next = await page.Locator("#sample-orders-footer a[rel=next]").GetAttributeAsync("href")
+                .ConfigureAwait(false);
 
             // Assert (Then)
             Assert.AreEqual(
                 (20, "more-11", "Showing 20 of 128", "/components/pager?after=10010&shown=20"),
                 (rows, row, summary?.Trim(), next),
                 "Ten rows should come after the tenth, the keyboard go to the first, and both pagers count them.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that a page number shows its page and keeps the keyboard, with HTMX and with
+    /// script off, and that Next, on the last page no longer a link, gives the keyboard to the current number. The
+    /// console reports no error.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <param name="focused">The id of the element the keyboard should be on, empty for the page itself.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), "page-26", DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.Off), "", DisplayName = "With script off")]
+    public async Task Press_NumbersThenNext_KeepsTheKeyboardInThePager(string scripting, string focused)
+    {
+        // Arrange (Given)
+        Scripting mode = Enum.Parse<Scripting>(scripting);
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, mode).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync("#page-26").ConfigureAwait(false);
+            await page.Locator("#page-26[aria-current='page']").WaitForAsync().ConfigureAwait(false);
+            await page.ClickAsync("#page-25").ConfigureAwait(false);
+            await page.Locator("#page-25[aria-current='page']").WaitForAsync().ConfigureAwait(false);
+            await page.ClickAsync("#page-next").ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, $"{Address}?at=26").ConfigureAwait(false);
+            await page.Locator("#page-26[aria-current='page']").WaitForAsync().ConfigureAwait(false);
+            string keyboard = await PageWaits.ForFocusAsync(page, focused).ConfigureAwait(false);
+            string? range = await page.Locator("#numbered-orders [aria-current]").GetAttributeAsync("aria-label")
+                .ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (focused, "Page 26"),
+                (keyboard, range),
+                "The last page should show, the keyboard on its number with HTMX.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that in a window 320px wide the page numbers stay on one line under the arrows,
+    /// each at least 24px wide, and the window does not scroll sideways.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Load_OnAPhone_KeepsTheNumbersOnOneLine()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.SetViewportSizeAsync(320, 800).ConfigureAwait(false);
+
+            // Act (When)
+            await page.GotoAsync($"{Address}?at=12").ConfigureAwait(false);
+            double[] measured = await page.EvaluateAsync<double[]>(NumbersLayout).ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (1.0, true, 0.0),
+                (measured[0], measured[1] >= 24, measured[2]),
+                "The numbers should share a line, wide enough to press, and nothing scroll sideways.");
             Assert.IsEmpty(
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
@@ -290,9 +381,9 @@ public sealed class IndexTests : IDisposable
     /// <returns>The first and last numbers, such as 10001-10010, or an empty text when it lists none.</returns>
     private static string Range(string body)
     {
-        // The growing list, in the page's HTMX section, comes after the paged list and lists the same orders.
-        int grown = body.IndexOf("id=\"sample-more\"", StringComparison.Ordinal);
-        string list = grown < 0 ? body : body[..grown];
+        // The options, the examples and the growing list come after the paged list, and list the same orders.
+        int options = body.IndexOf("id=\"options-heading\"", StringComparison.Ordinal);
+        string list = options < 0 ? body : body[..options];
         string[] numbers = [.. Order.Matches(list).Select(match => match.Groups["number"].Value)];
         return numbers.Length == 0 ? string.Empty : $"{numbers[0]}-{numbers[numbers.Length - 1]}";
     }

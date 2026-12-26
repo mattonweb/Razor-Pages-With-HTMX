@@ -1,6 +1,8 @@
 namespace HTMX.Test.Unit.Application.Web.Pages.Components.ItemList;
 
 using System;
+using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using HTMX.Adapter.Customers.Contracts;
@@ -8,6 +10,7 @@ using HTMX.Application.Web.Pages.Components.ItemList;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -132,6 +135,80 @@ public sealed class IndexModelTests
             "With no organization after the last item, the page should ask for nothing more.");
     }
 
+    /// <summary>
+    /// Unit test to verify that the details are of the supplier the address names, or of the first.
+    /// </summary>
+    /// <param name="id">The supplier, as sent.</param>
+    /// <param name="name">The name of the one that should show.</param>
+    [TestMethod]
+    [DataRow(null, "Example Freight", DisplayName = "None named")]
+    [DataRow(10003, "Placeholder Parts", DisplayName = "One named")]
+    [DataRow(99, "Example Freight", DisplayName = "No such supplier")]
+    public void Supplier_AnId_IsTheOneShown(int? id, string name)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(new StubOrganizationService(organizations: []), HtmxRequest.None);
+
+        // Act (When)
+        page.SupplierId = id;
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (name, $"/Components/ItemList/Index?supplier={page.Supplier.Id}"),
+            (page.Supplier.Name, page.SupplierAddress(page.Supplier)),
+            "The supplier named should show, at an address that names it.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the invitation answers HTMX with its form as sent and a toast that counts the people
+    /// chosen.
+    /// </summary>
+    /// <param name="ids">The people, as sent, with spaces between them.</param>
+    /// <param name="message">What the toast should say.</param>
+    [TestMethod]
+    [DataRow("", "Nobody was chosen.", DisplayName = "Nobody")]
+    [DataRow("10001", "1 person chosen. No invitation was sent.", DisplayName = "One")]
+    [DataRow("10001 10003 99", "2 people chosen. No invitation was sent.", DisplayName = "Two, and one there is not")]
+    public void OnPostInvite_ByHtmx_AnswersTheFormAndTheToast(string ids, string message)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(new StubOrganizationService(organizations: []), HtmxRequest.Partial);
+        long[] people = [.. ids
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(static id => long.Parse(id, CultureInfo.InvariantCulture))];
+
+        // Act (When)
+        IActionResult result = page.OnPostInvite(people);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (IndexModel.InvitedPartial, message, 0),
+            ((result as PartialViewResult)?.ViewName, page.Toast?.Message, page.TempData.Count),
+            "HTMX should get the form and the toast, with nothing left for a page.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that settings sent without HTMX redirect to the page, which shows them as sent, with the
+    /// toast.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task OnPostSettings_WithoutHtmx_LeavesThemForThePage()
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(new StubOrganizationService(organizations: []), HtmxRequest.None);
+
+        // Act (When)
+        IActionResult result = page.OnPostSettings(["archived", "mentions", "nowhere"]);
+        await page.OnGetAsync(null, null, CancellationToken.None).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, "mentions archived", "Saved: 2 of 3 settings on. Nothing was kept."),
+            (result is RedirectToPageResult, string.Join(' ', page.SettingsOn), page.Toast?.Message),
+            "The browser should be sent back to the page, which shows the settings and the toast.");
+    }
+
     #endregion Public Methods
 
     #region Private Methods
@@ -174,6 +251,7 @@ public sealed class IndexModelTests
             PageContext = context,
             MetadataProvider = new EmptyModelMetadataProvider(),
             Url = new StubUrlHelper(context),
+            TempData = new TempDataDictionary(context.HttpContext, new StubTempDataProvider()),
         };
     }
 

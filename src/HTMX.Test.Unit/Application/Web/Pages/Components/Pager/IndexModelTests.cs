@@ -34,7 +34,7 @@ public sealed class IndexModelTests
         IndexModel page = CreatePage(Enum.Parse<HtmxRequest>(kind));
 
         // Act (When)
-        page.OnGet(10010L, null, null, null, null);
+        page.OnGet(10010L, null, null, null, null, null);
 
         // Assert (Then)
         Assert.AreEqual(
@@ -63,7 +63,7 @@ public sealed class IndexModelTests
         IndexModel page = CreatePage(HtmxRequest.None);
 
         // Act (When)
-        page.OnGet(after, before, size, null, null);
+        page.OnGet(after, before, size, null, null, null);
         IReadOnlyList<PagerSample> items = page.Orders.Items;
         string shown = $"{items[0].Number}-{items[items.Count - 1].Number} at {page.PageSize}";
 
@@ -91,7 +91,7 @@ public sealed class IndexModelTests
         IndexModel page = CreatePage(HtmxRequest.None);
 
         // Act (When)
-        IActionResult result = page.OnGet(null, null, null, shown, 10005L);
+        IActionResult result = page.OnGet(null, null, null, shown, 10005L, null);
         IReadOnlyList<PagerSample> rows = page.Rows;
         string drawn = $"{rows[0].Number}-{rows[rows.Count - 1].Number}, {page.Shown}";
 
@@ -114,7 +114,7 @@ public sealed class IndexModelTests
         IndexModel page = CreatePage(HtmxRequest.Partial);
 
         // Act (When)
-        IActionResult result = page.OnGet(10010L, null, 25, 20, 10010L);
+        IActionResult result = page.OnGet(10010L, null, 25, 20, 10010L, null);
         IReadOnlyList<PagerSample> rows = page.Rows;
         string? view = (result as PartialViewResult)?.ViewName;
         string drawn = $"{rows.Count} from {rows[0].Number}, rows {page.FirstPosition} to {page.Shown}";
@@ -141,8 +141,8 @@ public sealed class IndexModelTests
         // Arrange (Given)
         IndexModel tens = CreatePage(HtmxRequest.None);
         IndexModel twentyFives = CreatePage(HtmxRequest.None);
-        tens.OnGet(10010L, null, null, null, null);
-        twentyFives.OnGet(10010L, null, 25, 30, null);
+        tens.OnGet(10010L, null, null, null, null, null);
+        twentyFives.OnGet(10010L, null, 25, 30, null, null);
 
         // Act (When)
         Dictionary<string, string> previous = tens.RouteValues(new PagerSampleCursor(10011, CursorPosition.Before));
@@ -164,7 +164,7 @@ public sealed class IndexModelTests
     {
         // Arrange (Given)
         IndexModel page = CreatePage(HtmxRequest.None);
-        page.OnGet(null, 10021L, null, 20, null);
+        page.OnGet(null, 10021L, null, 20, null, null);
 
         // Act (When)
         Dictionary<string, string> link = page.NextShownValues();
@@ -175,6 +175,68 @@ public sealed class IndexModelTests
             ("10021", "30", false, "30", "10020"),
             (link["before"], link["shown"], link.ContainsKey("last"), sent["shown"], sent["last"]),
             "Load more should ask for 30 rows where the paged list lies, and with HTMX name order 10020.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the numbered orders show the page the address names, or the nearest there is, and that
+    /// HTMX gets their card alone.
+    /// </summary>
+    /// <param name="at">The page, as sent.</param>
+    /// <param name="number">The page that should show.</param>
+    /// <param name="from">Its first order's position.</param>
+    /// <param name="to">Its last order's position.</param>
+    [TestMethod]
+    [DataRow(1, 1, 1, 5, DisplayName = "The first")]
+    [DataRow(4, 4, 16, 20, DisplayName = "The fourth")]
+    [DataRow(26, 26, 126, 128, DisplayName = "The last, a short one")]
+    [DataRow(99, 26, 126, 128, DisplayName = "Past the last")]
+    [DataRow(-3, 1, 1, 5, DisplayName = "Before the first")]
+    public void OnGet_ANumber_ShowsThatPage(int? at, int number, int from, int to)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.Partial);
+
+        // Act (When)
+        IActionResult result = page.OnGet(null, null, null, null, null, at);
+        PagerSampleNumberedPage shown = page.Numbered;
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (IndexModel.NumbersPartial, number, 26, from, to),
+            ((result as PartialViewResult)?.ViewName, shown.Number, shown.Last, shown.From, shown.To),
+            "HTMX should get the card at the page named.");
+        Assert.AreEqual(
+            "/Components/Pager/Index?at=7",
+            page.NumberedAddress(7),
+            "A page's address should name its number.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the current number takes the keyboard only when the Previous or Next pressed is no
+    /// longer a link.
+    /// </summary>
+    /// <param name="source">The element HTMX names as the one pressed.</param>
+    /// <param name="at">The page it leads to.</param>
+    /// <param name="focused">Whether the number should take the keyboard.</param>
+    [TestMethod]
+    [DataRow("a#page-next", 26, true, DisplayName = "Next, to the last page")]
+    [DataRow("a#page-next", 25, false, DisplayName = "Next, to another")]
+    [DataRow("a#page-previous", 1, true, DisplayName = "Previous, to the first page")]
+    [DataRow("a#page-26", 26, false, DisplayName = "The last number itself")]
+    public void OnGet_PreviousOrNextGone_FocusesTheNumber(string source, int at, bool focused)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.Partial);
+        page.Request.Headers["HX-Source"] = source;
+
+        // Act (When)
+        page.OnGet(null, null, null, null, null, at);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            focused,
+            page.NumberFocused,
+            "The number should take the keyboard only when the control pressed is gone.");
     }
 
     #endregion Public Methods

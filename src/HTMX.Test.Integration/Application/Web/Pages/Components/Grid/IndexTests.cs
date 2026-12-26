@@ -15,7 +15,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 /// <summary>
 /// Contains integration tests for the Grid page, at /components/grid, run through the whole application: its grids,
 /// drawn by the grid's tag helper, which sits in the page's own folder; its sample grid, which sorts by the query
-/// string and answers HTMX with its card alone; its Parts table, a stacking grid, whose rows stack on a narrow card; and
+/// string and answers HTMX with its card alone; its Options table, a stacking grid, whose rows stack on a narrow card;
+/// its report, whose header and first column stay in place; its suppliers, whose columns are chosen and exported; and
 /// its stock grid, whose rows' forms each post with the row's field, which names the form from another cell.
 /// </summary>
 [TestClass]
@@ -30,17 +31,28 @@ public sealed class IndexTests : IDisposable
     private const string MugsSave = "/components/grid?item=10003&handler=Save";
     private const string SortedMugsSave = "/components/grid?sort=items&dir=descending&item=10003&handler=Save";
 
-    // The Parts table's caption, which names it for assistive technology.
-    private const string PartsCaption = "The grid's parts, with the attribute that names each and what each is";
+    // The Options table's caption, which names it for assistive technology.
+    private const string OptionsCaption = "The grid's options, with the attribute that names each and what it does";
 
-    // A script that reads the Parts table as Edge drew it: how many of its rows have their last cell, the sentence,
+    // A script that reads the Options table as Edge drew it: how many of its rows have their last cell, the sentence,
     // under their first, how many rows it has, and how far its frame scrolls sideways.
-    private const string PartsLayout =
-        "() => { const table = document.querySelector('[aria-labelledby=parts-heading] table'); "
+    private const string OptionsLayout =
+        "() => { const table = document.querySelector('[aria-labelledby=options-heading] table'); "
         + "const rows = Array.from(table.tBodies[0].rows); const frame = table.parentElement; "
         + "const under = rows.filter(row => row.lastElementChild.getBoundingClientRect().top "
         + ">= row.firstElementChild.getBoundingClientRect().bottom).length; "
         + "return [under, rows.length, frame.scrollWidth - frame.clientWidth]; }";
+
+    // A script that says whether the report's frame has scrolled both ways.
+    private const string Scrolled =
+        "() => { const f = document.getElementById('depot-frame'); return f.scrollTop > 0 && f.scrollLeft > 0; }";
+
+    // A script that reads how far a column header is from the top of the report's frame and a row's header
+    // from its left.
+    private const string StickyOffsets =
+        "() => { const f = document.getElementById('depot-frame'); const r = f.getBoundingClientRect(); "
+        + "return [f.querySelector('thead th:last-child').getBoundingClientRect().top - r.top, "
+        + "f.querySelector('tbody th').getBoundingClientRect().left - r.left]; }";
 
     // An element that still carries the grid attribute, which the grid's tag helper takes away when it draws one. Each
     // attribute before it is read whole, its value too, so that a class named grid, Tailwind's, does not count.
@@ -51,7 +63,7 @@ public sealed class IndexTests : IDisposable
 
     // A table the tag helper drew, by the utilities only the table itself has.
     private static readonly Regex DrawnTable = new Regex(
-        "<table class=\"w-full border-collapse\\b",
+        "<table class=\"(?:isolate )?w-full border-(?:collapse|separate)\\b",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -71,7 +83,7 @@ public sealed class IndexTests : IDisposable
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own is the whole page, with its heading
     /// left unfocused, and that the grid's tag helper, found by the application in its new folder, draws the page's
-    /// five tables, leaving no element with the attribute that names a grid or one of its parts.
+    /// nine tables, leaving no element with the attribute that names a grid or one of its parts.
     /// </summary>
     [TestMethod]
     public async Task Get_LoadedByTheBrowser_DrawsEveryGridWithTheTagHelper()
@@ -86,9 +98,9 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (HttpStatusCode.OK, true, false, 0, 5),
+            (HttpStatusCode.OK, true, false, 0, 9),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn, drawn),
-            "The page should arrive whole, its heading unfocused, with its five tables drawn by the tag helper.");
+            "The page should arrive whole, its heading unfocused, with its nine tables drawn by the tag helper.");
     }
 
     /// <summary>
@@ -121,7 +133,7 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
-    /// Browser test to verify, in Edge, that the Parts table, a stacking grid, keeps its columns on a wide card and
+    /// Browser test to verify, in Edge, that the Options table, a stacking grid, keeps its columns on a wide card and
     /// stacks its rows on a narrow one: in a window 1280px wide each row's cells sit side by side, and in a window
     /// 320px wide each row's last cell, the sentence, sits under the others. In neither does its frame scroll
     /// sideways, and in both Edge still gives a screen reader the table, its rows, its column headers and its cells.
@@ -135,7 +147,7 @@ public sealed class IndexTests : IDisposable
     [DoNotParallelize]
     [DataRow(1280, false, DisplayName = "A window 1280px wide")]
     [DataRow(320, true, DisplayName = "A window 320px wide")]
-    public async Task Load_InAWindow_StacksThePartsRowsOnANarrowCard(int width, bool stacked)
+    public async Task Load_InAWindow_StacksTheOptionsRowsOnANarrowCard(int width, bool stacked)
     {
         // Arrange (Given)
         Uri application = this._application.StartServerForBrowser();
@@ -147,8 +159,8 @@ public sealed class IndexTests : IDisposable
 
             // Act (When)
             await page.GotoAsync(Address).ConfigureAwait(false);
-            int[] measured = await page.EvaluateAsync<int[]>(PartsLayout).ConfigureAwait(false);
-            TableRoles roles = await AccessibilityTree.ReadTableAsync(page, PartsCaption).ConfigureAwait(false);
+            int[] measured = await page.EvaluateAsync<int[]>(OptionsLayout).ConfigureAwait(false);
+            TableRoles roles = await AccessibilityTree.ReadTableAsync(page, OptionsCaption).ConfigureAwait(false);
             int rows = measured[1];
             TableRoles expected = new TableRoles { Tables = 1, Rows = rows + 1, ColumnHeaders = 3, Cells = rows * 3 };
 
@@ -298,6 +310,118 @@ public sealed class IndexTests : IDisposable
                 ("save-10003", "77"),
                 (focused, typed),
                 "The keyboard should come back to Save, and the other row keep what was typed in it.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Integration test to verify that the export is a CSV file the browser saves, with the columns its address names.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task GetExport_Columns_AnswersTheFile()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer file = await Requests.GetAsync(browser, $"{Address}?handler=Export&columns=site", HtmxRequest.None)
+            .ConfigureAwait(false);
+        bool attached = file.Headers["Content-Disposition"].StartsWith("attachment;", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, "text/csv; charset=utf-8", true),
+            (file.Status, file.Headers["Content-Type"], attached),
+            "The browser should get a CSV file to save.");
+        Assert.Contains(
+            "Supplier,Site\r\nExample Freight,North quay\r\n",
+            file.Body,
+            "The file should hold the column named.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that a column chosen in the menu shows in the grid, in the export link and in
+    /// the address: at once with HTMX, the menu staying open, and by Apply with script off. The console reports no
+    /// error.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <param name="open">How many menus should be open after it.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), 1, DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.Off), 0, DisplayName = "With script off")]
+    public async Task Choose_AColumn_ShowsAndExportsIt(string scripting, int open)
+    {
+        // Arrange (Given)
+        Scripting mode = Enum.Parse<Scripting>(scripting);
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, mode).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await page.ClickAsync("#columns-open").ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync("#columns-menu [value='email']").ConfigureAwait(false);
+            if (mode == Scripting.Off)
+            {
+                await page.ClickAsync("#columns-menu [type='submit']").ConfigureAwait(false);
+            }
+
+            string columns = "columns=&columns=status&columns=site&columns=lead&columns=email";
+            await PageWaits.ForAddressAsync(page, $"{Address}?{columns}").ConfigureAwait(false);
+            int shown = await page.Locator("#supplier-grid thead th").CountAsync().ConfigureAwait(false);
+            string? export = await page.GetAttributeAsync("#supplier-export", "href").ConfigureAwait(false);
+            int menus = await page.Locator(":popover-open").CountAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (5, $"{Address}?handler=Export&{columns}", open),
+                (shown, export, menus),
+                "The grid and the export should have the column, and the menu stay open with HTMX.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that the report's header and first column stay in place as its frame scrolls
+    /// both ways by the keyboard.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Scroll_TheReport_KeepsItsHeaderAndFirstColumn()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.SetViewportSizeAsync(500, 800).ConfigureAwait(false);
+            await page.GotoAsync(Address).ConfigureAwait(false);
+
+            // Act (When)
+            await page.Locator("#depot-frame").FocusAsync().ConfigureAwait(false);
+            await page.Keyboard.PressAsync("ArrowDown").ConfigureAwait(false);
+            await page.Keyboard.PressAsync("ArrowRight").ConfigureAwait(false);
+            await page.WaitForFunctionAsync(Scrolled).ConfigureAwait(false);
+            double[] offsets = await page.EvaluateAsync<double[]>(StickyOffsets).ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.IsLessThan(
+                1,
+                offsets.Max(Math.Abs),
+                "The header should stay at the frame's top and the first column at its left.");
             Assert.IsEmpty(
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));

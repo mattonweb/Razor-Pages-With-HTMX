@@ -72,10 +72,10 @@ public sealed class ToolbarTagHelperTests
     }
 
     /// <summary>
-    /// Unit test to verify that a part is refused, since the toolbar has none, rather than drawn as the row.
+    /// Unit test to verify that a part the toolbar does not have is refused rather than drawn as the row.
     /// </summary>
     [TestMethod]
-    public void Process_AnyPart_ThrowsInvalidOperationException()
+    public void Process_UnknownPart_ThrowsInvalidOperationException()
     {
         // Arrange (Given)
         TagHelperAttribute attribute = new TagHelperAttribute("toolbar", new HtmlString("end"));
@@ -94,7 +94,31 @@ public sealed class ToolbarTagHelperTests
         // Assert (Then)
         Assert.IsTrue(
             exceptionThrown,
-            "The toolbar has no parts, so a part should be refused.");
+            "A part the toolbar does not have should be refused.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the actions sit at the right end, 8px apart, and leave the end to a segmented control
+    /// before them.
+    /// </summary>
+    /// <param name="utility">One of the actions' utilities.</param>
+    [TestMethod]
+    [DataRow("ml-auto", DisplayName = "At the right end")]
+    [DataRow("gap-2", DisplayName = "8px apart")]
+    [DataRow("[nav+&]:ml-0", DisplayName = "Beside a segmented control")]
+    public void Process_Actions_AddsTheirUtilities(string utility)
+    {
+        // Arrange (Given)
+        TagHelperAttribute attribute = new TagHelperAttribute("toolbar", new HtmlString("actions"));
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(new ToolbarTagHelper(), attribute);
+        bool added = ComponentRuns.ClassesOf(output).Contains(utility);
+
+        // Assert (Then)
+        Assert.IsTrue(
+            added,
+            $"The actions should have the utility {utility}.");
     }
 
     #endregion Public Methods

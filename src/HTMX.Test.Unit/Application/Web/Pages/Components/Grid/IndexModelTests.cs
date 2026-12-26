@@ -3,6 +3,7 @@ namespace HTMX.Test.Unit.Application.Web.Pages.Components.Grid;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using HTMX.Adapter.Customers.Contracts;
 using HTMX.Application.Web.Pages.Components;
 using HTMX.Application.Web.Pages.Components.Grid;
@@ -40,7 +41,7 @@ public sealed class IndexModelTests
         GridPage page = CreatePage(Enum.Parse<HtmxRequest>(kind));
 
         // Act (When)
-        IActionResult result = page.OnGet(null, null);
+        IActionResult result = page.OnGet(null, null, null);
 
         // Assert (Then)
         Assert.AreEqual(
@@ -60,7 +61,7 @@ public sealed class IndexModelTests
         GridPage page = CreatePage(HtmxRequest.Partial);
 
         // Act (When)
-        IActionResult result = page.OnGet("items", "descending");
+        IActionResult result = page.OnGet("items", "descending", null);
 
         // Assert (Then)
         Assert.AreEqual(
@@ -90,7 +91,7 @@ public sealed class IndexModelTests
         GridPage page = CreatePage(HtmxRequest.None);
 
         // Act (When)
-        page.OnGet(sort, direction);
+        page.OnGet(sort, direction, null);
         IEnumerable<string> names = page.Rows.Select(static row => row.Name.Split(' ')[0]);
         string order = string.Join(" ", names);
 
@@ -110,7 +111,7 @@ public sealed class IndexModelTests
     {
         // Arrange (Given)
         GridPage page = CreatePage(HtmxRequest.None);
-        page.OnGet(null, null);
+        page.OnGet(null, null, null);
 
         // Act (When)
         Dictionary<string, string> name = page.SortRouteValues(GridSampleColumn.Name);
@@ -160,7 +161,7 @@ public sealed class IndexModelTests
         GridPage page = CreatePage(HtmxRequest.None);
 
         // Act (When)
-        page.OnGet(sort, null);
+        page.OnGet(sort, null, null);
         IEnumerable<string> route = page.StockRows[0].SaveRoute.Select(static pair => $"{pair.Key}={pair.Value}");
 
         // Assert (Then)
@@ -267,6 +268,65 @@ public sealed class IndexModelTests
         Assert.IsInstanceOfType<NotFoundResult>(
             result,
             "An item the shelf does not have should answer 404.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the suppliers show the columns the address names, in their own order, and that the
+    /// export link names the same.
+    /// </summary>
+    /// <param name="names">The columns, as sent, with commas between them, or <see langword="null"/> for none.</param>
+    /// <param name="shown">The columns the grid should show.</param>
+    /// <param name="export">The export link's query string.</param>
+    [TestMethod]
+    [DataRow(
+        null,
+        "Status Site Lead",
+        "?handler=Export&columns=&columns=status&columns=site&columns=lead",
+        DisplayName = "None sent")]
+    [DataRow("", "", "?handler=Export&columns=", DisplayName = "Every box clear")]
+    [DataRow(
+        ",phone,site",
+        "Site Phone",
+        "?handler=Export&columns=&columns=site&columns=phone",
+        DisplayName = "Two, out of order")]
+    [DataRow("nowhere", "", "?handler=Export&columns=", DisplayName = "No such column")]
+    public void OnGet_Columns_ShowsTheOnesNamed(string? names, string shown, string export)
+    {
+        // Arrange (Given)
+        GridPage page = CreatePage(HtmxRequest.None);
+
+        // Act (When)
+        page.OnGet(null, null, names?.Split(','));
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (shown, export),
+            (string.Join(' ', page.Columns), page.ExportQuery),
+            "The grid and its export should have the columns named.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the export is a CSV file of every supplier with the columns named under their headers.
+    /// </summary>
+    [TestMethod]
+    public void OnGetExport_Columns_AnswersTheFile()
+    {
+        // Arrange (Given)
+        GridPage page = CreatePage(HtmxRequest.None);
+
+        // Act (When)
+        FileContentResult file = page.OnGetExport(["phone"]);
+        string[] lines = Encoding.UTF8.GetString(file.FileContents).TrimStart('\uFEFF').Split("\r\n");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("text/csv; charset=utf-8", "suppliers.csv", 7),
+            (file.ContentType, file.FileDownloadName, lines.Length),
+            "The file should be a CSV file of a header and five suppliers.");
+        Assert.AreEqual(
+            ("Supplier,Phone", "Example Freight,555-0101", "Mockup Metals,Not set"),
+            (lines[0], lines[1], lines[2]),
+            "Each supplier should be on a line with the column named.");
     }
 
     #endregion Public Methods

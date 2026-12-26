@@ -48,6 +48,10 @@ public sealed class GridTagHelperTests
         "@max-xl:[&_td:last-child]:basis-full",
         DisplayName = "Stacking grid, its last cell under the others on a narrow card")]
     [DataRow("scroll", "overflow-x-auto", DisplayName = "Scroll box")]
+    [DataRow(null, "[&_tfoot_tr>*]:border-t-2", DisplayName = "Grid, a line over its totals")]
+    [DataRow(null, "[&_tbody_th]:font-normal", DisplayName = "Grid, a row's header as regular text")]
+    [DataRow("frame", "max-h-80", DisplayName = "Frame, no higher than 320px")]
+    [DataRow("frame", "overflow-auto", DisplayName = "Frame, scrolling both ways")]
     [DataRow("scroll", "relative", DisplayName = "Scroll box, which places its hidden labels")]
     [DataRow("sort", "[[aria-sort]>&>svg]:opacity-100", DisplayName = "Sort header, its arrow on the sorted column")]
     [DataRow("title", "[&>a]:text-(--grid-title)", DisplayName = "Title, a link")]
@@ -150,6 +154,85 @@ public sealed class GridTagHelperTests
         Assert.IsTrue(
             exceptionThrown,
             "A part the grid does not have should be refused.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a grid gets the utilities of its size, its design and what stays in place, and that
+    /// each has its default.
+    /// </summary>
+    /// <param name="size">The size, or <see langword="null"/>.</param>
+    /// <param name="design">The design, or <see langword="null"/>.</param>
+    /// <param name="sticky">What stays in place, or <see langword="null"/>.</param>
+    /// <param name="utility">A utility the grid should have.</param>
+    [TestMethod]
+    [DataRow(null, null, null, "[:where(&_td)]:h-row", DisplayName = "No size, medium")]
+    [DataRow("medium", null, null, "[:where(&_td)]:h-row", DisplayName = "Medium")]
+    [DataRow("dense", null, null, "[:where(&_td)]:h-8", DisplayName = "Dense")]
+    [DataRow("roomy", null, null, "[:where(&_td)]:h-14", DisplayName = "Roomy")]
+    [DataRow(
+        null,
+        "striped",
+        null,
+        "[&_tbody_tr:where(:nth-child(even))]:bg-[color-mix(in_srgb,var(--bg)_60%,var(--surface))]",
+        DisplayName = "Striped")]
+    [DataRow(null, null, "header", "[&>thead_th]:sticky", DisplayName = "The header stays")]
+    [DataRow(null, null, "column", "[&_tr>:first-child]:sticky", DisplayName = "The first column stays")]
+    [DataRow(null, null, "both", "[&>thead_th]:sticky", DisplayName = "Both stay, the header")]
+    [DataRow(null, null, "both", "[&_tr>:first-child]:sticky", DisplayName = "Both stay, the column")]
+    [DataRow(null, null, "both", "border-separate", DisplayName = "Both stay, each cell with its own line")]
+    public void Process_AnOption_AddsItsUtilities(string? size, string? design, string? sticky, string utility)
+    {
+        // Arrange (Given)
+        GridTagHelper grid = new GridTagHelper { Size = size, Design = design, Sticky = sticky };
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(grid, new TagHelperAttribute("grid"));
+        bool added = ComponentRuns.ClassesOf(output).Contains(utility);
+
+        // Assert (Then)
+        Assert.IsTrue(
+            added,
+            $"The grid should have the utility {utility}.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that an option the grid does not have is refused, and so is any on a part of the grid.
+    /// </summary>
+    /// <param name="part">The part, or an empty text for the grid itself.</param>
+    /// <param name="size">The size, or <see langword="null"/>.</param>
+    /// <param name="design">The design, or <see langword="null"/>.</param>
+    /// <param name="sticky">What stays in place, or <see langword="null"/>.</param>
+    [TestMethod]
+    [DataRow("", "tiny", null, null, DisplayName = "A size")]
+    [DataRow("", null, "dotted", null, DisplayName = "A design")]
+    [DataRow("", null, null, "footer", DisplayName = "A part that stays")]
+    [DataRow("scroll", "dense", null, null, DisplayName = "A size on the scroll box")]
+    [DataRow("stack", null, null, "header", DisplayName = "A header that stays on a stacking grid")]
+    public void Process_UnknownOption_ThrowsInvalidOperationException(
+        string? part,
+        string? size,
+        string? design,
+        string? sticky)
+    {
+        // Arrange (Given)
+        GridTagHelper grid = new GridTagHelper { Size = size, Design = design, Sticky = sticky };
+        TagHelperAttribute attribute = new TagHelperAttribute("grid", new HtmlString(part));
+        bool exceptionThrown = false;
+
+        // Act (When)
+        try
+        {
+            ComponentRuns.Process(grid, attribute);
+        }
+        catch (InvalidOperationException)
+        {
+            exceptionThrown = true;
+        }
+
+        // Assert (Then)
+        Assert.IsTrue(
+            exceptionThrown,
+            "An option the grid does not have should be refused.");
     }
 
     #endregion Public Methods

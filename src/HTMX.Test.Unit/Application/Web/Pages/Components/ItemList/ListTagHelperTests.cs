@@ -32,6 +32,11 @@ public sealed class ListTagHelperTests
     [DataRow("[&>li]:border-b", DisplayName = "Each row, a line under it")]
     [DataRow("[&>li:last-child]:border-b-0", DisplayName = "The last row, no line under it")]
     [DataRow("[&>li>svg]:text-icon", DisplayName = "The lead icon, in the icons' color")]
+    [DataRow("[&>li:has(>input:checked)]:bg-accent-subtle", DisplayName = "A checked row, tinted")]
+    [DataRow("[&>li:has([aria-current=true])]:bg-accent-subtle", DisplayName = "The current row, tinted")]
+    [DataRow(
+        "forced-colors:[&>li:has([aria-current=true])]:outline-[Highlight]",
+        DisplayName = "The current row, outlined in forced colors")]
     [DataRow("@max-xl:[&>li]:flex-wrap", DisplayName = "Each row on a narrow card, wrapping")]
     public void Process_NoValue_AddsTheListsUtilities(string utility)
     {
@@ -59,6 +64,8 @@ public sealed class ListTagHelperTests
     [DataRow("main", "[&>strong]:font-semibold", DisplayName = "Main, its title semibold")]
     [DataRow("main", "[&>a]:font-semibold", DisplayName = "Main, its title link semibold")]
     [DataRow("main", "[&>span]:text-fg-muted", DisplayName = "Main, its second line muted")]
+    [DataRow("main", "[&>label]:cursor-pointer", DisplayName = "Main, its title a label")]
+    [DataRow("control", "flex-none", DisplayName = "Control, no wider than itself")]
     [DataRow("actions", "shrink-0", DisplayName = "Actions, no narrower than their content")]
     [DataRow("actions", "gap-2", DisplayName = "Actions, 8px apart")]
     [DataRow("actions", "flex-wrap", DisplayName = "Actions, wrapping")]

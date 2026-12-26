@@ -1,6 +1,7 @@
 namespace HTMX.Test.Integration.Application.Web.Pages.Components.ItemList;
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -65,8 +66,8 @@ public sealed class IndexTests : IDisposable
 
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own is the whole page, with its heading
-    /// left unfocused, and that the list's tag helper, found by the application in its new folder, draws both samples,
-    /// a ul of five people, each with its actions, and an ol of three notes with none, leaving no element with the
+    /// left unfocused, and that the list's tag helper, found by the application in its new folder, draws the first two
+    /// examples, a ul of five people, each with its actions, and an ol of three notes with none, leaving no element with the
     /// attribute that names it.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
@@ -82,7 +83,7 @@ public sealed class IndexTests : IDisposable
         // Act (When)
         Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
         int undrawn = UndrawnList.Count(page.Body);
-        string[] lists = [.. DrawnList.Matches(page.Body).Select(static list => Described(list))];
+        string[] lists = [.. DrawnList.Matches(page.Body).Take(2).Select(static list => Described(list))];
 
         // Assert (Then)
         Assert.AreEqual(
@@ -294,6 +295,122 @@ public sealed class IndexTests : IDisposable
                 (pressed, items, asking, pager?.Contains("The list stops at 100", StringComparison.Ordinal)),
                 "Load more should take the keyboard to item 11, and the list stop at a hundred, saying so.");
         }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that a switch in a row saves with a toast, at once with HTMX, keeping the
+    /// keyboard, and by Apply with script off. The console reports no error.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <param name="focused">The id of the element the keyboard should be on, empty for the page itself.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), "setting-mentions", DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.Off), "", DisplayName = "With script off")]
+    public async Task Turn_ASettingOn_Saves(string scripting, string focused)
+    {
+        // Arrange (Given)
+        Scripting mode = Enum.Parse<Scripting>(scripting);
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, mode).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync("label[for='setting-mentions']").ConfigureAwait(false);
+            if (mode == Scripting.Off)
+            {
+                await page.ClickAsync("#digest-form [type='submit']").ConfigureAwait(false);
+            }
+
+            await edge.Toast.WaitForAsync().ConfigureAwait(false);
+            string? said = await edge.Toast.TextContentAsync().ConfigureAwait(false);
+            int on = await page.Locator("#digest-form :checked").CountAsync().ConfigureAwait(false);
+            string keyboard = await PageWaits.ForFocusAsync(page, focused).ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("Saved: 2 of 3 settings on. Nothing was kept.", 2, focused),
+                (said?.Trim(), on, keyboard),
+                "The setting should be saved, the toast say so, and the switch keep the keyboard with HTMX.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that a supplier pressed in the list becomes its one current row, with the
+    /// details beside it, at an address of its own, with HTMX and with script off. The console reports no error.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.Off), DisplayName = "With script off")]
+    public async Task Press_ASupplier_ShowsItsDetails(string scripting)
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Enum.Parse<Scripting>(scripting))
+            .ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync("#supplier-10003").ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, $"{Address}?supplier=10003").ConfigureAwait(false);
+            string? current = await page.Locator("#supplier-browser [aria-current]").TextContentAsync()
+                .ConfigureAwait(false);
+            string? shown = await page.Locator("#supplier-shown-name").TextContentAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("Placeholder Parts", "Placeholder Parts"),
+                (current, shown),
+                "The supplier pressed should be the current row, its details beside it.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Integration test to verify that the people chosen, posted by HTMX with the form's token, come back as the form
+    /// alone, still chosen, with a toast.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task PostInvite_ByHtmx_AnswersTheFormAndAToast()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        string token = await Requests.ReadAntiforgeryTokenAsync(browser, Address).ConfigureAwait(false);
+        IEnumerable<KeyValuePair<string, string>> form =
+            Html.Form(token, [new KeyValuePair<string, string>("person", "10002")]);
+
+        // Act (When)
+        Answer answer = await Requests.PostAsync(browser, $"{Address}?handler=Invite", HtmxRequest.Partial, form)
+            .ConfigureAwait(false);
+        int chosen = answer.Body.Split("checked=\"checked\"").Length - 1;
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, false, 1),
+            (answer.Status, Html.IsWholePage(answer.Body), chosen),
+            "HTMX should get the form alone, with one person chosen.");
+        Assert.Contains(
+            "1 person chosen. No invitation was sent.",
+            answer.Body,
+            "The answer should carry the toast.");
     }
 
     /// <summary>
