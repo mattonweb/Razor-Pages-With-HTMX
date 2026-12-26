@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.45.0
+version: 3.46.0
 visibility: public
 ---
 
@@ -330,14 +330,29 @@ main content beside it.
 
 Images: [light](references/images/layout/avatar-light.png), [dark](references/images/layout/avatar-dark.png).
 
-The signed-in user's initials at the right end of the header: a 32px circle of `--brand-subtle` with the initials in
-`--brand-text`, `--text-xs` semibold capitals. It is an image to assistive technology, named "Signed in as …". It is
-the only avatar: grids, panels and histories show names.
+A person in a circle: their initials, or their picture. Every page has one, the signed-in user's initials at the right
+end of the header, named "Signed in as …". Others help the eye where people are what the page is about: beside a name in
+a conversation or a team, or as a group on a card. A name is always there too, beside the avatar or as its accessible
+name; grids, panels and histories show names alone.
+- **Initials**: a 32px circle of `--brand-subtle` with one or two letters in `--brand-text`, `--text-xs` semibold
+  capitals.
+- **Picture**: fills the circle, cropped from its middle. A person with none has their initials, so no avatar is ever an
+  empty circle.
+- **Sizes**: medium, as above, is the default. **Small** is 24px, for a line of text or a chat; **large** is 48px with
+  initials at `--text-lg`, for a card about one person.
+- **Group**: a list of avatars in one row, each 4px over the one before it, short of its initials, and ringed 2px in `--surface`, so that each
+  circle is whole. Up to four show; the last place then says how many more there are, such as "+3", in `--neutral` on
+  `--neutral-subtle`. The group is named by what it is, such as "The Atlas team".
+- **Accessibility**: initials are an image named by the person, and a picture's text alternative is their name; "+3" is
+  named "3 more people". Where the name is written beside the avatar, the avatar is decoration, so that the name is not
+  read twice.
+- An avatar is not a control. In forced colors the circle keeps a border.
 
 #### Mask
 
-A picture cut to a shape, such as the application's illustration on a page about it: a hexagon, a diamond, a pentagon
-or a five-pointed star, each as wide as it is high and touching the picture's four edges.
+A picture cut to a shape, such as the application's illustration on a page about it: a hexagon, a diamond, a pentagon,
+a five-pointed star, a circle or a squircle, a square whose corners are rounded by two fifths of its width, each as wide
+as it is high and touching the picture's four edges.
 - **The cut**: the shape clips the picture and whatever sits behind it, a tile of `--accent-subtle` for a picture
   with no background of its own; nothing outside the shape is drawn, a border and a shadow included, so a masked
   picture has neither.
@@ -345,8 +360,8 @@ or a five-pointed star, each as wide as it is high and touching the picture's fo
 - **Accessibility**: the shape only decorates. The picture's text alternative says what it shows, never its shape,
   and nothing is told apart by its shape alone.
 - In forced colors the tile behind the picture is dropped and the shape goes with it; the picture stays.
-- Use it for a picture that decorates a page; a person's picture is never cut to a shape, and a record is shown by
-  its name, not a picture.
+- Use it for a picture that decorates a page; a person's picture is an avatar (Avatar), never cut to another shape,
+  and a record is shown by its name, not a picture.
 
 #### Page header
 
@@ -363,9 +378,27 @@ muted line says who changed the record last and when.
 Images: [light](references/images/layout/card-light.png), [dark](references/images/layout/card-dark.png).
 
 The surface every list, form and panel sits on: `--surface`, a 1px `--border`, `--radius-lg` and `--shadow-card`.
-- **Header** (optional): the card's title, an h2 at `--text-base`, and at most one action at the right, 12px apart;
-  12px by 16px of padding and a bottom `--border`.
+- **Header** (optional): the card's title at `--text-base`, an h2, or an h4 on a card within a titled section, and at
+  most one action at the right, 12px apart; 12px by 16px of padding and a bottom `--border`.
 - **Body**: 16px of padding.
+- **Footer** (optional), last: 12px by 16px of padding and a top `--border`, its parts 8px apart, centered on one
+  another and wrapping: what the card's actions are, the primary one last, or a line in `--text-muted`, or the line at
+  the left and the actions at the right end. A form's actions sit in a form action bar instead.
+- **Picture** (optional): above everything else, as wide as the card and 192px high, or beside the rest at the card's
+  left, two fifths of its width and all of its height, on a card at least 576px wide; on a narrower one it is above.
+  It is cropped from its middle and takes the card's corners. Its text alternative says what it shows, or is empty
+  when it only decorates.
+- **Tabs in the header** (optional), for a small card with two or three views of one thing: the tabs (Tabs) sit at the
+  header's right end, on its bottom line, which is theirs too, and wrap under the title on a narrow card, where they
+  start at the left. The card's body is what the current tab shows.
+- **Dense** (optional), for many small cards side by side: the header and footer have 8px by 12px of padding, the body
+  12px, and the title is `--text-sm`.
+- **Tones** (optional), for a card whose state matters more than its neighbors', such as a payment that failed:
+  `neutral`, `info`, `success`, `warning` and `danger`, each in one of two designs. **Soft**, the default, has the
+  tone's subtle fill and lines in the tone's line color, but the neutral one's fill is `--surface-hover`, on which a
+  link can be read; **outline** keeps `--surface` with lines in the tone's text color. The lines are the card's border
+  and every line inside it. Text keeps its own colors, and says what the tone means. A state of the whole page is an
+  alert (Alert).
 - Cards in a column stand 16px apart. A component inside a card adapts to the card's width, at the card breakpoint
   (`xl`, 576px), not to the window's.
 
@@ -434,6 +467,15 @@ question: a `details` whose `summary` is its title, which the browser opens and 
   collapse opens.
 - **Body**: under the summary, 16px of padding at the right and bottom and none at the top, starting where the title
   starts, 40px from the frame's left edge.
+- **Icon** (optional): a 16px icon in `--icon` before the title, 8px from it, saying what kind of thing the section
+  holds. It does not turn.
+- **Chevron at the end** (optional): at the summary's right end in place of before the title, for a list of settings or
+  questions whose titles should line up with the text above. The body then starts at 16px, or under the title when an
+  icon leads it. The collapses in one column all have their chevrons at the same end.
+- **Read more**, for a text whose first lines are enough for most readers: the text's beginning, then a summary with no
+  frame and no chevron, drawn as a link in `--accent`, "Read more", and the rest of the text 8px under it. Once open the
+  summary says "Read less" and stays where it was, so nothing moves from under the pointer. It is for text alone; a
+  section with a title of its own is a collapse.
 - **Open** is the page's to set for one the user should see first; the user opens and closes the rest.
 - The summary holds plain text, not a heading, since a screen reader does not read one there as a heading; it is
   announced as a button that says whether it is expanded, with no ARIA of the page's own.
@@ -455,8 +497,11 @@ from its fields, or two groups of buttons in a row. It draws a 1px `--border`, a
 it too.
 - **Horizontal**: the full width of its container, with 16px above and below.
 - **Labeled**: a word or two centered on the line, such as "or", in `--text-xs` `--text-muted`, 12px from the line at
-  each side. The label is read as text; the lines are decoration.
-- **Vertical**: between items in a row, the row's height, with no margin of its own: the row's gap spaces it.
+  each side. The label is read as text; the lines are decoration. At the **start** instead, with the line after it
+  alone, the label names what follows, such as a date in a conversation.
+- **Vertical**: between items in a row, the row's height, with no margin of its own: the row's gap spaces it. It may be
+  labeled too, its word centered with 8px between it and the line above and below, each at least 16px long; use it only where the row stays a
+  row, and a labeled horizontal divider where the row stacks.
 - A plain divider is an `hr`, which says it is a separator; a vertical one says its orientation too.
 - Use the space between cards, or a card's header, before a divider: a divider is for parting content within one
   surface, never for framing it.
@@ -960,6 +1005,14 @@ A record's versions, newest first, as an ordered list numbered in reverse, so th
 - **Open**, below the summary with 8px by 12px of padding and 20px below: the diff, and the actions on that version
   in a row 8px apart, 12px between the two.
 - The current version has no actions, and may start open.
+- **An activity log**, for what people did rather than what a record was: a list of events, newest first, under a
+  heading for each day in `--text-sm` semibold `--text-muted`, 8px above its events and 16px below the day before. An
+  event is indented 36px and stands 16px above the next. In the dot's place is a 24px circle of `--surface`, ringed
+  1px in `--border-input`, with a 14px icon in `--icon` that says what kind of event it is; the line runs from the
+  first circle to the last of its day. The event says who did what, and when at the right end in `--text-sm`
+  `--text-muted`, wrapping under it when there is no room. An event does not open.
+- **Show more**, under a log that holds more events: a secondary button that adds the next few, older ones, below those
+  there. The first of them takes the keyboard. Once every event shows, the button is gone.
 
 #### Diff
 
@@ -986,6 +1039,12 @@ one alone on a row.
   `--text-sm` `--text-muted`, after a 16px `arrow-up` or `arrow-down` in `--icon`, or none when nothing changed.
 - The change is said in words, such as "Up 9 on last month", so the arrow carries nothing alone, and nothing says
   whether the change is good: a rise in open complaints is no success.
+- **Icon** (optional): 20px in `--icon` at the right end of the label's line, saying what kind of thing is counted. It
+  is decoration, and either every tile has one or none has.
+- **Progress** (optional), for a figure that is on its way to a known total: a progress bar (Progress bar) 12px below
+  the figure, named by the tile's label, with the total said in words in the change's place, such as "72% of 500".
+- **Action** (optional), last, 12px down: one link to what the figure counts, or one small secondary button. Its name
+  says which tile it is in, such as "See the open orders".
 - The tiles are a description list: each label is a term and its figure and change are its details.
 - A figure that is loading is a skeleton (Skeleton); a figure that is not known reads "Not set".
 
@@ -1001,6 +1060,13 @@ end of the line and everyone else's at its start, so that who wrote what reads a
   12px of padding, `--radius-lg` with the corner nearest its author's side at `--radius-sm`, and a 1px border, so
   that forced colors keep its shape. Others' are `--neutral-subtle` with a `--neutral-line` border; the user's are
   `--accent-subtle` with a `--border` one. Text keeps `--text` and breaks anywhere rather than overflowing.
+- **Avatar** (optional): the author's, small (Avatar), at the outer side of the message, 8px from the header and the
+  bubble and level with the header. It is decoration, since the header names the author. In one thread every message has
+  one or none has.
+- **Footer** (optional): 4px under the bubble, in `--text-xs` `--text-muted`: what became of the message, such as "Seen
+  at 09:24". Only the last of the user's messages needs one.
+- **File** (optional): in the bubble, under any text and 8px from it: a link that downloads the file, with the `file`
+  icon, the file's name, and its size after it in `--text-muted`.
 - **Composer** (optional): under the thread, parted from it by a `--border` line with 16px of padding: a field
   (Field) whose label names the message, and its control with a primary Send button 8px after it, on one row. Once a
   message is sent the control is empty again and keeps the keyboard, so the next can be written at once.
@@ -1025,6 +1091,16 @@ Previous and Next step through them in a loop, and a row of dots shows how many 
   the slide's number and title, such as "Slide 2: Contacts". The slide shown is an `--accent-fill` circle with an
   `--accent-fill` border, and says `aria-current="true"`; in forced colors, the theme's highlight. Five dots and the
   two buttons fit beside the rail at 320px.
+- **Thumbnails**, in place of the dots, where the pictures are worth seeing small: a link to each slide, 64px wide and
+  4:3, `--radius-sm`, 8px apart and wrapping, holding the picture cropped from its middle, inside a 1px `--border-input`
+  border. The slide shown's has a 2px `--accent` border, the theme's highlight in forced colors. They are named and
+  marked as the dots are, and need more than five slides no more than the dots do.
+- **Count** (optional), in place of the dots, where which slide is shown matters more than going to any one: "2 of 5"
+  between Previous and Next, in `--text-sm` `--text-muted`, in figures of equal width.
+- **Strip**, for a phone or a card where swiping is natural: every slide in one row that scrolls sideways inside the
+  carousel, each 85% of its width so that the edge of the next one shows there is more, 12px apart, and each coming to
+  rest at the start. The strip takes the keyboard, named by the carousel's heading, so that the arrow keys scroll it;
+  it has no controls, needs no script and keeps nothing in the address.
 - **Accessibility**: the carousel is a region with a role description of "carousel", named by its heading. The slide
   is a group with a role description of "slide", named by where it is, such as "2 of 5", inside a polite live region
   that stays on the page while the slide in it changes, so that the new slide is read out as the user steps on. The
@@ -1071,6 +1147,9 @@ page explains: lines in a frame under a head that says what they are, with a but
   from a screen reader, cannot be selected and is not copied, so what is copied runs as it is.
 - **Marked line**: `--accent-subtle` across the frame's whole width, with a 2px `--accent` border at its start, so
   that forced colors keep the mark. The text around the sample says why the line is marked; the mark only points.
+- **A value to copy**, such as a link to share: a labeled read-only control (Field) with a secondary Copy button
+  joined to its end (Input group), and "Copied" under it as the same status. Copy writes the control's whole value.
+  Without script the button is not there, and the value can still be selected.
 - Use it for a few lines that someone will read or copy; code to edit is a field, and a change is a diff (Diff).
 
 #### Browser frame

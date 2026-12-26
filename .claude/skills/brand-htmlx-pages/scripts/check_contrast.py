@@ -36,6 +36,10 @@ PAIRS = [
 PAIRS += [(tone, background, 4.5)
           for tone in ("success", "danger", "warning", "info", "neutral")
           for background in ("surface", "bg", f"{tone}-subtle")]
+# A soft card holds any text: muted, a link or an icon, on its tone's subtle fill. The neutral one's is surface-hover.
+PAIRS += [(foreground, f"{tone}-subtle", minimum)
+          for tone in ("success", "danger", "warning", "info")
+          for foreground, minimum in (("text", 4.5), ("text-muted", 4.5), ("accent", 4.5), ("icon", 3.0))]
 
 
 def read_tokens(path):
