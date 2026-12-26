@@ -2,6 +2,11 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-25 (attended session with Matt): each component is being given more options, and its page a new layout.** A
+  component page shows each option as an example, a heading and a sentence over a frame with **Preview**, **Code** and
+  **Copy**, drawn by `Pages/Components/_Example.cshtml` from a view of its own. Alert is the first, and the model for the
+  rest. The `/components` page is cards in alphabetical order; their illustrations, our own SVGs, come once every
+  component has its options.
 - **2026-12-23 (attended session with Matt): component parity is reached, and the 12 pattern pages are gone.** Every
   page under `/components` is a component's, in a folder with its tag helper, and each pattern is in its host's HTMX
   section, as Component parity below lists. The types a host's sample uses, such as `StockShelf`, and the pages two
