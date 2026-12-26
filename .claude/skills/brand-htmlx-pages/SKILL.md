@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.44.0
+version: 3.45.0
 visibility: public
 ---
 
@@ -404,8 +404,12 @@ heading already says what it shows, and real when it carries meaning.
 Images: [light](references/images/layout/toolbar-light.png), [dark](references/images/layout/toolbar-dark.png).
 
 The row at the top of a list's card: a filter box at the left and a segmented control at the right end, 12px apart,
-with 12px by 16px of padding and a bottom `--border`. It wraps onto two lines on a narrow card, and holds nothing
-else.
+with 12px by 16px of padding and a bottom `--border`. It wraps onto two lines on a narrow card.
+- **Actions** (optional), last at the right end, 8px apart: at most two secondary buttons that act on the whole list
+  and change no record, such as Columns, which opens a menu of choices, and Export, which downloads the list. What
+  creates a record goes in the page header, and what acts on chosen rows in the bulk bar.
+- A list too short to need a filter says how many records it holds at the left instead, in `--text-muted`.
+- It holds nothing else.
 
 #### Tabs
 
@@ -629,6 +633,19 @@ The foot of a list's card: a top `--border`, 12px by 16px of padding, `--text-sm
   narrower than 576px Load more stays on the first line, at the right. A list that stops short of every record says
   so in Load more's place once it gets there, in `--text-muted`, with a link to where the rest can be seen; on a
   narrow card that takes the second line, centered.
+- **Page numbers**, for a list that counts its pages: a list of links between Previous and Next, 4px apart, each at
+  least 32px wide and `--control-height` high, `--radius-sm`, in figures of equal width, `--text`, and
+  `--surface-hover` under the pointer. The current page's says `aria-current="page"` and is semibold `--accent` on
+  `--accent-subtle`; in forced colors it is the theme's highlight. Up to seven pages all show. Of more, seven places
+  show, so that nothing moves as the user pages: the first page, the last, the current one with those next to it, and
+  "…" in `--text-muted` where pages are left out. The first and last are always there, so there are no First and Last
+  buttons. Each link's name says what it is, "Page 5". On a card narrower than 576px the numbers take a line of their
+  own under Previous and Next, each at least 24px wide with nothing between them, and Previous and Next show their
+  arrows alone, their words kept out of sight. Use
+  numbers where a reader goes to a place in the list, such as search results; a list read in order, or one that
+  changes as it is read, pages by key, which has no numbers.
+- **Compact**, for a small card whose list has one page size: the range at the left and, at the right end on the same
+  line at any width, Previous and Next as icon buttons, named "Previous page" and "Next page".
 - **At the head.** A list that grows as its last row comes into view has its pager at the head of its card instead,
   between the card's header and the list, with its `--border` below it rather than above, and the card ends with the
   list. Anything under such a list would move away with each load, out of reach until the list stopped growing.
@@ -693,6 +710,26 @@ A table of records, filling its card's width and scrolling sideways when the car
   which needs script (Conventions). The bulk bar acts on the selection.
 - **Read-only**: for records the user may see but not change, and for reports: no selection column and no row
   actions. The title still links to the record.
+- **Row height**: medium, as above, is the default. **Dense**, for many short rows compared at a glance: rows at least
+  32px high with 4px of padding above and below, and 32px header cells. **Roomy**, for a few rows with more to read:
+  at least 56px, with 12px of padding. A dense grid has no second line under its title. A dense row that holds a
+  control is as high as the control needs.
+- **Striped** (optional), for a wide row of figures that the eye has to follow: every second row is `--bg` at
+  60% over `--surface`, a step short of the fill a row takes under the pointer, which it keeps, as a selected row and
+  a checked one keep theirs. The stripe only helps the eye, and says nothing.
+- **Totals row** (optional): a footer row under the last record, with a 2px top `--border` and semibold `--text`; its
+  first cell is a header that names it, such as "Total". A header cell that names a row among the records, as a
+  report's first column does, is regular `--text`. Its figures sum every record in the list, not only those on
+  the page, or its name says which.
+- **What stays in place**: in a frame that scrolls, the **header** stays at the top, the **first column** at the left,
+  or both. They keep an opaque fill, the row's own, so that nothing shows through, and the column has a `--border` on
+  its right. A frame that keeps its header has a height of its own, 320px, so that it scrolls and not the window;
+  it takes the keyboard, named by what it holds, when nothing in it does (Conventions). Use it where the header or the
+  first column is what a figure means, as in a report of months; a list of records pages instead.
+- **Choosing columns** (optional): a Columns button in the toolbar opens a menu of checkboxes, one for each column but
+  the first, which is always there. The grid follows each choice, and the choices are kept in its address.
+- **Export** (optional): a link in the toolbar, "Export CSV", drawn as a secondary button, that downloads every record
+  the list's filter lets through, not only the page shown, in the grid's order and with the columns it shows.
 - **Busy**: while the list's request runs, its rows fade to half strength over 0.2s; they return at once when it
   ends.
 - **Stacked rows**: for a table whose rows are each read on their own rather than compared down a column, such as a
@@ -801,6 +838,13 @@ It is a `ul`, or an `ol` when the order means something, with no bullets or numb
 - **Actions** (optional): at the row's end, no wider than their content, 8px apart and wrapping: a chip, buttons or
   links drawn as buttons. On a card narrower than `xl` they take a line of their own, 8px under the main slot and
   starting where it starts. The row itself is not a link or a button, so that no control sits inside another.
+- **Control** (optional): one switch at the row's end, no wider than itself, which stays on the row's line on any
+  card. The title is its label, and turning it takes effect at once, as any switch does.
+- **Chosen rows** (optional): a checkbox, or a radio where only one can be chosen, at the row's start in the lead's
+  place; the row's title is its label. A checked row is `--accent-subtle`. The controls sit in a named group.
+- **Current row** (optional): in a list beside or above the details of one of its items, the row whose details show is
+  `--accent-subtle`, and its title link says `aria-current="true"`. In forced colors the row is outlined in the theme's
+  highlight.
 - A list with no items shows an empty state in its place.
 
 #### Fields
