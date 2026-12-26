@@ -1,0 +1,40 @@
+@model HTMX.Application.Web.Pages.Components.Popover.IndexModel
+@using System.Linq
+@using HTMX.Application.Web.Pages.Components.SidePanel
+@{
+    string? filter = Url.Page("/Components/Popover/Index");
+}
+<button button="secondary" type="button" id="filter-open" popovertarget="filter-popover"><icon name="filter" />Filter</button>
+<form popover-panel id="filter-popover" popover role="dialog" aria-labelledby="filter-popover-title" method="get"
+      action="@filter" hx-get="@filter" hx-trigger="change, submit" hx-target="#filter-list" hx-select="#filter-list"
+      hx-swap="outerHTML" hx-push-url="true" hx-sync="this:replace">
+    <div popover-panel="header">
+        <span id="filter-popover-title">Filter the suppliers</span>
+        <button button="icon" type="button" popovertarget="filter-popover" popovertargetaction="hide" aria-label="Close"><icon name="x" /></button>
+    </div>
+    <div popover-panel="body">
+        <fieldset field>
+            <legend>Site</legend>
+            <div choices="list">
+                @foreach (string site in Model.Sites)
+                {
+                    string id = "site-" + site.Replace(' ', '-').ToLowerInvariant();
+                    <div choices="item">
+                        <input type="checkbox" name="site" id="@id" value="@site" checked="@Model.Chosen.Contains(site)" />
+                        <label for="@id">@site</label>
+                    </div>
+                }
+            </div>
+        </fieldset>
+    </div>
+    <div popover-panel="footer" class="htmx:hidden"><button button="primary" type="submit">Apply</button></div>
+</form>
+<div id="filter-list" class="mt-3">
+    <p role="status">@Model.Suppliers.Count of @SidePanelSamples.All.Count suppliers</p>
+    <ul class="mt-2 mb-0 list-disc pl-5">
+        @foreach (SidePanelSample supplier in Model.Suppliers)
+        {
+            <li>@supplier.Name, @supplier.Site</li>
+        }
+    </ul>
+</div>

@@ -1,0 +1,14 @@
+<button button="secondary" type="button" commandfor="answer-dialog" command="show-modal">Finish the count</button>
+<dialog dialog="confirm" id="answer-dialog" closedby="none" aria-labelledby="answer-dialog-title" aria-describedby="answer-dialog-text">
+    <form method="dialog">
+        <header dialog="header"><h2 id="answer-dialog-title">Was the whole shelf counted?</h2></header>
+        <div dialog="confirm-body">
+            <span dialog="icon-info"><icon name="info" /></span>
+            <div dialog="message" id="answer-dialog-text"><p>The count is recorded one way or the other, so it needs an answer.</p></div>
+        </div>
+        <footer dialog="footer">
+            <button button="secondary" type="submit" autofocus>No, part of it</button>
+            <button button="primary" type="submit">Yes, all of it</button>
+        </footer>
+    </form>
+</dialog>

@@ -1,0 +1,18 @@
+@model HTMX.Application.Web.Pages.Diff
+<button button="secondary" type="button" commandfor="preview-dialog" command="show-modal"><icon name="restore" />Roll back to version 2</button>
+<dialog dialog id="preview-dialog" aria-labelledby="preview-dialog-title">
+    <form method="dialog">
+        <header dialog="header">
+            <h2 id="preview-dialog-title">Roll back to version 2?</h2>
+            <button button="icon" type="button" commandfor="preview-dialog" command="close" aria-label="Close"><icon name="x" /></button>
+        </header>
+        <div dialog="preview-body">
+            <p>Pat Example goes back to the values of version 2, as a new version, v4. Every version stays in the history, so this can be undone.</p>
+            <partial name="_Diff" model="Model" />
+        </div>
+        <footer dialog="footer">
+            <button button="secondary" type="button" commandfor="preview-dialog" command="close" autofocus>Cancel</button>
+            <button button="primary" type="submit"><icon name="restore" />Roll back to version 2</button>
+        </footer>
+    </form>
+</dialog>

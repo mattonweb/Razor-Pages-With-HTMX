@@ -12,7 +12,7 @@
     sample's: the application's script finds the lines by the data- attributes, whether or not they are showing.
 
     The last alert, card or other component in the preview gives up the space it keeps below itself, whether it stands
-    alone or in one wrapper.
+    alone or in one wrapper. A dialog keeps its margins, which put it in the middle of the window.
 *@
 @{
     string heading = Model.Id + "-heading";
@@ -33,7 +33,7 @@
         <span code-sample="status" class="text-xs text-fg-muted"></span>
         <button button="ghost" type="button" data-action="copy-code" aria-describedby="@heading"><icon name="copy" />Copy</button>
     </div>
-    <div class="rounded-b-lg bg-page p-4 group-has-[[data-show-code]:checked]/example:hidden [&>:last-child]:mb-0 [&>:last-child>:last-child]:mb-0">
+    <div class="rounded-b-lg bg-page p-4 group-has-[[data-show-code]:checked]/example:hidden [&>:last-child:not(dialog)]:mb-0 [&>:last-child>:last-child:not(dialog)]:mb-0">
         <partial name="@($"{Model.Folder}/{Model.View}")" model="Model.Data" />
     </div>
     <pre code-sample="code" class="hidden bg-page group-has-[[data-show-code]:checked]/example:block" aria-labelledby="@heading"><code code-sample="lines">

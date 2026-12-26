@@ -7,8 +7,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <summary>
 /// Draws a tooltip as the brand gives it, a short label shown while the pointer or the keyboard is on its control:
 /// <c>tooltip</c> on the element that holds the control and its tooltip, and <c>tooltip="tip"</c> on the tooltip,
-/// above the control, or <c>tooltip="tip-below"</c>, below it where there is no room above. The view gives the tooltip
-/// <c>role="tooltip"</c> and an id, and the control names it in <c>aria-labelledby</c> or <c>aria-describedby</c>.
+/// above the control, or <c>tooltip="tip-below"</c>, <c>tooltip="tip-left"</c> or <c>tooltip="tip-right"</c>, on
+/// another side where there is no room above. The view gives the tooltip <c>role="tooltip"</c> and an id, and the
+/// control names it in <c>aria-labelledby</c> or <c>aria-describedby</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -31,17 +32,27 @@ public sealed class TooltipTagHelper : ComponentTagHelper
 
     private const string Holder = "group/tooltip relative inline-flex";
 
-    // What both placements share: the box, and when it shows. Escape's mark outranks the rest.
+    // What every side shares: the box, and when it shows. Escape's mark outranks the rest.
     private const string Tip =
-        "invisible absolute left-1/2 z-10 w-max max-w-60 -translate-x-1/2 rounded-sm border border-transparent "
+        "invisible absolute z-10 w-max max-w-60 rounded-sm border border-transparent "
         + "bg-inverse px-2 py-1 text-center text-xs font-normal text-on-inverse opacity-0 shadow-popup "
-        + "before:absolute before:inset-x-0 before:h-1.5 group-hover/tooltip:visible group-hover/tooltip:opacity-100 "
+        + "before:absolute group-hover/tooltip:visible group-hover/tooltip:opacity-100 "
         + "group-has-[:focus-visible]/tooltip:visible group-has-[:focus-visible]/tooltip:opacity-100 "
         + "group-data-[tooltip-hidden]/tooltip:invisible! group-data-[tooltip-hidden]/tooltip:opacity-0!";
 
-    private const string Above = Tip + " bottom-full mb-1.5 before:top-full";
+    // Centered over or under the control, with the strip that crosses the gap as wide as the tooltip.
+    private const string Column = Tip + " left-1/2 -translate-x-1/2 before:inset-x-0 before:h-1.5";
 
-    private const string Below = Tip + " top-full mt-1.5 before:bottom-full";
+    // Centered beside the control, with the strip as high as the tooltip.
+    private const string Row = Tip + " top-1/2 -translate-y-1/2 before:inset-y-0 before:w-1.5";
+
+    private const string Above = Column + " bottom-full mb-1.5 before:top-full";
+
+    private const string Below = Column + " top-full mt-1.5 before:bottom-full";
+
+    private const string Left = Row + " right-full mr-1.5 before:left-full";
+
+    private const string Right = Row + " left-full ml-1.5 before:right-full";
 
     // What marks a holder for the script that hides its tooltip on Escape.
     private const string HolderMark = "data-tooltip";
@@ -60,9 +71,14 @@ public sealed class TooltipTagHelper : ComponentTagHelper
                 Above,
             "tip-below" =>
                 Below,
+            "tip-left" =>
+                Left,
+            "tip-right" =>
+                Right,
             _ =>
                 throw new InvalidOperationException(
-                    $"A tooltip's parts are tip and tip-below, or none for its holder, not \"{part}\"."),
+                    "A tooltip's parts are tip, tip-below, tip-left and tip-right, or none for its holder, not "
+                    + $"\"{part}\"."),
         };
     }
 

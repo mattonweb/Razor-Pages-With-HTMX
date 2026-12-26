@@ -1,0 +1,46 @@
+@model HTMX.Application.Web.Pages.Components.SidePanel.IndexModel
+@using Microsoft.AspNetCore.Mvc.ModelBinding
+@{
+    string? action = Url.Page("/Components/SidePanel/Index");
+
+    // The keyboard goes to the first input to mend; the name, when there is none.
+    bool nameIsFine = ViewData.ModelState.GetFieldValidationState("Input.Name") != ModelValidationState.Invalid;
+    bool emailIsFine = ViewData.ModelState.GetFieldValidationState("Input.Email") != ModelValidationState.Invalid;
+    bool mendEmail = nameIsFine && !emailIsFine;
+}
+<div id="supplier-request">
+    <button button="secondary" type="button" id="request-open" commandfor="request-panel" command="show-modal"
+            autofocus="@Model.OpenerFocused"><icon name="plus" />Request a supplier</button>
+    <dialog side-panel="modal" side-panel-size="wide" id="request-panel" aria-labelledby="request-panel-title"
+            open="@Model.RequestRefused">
+        <form method="post" action="@action" asp-antiforgery="true" novalidate
+              hx-post="@action" hx-target="#supplier-request" hx-swap="outerMorph"
+              hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+            <header side-panel="header">
+                <div side-panel="title"><h2 id="request-panel-title">Request a supplier</h2></div>
+                <button button="icon" type="button" commandfor="request-panel" command="close" aria-label="Close"><icon name="x" /></button>
+            </header>
+            <div side-panel="body" class="grid content-start gap-4">
+                <div field>
+                    <label asp-for="Input.Name"></label>
+                    <input asp-for="Input.Name" autocomplete="off" autofocus="@(!Model.OpenerFocused && !mendEmail)" />
+                    <span asp-validation-for="Input.Name" field="message"></span>
+                </div>
+                <div field>
+                    <label asp-for="Input.Email"></label>
+                    <input asp-for="Input.Email" type="email" autocomplete="off" autofocus="@mendEmail" />
+                    <span asp-validation-for="Input.Email" field="message"></span>
+                </div>
+                <div field>
+                    <label asp-for="Input.Reason"></label>
+                    <textarea asp-for="Input.Reason"></textarea>
+                    <span asp-validation-for="Input.Reason" field="message"></span>
+                </div>
+            </div>
+            <footer side-panel="footer">
+                <button button="secondary" type="button" commandfor="request-panel" command="close">Cancel</button>
+                <button button="primary" type="submit" id="request-send">Send request</button>
+            </footer>
+        </form>
+    </dialog>
+</div>

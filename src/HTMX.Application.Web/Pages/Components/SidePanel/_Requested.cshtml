@@ -1,0 +1,10 @@
+@model HTMX.Application.Web.Pages.Components.SidePanel.IndexModel
+@*
+    What a request sent answers HTMX with: the button and its panel, closed and its form empty, and, for the layout's
+    toast region, the toast that says it was sent.
+*@
+<partial name="_RequestExample" model="Model" />
+@if (Model.Toast is Toast toast)
+{
+    <partial name="_ToastUpdate" model="toast" />
+}

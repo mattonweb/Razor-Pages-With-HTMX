@@ -1,0 +1,22 @@
+@model HTMX.Application.Web.Pages.Components.Menu.IndexModel
+@{
+    string? action = Url.Page("/Components/Menu/Index");
+}
+<div id="contact-actions" class="flex items-center justify-between gap-3">
+    <span>Pat Example</span>
+    <button button="icon" type="button" id="contact-open" popovertarget="contact-menu" aria-label="Actions for Pat Example"
+            autofocus="@Model.OpenerFocused"><icon name="more" /></button>
+    <form menu id="contact-menu" popover method="post" action="@action" asp-antiforgery="true"
+          hx-post="@action" hx-target="#contact-actions" hx-swap="outerHTML">
+        <div menu="header"><strong>Pat Example</strong><span>pat@example.com</span></div>
+        <button menu="item" type="submit" name="choice" value="edit" aria-keyshortcuts="E">
+            <icon name="edit" />Edit<span menu="hint" aria-hidden="true"><kbd kbd>E</kbd></span>
+        </button>
+        <button menu="item" type="submit" name="choice" value="duplicate" aria-keyshortcuts="D">
+            <icon name="copy" />Duplicate<span menu="hint" aria-hidden="true"><kbd kbd>D</kbd></span>
+        </button>
+        <button menu="item" type="submit" disabled><icon name="archive" />Archive (already archived)</button>
+        <hr />
+        <button menu="danger" type="submit" name="choice" value="delete"><icon name="trash" />Delete permanently</button>
+    </form>
+</div>

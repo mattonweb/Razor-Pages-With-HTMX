@@ -1,13 +1,15 @@
 @page "/components/side-panel"
 @model HTMX.Application.Web.Pages.Components.SidePanel.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Side panel";
     ViewData["Section"] = "Components";
 }
 @*
     The Side panel component is this folder: SidePanelTagHelper.cs holds the utilities of the panel and its parts, so
-    changing them there changes every side panel in the application. The sample is invented suppliers,
-    SidePanelSamples.cs, each with a page of its own, Record.cshtml, and the panel open on the one the address selects.
+    changing them there changes every side panel in the application. Each example is a view of its own beside this
+    page, which _Example.cshtml draws as it looks and as its code. The suppliers are invented, SidePanelSamples.cs,
+    each with a page of its own, Record.cshtml, and the first panel is open on the one the address selects.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -17,59 +19,93 @@
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Side panel</h1>
     </div>
     <p class="text-fg-muted">
-        A quick look at one record without leaving the page, drawn by one tag helper, which sits beside this page. It
-        covers the window's right edge, and the page beside it stays usable.
+        One record or one form at the window's right edge, without leaving the page, drawn by one tag helper, which
+        sits beside this page.
     </p>
 </header>
 
-@* The sample's card is a partial, its panel with it: the page draws it here, and a supplier's link draws it alone. *@
-<partial name="@IndexModel.SamplePartial" model="Model" />
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The side panel's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The side panel's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>side-panel</code></td>
-                    <td>A <code>&lt;dialog open&gt;</code>, named by its heading</td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
                     <td>
-                        The panel: the window's right edge, full height and 420px wide, or the window's width when that
-                        is less, on the surface with a border at its left and a popup's shadow. It slides in from the
-                        right as it is drawn, and back out as it closes.
+                        A quick look at one record, on a <code>&lt;dialog open&gt;</code> the server draws: full
+                        height, 420px wide or the window's width when that is less. The page beside it stays usable.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-panel="modal"</code></td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        For a form, on a <code>&lt;dialog&gt;</code> a button opens with
+                        <code>command="show-modal"</code>, over a scrim. The page behind it waits.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-panel-size="wide"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>
+                        576px wide, on either kind.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>side-panel="header"</code></td>
-                    <td>A <code>&lt;header&gt;</code></td>
-                    <td>The title, and the close button 12px after it at the top right, with a line below.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The title, and a close button at the top right, with a line below.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>side-panel="title"</code></td>
-                    <td>A <code>&lt;div&gt;</code> in the header</td>
-                    <td>The record's name and its status chip, 8px apart, one above the other.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        In the header, the panel's name and any status chip under it.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>side-panel="body"</code></td>
-                    <td>A <code>&lt;div&gt;</code></td>
-                    <td>The record's fields, in one column, scrolling on their own.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The record's fields or the form's, scrolling on their own.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>side-panel="footer"</code></td>
-                    <td>A <code>&lt;footer&gt;</code></td>
-                    <td>Open full record and the one primary action, at the right, 8px apart, with a line above.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The actions, at the right, ending with the one primary, with a line above.
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="record-heading" class="text-lg">A quick look</h3>
+    <p class="mt-1 mb-3">
+        Open a supplier. The list stays usable beside it, and the address says which is open.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "record", Folder = "SidePanel", View = "_SuppliersExample", Data = Model }' />
+
+    <h3 id="request-heading" class="mt-6 text-lg">A form</h3>
+    <p class="mt-1 mb-3">
+        Wide, and modal, so what is typed is not lost to a click on the page. The server checks it and keeps nothing.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "request", Folder = "SidePanel", View = "_RequestExample", Data = Model }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -77,13 +113,19 @@
     <div card="body">
         <ul class="m-0 grid list-disc gap-2 pl-5">
             <li>
-                The panel is a dialog that is not modal, named by its heading, so a screen reader says what it is and
-                the page beside it stays in reach.
+                Each panel is a dialog named by its heading. The first is not modal, so the page beside it stays in
+                reach; behind the second the page cannot be used.
             </li>
-            <li>The close button takes the keyboard as the panel opens, and its name says what it does.</li>
             <li>
-                <kbd kbd>Escape</kbd>, the close button or a click outside closes it, and the keyboard goes back to the
-                supplier's name that opened it.
+                The keyboard moves into a panel as it opens: to the close button of a record's, and to the first input
+                of a form.
+            </li>
+            <li>
+                <kbd kbd>Esc</kbd> or the close button closes either, and the keyboard goes back to what opened it. A
+                click outside closes the first alone.
+            </li>
+            <li>
+                A form that is refused stays open, with the keyboard on the first input to mend.
             </li>
             <li>
                 The row the panel shows says <code>aria-selected="true"</code> and takes the accent's subtle fill, so
@@ -91,9 +133,8 @@
                 in the theme's highlight.
             </li>
             <li>
-                With reduced motion the panel opens and closes in place, without sliding.
+                With reduced motion a panel opens and closes in place, without sliding.
             </li>
-            <li>Each supplier's name is still a link to its own page, so it works without script.</li>
         </ul>
     </div>
 </section>
@@ -102,14 +143,14 @@
     <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
     <div card="body" class="grid gap-4">
         <p>
-            The panel is part of the sample's card, drawn by the server whenever the address says <code>selected</code>,
-            as an open dialog, which no script has to show. A supplier's name is a link to its own page, and its
-            <code>hx-get</code> asks instead for the card with that supplier's panel, which HTMX swaps in and whose
-            address it pushes, so Back closes the panel and a bookmark opens it again. The close link is boosted to the
-            page without a panel, and says <code>hx-swap="outerHTML swap:200ms"</code>: HTMX marks the card
-            <code>htmx-swapping</code> while it waits, and the panel slides out. An SPA would fetch the record as JSON
-            and keep which one is open in its state, writing the address itself; here the address is the state, and
-            the server draws the panel.
+            A record's panel is part of the suppliers' card, drawn by the server whenever the address says
+            <code>selected</code>, as an open dialog, which no script has to show. A supplier's name is a link to its
+            own page, and its <code>hx-get</code> asks instead for the card with that supplier's panel, which HTMX
+            swaps in and whose address it pushes, so Back closes the panel and a bookmark opens it again. The close
+            link is boosted to the page without a panel, and says <code>hx-swap="outerHTML swap:200ms"</code>: HTMX
+            marks the card <code>htmx-swapping</code> while it waits, and the panel slides out. An SPA would fetch the
+            record as JSON and keep which one is open in its state, writing the address itself; here the address is
+            the state, and the server draws the panel.
         </p>
         <p>
             Escape and a click outside the panel need a few lines of script, in <code>app.js</code>: they press the
@@ -117,8 +158,23 @@
             in the new card.
         </p>
         <p>
+            The form's panel is in the page, closed, and the browser opens it. The form says
+            <code>hx-swap="outerMorph"</code>, and a refused one comes back drawn open, so the morph leaves the panel
+            open and what was typed in place. One that passes answers with <code>HX-Reswap: outerHTML</code>, which
+            puts a closed, empty panel in its place, and the button that opened it says <code>autofocus</code>.
+        </p>
+        <p>
             Without HTMX a supplier's name opens its page, and the address <code>?selected=</code> still draws the
-            panel open, whose close link loads the page without it.
+            panel open, whose close link loads the page without it. The form posts, and a refused one comes back with
+            its panel drawn open.
         </p>
     </div>
 </section>
+
+@* A request sent without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

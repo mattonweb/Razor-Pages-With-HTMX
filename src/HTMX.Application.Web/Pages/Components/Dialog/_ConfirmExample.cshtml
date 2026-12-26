@@ -1,0 +1,50 @@
+<div class="flex flex-wrap gap-2">
+    <button button="danger" type="button" commandfor="delete-dialog" command="show-modal"><icon name="trash" />Delete Pat Example</button>
+    <button button="danger" type="button" commandfor="blocked-dialog" command="show-modal"><icon name="trash" />Delete Sample Organization</button>
+    <button button="secondary" type="button" commandfor="send-dialog" command="show-modal">Send Pat Example an invitation</button>
+</div>
+<dialog dialog="confirm" id="delete-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-text">
+    <form method="dialog">
+        <header dialog="header"><h2 id="delete-dialog-title">Delete Pat Example permanently?</h2></header>
+        <div dialog="confirm-body">
+            <span dialog="icon"><icon name="trash" /></span>
+            <div dialog="message" id="delete-dialog-text"><p>This removes Pat Example and their history. It cannot be undone.</p></div>
+        </div>
+        <footer dialog="footer">
+            <button button="secondary" type="button" commandfor="delete-dialog" command="close" autofocus>Cancel</button>
+            <button button="danger" type="submit">Delete permanently</button>
+        </footer>
+    </form>
+</dialog>
+<dialog dialog="confirm" id="blocked-dialog" aria-labelledby="blocked-dialog-title" aria-describedby="blocked-dialog-text">
+    <form method="dialog">
+        <header dialog="header"><h2 id="blocked-dialog-title">Sample Organization can't be deleted</h2></header>
+        <div dialog="confirm-body">
+            <span dialog="icon-warning"><icon name="alert" /></span>
+            <div dialog="message" id="blocked-dialog-text">
+                <p>These contacts still belong to it, and would be left without an organization:</p>
+                <ul>
+                    <li>Pat Example</li>
+                    <li>Sam Sample, archived</li>
+                </ul>
+                <p>Move them to another organization first.</p>
+            </div>
+        </div>
+        <footer dialog="footer">
+            <button button="primary" type="submit" autofocus>OK</button>
+        </footer>
+    </form>
+</dialog>
+<dialog dialog="confirm" id="send-dialog" aria-labelledby="send-dialog-title" aria-describedby="send-dialog-text">
+    <form method="dialog">
+        <header dialog="header"><h2 id="send-dialog-title">Send Pat Example an invitation?</h2></header>
+        <div dialog="confirm-body">
+            <span dialog="icon-info"><icon name="info" /></span>
+            <div dialog="message" id="send-dialog-text"><p>An email goes to pat@example.com with a link to sign in. Once it is sent, it cannot be taken back.</p></div>
+        </div>
+        <footer dialog="footer">
+            <button button="secondary" type="button" commandfor="send-dialog" command="close" autofocus>Cancel</button>
+            <button button="primary" type="submit">Send invitation</button>
+        </footer>
+    </form>
+</dialog>

@@ -1,14 +1,14 @@
 // The script the application keeps. What HTMX marks busy says so to assistive technology, as it shows it to the eye.
 // The menu button switches the side nav between its full width and an icon rail, which it keeps, and Escape closes the
 // full nav where it fills a narrow window, a toast goes when Dismiss is pressed or when it has faded out and rises
-// above a bar it would cover, a dialog opened from a menu gives the keyboard back to the menu's button, a dialog's
-// button takes the place of the link that stands in for it where the browser can use it, a request HTMX sends that
-// fails says so in a toast, a form that sends a file shows how much of it has gone, Escape hides a tooltip, a range
-// slider's value shows as it moves, a countdown counts down, a one-time code field sends its form once it is full, the
-// page takes the mode the theme controller chose, a calendar's days are one stop for Tab, moved along by the arrow
-// keys, and a code sample's Copy copies its lines. Every listener is on the document, or on the window for its size,
-// and the observer watches the whole document, rather than an element, because when the back button restores a page,
-// HTMX swaps in a new body and with it new elements.
+// above a bar it would cover, a dialog opened from a menu gives the keyboard back to the menu's button, a menu's item
+// is pressed by its key while the menu is open, a dialog's button takes the place of the link that stands in for it
+// where the browser can use it, a request HTMX sends that fails says so in a toast, a form that sends a file shows how
+// much of it has gone, Escape hides a tooltip, a range slider's value shows as it moves, a countdown counts down, a
+// one-time code field sends its form once it is full, the page takes the mode the theme controller chose, a calendar's
+// days are one stop for Tab, moved along by the arrow keys, and a code sample's Copy copies its lines. Every listener
+// is on the document, or on the window for its size, and the observer watches the whole document, rather than an
+// element, because when the back button restores a page, HTMX swaps in a new body and with it new elements.
 (() => {
   // HTMX loads before this script. When it has not, say so on the root, so that the brand's CSS shows the Apply
   // buttons that a form HTMX would otherwise send as you go needs without it.
@@ -303,6 +303,22 @@
     const menu = event.target.closest("[command='show-modal']")?.closest("[popover]");
     if (menu) {
       document.querySelector(`[popovertarget="${CSS.escape(menu.id)}"]`)?.focus();
+    }
+  });
+
+  // A menu's item can name a key in aria-keyshortcuts, a letter alone, which presses it while its menu is open and
+  // at no other time, so the key gets in the way of nothing else: not typing, nor the browser's own keys.
+  document.addEventListener("keydown", (event) => {
+    const typing = event.target.closest?.("input, select, textarea");
+    if (typing || event.altKey || event.ctrlKey || event.metaKey || event.repeat || event.key.length !== 1) {
+      return;
+    }
+
+    const item = [...document.querySelectorAll(":popover-open [aria-keyshortcuts]")]
+      .find((candidate) => candidate.getAttribute("aria-keyshortcuts").toLowerCase() === event.key.toLowerCase());
+    if (item) {
+      event.preventDefault();
+      item.click();
     }
   });
 

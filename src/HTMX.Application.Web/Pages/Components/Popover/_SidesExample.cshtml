@@ -1,0 +1,14 @@
+@{
+    string[] sides = ["below", "above", "left", "right"];
+}
+<div class="flex flex-wrap justify-center gap-2">
+    @foreach (string side in sides)
+    {
+        <button button="secondary" type="button" popovertarget="side-@side">Open @side</button>
+        <div popover-panel popover-side="@side" id="side-@side" popover role="dialog" aria-label="Opened @side">
+            <div popover-panel="body">
+                <p class="m-0">It opens on this side where it fits, and on another where it does not.</p>
+            </div>
+        </div>
+    }
+</div>

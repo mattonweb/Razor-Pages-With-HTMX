@@ -1,0 +1,64 @@
+@model HTMX.Application.Web.Pages.Diff
+@using HTMX.Application.Web.Pages.Components.SidePanel
+<div class="flex flex-wrap gap-2">
+    <button button="secondary" type="button" commandfor="small-dialog" command="show-modal">Small</button>
+    <button button="secondary" type="button" commandfor="large-dialog" command="show-modal">Large</button>
+    <button button="secondary" type="button" commandfor="extra-large-dialog" command="show-modal">Extra large</button>
+</div>
+<dialog dialog dialog-size="small" id="small-dialog" aria-labelledby="small-dialog-title">
+    <form method="dialog">
+        <header dialog="header"><h2 id="small-dialog-title">Rename the list</h2></header>
+        <div dialog="body">
+            <div field>
+                <label for="list-name">Name</label>
+                <input id="list-name" name="name" value="Spring orders" required autofocus />
+            </div>
+        </div>
+        <footer dialog="footer">
+            <button button="secondary" type="button" commandfor="small-dialog" command="close">Cancel</button>
+            <button button="primary" type="submit">Rename</button>
+        </footer>
+    </form>
+</dialog>
+<dialog dialog dialog-size="large" id="large-dialog" aria-labelledby="large-dialog-title">
+    <form method="dialog">
+        <header dialog="header">
+            <h2 id="large-dialog-title">Choose a supplier</h2>
+            <button button="icon" type="button" commandfor="large-dialog" command="close" aria-label="Close" autofocus><icon name="x" /></button>
+        </header>
+        <div dialog="body">
+            <div grid="scroll">
+                <table grid>
+                    <caption class="sr-only">Suppliers, by name</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Supplier</th>
+                            <th scope="col">Site</th>
+                            <th scope="col"><span class="sr-only">Choose</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (SidePanelSample supplier in SidePanelSamples.All)
+                        {
+                            <tr>
+                                <td>@supplier.Name</td>
+                                <td>@supplier.Site</td>
+                                <td class="text-right"><button button="secondary" type="submit" aria-label="Choose @supplier.Name">Choose</button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+</dialog>
+<dialog dialog dialog-size="extra-large" id="extra-large-dialog" aria-labelledby="extra-large-dialog-title">
+    <form method="dialog">
+        <header dialog="header">
+            <h2 id="extra-large-dialog-title">Compare two versions</h2>
+            <button button="icon" type="button" commandfor="extra-large-dialog" command="close" aria-label="Close" autofocus><icon name="x" /></button>
+        </header>
+        <div dialog="body"><partial name="_Diff" model="Model" /></div>
+        <footer dialog="footer"><button button="primary" type="submit">Done</button></footer>
+    </form>
+</dialog>

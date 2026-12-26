@@ -1,0 +1,15 @@
+@* The button is at the left, so the menu lines up with its left edge, where it has room. *@
+<button button="secondary" type="button" popovertarget="places-menu">Go to<icon name="chevron-down" /></button>
+<nav menu id="places-menu" popover aria-label="Go to">
+    <div role="group" aria-labelledby="places-records">
+        <div menu="title" id="places-records">Records</div>
+        <a menu="item" asp-page="/Organizations/Index"><icon name="building" />Organizations</a>
+        <a menu="item" asp-page="/Users/Index"><icon name="users" />Users</a>
+    </div>
+    <hr />
+    <div role="group" aria-labelledby="places-application">
+        <div menu="title" id="places-application">This application</div>
+        <a menu="item" asp-page="/Components/Index"><icon name="palette" />Components</a>
+        <a menu="item" asp-page="/Comparison"><icon name="list" />Comparison</a>
+    </div>
+</nav>

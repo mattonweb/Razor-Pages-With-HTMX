@@ -1,17 +1,15 @@
 @page "/components/menu"
 @model HTMX.Application.Web.Pages.Components.Menu.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Menu";
     ViewData["Section"] = "Components";
 }
 @*
-    The Menu component is this folder: MenuTagHelper.cs holds the utilities of the menu and of its items, and a view
-    names them in the menu attribute on the elements it writes, so changing them there changes every menu in the
-    application. The sample is the menu the brand draws (brand-htmlx-pages, Menu): the actions on an invented contact,
-    opened by the ghost button at the right of its card's header, with the one that cannot be undone last, after a
-    line. The menu is a popover, which its button opens with popovertarget and Escape or a click outside closes, with
-    no script. Its items are buttons of type button outside any form, so pressing one does nothing; a record list's
-    menu holds a form that posts instead.
+    The Menu component is this folder: MenuTagHelper.cs holds the utilities of the menu and of its parts, so changing
+    them there changes every menu in the application. Each example is a view of its own beside this page, which
+    _Example.cshtml draws as it looks and as its code. The browser opens and closes each menu; the application's
+    script only presses an item when its key is.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -21,82 +19,81 @@
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Menu</h1>
     </div>
     <p class="text-fg-muted">
-        A short list of actions on one thing, opened by a button, drawn by one tag helper, which sits beside this page.
-        The button at the right of the sample's header opens one with no script; its items do nothing when pressed.
+        A short list of actions, places or choices, opened by a button, drawn by one tag helper, which sits beside
+        this page.
     </p>
 </header>
 
-<section card aria-labelledby="sample-heading">
-    <header card="header">
-        <h2 id="sample-heading">Pat Example</h2>
-        <button button="icon" type="button" popovertarget="sample-menu" aria-label="Actions for Pat Example">
-            <icon name="more" />
-        </button>
-        <div menu id="sample-menu" popover>
-            <button menu="item" type="button"><icon name="eye" />View</button>
-            <button menu="item" type="button"><icon name="edit" />Edit</button>
-            <button menu="item" type="button"><icon name="copy" />Duplicate</button>
-            <hr />
-            <button menu="danger" type="button"><icon name="trash" />Delete permanently</button>
-        </div>
-    </header>
-    <div card="body">
-        <p>
-            An invented contact, whose actions are in the menu at the right of this header, as a record's actions are
-            at the right of its row in a list. The menu opens below its button, its right edge on the button's; scroll
-            until the button is near the foot of the window and it opens above instead.
-        </p>
-    </div>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The menu's parts, with what names each and what each is</caption>
+            <caption class="sr-only">The menu's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
-                    <th scope="col">Part</th>
                     <th scope="col">Attribute</th>
-                    <th scope="col">What it is</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td class="whitespace-nowrap">The menu</td>
                     <td class="whitespace-nowrap"><code>menu</code></td>
+                    <td><span chip="neutral" chip-dot="false">Menu</span></td>
                     <td>
-                        A popover that follows its button, at least 180px wide, with 4px of padding, a line, rounded
-                        corners and a shadow. The browser places it 4px below the button, their right edges in line, or
-                        above when there is no room below; a browser that cannot place it by its button shows it in the
-                        middle of the window.
+                        The popover, at least 180px wide, 4px below its button with their right edges in line, or on
+                        another side when it does not fit there. Longer than 320px, it scrolls.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Item</td>
+                    <td class="whitespace-nowrap"><code>menu="header"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        Whose menu it is, a name and a line about it, above the items.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>menu="title"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The name of the group of items after it.
+                    </td>
+                </tr>
+                <tr>
                     <td class="whitespace-nowrap"><code>menu="item"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A link or a button, a control's height and the menu's width: its 18px icon, then its label,
-                        8px apart and aligned left, on a wash under the pointer. A link drawn as an item is not
-                        underlined.
+                        A link or a button: an icon, if it has one, and its label. A button may be
+                        <code>disabled</code>, and its label says why.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Danger item</td>
                     <td class="whitespace-nowrap"><code>menu="danger"</code></td>
-                    <td>An action that cannot be undone, last in the menu, its icon and label in the danger color.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap">Group line</td>
-                    <td class="whitespace-nowrap"><code>&lt;hr /&gt;</code></td>
-                    <td>A line between two groups of items, with 4px above and below it, drawn by the menu.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap">Its button</td>
-                    <td class="whitespace-nowrap"><code>button="icon"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        The ghost button that opens the menu, just before it, showing only the more icon. It names the
-                        menu's id in <code>popovertarget</code>, and its label says whose actions they are.
+                        An action that cannot be undone, last in the menu.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>menu="choice"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A <code>&lt;label&gt;</code> around a checkbox or a radio button, all of it the click target.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>menu="hint"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        In an item, the key that presses it while the menu is open, the one its
+                        <code>aria-keyshortcuts</code> names.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>&lt;hr /&gt;</code></td>
+                    <td><span chip="neutral" chip-dot="false">Element</span></td>
+                    <td>
+                        A line between two groups.
                     </td>
                 </tr>
             </tbody>
@@ -104,44 +101,94 @@
     </div>
 </section>
 
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="actions-heading" class="text-lg">Actions</h3>
+    <p class="mt-1 mb-3">
+        Open it and press <kbd kbd>E</kbd> or <kbd kbd>D</kbd>, or choose an item. The server says which it was and
+        changes nothing.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "actions", Folder = "Menu", View = "_ActionsExample", Data = Model }' />
+
+    <h3 id="groups-heading" class="mt-6 text-lg">Groups with titles</h3>
+    <p class="mt-1 mb-3">
+        Links to places, each group named.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "groups", Folder = "Menu", View = "_GroupsExample" }' />
+
+    <h3 id="view-heading" class="mt-6 text-lg">Checkboxes and radio buttons</h3>
+    <p class="mt-1 mb-3">
+        The table follows each choice, and the menu stays open for the next.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "view", Folder = "Menu", View = "_ViewExample", Data = Model }' />
+
+    <h3 id="split-heading" class="mt-6 text-lg">A split button</h3>
+    <p class="mt-1 mb-3">
+        The usual action on its own button, joined to a menu of the others.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "split", Folder = "Menu", View = "_SplitExample", Data = Model }' />
+
+    <h3 id="long-heading" class="mt-6 text-lg">A long menu</h3>
+    <p class="mt-1 mb-3">
+        It scrolls once it is 320px high.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "long", Folder = "Menu", View = "_LongExample" }' />
+</section>
+
 <section card aria-labelledby="accessibility-heading">
     <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
     <div card="body">
         <ul class="m-0 grid list-disc gap-2 pl-5">
             <li>
-                The button shows only an icon, so its label says whose actions the menu holds, as in "Actions for Pat
-                Example". On a list each row has its own, and its label names its row.
+                A button that shows only an icon has a label that says whose actions the menu holds, as in "Actions
+                for Pat Example".
             </li>
             <li>
-                The button opens the menu with <code>popovertarget</code>, so the browser says whether the menu is open,
-                with no script. Escape or a click outside closes it, and Escape leaves the keyboard on the button.
+                The browser says whether the menu is open. <kbd kbd>Esc</kbd> or a click outside closes it, and <kbd
+                kbd>Esc</kbd> leaves the keyboard on the button.
             </li>
             <li>
-                The menu follows its button in the page, so Tab goes from the button into the menu, an item at a time.
-                It is a list of plain buttons and links, not an ARIA menu, so it needs no script for the arrow keys.
+                <kbd kbd>Tab</kbd> goes from the button into the menu, an item at a time. It is a list of plain
+                buttons, links and inputs, not an ARIA menu, so it needs no script for the arrow keys.
             </li>
             <li>
-                The danger color is never the only sign: the label says what the action does, as in "Delete
-                permanently".
+                A key presses an item only while its menu is open, so it never gets in the way of typing or of the
+                browser's own keys. The item says its key in <code>aria-keyshortcuts</code>, and the hint, which
+                repeats it, is hidden from a screen reader and wherever script is off.
             </li>
-            <li>In forced colors its shadow goes and its line stays, so the menu keeps its edge.</li>
+            <li>
+                Checkboxes and radio buttons are in a <code>&lt;fieldset&gt;</code> named by its
+                <code>&lt;legend&gt;</code>, and a group of links is a group named by its title.
+            </li>
         </ul>
     </div>
 </section>
 
 <section card aria-labelledby="htmx-heading">
     <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
-    <div card="body" class="grid gap-3">
+    <div card="body" class="grid gap-4">
         <p>
-            None to open or close it: the browser does both. What HTMX sends is an item. In a record list, a row's menu
-            holds a form that posts with <code>hx-post</code>, and its button is the item, as on the
-            <a asp-page="/Organizations/Index">Organizations</a> page. The answer is the list drawn again, menus
-            included, so the open menu closes because it has been replaced.
+            None to open or close it: the browser does both. What HTMX sends is an item. The first menu is a form with
+            <code>hx-post</code>, and the answer replaces the button and its menu, so the open one is gone; the new
+            button says <code>autofocus</code>. In a record list, such as <a
+            asp-page="/Organizations/Index">Organizations</a>, the answer is the whole list, menus included.
         </p>
         <p>
-            An SPA would keep which row's menu is open in its state, and listen for the click outside that closes it;
-            here the page holds a menu for each row, and the browser knows which is open. Without HTMX the menu opens
-            the same way, and its form posts and is redirected back to the list.
+            The menu of choices is a GET form with <code>hx-trigger="change, submit"</code> that takes only the table
+            out of the answer, so the menu is left alone and stays open. The choices are in the address.
+        </p>
+        <p>
+            An SPA would keep which menu is open, which columns show and the order in its state. Here the browser
+            knows the first and the address the rest. Without HTMX an item posts and comes back with the toast, and
+            the choices have an Apply button, shown only then.
         </p>
     </div>
 </section>
+
+@* An item pressed without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

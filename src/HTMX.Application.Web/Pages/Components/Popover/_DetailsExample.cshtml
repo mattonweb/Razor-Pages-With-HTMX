@@ -1,0 +1,20 @@
+@using HTMX.Application.Web.Pages.Components.Popover
+@{
+    string? details = Url.Page("/Components/Popover/Index", IndexModel.SupplierHandler, new { id = 10003 });
+}
+<p>
+    Order 1042 comes from
+    <button button="secondary" button-size="small" type="button" popovertarget="supplier-popover">Placeholder Parts</button>
+</p>
+<div popover-panel id="supplier-popover" popover role="dialog" aria-labelledby="supplier-popover-title"
+     hx-get="@details" hx-trigger="toggle once" hx-target="#supplier-details" hx-swap="innerHTML">
+    <div popover-panel="header">
+        <span id="supplier-popover-title">Placeholder Parts</span>
+        <button button="icon" type="button" popovertarget="supplier-popover" popovertargetaction="hide" aria-label="Close"><icon name="x" /></button>
+    </div>
+    <div id="supplier-details" aria-live="polite">
+        <div popover-panel="body">
+            <a asp-page="/Components/SidePanel/Record" asp-route-id="10003">Open the supplier's page</a>
+        </div>
+    </div>
+</div>

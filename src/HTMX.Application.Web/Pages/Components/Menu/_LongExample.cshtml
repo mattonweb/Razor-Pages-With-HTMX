@@ -1,0 +1,14 @@
+@{
+    string[] depots =
+    [
+        "Aspen depot", "Birch depot", "Cedar depot", "Elm depot", "Fir depot", "Hazel depot", "Juniper depot",
+        "Larch depot", "Maple depot", "Oak depot", "Pine depot", "Rowan depot", "Spruce depot", "Willow depot",
+    ];
+}
+<button button="secondary" type="button" popovertarget="depot-menu">Move to<icon name="chevron-down" /></button>
+<div menu id="depot-menu" popover>
+    @foreach (string depot in depots)
+    {
+        <button menu="item" type="button" popovertarget="depot-menu" popovertargetaction="hide">@depot</button>
+    }
+</div>

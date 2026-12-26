@@ -1,0 +1,166 @@
+@page "/components/popover"
+@model HTMX.Application.Web.Pages.Components.Popover.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Popover";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Popover component is this folder: PopoverTagHelper.cs holds the utilities of the panel and of its parts, so
+    changing them there changes every popover in the application. Each example is a view of its own beside this page,
+    which _Example.cshtml draws as it looks and as its code. The suppliers are the Side panel page's, invented.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Popover</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Popover</h1>
+    </div>
+    <p class="text-fg-muted">
+        A small panel beside the button that opens it, for links, buttons or a short form, drawn by one tag helper,
+        which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The popover's options, with the attribute that names each and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>popover-panel</code></td>
+                    <td><span chip="neutral" chip-dot="false">Panel</span></td>
+                    <td>
+                        On an element with the browser's own <code>popover</code>: 320px wide, 4px from the button
+                        that names it in <code>popovertarget</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>popover-side="below"</code></td>
+                    <td><span chip="info" chip-dot="false">Side</span></td>
+                    <td>
+                        Below the button, the default, left edges in line; the other way up or round when it does not
+                        fit.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>popover-side="above"</code></td>
+                    <td><span chip="info" chip-dot="false">Side</span></td>
+                    <td>
+                        Above the button.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>popover-side="left"</code></td>
+                    <td><span chip="info" chip-dot="false">Side</span></td>
+                    <td>
+                        Left of the button, tops in line; on the right, and then below, when it does not fit.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>popover-side="right"</code></td>
+                    <td><span chip="info" chip-dot="false">Side</span></td>
+                    <td>
+                        Right of the button, and otherwise the same.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>popover-panel="header"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A title and a close button, with a line below.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>popover-panel="body"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        What the popover is for. It scrolls when the window is short.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>popover-panel="footer"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        Its buttons, at the right, with a line above.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="details-heading" class="text-lg">Details on demand</h3>
+    <p class="mt-1 mb-3">
+        The supplier's details are fetched the first time it opens, and kept.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "details", Folder = "Popover", View = "_DetailsExample" }' />
+
+    <h3 id="filter-heading" class="mt-6 text-lg">A filter</h3>
+    <p class="mt-1 mb-3">
+        The list follows each choice, and the popover stays open for the next.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "filter", Folder = "Popover", View = "_FilterExample", Data = Model }' />
+
+    <h3 id="sides-heading" class="mt-6 text-lg">Sides</h3>
+    <p class="mt-1 mb-3">
+        In a narrow window the two at the sides open below.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "sides", Folder = "Popover", View = "_SidesExample" }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                A popover is a dialog that is not modal, named by its title or its label, and the page around it stays
+                usable.
+            </li>
+            <li>
+                The browser says on the button whether it is open, and <kbd kbd>Tab</kbd> goes from the button into
+                it. <kbd kbd>Esc</kbd>, the close button or a click outside closes it, and the first two leave the
+                keyboard on the button.
+            </li>
+            <li>
+                Details that arrive after it opens are in a polite live region, so a screen reader reads them.
+            </li>
+            <li>
+                It opens on a press, never as the pointer passes, so it works by touch and stays while it is read. A
+                label that shows on hover is a <a asp-page="/Components/Tooltip/Index">tooltip</a>, which holds text
+                only.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            The browser opens and closes a popover, and raises <code>toggle</code> on it as it does.
+            <code>hx-trigger="toggle once"</code> hears the first, so the details are asked for when someone wants
+            them and only then. The popover starts with a link to the supplier's page, which the details replace.
+        </p>
+        <p>
+            The filter is a GET form with <code>hx-trigger="change, submit"</code>. It takes only the list out of the
+            answer, so the popover is left alone and stays open, and the choices are in the address.
+        </p>
+        <p>
+            An SPA would add a library to place the panel and to notice a click outside, and keep whether it is open
+            in its state. Here the browser does all three. Without HTMX the details are a link away, and the filter
+            has an Apply button, shown only then.
+        </p>
+    </div>
+</section>

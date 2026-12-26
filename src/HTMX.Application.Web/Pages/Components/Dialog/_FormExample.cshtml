@@ -1,0 +1,19 @@
+<button button="secondary" type="button" commandfor="name-dialog" command="show-modal"><icon name="edit" />Change the display name</button>
+<dialog dialog id="name-dialog" aria-labelledby="name-dialog-title">
+    <form method="dialog">
+        <header dialog="header">
+            <h2 id="name-dialog-title">Change the display name</h2>
+            <button button="icon" type="button" commandfor="name-dialog" command="close" aria-label="Close"><icon name="x" /></button>
+        </header>
+        <div dialog="body">
+            <div field>
+                <label for="display-name">Display name</label>
+                <input id="display-name" name="name" value="Pat Example" required autofocus />
+            </div>
+        </div>
+        <footer dialog="footer">
+            <button button="secondary" type="button" commandfor="name-dialog" command="close">Cancel</button>
+            <button button="primary" type="submit">Save display name</button>
+        </footer>
+    </form>
+</dialog>

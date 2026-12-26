@@ -1,0 +1,58 @@
+@model HTMX.Application.Web.Pages.Components.Menu.IndexModel
+@using HTMX.Application.Web.Pages.Components.Menu
+@using HTMX.Application.Web.Pages.Components.SidePanel
+@{
+    string? view = Url.Page("/Components/Menu/Index");
+}
+<button button="secondary" type="button" id="view-open" popovertarget="view-menu">View<icon name="chevron-down" /></button>
+<form menu id="view-menu" popover method="get" action="@view" hx-get="@view" hx-trigger="change, submit"
+      hx-target="#view-table" hx-select="#view-table" hx-swap="outerHTML" hx-push-url="true" hx-sync="this:replace">
+    <fieldset>
+        <legend menu="title">Columns</legend>
+        <label menu="choice"><input type="checkbox" name="show" value="@IndexModel.StatusColumn" checked="@Model.ShowsStatus" />Status</label>
+        <label menu="choice"><input type="checkbox" name="show" value="@IndexModel.SiteColumn" checked="@Model.ShowsSite" />Site</label>
+    </fieldset>
+    <hr />
+    <fieldset>
+        <legend menu="title">Sort by</legend>
+        <label menu="choice"><input type="radio" name="sort" value="@IndexModel.ByName" checked="@(!Model.SortedBySite)" />Name</label>
+        <label menu="choice"><input type="radio" name="sort" value="@IndexModel.BySite" checked="@Model.SortedBySite" />Site</label>
+    </fieldset>
+    <button button="secondary" type="submit" class="m-2 htmx:hidden">Apply</button>
+</form>
+<div card id="view-table" class="mt-3">
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">Suppliers, sorted by @(Model.SortedBySite ? "site" : "name")</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Supplier</th>
+                    @if (Model.ShowsStatus)
+                    {
+                        <th scope="col">Status</th>
+                    }
+                    @if (Model.ShowsSite)
+                    {
+                        <th scope="col">Site</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (SidePanelSample supplier in Model.Suppliers)
+                {
+                    <tr>
+                        <td>@supplier.Name</td>
+                        @if (Model.ShowsStatus)
+                        {
+                            <td><span chip="@supplier.Tone">@supplier.Status</span></td>
+                        }
+                        @if (Model.ShowsSite)
+                        {
+                            <td>@supplier.Site</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

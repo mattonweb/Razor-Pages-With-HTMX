@@ -1,0 +1,10 @@
+@model HTMX.Application.Web.Pages.Components.Menu.IndexModel
+@*
+    What an item pressed answers HTMX with: its example, whose menu is closed since it is a new one, and, for the
+    layout's toast region, the toast that names the item.
+*@
+<partial name="@(Model.IsSplit ? "_SplitExample" : "_ActionsExample")" model="Model" />
+@if (Model.Toast is Toast toast)
+{
+    <partial name="_ToastUpdate" model="toast" />
+}

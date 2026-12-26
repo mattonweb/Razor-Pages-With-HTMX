@@ -44,6 +44,7 @@ public static class MegamenuGroups
                 Link("Side nav", "SideNav", "The application's pages, down the left"),
                 Link("Breadcrumbs", "Breadcrumbs", "Where a page sits, from Home down"),
                 Link("Menu", "Menu", "A short list of actions on one thing"),
+                Link("Popover", "Popover", "A small panel beside the button that opens it"),
                 Link("Megamenu", "Megamenu", "A bar of places, each opening a panel of links"),
                 Link("Segmented control", "Segmented", "A few views of the same content"),
                 Link("Pager", "Pager", "Previous, Next and rows per page"),

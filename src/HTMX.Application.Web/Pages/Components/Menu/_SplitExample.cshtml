@@ -1,0 +1,17 @@
+@model HTMX.Application.Web.Pages.Components.Menu.IndexModel
+@{
+    string? action = Url.Page("/Components/Menu/Index");
+}
+<form id="send-actions" method="post" action="@action" asp-antiforgery="true"
+      hx-post="@action" hx-target="this" hx-swap="outerHTML">
+    <input type="hidden" name="split" value="true" />
+    <div button-group role="group" aria-label="Send the message">
+        <button button="secondary" type="submit" name="choice" value="send">Send</button>
+        <button button="secondary" type="button" id="send-open" popovertarget="send-menu" aria-label="More ways to send"
+                autofocus="@Model.OpenerFocused"><icon name="chevron-down" /></button>
+    </div>
+    <div menu id="send-menu" popover>
+        <button menu="item" type="submit" name="choice" value="send-tomorrow"><icon name="calendar" />Send tomorrow at 8:00</button>
+        <button menu="item" type="submit" name="choice" value="save-draft"><icon name="file" />Save as a draft</button>
+    </div>
+</form>
