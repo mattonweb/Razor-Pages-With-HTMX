@@ -1,17 +1,20 @@
 namespace HTMX.Application.Web.Pages.Components.Timelines;
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.WebUtilities;
 
 /// <summary>
 /// The Timeline page, at /components/timeline: an invented depot's versions, newest first, in the timeline that
 /// <see cref="TimelineTagHelper"/> draws, which sits beside this page, so that the component is one folder. Rolling
 /// back works as it does on a record's History tab, but the sample keeps nothing: each roll-back is a version number
-/// in the page's address, from which <see cref="TimelineSample"/> makes the versions again.
+/// in the page's address, from which <see cref="TimelineSample"/> makes the versions again. An example shows the same
+/// component as an activity log, <see cref="ActivityLog"/>, whose older events Show more adds.
 /// </summary>
 /// <remarks>
 /// A roll-back posts to the RollBack handler at the address of the timeline it was pressed on. HTMX gets the sample's
@@ -35,6 +38,14 @@ public sealed class IndexModel : PageModel
     /// </summary>
     public const string BackKey = "back";
 
+    /// <summary>
+    /// The view of the activity log, alone in answer to HTMX or within the page.
+    /// </summary>
+    public const string ActivityExample = "_ActivityExample";
+
+    // The query string's key for how many of the log's events show.
+    private const string ShownKey = "shown";
+
     // The page's address, which its route gives it.
     private const string Address = "/components/timeline";
 
@@ -57,6 +68,40 @@ public sealed class IndexModel : PageModel
     /// Gets the toast that says what a roll-back did, if one was just made.
     /// </summary>
     public Toast? Toast { get; private set; }
+
+    /// <summary>
+    /// Gets or sets how many of the activity log's events the query string asks for.
+    /// </summary>
+    [BindProperty(SupportsGet = true, Name = ShownKey)]
+    public int? Shown { get; set; }
+
+    /// <summary>
+    /// Gets how many of the activity log's events show: four at first, and never more than there are.
+    /// </summary>
+    public int EventsShown => Math.Clamp(this.Shown ?? ActivityLog.Step, ActivityLog.Step, ActivityLog.All.Count);
+
+    /// <summary>
+    /// Gets the number of the first event Show more added, which takes the keyboard, or <see langword="null"/> when the
+    /// page was loaded whole.
+    /// </summary>
+    public int? FirstAdded { get; private set; }
+
+    /// <summary>
+    /// Gets the page's address with the log's next events, at the first of them, keeping the sample's roll-backs.
+    /// </summary>
+    public string MoreAddress => WithShown(AddressOf(this.Kept), this.EventsShown + ActivityLog.Step)
+        + "#event-" + Number(this.EventsShown + 1);
+
+    /// <summary>
+    /// Gets the address HTMX asks for the log alone, with its next events.
+    /// </summary>
+    public string MoreRequest =>
+        WithShown(AddressOf(this.Kept, "Activity"), this.EventsShown + ActivityLog.Step);
+
+    /// <summary>
+    /// Gets the roll-backs made to the sample, in order.
+    /// </summary>
+    public IReadOnlyList<int> Kept { get; private set; } = [];
 
     /// <summary>
     /// Gets the sample's versions as the timeline draws them.
@@ -89,7 +134,20 @@ public sealed class IndexModel : PageModel
     {
         this.HeadingFocused = HtmxHeaders.IsHtmxRequest(this.Request);
         this.Toast = TempDataToasts.Take(this.TempData, Target);
-        this.Timeline = Draw(TimelineSample.Kept(back ?? []));
+        this.Kept = TimelineSample.Kept(back ?? []);
+        this.Timeline = Draw(this.Kept);
+    }
+
+    /// <summary>
+    /// Answers HTMX with the activity log alone, its next events showing and the keyboard on the first of them.
+    /// </summary>
+    /// <param name="back">The version each roll-back went back to, which the log's links keep.</param>
+    /// <returns>The log.</returns>
+    public IActionResult OnGetActivity([FromQuery(Name = BackKey)] int[]? back)
+    {
+        this.Kept = TimelineSample.Kept(back ?? []);
+        this.FirstAdded = ((this.EventsShown - 1) / ActivityLog.Step * ActivityLog.Step) + 1;
+        return this.Partial(ActivityExample, this);
     }
 
     /// <summary>
@@ -149,6 +207,17 @@ public sealed class IndexModel : PageModel
             RollBackAction = AddressOf(kept, "RollBack"),
             Target = Target,
         };
+    }
+
+    /// <summary>
+    /// Adds how many of the log's events show to an address.
+    /// </summary>
+    /// <param name="address">The address, with or without a query string.</param>
+    /// <param name="shown">How many events.</param>
+    /// <returns>The address with both.</returns>
+    private static string WithShown(string address, int shown)
+    {
+        return QueryHelpers.AddQueryString(address, ShownKey, Number(shown));
     }
 
     /// <summary>

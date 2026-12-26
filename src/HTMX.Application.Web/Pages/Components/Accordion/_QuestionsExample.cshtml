@@ -1,0 +1,20 @@
+<div accordion>
+    <details collapse name="about-this-page" open>
+        <summary><icon name="chevron-right" size="sm" />Does this accordion need script?</summary>
+        <div collapse="body">
+            <p>No. The questions share a <code>name</code>, so the browser closes the open one as you open another.</p>
+        </div>
+    </details>
+    <details collapse name="about-this-page">
+        <summary><icon name="chevron-right" size="sm" />What does HTMX do here?</summary>
+        <div collapse="body">
+            <p>Nothing. HTMX is for what needs the server; opening and closing a section does not.</p>
+        </div>
+    </details>
+    <details collapse name="about-this-page">
+        <summary><icon name="chevron-right" size="sm" />What if my browser is older?</summary>
+        <div collapse="body">
+            <p>A browser that does not know the <code>name</code> attribute lets several open at once.</p>
+        </div>
+    </details>
+</div>

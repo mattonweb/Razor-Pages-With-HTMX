@@ -1,14 +1,14 @@
 @page "/components/collapse"
 @model HTMX.Application.Web.Pages.Components.Collapse.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Collapse";
     ViewData["Section"] = "Components";
 }
 @*
-    The Collapse component is this folder: CollapseTagHelper.cs holds the utilities of the details element, which reach
-    its summary and chevron, and of its body, so changing them there changes every collapse in the application. The
-    samples are the collapse the brand draws (brand-htmlx-pages, Collapse): two closed and one the page opens, in a
-    column, so they stand 8px apart.
+    The Collapse component is this folder: CollapseTagHelper.cs holds the utilities of the details element, which
+    reach its summary and chevron, and of its body, so changing them there changes every collapse in the application.
+    Each example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -23,75 +23,95 @@
     </p>
 </header>
 
-<section card aria-labelledby="samples-heading">
-    <header card="header"><h2 id="samples-heading">An order's details</h2></header>
-    <div card="body">
-        <details collapse>
-            <summary><icon name="chevron-right" size="sm" />Delivery address</summary>
-            <div collapse="body">
-                <p>Pat Example, 1 Sample Street, Exampleton.</p>
-            </div>
-        </details>
-        <details collapse open>
-            <summary><icon name="chevron-right" size="sm" />Notes for the courier</summary>
-            <div collapse="body">
-                <p>Leave the parcel at the side door. The page opens this one, since the courier reads it first.</p>
-            </div>
-        </details>
-        <details collapse>
-            <summary><icon name="chevron-right" size="sm" />Billing</summary>
-            <div collapse="body">
-                <p>Invoiced to Group B at the end of the month.</p>
-            </div>
-        </details>
-    </div>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The collapse's parts, with what names each and what each is</caption>
+            <caption class="sr-only">The collapse's options, with what names each and what it does</caption>
             <thead>
                 <tr>
-                    <th scope="col">Part</th>
                     <th scope="col">Attribute</th>
-                    <th scope="col">What it is</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td class="whitespace-nowrap">The collapse</td>
                     <td class="whitespace-nowrap"><code>collapse</code></td>
+                    <td><span chip="neutral" chip-dot="false">Collapse</span></td>
                     <td>
-                        A <code>details</code> in a frame with rounded corners; collapses in a column stand 8px apart.
-                        The page writes <code>open</code> on one the user should see first.
+                        On a <code>&lt;details&gt;</code>: a frame with rounded corners, 8px under a collapse before
+                        it. Its <code>&lt;summary&gt;</code> is the title, led by a <code>chevron-right</code> icon
+                        that turns as it opens.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Summary</td>
-                    <td class="whitespace-nowrap">None</td>
+                    <td class="whitespace-nowrap"><code>open</code></td>
+                    <td><span chip="info" chip-dot="false">Option</span></td>
                     <td>
-                        The <code>summary</code>, the title in semibold, which opens and closes the collapse when
-                        pressed, filled under the pointer.
+                        On one the user should see first.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Chevron</td>
-                    <td class="whitespace-nowrap">None</td>
+                    <td class="whitespace-nowrap"><code>&lt;icon&gt;</code></td>
+                    <td><span chip="info" chip-dot="false">Option</span></td>
                     <td>
-                        A 16px <code>chevron-right</code> icon first in the summary, 8px before the title, which turns a
-                        quarter right as the collapse opens.
+                        After the chevron: an icon that says what the section holds, and does not turn.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Body</td>
+                    <td class="whitespace-nowrap"><code>collapse-chevron="end"</code></td>
+                    <td><span chip="info" chip-dot="false">Option</span></td>
+                    <td>
+                        The chevron is last in the summary, at its right end.
+                    </td>
+                </tr>
+                <tr>
                     <td class="whitespace-nowrap"><code>collapse="body"</code></td>
-                    <td>What shows when open, under the summary, starting where the title starts.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        What shows when open, starting where the title starts.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>collapse="more"</code></td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        On a <code>&lt;details&gt;</code> that holds the rest of a text, with no frame. Its summary
+                        holds two <code>&lt;span&gt;</code> elements: what it says while closed, and what it says once
+                        open.
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="order-heading" class="text-lg">An order's details</h3>
+    <p class="mt-1 mb-3">
+        Three in a column, the second open as the page loads.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "order", Folder = "Collapse", View = "_OrderExample" }' />
+
+    <h3 id="icon-heading" class="mt-6 text-lg">With an icon</h3>
+    <p class="mt-1 mb-3">
+        The chevron turns, and the icon stays as it is.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "icon", Folder = "Collapse", View = "_IconExample" }' />
+
+    <h3 id="end-heading" class="mt-6 text-lg">The chevron at the end</h3>
+    <p class="mt-1 mb-3">
+        The body starts under the title.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "end", Folder = "Collapse", View = "_EndExample" }' />
+
+    <h3 id="more-heading" class="mt-6 text-lg">Read more</h3>
+    <p class="mt-1 mb-3">
+        The rest of a text, for whoever wants it.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "more", Folder = "Collapse", View = "_MoreExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -108,6 +128,10 @@
             </li>
             <li>The chevron is for the eye alone; the button's expanded state says the same.</li>
             <li>When the user asks for less motion, the chevron turns at once.</li>
+            <li>
+                Read more is the same button. It stays where it was once it is pressed, and the text follows it, so a
+                screen reader reads on into what it opened.
+            </li>
         </ul>
     </div>
 </section>

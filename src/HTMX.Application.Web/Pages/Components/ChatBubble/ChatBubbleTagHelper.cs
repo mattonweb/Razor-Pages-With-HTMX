@@ -8,7 +8,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// Draws a chat as the brand gives it, messages in a conversation with the user's own at the end of the line and
 /// everyone else's at its start: <c>chat</c> on the thread's <c>ol</c>, <c>chat="theirs"</c> or <c>chat="yours"</c> on
 /// each message, <c>chat="header"</c> on its author and time, <c>chat="their-bubble"</c> or <c>chat="your-bubble"</c>
-/// on its text, and <c>chat="composer"</c> and <c>chat="row"</c> on the form that writes the next.
+/// on its text, and <c>chat="composer"</c> and <c>chat="row"</c> on the form that writes the next. A message may also
+/// have <c>chat="avatar"</c>, first, around its author's avatar, <c>chat="footer"</c>, under the bubble, and
+/// <c>chat="file"</c>, a link to a file in the bubble.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -30,9 +32,22 @@ public sealed class ChatBubbleTagHelper : ComponentTagHelper
     private const string Thread = "m-0 grid list-none gap-3 p-0";
 
     // A message's header, then its bubble 4px under it, at its side of the thread.
-    private const string Theirs = "grid justify-items-start gap-1";
+    private const string Theirs = "grid justify-items-start gap-1 "
+        + "has-[>[data-chat-avatar]]:grid-cols-[auto_minmax(0,1fr)] has-[>[data-chat-avatar]]:gap-x-2 "
+        + "[&>[data-chat-avatar]~*]:col-start-2";
 
-    private const string Yours = "grid justify-items-end gap-1";
+    private const string Yours = "grid justify-items-end gap-1 "
+        + "has-[>[data-chat-avatar]]:grid-cols-[minmax(0,1fr)_auto] has-[>[data-chat-avatar]]:gap-x-2 "
+        + "[&>[data-chat-avatar]]:col-start-2 [&>[data-chat-avatar]~*]:col-start-1";
+
+    // Beside the header and the bubble, level with the header.
+    private const string Avatar = "row-span-2 row-start-1 flex";
+
+    private const string Footer = "text-xs text-fg-muted";
+
+    private const string File =
+        "flex items-center gap-2 not-first:mt-2 [&>svg]:shrink-0 [&>svg]:text-icon "
+        + "[&>span]:shrink-0 [&>span]:text-fg-muted";
 
     // The author's name, semibold in the text color, then the time it was sent, 8px later.
     private const string Header =
@@ -71,14 +86,33 @@ public sealed class ChatBubbleTagHelper : ComponentTagHelper
                 TheirBubble,
             "your-bubble" =>
                 YourBubble,
+            "avatar" =>
+                Avatar,
+            "footer" =>
+                Footer,
+            "file" =>
+                File,
             "composer" =>
                 Composer,
             "row" =>
                 Row,
             _ =>
                 throw new InvalidOperationException(
-                    "A chat's parts are theirs, yours, header, their-bubble, your-bubble, composer and row, or none "
-                    + $"for the thread, not \"{part}\"."),
+                    "A chat's parts are theirs, yours, header, their-bubble, your-bubble, avatar, footer, file, "
+                    + $"composer and row, or none for the thread, not \"{part}\"."),
         };
+    }
+
+    /// <inheritdoc/>
+    protected override void AddAttributesFor(string? part, TagHelperOutput output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+
+        // The message makes room for its avatar by the first; the header names the author, so the avatar says nothing.
+        if (part == "avatar")
+        {
+            output.Attributes.SetAttribute("data-chat-avatar", string.Empty);
+            output.Attributes.SetAttribute("aria-hidden", "true");
+        }
     }
 }

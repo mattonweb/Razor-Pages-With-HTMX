@@ -1,0 +1,10 @@
+<!-- Drawn for this application: an invented depot by day. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<path fill="#bae6fd" d="M0 0h640v360H0z"/><path fill="#f8fafc" d="M90 80a26 26 0 0 1 50-10 22 22 0 0 1 36 26H76a18 18 0 0 1 14-16zM430 60a24 24 0 0 1 46-8 20 20 0 0 1 32 24h-92a16 16 0 0 1 14-16z"/>
+<path fill="#86efac" d="M0 280h640v80H0z"/><path fill="#94a3b8" d="M0 300h640v36H0z"/>
+<path fill="#b91c1c" d="M110 150l170-60 170 60v20H110z"/><path fill="#fca5a5" d="M125 170h310v120H125z"/>
+<path fill="#475569" d="M150 200h110v90H150zM300 200h110v90H300z"/>
+<path stroke="#94a3b8" stroke-width="4" d="M150 222h110M150 244h110M150 266h110M300 222h110M300 244h110M300 266h110"/>
+<path fill="#1d4ed8" d="M480 240h84v62h-84z"/><path fill="#f59e0b" d="M564 258h26l18 22v22h-44z"/><path fill="#e0f2fe" d="M572 264h14l12 16h-26z"/>
+<g fill="#0f172a"><circle cx="506" cy="304" r="13"/><circle cx="582" cy="304" r="13"/></g>
+</svg>

@@ -7,7 +7,8 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
 /// Draws a mask as the brand gives it, a picture cut to a shape: <c>mask="hexagon"</c>, <c>mask="diamond"</c>,
-/// <c>mask="pentagon"</c> or <c>mask="star"</c> on the picture, or on the element that holds it.
+/// <c>mask="pentagon"</c>, <c>mask="star"</c>, <c>mask="circle"</c> or <c>mask="squircle"</c> on the picture, or on the
+/// element that holds it.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -16,8 +17,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// TagHelpers.
 /// </para>
 /// <para>
-/// Each shape is a polygon the element is clipped to, its corners given as fractions of the element's width and
-/// height, so the shape scales with the picture. The element is square, so that the shape keeps its proportions.
+/// Each shape but the last two is a polygon the element is clipped to, its corners given as fractions of the element's
+/// width and height, so the shape scales with the picture. The element is square, so that the shape keeps its
+/// proportions.
 /// </para>
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
@@ -36,10 +38,15 @@ public sealed class MaskTagHelper : ComponentTagHelper
     private const string Star = "aspect-square "
         + "[clip-path:polygon(50%_0,61%_35%,98%_35%,68%_57%,79%_91%,50%_70%,21%_91%,32%_57%,2%_35%,39%_35%)]";
 
+    private const string Circle = "aspect-square [clip-path:circle(50%)]";
+
+    private const string Squircle = "aspect-square [clip-path:inset(0_round_40%)]";
+
     /// <summary>
     /// Gets the names of the shapes, in the order the brand gives them.
     /// </summary>
-    public static IReadOnlyList<string> Shapes { get; } = ["hexagon", "diamond", "pentagon", "star"];
+    public static IReadOnlyList<string> Shapes { get; } =
+        ["hexagon", "diamond", "pentagon", "star", "circle", "squircle"];
 
     /// <inheritdoc/>
     protected override string AttributeName => Name;
@@ -57,9 +64,14 @@ public sealed class MaskTagHelper : ComponentTagHelper
                 Pentagon,
             "star" =>
                 Star,
+            "circle" =>
+                Circle,
+            "squircle" =>
+                Squircle,
             _ =>
                 throw new InvalidOperationException(
-                    $"A mask's shape is hexagon, diamond, pentagon or star, not \"{part}\"."),
+                    "A mask's shape is hexagon, diamond, pentagon, star, circle or squircle, not "
+                    + $"\"{part}\"."),
         };
     }
 }

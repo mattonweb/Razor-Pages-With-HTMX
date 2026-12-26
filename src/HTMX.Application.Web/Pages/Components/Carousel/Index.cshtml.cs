@@ -14,7 +14,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 /// <remarks>
 /// Previous, Next and the dots ask for the page at another slide. HTMX asks for the carousel alone and morphs it into
 /// the one on the page, so that the link pressed keeps the keyboard and the frame stays, its new slide read out.
-/// Without HTMX the links load the whole page.
+/// Without HTMX the links load the whole page. The example with thumbnails works the same way, under a query string
+/// name of its own.
 /// </remarks>
 public sealed class IndexModel : PageModel
 {
@@ -27,6 +28,48 @@ public sealed class IndexModel : PageModel
     /// The partial view that draws the carousel, alone in answer to HTMX or within the page.
     /// </summary>
     public const string TourPartial = "_Tour";
+
+    /// <summary>
+    /// The query string name of the picture shown in the example with thumbnails, counted from 1.
+    /// </summary>
+    public const string PictureKey = "picture";
+
+    /// <summary>
+    /// The view of the example with thumbnails, alone in answer to HTMX or within the page.
+    /// </summary>
+    public const string ThumbnailsExample = "_ThumbnailsExample";
+
+    /// <summary>
+    /// Gets or sets the number of the picture the query string names.
+    /// </summary>
+    [BindProperty(SupportsGet = true, Name = PictureKey)]
+    public int? ChosenPicture { get; set; }
+
+    /// <summary>
+    /// Gets the number of the picture shown, from 1 to the number of pictures.
+    /// </summary>
+    public int PictureNumber => Math.Clamp(this.ChosenPicture ?? 1, 1, CarouselPictures.All.Count);
+
+    /// <summary>
+    /// Gets the picture shown.
+    /// </summary>
+    public CarouselPicture Picture => CarouselPictures.All[this.PictureNumber - 1];
+
+    /// <summary>
+    /// Gets the number of the picture before the one shown, or of the last from the first.
+    /// </summary>
+    public int PreviousPicture => this.PictureNumber == 1 ? CarouselPictures.All.Count : this.PictureNumber - 1;
+
+    /// <summary>
+    /// Gets the number of the picture after the one shown, or of the first from the last.
+    /// </summary>
+    public int NextPicture => this.PictureNumber == CarouselPictures.All.Count ? 1 : this.PictureNumber + 1;
+
+    /// <summary>
+    /// Gets where the picture shown is, such as "2 of 3".
+    /// </summary>
+    public string PicturePlace => string.Format(
+        CultureInfo.CurrentCulture, "{0} of {1}", this.PictureNumber, CarouselPictures.All.Count);
 
     /// <summary>
     /// Gets a value indicating whether the page's heading takes the focus: when HTMX loaded the page, as by a boosted
@@ -97,10 +140,25 @@ public sealed class IndexModel : PageModel
     }
 
     /// <summary>
+    /// Writes the address of the view at a picture, which always names it, so that HTMX's request for it does.
+    /// </summary>
+    /// <param name="number">The picture's number.</param>
+    /// <returns>The address.</returns>
+    public string? PictureAddress(int number)
+    {
+        return this.Url.Page(
+            "/Components/Carousel/Index",
+            new Dictionary<string, string> { [PictureKey] = number.ToString(CultureInfo.InvariantCulture) });
+    }
+
+    /// <summary>
     /// Shows a slide: the carousel alone when HTMX asked for it, and the whole page otherwise.
     /// </summary>
     /// <param name="slide">The slide's number, counted from 1; one out of range is the nearest there is.</param>
-    /// <returns>The carousel for HTMX; the whole page otherwise.</returns>
+    /// <returns>
+    /// The carousel for HTMX, or the example with thumbnails when the address names a picture; the whole page
+    /// otherwise.
+    /// </returns>
     public IActionResult OnGet([FromQuery(Name = SlideKey)] int? slide)
     {
         this.Number = Math.Clamp(slide ?? 1, 1, CarouselSlides.All.Count);
@@ -109,7 +167,7 @@ public sealed class IndexModel : PageModel
         HtmxHeaders.VaryByRequestType(this.Response);
         if (HtmxHeaders.IsPartialRequest(this.Request))
         {
-            return this.Partial(TourPartial, this);
+            return this.Partial(this.ChosenPicture is null ? TourPartial : ThumbnailsExample, this);
         }
 
         this.HeadingFocused = HtmxHeaders.IsHtmxRequest(this.Request);

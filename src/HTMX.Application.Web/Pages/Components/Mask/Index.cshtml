@@ -1,14 +1,15 @@
 @page "/components/mask"
 @model HTMX.Application.Web.Pages.Components.Mask.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @using HTMX.Application.Web.Pages.Components.Mask
 @{
     ViewData["Title"] = "Mask";
     ViewData["Section"] = "Components";
 }
 @*
-    The Mask component is this folder: MaskTagHelper.cs holds the polygon of every shape, so changing one there changes
-    every mask in the application. The samples are the application's illustration on a tile, cut to each shape. The
-    illustration only decorates here, so its text alternative is empty; the shape's name under it is for the reader.
+    The Mask component is this folder: MaskTagHelper.cs holds every shape, so changing one there changes every mask in
+    the application. Each example is a view of its own beside this page, which _Example.cshtml draws as it looks and
+    as its code. The illustration only decorates, so its text alternative is empty.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -22,60 +23,79 @@
     </p>
 </header>
 
-<section card aria-labelledby="samples-heading">
-    <header card="header"><h2 id="samples-heading">Samples</h2></header>
-    <div card="body" class="grid gap-4">
-        <p>The application's illustration, on a tile, cut to each shape:</p>
-        <ul class="m-0 flex list-none flex-wrap gap-6 p-0">
-            @foreach (string shape in MaskTagHelper.Shapes)
-            {
-                <li class="grid justify-items-center gap-2">
-                    <img mask="@shape" src="~/images/robot.svg" asp-append-version="true" alt="" width="96" height="96"
-                         class="size-24 bg-accent-subtle p-3" />
-                    <code>mask="@shape"</code>
-                </li>
-            }
-        </ul>
-    </div>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The mask's shapes: the attribute and the shape it cuts</caption>
+            <caption class="sr-only">The mask's options, with what names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">What it cuts</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>mask="hexagon"</code></td>
-                    <td>A hexagon with a point at the top and the bottom, its sides upright.</td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        A hexagon with a point at the top and the bottom, its sides upright.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>mask="diamond"</code></td>
-                    <td>A square turned on its corner, each corner touching an edge's middle.</td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        A square turned on its corner, each corner touching an edge's middle.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>mask="pentagon"</code></td>
-                    <td>A pentagon with a point at the top and a flat bottom.</td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        A pentagon with a point at the top and a flat bottom.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>mask="star"</code></td>
-                    <td>A five-pointed star with a point at the top.</td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        A five-pointed star with a point at the top.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>mask="circle"</code></td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        A circle that touches all four edges.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>mask="squircle"</code></td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        A square whose corners are rounded by two fifths of its width.
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
-    <div card="body">
-        <p>
-            Each shape makes its element square and clips it, whatever sits behind the picture included, so the shape
-            scales with the picture. Nothing outside the shape is drawn: a masked picture has no border or shadow.
-        </p>
-    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="shapes-heading" class="text-lg">Every shape</h3>
+    <p class="mt-1 mb-3">
+        The application's illustration on a tile, cut to each.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "shapes", Folder = "Mask", View = "_ShapesExample" }' />
+
+    <h3 id="pictures-heading" class="mt-6 text-lg">A picture that fills its shape</h3>
+    <p class="mt-1 mb-3">
+        <code>object-cover</code> crops the picture to a square first.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "pictures", Folder = "Mask", View = "_PhotoExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">

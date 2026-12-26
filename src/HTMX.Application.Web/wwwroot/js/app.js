@@ -102,7 +102,9 @@
 
   // A code sample's Copy, marked data-action="copy-code", writes the sample's lines to the clipboard, each without its
   // prompt, so that a command copied runs as it is, and says so for two seconds in the sample's status, which a
-  // screen reader reads. A copy the browser refuses, as on a page that is not served securely, says that instead.
+  // screen reader reads. A sample that is a field, such as a link to share, holds a control marked data-code-value in
+  // place of lines, whose value it writes. A copy the browser refuses, as on a page that is not served securely, says
+  // that instead.
   const copiedFor = new WeakMap();
   document.addEventListener("click", async (event) => {
     const sample = event.target.closest("[data-action='copy-code']")?.closest("[data-code-sample]");
@@ -110,12 +112,15 @@
       return;
     }
 
-    const text = [...sample.querySelectorAll("[data-code-line]")].map((line) => {
+    // A page's example is a sample too, of its own code, and may hold others: only what is this sample's own counts.
+    const own = (selector) =>
+      [...sample.querySelectorAll(selector)].filter((part) => part.closest("[data-code-sample]") === sample);
+    const text = own("[data-code-value]")[0]?.value ?? own("[data-code-line]").map((line) => {
       const copy = line.cloneNode(true);
       copy.querySelector("[data-prompt]")?.remove();
       return copy.textContent;
     }).join("\n");
-    const status = sample.querySelector("[role='status']");
+    const status = own("[role='status']")[0];
     try {
       await navigator.clipboard.writeText(text);
       status.textContent = "Copied";

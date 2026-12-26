@@ -1,0 +1,16 @@
+@model HTMX.Application.Web.Pages.Components.Card.IndexModel
+@using HTMX.Application.Web.Pages.Components.Card
+<section card id="order-card" aria-labelledby="order-card-heading"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML" hx-sync:inherited="this:replace">
+    <header card="tabs-header">
+        <h4 id="order-card-heading">Order 10042</h4>
+        <nav tabs aria-label="Order 10042">
+            @foreach (CardTab tab in CardTabs.All)
+            {
+                <a tabs="tab" id="order-tab-@tab.Name" href="@Model.TabAddress(tab)"
+                   aria-current="@(tab == Model.CurrentTab ? "page" : null)">@tab.Title</a>
+            }
+        </nav>
+    </header>
+    <div card="body"><p>@Model.CurrentTab.Text</p></div>
+</section>

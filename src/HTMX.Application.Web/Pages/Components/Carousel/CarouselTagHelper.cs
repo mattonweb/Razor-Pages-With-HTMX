@@ -9,7 +9,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// the region that holds it, such as its card; <c>carousel="slides"</c> on the frame the slide is shown in, and
 /// <c>carousel="slide"</c> on the slide, with <c>carousel="picture"</c> on its picture; <c>carousel="controls"</c> on
 /// the row of Previous, the dots and Next, <c>carousel="dots"</c> on the dots, and <c>carousel="dot"</c> on each dot's
-/// link. The dot of the slide shown says <c>aria-current="true"</c>, which draws it.
+/// link. The dot of the slide shown says <c>aria-current="true"</c>, which draws it. In the dots' place may stand
+/// <c>carousel="thumbnails"</c>, with <c>carousel="thumbnail"</c> on each one's link, or <c>carousel="count"</c>; and
+/// <c>carousel="strip"</c>, on a list of slides, shows them all in a row that is swiped or scrolled.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -34,8 +36,8 @@ public sealed class CarouselTagHelper : ComponentTagHelper
     // As wide as the carousel, 16:9 and 256px high at most, drawn by its border so that forced colors keep its frame,
     // with the icon inside it at 64px, which outweighs the icon's own size.
     private const string Picture =
-        "flex aspect-video max-h-64 w-full items-center justify-center rounded-lg border border-line "
-        + "bg-accent-subtle text-accent [&_svg]:size-16";
+        "flex aspect-video max-h-64 w-full items-center justify-center overflow-hidden rounded-lg border border-line "
+        + "bg-accent-subtle text-accent [&_svg]:size-16 [&>img]:size-full [&>img]:object-cover";
 
     private const string Controls = "flex items-center justify-center gap-1";
 
@@ -51,6 +53,21 @@ public sealed class CarouselTagHelper : ComponentTagHelper
         + "forced-colors:aria-[current=true]:before:border-[color:Highlight] "
         + "forced-colors:aria-[current=true]:before:bg-[color:Highlight] "
         + "forced-colors:aria-[current=true]:forced-color-adjust-none";
+
+    private const string Thumbnails = "flex flex-wrap items-center justify-center gap-2";
+
+    // The slide shown's border grows inward, so that nothing moves.
+    private const string Thumbnail =
+        "block aspect-4/3 w-16 overflow-hidden rounded-sm border border-line-input hover:border-accent "
+        + "[&>img]:size-full [&>img]:object-cover aria-[current=true]:border-2 aria-[current=true]:border-accent "
+        + "forced-colors:aria-[current=true]:border-[color:Highlight]";
+
+    private const string Count = "min-w-14 text-center text-sm text-fg-muted tabular-nums";
+
+    // Each slide is a little narrower than the strip, so that the next one's edge shows there is more.
+    private const string Strip =
+        "m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0 pb-2 [&>li]:w-[85%] [&>li]:flex-none "
+        + "[&>li]:snap-start";
 
     /// <inheritdoc/>
     protected override string AttributeName => Name;
@@ -72,10 +89,18 @@ public sealed class CarouselTagHelper : ComponentTagHelper
                 Dots,
             "dot" =>
                 Dot,
+            "thumbnails" =>
+                Thumbnails,
+            "thumbnail" =>
+                Thumbnail,
+            "count" =>
+                Count,
+            "strip" =>
+                Strip,
             _ =>
                 throw new InvalidOperationException(
-                    "A carousel's parts are slides, slide, picture, controls, dots and dot, or none for its region, "
-                    + $"not \"{part}\"."),
+                    "A carousel's parts are slides, slide, picture, controls, dots, dot, thumbnails, thumbnail, count "
+                    + $"and strip, or none for its region, not \"{part}\"."),
         };
     }
 
@@ -99,6 +124,10 @@ public sealed class CarouselTagHelper : ComponentTagHelper
         else if (part == "picture")
         {
             output.Attributes.SetAttribute("aria-hidden", "true");
+        }
+        else if (part == "strip")
+        {
+            output.Attributes.SetAttribute("tabindex", "0");
         }
     }
 }

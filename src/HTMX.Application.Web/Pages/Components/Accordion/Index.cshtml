@@ -1,5 +1,6 @@
 @page "/components/accordion"
 @model HTMX.Application.Web.Pages.Components.Accordion.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Accordion";
     ViewData["Section"] = "Components";
@@ -7,8 +8,8 @@
 @*
     The Accordion component is this folder: AccordionTagHelper.cs holds the utilities of the element around the
     collapses, which take each one's own frame away and stand them together. Each collapse is drawn by the collapse's
-    tag helper, and all of them carry name="about-this-page", which is what lets only one be open. The sample is the
-    accordion the brand draws (brand-htmlx-pages, Accordion), its first question open.
+    tag helper. Each example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its
+    code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -23,67 +24,72 @@
     </p>
 </header>
 
-<section card aria-labelledby="questions-heading">
-    <header card="header"><h2 id="questions-heading">Questions about this page</h2></header>
-    <div card="body">
-        <div accordion>
-            <details collapse name="about-this-page" open>
-                <summary><icon name="chevron-right" size="sm" />Does this accordion need script?</summary>
-                <div collapse="body">
-                    <p>
-                        No. Each question is a <code>details</code> element, and they share a <code>name</code>, so the
-                        browser closes the open one as you open another.
-                    </p>
-                </div>
-            </details>
-            <details collapse name="about-this-page">
-                <summary><icon name="chevron-right" size="sm" />What does HTMX do here?</summary>
-                <div collapse="body">
-                    <p>Nothing. HTMX is for what needs the server; opening and closing a section does not.</p>
-                </div>
-            </details>
-            <details collapse name="about-this-page">
-                <summary><icon name="chevron-right" size="sm" />What if my browser is older?</summary>
-                <div collapse="body">
-                    <p>A browser that does not know the <code>name</code> attribute lets several open at once.</p>
-                </div>
-            </details>
-        </div>
-    </div>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The accordion's parts, with what names each and what each is</caption>
+            <caption class="sr-only">The accordion's options, with what names each and what it does</caption>
             <thead>
                 <tr>
-                    <th scope="col">Part</th>
                     <th scope="col">Attribute</th>
-                    <th scope="col">What it is</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td class="whitespace-nowrap">The accordion</td>
                     <td class="whitespace-nowrap"><code>accordion</code></td>
+                    <td><span chip="neutral" chip-dot="false">Accordion</span></td>
                     <td>
-                        The element around the collapses: one frame round them all, with a line between each collapse
-                        and the next.
+                        Around the collapses: one frame round them all, with a line between each and the next.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Each collapse</td>
-                    <td class="whitespace-nowrap"><code>collapse</code> and <code>name</code></td>
+                    <td class="whitespace-nowrap"><code>collapse</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A collapse without its own frame. Every one in the accordion has the same <code>name</code>,
-                        which lets only one be open.
+                        On each <code>&lt;details&gt;</code>: a collapse without its own frame. Its options are the
+                        Collapse page's.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>name</code></td>
+                    <td><span chip="info" chip-dot="false">Option</span></td>
+                    <td>
+                        The same on every collapse in the accordion, which lets only one be open.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>collapse-chevron="end"</code></td>
+                    <td><span chip="info" chip-dot="false">Option</span></td>
+                    <td>
+                        On every collapse, for a chevron at the right end.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="questions-heading" class="text-lg">Questions about this page</h3>
+    <p class="mt-1 mb-3">
+        The first is open as the page loads.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "questions", Folder = "Accordion", View = "_QuestionsExample" }' />
+
+    <h3 id="icons-heading" class="mt-6 text-lg">With icons</h3>
+    <p class="mt-1 mb-3">
+        Each says what its section holds.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "icons", Folder = "Accordion", View = "_IconExample" }' />
+
+    <h3 id="end-heading" class="mt-6 text-lg">The chevron at the end</h3>
+    <p class="mt-1 mb-3">
+        The titles line up at the left.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "end", Folder = "Accordion", View = "_EndExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -101,6 +107,9 @@
             <li>
                 Use tabs instead for views the user switches between in one place; an accordion is for sections read top
                 to bottom by their titles.
+            </li>
+            <li>
+                The icons are for the eye alone, since the titles say what each section holds.
             </li>
         </ul>
     </div>

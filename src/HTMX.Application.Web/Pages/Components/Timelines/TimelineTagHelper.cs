@@ -8,7 +8,10 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// Draws a timeline as the brand gives it, a record's versions newest first: <c>timeline</c> on the ordered list,
 /// <c>timeline="entry"</c> on each version's item, or <c>timeline="current"</c> on the current version's, and within
 /// an entry <c>timeline="details"</c>, <c>timeline="summary"</c>, <c>timeline="when"</c>, <c>timeline="body"</c>,
-/// <c>timeline="actions"</c> and <c>timeline="note"</c>.
+/// <c>timeline="actions"</c> and <c>timeline="note"</c>. An activity log is drawn from the same list, one for each
+/// day under a heading, <c>timeline="day"</c>: <c>timeline="event"</c> on each item, <c>timeline="icon"</c> on the
+/// circle that holds its icon, and <c>timeline="what"</c> on the line that says what happened, with
+/// <c>timeline="when"</c> at its end.
 /// </summary>
 /// <remarks>
 /// Each entry draws its part of the line down the left in its <c>::before</c>, from the first dot to the last, so an
@@ -42,6 +45,19 @@ public sealed class TimelineTagHelper : ComponentTagHelper
     private const string CurrentDot = "after:border-brand after:bg-brand "
         + "forced-colors:after:border-[color:Highlight] forced-colors:after:bg-[color:Highlight]";
 
+    // The first event's line starts at its circle's center, 12px down, and the last one's ends at its own.
+    private const string Event = "relative pb-4 pl-9 last:pb-0 before:absolute before:top-0 before:bottom-0 "
+        + "before:left-[11px] before:w-0.5 before:bg-line first:before:top-3 last:before:bottom-auto last:before:h-3 "
+        + "only:before:hidden forced-colors:before:bg-[color:CanvasText] "
+        + "forced-colors:before:forced-color-adjust-none";
+
+    private const string Icon = "absolute top-0 left-0 grid size-6 place-items-center rounded-full border "
+        + "border-line-input bg-surface text-icon [&>svg]:size-3.5";
+
+    private const string What = "flex min-h-6 flex-wrap items-center gap-x-3 wrap-anywhere";
+
+    private const string Day = "mb-2 text-sm text-fg-muted not-first:mt-4";
+
     private const string Details = "group";
 
     private const string Summary = "flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 rounded-sm "
@@ -71,6 +87,14 @@ public sealed class TimelineTagHelper : ComponentTagHelper
                 Entry + " " + OtherDot,
             "current" =>
                 Entry + " " + CurrentDot,
+            "event" =>
+                Event,
+            "icon" =>
+                Icon,
+            "what" =>
+                What,
+            "day" =>
+                Day,
             "details" =>
                 Details,
             "summary" =>
@@ -85,8 +109,9 @@ public sealed class TimelineTagHelper : ComponentTagHelper
                 Note,
             _ =>
                 throw new InvalidOperationException(
-                    "A timeline's parts are entry, current, details, summary, when, body, actions and note, or none "
-                    + $"for the list itself, not \"{part}\"."),
+                    "A timeline's parts are entry, current, details, summary, when, body, actions and note, and an "
+                    + "activity log's day, event, icon, what and when, or none for the list itself, not "
+                    + $"\"{part}\"."),
         };
     }
 }

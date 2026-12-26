@@ -1,5 +1,6 @@
 @page "/components/timeline"
 @model HTMX.Application.Web.Pages.Components.Timelines.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Timeline";
     ViewData["Section"] = "Components";
@@ -7,8 +8,9 @@
 @*
     The Timeline component is this folder: TimelineTagHelper.cs holds the utilities of the list and each part of an
     entry, so changing them there changes the History tab of every record. The folder is Timelines, since a namespace
-    called Timeline would hide the Timeline record the History tabs share. The sample is an invented depot,
-    TimelineSample.cs, whose roll-backs work and are kept only in the address.
+    called Timeline would hide the Timeline record the History tabs share. The first sample is an invented depot,
+    TimelineSample.cs, whose roll-backs work and are kept only in the address. The activity log, ActivityLog.cs, is a
+    view of its own beside this page, which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -18,81 +20,111 @@
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Timeline</h1>
     </div>
     <p class="text-fg-muted">
-        A record's versions, newest first, as every record's History tab shows them, drawn by one tag helper, which
-        sits beside this page. Open an entry to see what that version changed, and roll back to it.
+        A record's versions, newest first, as every record's History tab shows them, or what people did, day by day,
+        drawn by one tag helper, which sits beside this page.
     </p>
 </header>
 
 @* The sample's card is a partial: the page draws it here, and a roll-back's answer draws it alone. *@
 <partial name="@IndexModel.SamplePartial" model="Model" />
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The timeline's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The timeline's options, with what names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>timeline</code></td>
-                    <td>An <code>&lt;ol reversed&gt;</code></td>
-                    <td>The versions, newest first, numbered in reverse, so the newest has the highest number.</td>
+                    <td><span chip="neutral" chip-dot="false">Timeline</span></td>
+                    <td>
+                        On an <code>&lt;ol&gt;</code>: a record's versions, newest first and numbered in reverse, or
+                        one day's events.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>timeline="entry"</code></td>
-                    <td>Each version's <code>&lt;li&gt;</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        An entry indented 32px, with its part of a 2px line from the first dot to the last, and a 14px
-                        dot ringed in the input border's color.
+                        A version's <code>&lt;li&gt;</code>, with its part of the line and a 14px dot.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>timeline="current"</code></td>
-                    <td>The current version's <code>&lt;li&gt;</code></td>
-                    <td>The same, its dot filled with the brand.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap"><code>timeline="details"</code></td>
-                    <td>The <code>&lt;details&gt;</code> in an entry</td>
-                    <td>What opens and closes on the summary, the current version's open at first.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap"><code>timeline="summary"</code></td>
-                    <td>Its <code>&lt;summary&gt;</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        The row that opens it: a chevron that turns a quarter right while it is open, the version
-                        badge and what happened, wrapping, with the surface's hover color under the pointer.
+                        The current version's <code>&lt;li&gt;</code>: the same, its dot filled with the brand.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>timeline="details"</code>, <code>timeline="summary"</code>, <code>timeline="body"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        What opens in an entry, the row that opens it, led by a chevron, and what shows while it is
+                        open.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>timeline="when"</code></td>
-                    <td>A <code>&lt;span&gt;</code> at the summary's end</td>
-                    <td>Who made the version and when, small and muted, at the right end.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        Who and when, small and muted, at the row's right end.
+                    </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap"><code>timeline="body"</code></td>
-                    <td>The <code>&lt;div&gt;</code> after the summary</td>
-                    <td>What shows while it is open: the diff, then the version's actions, 12px apart.</td>
+                    <td><code>timeline="actions"</code>, <code>timeline="note"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The actions on a version, in a row, or a muted line in their place.
+                    </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap"><code>timeline="actions"</code></td>
-                    <td>A <code>&lt;div&gt;</code> in the body</td>
-                    <td>The actions on that version, in a row 8px apart.</td>
+                    <td class="whitespace-nowrap"><code>timeline="day"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        An activity log's heading over the events of one day.
+                    </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap"><code>timeline="note"</code></td>
-                    <td>A <code>&lt;p&gt;</code> in the body</td>
-                    <td>A muted line in place of a diff or the actions, such as "This is the current version."</td>
+                    <td class="whitespace-nowrap"><code>timeline="event"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        An event's <code>&lt;li&gt;</code>, which does not open.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>timeline="icon"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        In place of the dot: a 24px circle around an icon that says what kind of event it is.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>timeline="what"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The line that says who did what, with <code>when</code> at its end.
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="activity-heading" class="text-lg">An activity log</h3>
+    <p class="mt-1 mb-3">
+        What people did, day by day. Show more adds the next four, older ones.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "activity", Folder = "Timelines", View = "_ActivityExample", Data = Model }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -118,6 +150,10 @@
                 Roll back opens a dialog that names what will change, its Cancel taking the keyboard, and after the
                 roll-back the keyboard goes to the sample's heading, since the button that opened the dialog is gone.
             </li>
+            <li>
+                An activity log is a list for each day, under the day's heading. Its icons are for the eye alone,
+                since the words say what happened. After Show more the keyboard goes to the first event it added.
+            </li>
         </ul>
     </div>
 </section>
@@ -140,6 +176,11 @@
             The sample keeps nothing: each roll-back is a <code>back</code> value in the address, from which the page
             makes the versions again, and HTMX pushes that address. A record's History tab posts the same way, and its
             database keeps the version.
+        </p>
+        <p>
+            Show more in the activity log says <code>hx-get</code>, whose answer is the log alone with four more
+            events. It leaves the address as it is, since the roll-backs above are kept there; without HTMX it is a
+            link to the page with the events showing (<code>?shown=8</code>).
         </p>
     </div>
 </section>

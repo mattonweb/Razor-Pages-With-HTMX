@@ -1,5 +1,6 @@
 @page "/components/chat-bubble"
 @model HTMX.Application.Web.Pages.Components.ChatBubble.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @using HTMX.Application.Web.Pages.Components.ChatBubble
 @{
     ViewData["Title"] = "Chat bubble";
@@ -7,8 +8,9 @@
 }
 @*
     The Chat bubble component is this folder: ChatBubbleTagHelper.cs holds the utilities of the thread, its messages
-    and the form under it, so changing them there changes every chat in the application. The sample is a conversation
-    with an invented help desk, ChatThread.cs, which answers every message from a few invented answers in turn.
+    and the form under it, so changing them there changes every chat in the application. The first sample is a
+    conversation with an invented help desk, ChatThread.cs, which answers every message from a few invented answers in
+    turn. Each example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -35,53 +37,96 @@
     <partial name="@IndexModel.ComposerPartial" model="Model" />
 </section>
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The chat's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The chat's options, with what names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>chat</code></td>
-                    <td>The thread's <code>ol</code></td>
-                    <td>The messages, oldest first, 12px apart, with no numbers shown.</td>
+                    <td><span chip="neutral" chip-dot="false">Chat</span></td>
+                    <td>
+                        On the thread's <code>&lt;ol&gt;</code>: the messages, oldest first, 12px apart, with no
+                        numbers shown.
+                    </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap"><code>chat="theirs"</code>, <code>chat="yours"</code></td>
-                    <td>Each message's <code>li</code></td>
+                    <td><code>chat="theirs"</code>, <code>chat="yours"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        The message's header and bubble, 4px apart, at the start of the line for others' and at its
-                        end for yours.
+                        Each message's <code>&lt;li&gt;</code>, at the start of the line for others' and at its end
+                        for yours.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>chat="header"</code></td>
-                    <td>The author's name and a <code>time</code></td>
-                    <td>The name, semibold, then the time it was sent in the muted color, 8px later.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap"><code>chat="their-bubble"</code>, <code>chat="your-bubble"</code></td>
-                    <td>The message's text</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A bubble as wide as the text, up to four fifths of the thread, its corner nearest its author
-                        squarer: neutral for others' and the accent's pale fill for yours.
+                        The author's name, then the time it was sent.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap"><code>chat="composer"</code>, <code>chat="row"</code></td>
-                    <td>The form under the thread, and the row that holds its control</td>
-                    <td>A line above the form, and Send 8px after the control, on one row.</td>
+                    <td><code>chat="their-bubble"</code>, <code>chat="your-bubble"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The message, as wide as its text, up to four fifths of the thread: neutral for others' and the
+                        accent's pale fill for yours.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chat="avatar"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        First in a message, around its author's small avatar, which stands beside the header.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chat="footer"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        Under the bubble: what became of the message, such as "Seen at 09:24".
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chat="file"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A link in the bubble that downloads a file, after an icon and before its size.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>chat="composer"</code>, <code>chat="row"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The form under the thread, and the row that holds its control and Send.
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="avatars-heading" class="text-lg">With avatars and a footer</h3>
+    <p class="mt-1 mb-3">
+        The names are written, so the avatars are decoration.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "avatars", Folder = "ChatBubble", View = "_AvatarExample" }' />
+
+    <h3 id="file-heading" class="mt-6 text-lg">With a file</h3>
+    <p class="mt-1 mb-3">
+        The link downloads it.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "file", Folder = "ChatBubble", View = "_FileExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -101,6 +146,9 @@
                 once; a message refused puts the keyboard in the field, its error named in its description.
             </li>
             <li>The bubbles are drawn with borders, so forced colors keep their shape.</li>
+            <li>
+                An avatar is hidden from a screen reader, since the header names the author.
+            </li>
         </ul>
     </div>
 </section>
@@ -119,6 +167,10 @@
         <p>
             A message left empty answers 422 with the form alone and its error, and HTMX adds nothing to the thread.
             Without HTMX the post redirects to the page, at the help desk's answer.
+        </p>
+        <p>
+            The file's link says <code>hx-boost="false"</code>, since a file is for the browser to save and not for
+            HTMX to swap.
         </p>
     </div>
 </section>

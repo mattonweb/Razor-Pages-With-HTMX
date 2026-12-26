@@ -1,5 +1,6 @@
 @page "/components/carousel"
 @model HTMX.Application.Web.Pages.Components.Carousel.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @using HTMX.Application.Web.Pages.Components.Carousel
 @{
     ViewData["Title"] = "Carousel";
@@ -7,8 +8,10 @@
 }
 @*
     The Carousel component is this folder: CarouselTagHelper.cs holds the utilities of every part, so changing them
-    there changes every carousel in the application. The sample is a tour of this application, CarouselSlides.cs, one
-    slide at a time, the slide shown kept in the address.
+    there changes every carousel in the application. The first sample is a tour of this application,
+    CarouselSlides.cs, one slide at a time, the slide shown kept in the address. Each example is a view of its own
+    beside this page, which _Example.cshtml draws as it looks and as its code. Their pictures, CarouselPictures.cs,
+    were drawn for this application.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -18,69 +21,109 @@
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Carousel</h1>
     </div>
     <p class="text-fg-muted">
-        A few pictures shown one at a time in the same frame, stepped through in a loop or picked by their dots, drawn
-        by one tag helper, which sits beside this page. The slides are a tour of this application.
+        A few pictures shown one at a time in the same frame, stepped through in a loop or picked by their dots or
+        thumbnails, or side by side in a strip, drawn by one tag helper, which sits beside this page.
     </p>
 </header>
 
 <partial name="@IndexModel.TourPartial" model="Model" />
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The carousel's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The carousel's options, with what names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>carousel</code></td>
-                    <td>The region that holds it, such as its card</td>
-                    <td>Nothing of its own: it says the region is a carousel.</td>
+                    <td><span chip="neutral" chip-dot="false">Carousel</span></td>
+                    <td>
+                        On the region that holds it, such as its card, which it calls a carousel.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>carousel="slides"</code></td>
-                    <td>The frame around the slide</td>
-                    <td>Nothing of its own: a polite live region, so that a new slide in it is read out.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        Around the slide: a polite live region, so that a new slide is read out.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>carousel="slide"</code></td>
-                    <td>The slide shown</td>
-                    <td>The picture over its caption, 12px apart, as a group that says it is a slide.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The slide shown: its picture over its caption.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>carousel="picture"</code></td>
-                    <td>The slide's picture</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A frame as wide as the carousel, 16:9 and 256px high at most, with its icon at 64px, hidden from
-                        assistive technology.
+                        A frame as wide as the carousel, 16:9 and 256px high at most, around an
+                        <code>&lt;img&gt;</code>, cropped from its middle, or an icon at 64px.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>carousel="controls"</code></td>
-                    <td>The row under the slide</td>
-                    <td>Previous, the dots and Next, centered, 4px apart.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap"><code>carousel="dots"</code></td>
-                    <td>The group of dots</td>
-                    <td>The dots in a row.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap"><code>carousel="dot"</code></td>
-                    <td>Each dot's link</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A 24px target holding a 10px circle, filled when it says <code>aria-current="true"</code>.
+                        The row under the slide: Previous, the dots or the count, and Next.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>carousel="dots"</code>, <code>carousel="dot"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The dots and each one's link, filled when it says <code>aria-current="true"</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>carousel="count"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        In place of the dots: where the slide is, such as "2 of 3".
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>carousel="thumbnails"</code>, <code>carousel="thumbnail"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        Small pictures to choose from and each one's link, the slide shown's ringed in the accent.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>carousel="strip"</code></td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        On a <code>&lt;ul&gt;</code> of slides: all of them in a row that is swiped or scrolled, each
+                        coming to rest at the start.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="thumbnails-heading" class="text-lg">Thumbnails and a count</h3>
+    <p class="mt-1 mb-3">
+        The picture shown is in the address, as the slide above is.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "thumbnails", Folder = "Carousel", View = "_ThumbnailsExample", Data = Model }' />
+
+    <h3 id="strip-heading" class="mt-6 text-lg">A strip to swipe</h3>
+    <p class="mt-1 mb-3">
+        The next picture's edge shows that there is more. The arrow keys scroll it too.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "strip", Folder = "Carousel", View = "_StripExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -101,6 +144,10 @@
                 loop, so neither is ever gone from under the keyboard.
             </li>
             <li>The picture and the dots are drawn by their borders, so forced colors keep them.</li>
+            <li>
+                A thumbnail is named by its picture's number and title. The strip is a named list that takes the
+                keyboard, so that the arrow keys scroll it.
+            </li>
         </ul>
     </div>
 </section>
@@ -119,6 +166,10 @@
         <p>
             The slide's own link is outside the controls, so it loads its page as every other link does. Without HTMX
             each link loads the page with the slide in its address.
+        </p>
+        <p>
+            The thumbnails work as the dots do. The strip needs no HTMX and no script: it is a list that scrolls, and
+            CSS scroll snap brings each slide to rest.
         </p>
     </div>
 </section>

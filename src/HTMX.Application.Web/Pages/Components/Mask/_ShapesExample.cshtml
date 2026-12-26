@@ -1,0 +1,10 @@
+@using HTMX.Application.Web.Pages.Components.Mask
+<ul class="m-0 flex list-none flex-wrap gap-6 p-0">
+    @foreach (string shape in MaskTagHelper.Shapes)
+    {
+        <li class="grid justify-items-center gap-2">
+            <img mask="@shape" src="~/images/robot.svg" asp-append-version="true" alt="" width="96" height="96" class="size-24 bg-accent-subtle p-3" />
+            <code>mask="@shape"</code>
+        </li>
+    }
+</ul>

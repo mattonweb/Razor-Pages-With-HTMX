@@ -1,6 +1,7 @@
 namespace HTMX.Application.Web.Pages.Components.Card;
 
 using System;
+using System.Collections.Generic;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -8,7 +9,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 /// <summary>
 /// The Card page, at /components/card: the card and each of its parts, each drawn by <see cref="CardTagHelper"/>,
 /// which sits beside this page, so that the component is one folder. Its HTMX section ends with two cards: one that
-/// writes a note, and one that lists the newest notes and loads itself again whenever a note is written.
+/// writes a note, and one that lists the newest notes and loads itself again whenever a note is written. The example
+/// with tabs in its header keeps the current tab in the query string.
 /// </summary>
 /// <remarks>
 /// With HTMX the note's card answers with itself, empty again, and the header <c>HX-Trigger: notes-changed</c>. HTMX
@@ -28,6 +30,14 @@ public sealed class IndexModel : PageModel
     /// long page.
     /// </summary>
     public const string FormFragment = "note-card";
+
+    /// <summary>
+    /// The view of the example with tabs in its header, which the page draws and HTMX gets alone for a tab.
+    /// </summary>
+    public const string TabsExample = "_TabsExample";
+
+    // The query string's name for the current tab.
+    private const string TabKey = "tab";
 
     // The note's card and the notes' card, which the page draws and HTMX gets alone.
     private const string FormPartial = "_NoteCard";
@@ -52,6 +62,17 @@ public sealed class IndexModel : PageModel
     public NoteInput Input { get; set; } = new NoteInput();
 
     /// <summary>
+    /// Gets or sets the name of the order's current tab, from the query string.
+    /// </summary>
+    [BindProperty(SupportsGet = true, Name = TabKey)]
+    public string? TabName { get; set; }
+
+    /// <summary>
+    /// Gets the order's current tab: the one the address names, or the first.
+    /// </summary>
+    public CardTab CurrentTab => CardTabs.Find(this.TabName);
+
+    /// <summary>
     /// Gets the notes the notes' card shows, newest first.
     /// </summary>
     public Note[] Notes { get; private set; } = [];
@@ -69,12 +90,31 @@ public sealed class IndexModel : PageModel
     public bool TextFocused { get; private set; }
 
     /// <summary>
-    /// Shows the page, or, when HTMX asks for part of it, the notes' card alone: the card asking for itself again after
-    /// a note was written. The card's answer moves no keyboard, since nobody asked for it.
+    /// Writes the address that shows a tab of the order.
     /// </summary>
-    /// <returns>The notes' card or the page.</returns>
+    /// <param name="tab">The tab.</param>
+    /// <returns>The address.</returns>
+    public string? TabAddress(CardTab tab)
+    {
+        ArgumentNullException.ThrowIfNull(tab);
+        return this.Url.Page("/Components/Card/Index", new Dictionary<string, string> { [TabKey] = tab.Name });
+    }
+
+    /// <summary>
+    /// Shows the page, or, when HTMX asks for part of it, that part alone: the order's card at the tab its address
+    /// names, or, when it names none, the notes' card asking for itself again after a note was written. That card's
+    /// answer moves no keyboard, since nobody asked for it.
+    /// </summary>
+    /// <returns>One of the two cards or the page.</returns>
     public IActionResult OnGet()
     {
+        // One address answers with different bodies, so a cache must keep them apart by the header that chooses.
+        HtmxHeaders.VaryByRequestType(this.Response);
+        if (this.TabName is not null && HtmxHeaders.IsPartialRequest(this.Request))
+        {
+            return this.Partial(TabsExample, this);
+        }
+
         this.Notes = this._board.Newest();
         if (HtmxHeaders.IsPartialRequest(this.Request))
         {

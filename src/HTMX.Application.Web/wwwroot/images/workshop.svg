@@ -1,0 +1,11 @@
+<!-- Drawn for this application: an invented workshop, with its bench and tools. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<path fill="#fef3c7" d="M0 0h640v360H0z"/><path fill="#fcd34d" d="M0 300h640v60H0z"/>
+<path fill="#bfdbfe" d="M60 50h150v120H60z"/><path stroke="#92400e" stroke-width="10" fill="none" d="M60 50h150v120H60zM135 50v120M60 110h150"/>
+<path fill="#d6d3d1" d="M280 50h300v120H280z"/>
+<path stroke="#57534e" stroke-width="12" stroke-linecap="round" d="M320 76v66M390 76v66M460 76v66M530 76v66"/>
+<path fill="#b45309" d="M300 70h40v18h-40zM442 66h36v24h-36z"/><path fill="#64748b" d="M376 66h28v24h-28zM516 66h28v24h-28z"/>
+<path fill="#92400e" d="M70 220h500v24H70z"/><path fill="#b45309" d="M100 244h26v72h-26zM514 244h26v72h-26z"/>
+<path fill="#0f766e" d="M200 180h96v40h-96z"/><path fill="#5eead4" d="M212 190h72v8h-72z"/>
+<path fill="#dc2626" d="M390 196h80v24h-80z"/><path stroke="#dc2626" stroke-width="6" fill="none" d="M412 196v-14h36v14"/>
+</svg>

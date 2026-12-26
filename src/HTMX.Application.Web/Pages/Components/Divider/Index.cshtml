@@ -1,14 +1,15 @@
 @page "/components/divider"
 @model HTMX.Application.Web.Pages.Components.Divider.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Divider";
     ViewData["Section"] = "Components";
 }
 @*
-    The Divider component is this folder: DividerTagHelper.cs holds the utilities of the horizontal, vertical and
-    labeled dividers, so changing them there changes every divider in the application. The samples are the three
-    dividers the brand draws (brand-htmlx-pages, Divider), within cards, since a divider parts content within one
-    surface and the space between cards parts the cards.
+    The Divider component is this folder: DividerTagHelper.cs holds the utilities of every kind of divider, so
+    changing them there changes every divider in the application. Each example is a view of its own beside this page,
+    which _Example.cshtml draws as it looks and as its code. Each is within a card, since a divider parts content
+    within one surface and the space between cards parts the cards.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -22,67 +23,90 @@
     </p>
 </header>
 
-<section card aria-labelledby="summary-heading">
-    <header card="header"><h2 id="summary-heading">A project summary</h2></header>
-    <div card="body">
-        <p class="m-0">
-            Harbor Lane is a sample project: a workshop series for invented organizations, run over three months.
-        </p>
-        <hr divider />
-        <p class="m-0 text-sm text-fg-muted">Twelve people on the team. Nothing here is saved.</p>
-    </div>
-</section>
-
-<section card aria-labelledby="ways-in-heading">
-    <header card="header"><h2 id="ways-in-heading">Two ways in</h2></header>
-    <div card="body">
-        <a button="primary" asp-page="/Organizations/Index">Browse organizations</a>
-        <div divider="labeled">or</div>
-        <a button="secondary" asp-page="/Organizations/Create">Add an organization</a>
-    </div>
-</section>
-
-<section card aria-labelledby="actions-heading">
-    <header card="header"><h2 id="actions-heading">Actions in a row</h2></header>
-    <div card="body" class="flex flex-wrap items-center gap-3">
-        <a button="secondary" asp-page="/Components/Index">Components</a>
-        <a button="secondary" asp-page="/Components/Icon/Index">Icons</a>
-        <hr divider="vertical" />
-        <a button="secondary" asp-page="/Index">Home</a>
-    </div>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The divider's kinds: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The divider's options, with what names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>divider</code></td>
-                    <td>An <code>&lt;hr&gt;</code></td>
-                    <td>A line across its container, with 16px above and below.</td>
+                    <td><span chip="neutral" chip-dot="false">Divider</span></td>
+                    <td>
+                        On an <code>&lt;hr&gt;</code>: a line across its container, with 16px above and below.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>divider="labeled"</code></td>
-                    <td>An element holding a word or two</td>
-                    <td>The words centered on the line, small and muted, 12px from it at each side.</td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        On an element that holds a word or two, which stand centered on the line.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>divider="labeled-start"</code></td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        The same, with the words at the start and the line after them.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>divider="vertical"</code></td>
-                    <td>An <code>&lt;hr&gt;</code> in a row</td>
-                    <td>A line the row's height, spaced by the row's gap; it says its orientation.</td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        On an <code>&lt;hr&gt;</code> in a row: a line the row's height, spaced by the row's gap.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>divider="labeled-vertical"</code></td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        On an element in a row that holds a word, which stands in the middle of the line.
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="horizontal-heading" class="text-lg">Horizontal</h3>
+    <p class="mt-1 mb-3">
+        Two parts of one card.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "horizontal", Folder = "Divider", View = "_HorizontalExample" }' />
+
+    <h3 id="labeled-heading" class="mt-6 text-lg">With a label</h3>
+    <p class="mt-1 mb-3">
+        Two ways to go on.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "labeled", Folder = "Divider", View = "_LabeledExample" }' />
+
+    <h3 id="start-heading" class="mt-6 text-lg">A label at the start</h3>
+    <p class="mt-1 mb-3">
+        The label names what follows it.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "start", Folder = "Divider", View = "_StartExample" }' />
+
+    <h3 id="vertical-heading" class="mt-6 text-lg">Vertical</h3>
+    <p class="mt-1 mb-3">
+        Two groups of buttons in a row.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "vertical", Folder = "Divider", View = "_VerticalExample" }' />
+
+    <h3 id="vertical-labeled-heading" class="mt-6 text-lg">Vertical, with a label</h3>
+    <p class="mt-1 mb-3">
+        For a row that stays a row on any card.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "vertical-labeled", Folder = "Divider", View = "_VerticalLabeledExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">

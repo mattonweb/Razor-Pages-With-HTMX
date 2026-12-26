@@ -1,14 +1,16 @@
 @page "/components/stat"
 @model HTMX.Application.Web.Pages.Components.Stat.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Stat";
     ViewData["Section"] = "Components";
 }
 @*
     The Stat component is this folder: StatTagHelper.cs holds the utilities of the list, its tiles and each tile's
-    parts, so changing them there changes every stat in the application. The sample is the stats the brand draws
-    (brand-htmlx-pages, Stat): invented figures, StatSamples.cs, for this week, month or year, chosen by a segmented
-    control whose links HTMX follows (code-htmx-pages, section 4).
+    parts, so changing them there changes every stat in the application. The first card is invented figures,
+    StatSamples.cs, for this week, month or year, chosen by a segmented control whose links HTMX follows
+    (code-htmx-pages, section 4). Each example is a view of its own beside this page, which _Example.cshtml draws as
+    it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -26,47 +28,96 @@
 @* The figures' card is a partial: the page draws it here, and a period's answer draws it alone. *@
 <partial name="_Figures" model="Model" />
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The stat's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The stat's options, with what names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>stat</code></td>
-                    <td>A <code>&lt;dl&gt;</code></td>
-                    <td>One tile to a row on a narrow card, two from 576px and four from 768px, 16px apart.</td>
+                    <td><span chip="neutral" chip-dot="false">Stat</span></td>
+                    <td>
+                        On a <code>&lt;dl&gt;</code>: one tile to a row on a narrow card, two from 576px and four from
+                        768px, 16px apart.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>stat="tile"</code></td>
-                    <td>A <code>&lt;div&gt;</code> around each term and its details</td>
-                    <td>A bordered tile with 16px of padding.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        Around each term and its details: a bordered tile with 16px of padding.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>stat="label"</code></td>
-                    <td>The <code>&lt;dt&gt;</code></td>
-                    <td>What the figure counts, small and muted.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The <code>&lt;dt&gt;</code>: what the figure counts, small and muted. An icon after its words
+                        stands at the right end.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>stat="figure"</code></td>
-                    <td>The first <code>&lt;dd&gt;</code></td>
-                    <td>The figure, large and semibold, in figures of equal width.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The first <code>&lt;dd&gt;</code>: the figure, large, in figures of equal width.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>stat="change"</code></td>
-                    <td>The second <code>&lt;dd&gt;</code></td>
-                    <td>How the figure changed, in words, after an arrow when it did.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A <code>&lt;dd&gt;</code>: how the figure changed, in words, after an arrow when it did, or
+                        the total it is on its way to.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>stat="progress"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A <code>&lt;dd&gt;</code> around a progress bar, for a figure that is on its way to a known
+                        total.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>stat="action"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The last <code>&lt;dd&gt;</code>: one link to what the figure counts, or one small button.
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="icons-heading" class="text-lg">With icons</h3>
+    <p class="mt-1 mb-3">
+        Each says what kind of thing is counted.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "icons", Folder = "Stat", View = "_IconExample" }' />
+
+    <h3 id="progress-heading" class="mt-6 text-lg">On the way to a total</h3>
+    <p class="mt-1 mb-3">
+        The words say what the bar shows.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "progress", Folder = "Stat", View = "_ProgressExample" }' />
+
+    <h3 id="links-heading" class="mt-6 text-lg">With a link or a button</h3>
+    <p class="mt-1 mb-3">
+        The button here sends nothing.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "links", Folder = "Stat", View = "_ActionExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -82,6 +133,12 @@
             <li>
                 The period's segments are links, the current one saying <code>aria-current="page"</code>, and the
                 keyboard stays on the segment pressed when the card is replaced.
+            </li>
+            <li>
+                The progress bar is named by its tile's label, and the words under the figure say the same amount.
+            </li>
+            <li>
+                The icons are for the eye alone.
             </li>
         </ul>
     </div>

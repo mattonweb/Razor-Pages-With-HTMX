@@ -1,5 +1,6 @@
 @page "/components/code-sample"
 @model HTMX.Application.Web.Pages.Components.CodeSample.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @using HTMX.Application.Web.Pages.Components.CodeSample
 @{
     ViewData["Title"] = "Code sample";
@@ -7,8 +8,9 @@
 }
 @*
     The Code sample component is this folder: CodeSampleTagHelper.cs holds the utilities of every part, so changing
-    them there changes every code sample in the application, and _CodeSample.cshtml draws one for any page. The
-    samples, CodeSamples.cs, are the command that starts this application and the Carousel page's controls.
+    them there changes every code sample in the application, and _CodeSample.cshtml draws one for any page. Each
+    example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code. The lines
+    are in CodeSamples.cs.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -23,91 +25,102 @@
     </p>
 </header>
 
-<section card aria-labelledby="samples-heading">
-    <header card="header"><h2 id="samples-heading">Samples</h2></header>
-    <div card="body" class="grid gap-4">
-        <p>
-            To start this application, run this from the repository's root; the lines after the command are what it
-            prints.
-        </p>
-        <partial name="@IndexModel.SamplePartial" model="CodeSamples.Run" />
-        <p>
-            The Carousel page's controls, with line 3 marked: <code>outerMorph</code> keeps the link pressed and the
-            frame of the slide, rather than drawing them again.
-        </p>
-        <partial name="@IndexModel.SamplePartial" model="CodeSamples.CarouselControls" />
-    </div>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The code sample's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The code sample's options, with what names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>code-sample</code></td>
-                    <td>A <code>figure</code></td>
-                    <td>The frame: the page's background inside a border.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap"><code>code-sample="head"</code></td>
-                    <td>Its <code>figcaption</code></td>
-                    <td>The row over the lines, its words small and muted, with Copy at its end.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap"><code>code-sample="title"</code></td>
-                    <td>What the lines are</td>
-                    <td>The words that name the sample, taking the room Copy leaves.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap"><code>code-sample="status"</code></td>
-                    <td>An empty element before Copy</td>
-                    <td>A status, where "Copied" shows for two seconds and a screen reader reads it.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap"><code>code-sample="code"</code></td>
-                    <td>The <code>pre</code></td>
+                    <td><span chip="neutral" chip-dot="false">Code sample</span></td>
                     <td>
-                        The lines in monospace, scrolling sideways inside the frame, which takes the keyboard as a
-                        region named by the head.
+                        On a <code>&lt;figure&gt;</code>: the frame, the page's background inside a border.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap"><code>code-sample="lines"</code></td>
-                    <td>The <code>code</code> inside it</td>
-                    <td>As wide as the longest line, and at least the frame.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap"><code>code-sample="line"</code></td>
-                    <td>Each line</td>
-                    <td>One line as typed, its spaces kept and never wrapped.</td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap"><code>code-sample="marked"</code></td>
-                    <td>A line in place of <code>line</code></td>
+                    <td><code>code-sample="head"</code>, <code>code-sample="title"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        The line on the accent's soft color across the frame, with a 2px accent border at its start.
+                        The row over the lines, and what it says they are. Copy stands at its end.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>code-sample="status"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        Where "Copied" shows for two seconds and a screen reader reads it.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>code-sample="code"</code>, <code>code-sample="lines"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The <code>&lt;pre&gt;</code>, which scrolls sideways inside the frame, and the
+                        <code>&lt;code&gt;</code> inside it.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>code-sample="line"</code>, <code>code-sample="marked"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        One line as typed, or one the text around the sample points at.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>code-sample="prompt"</code></td>
-                    <td>A line's first element</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A muted column 3 characters wide: <code>$</code>, a number or nothing, hidden from a screen
-                        reader, not selected and not copied.
+                        Before a line: <code>$</code>, a number or nothing, not selected and not copied.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>code-sample="field"</code></td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                        Around a field whose value is to be copied, its Copy and its status, in place of a frame of
+                        lines.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>code-sample="value"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        On the control in it, whose value Copy writes.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="command-heading" class="text-lg">A command and what it prints</h3>
+    <p class="mt-1 mb-3">
+        Run it from the repository's root to start this application.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "command", Folder = "CodeSample", View = "_CommandExample" }' />
+
+    <h3 id="marked-heading" class="mt-6 text-lg">Numbered, with a marked line</h3>
+    <p class="mt-1 mb-3">
+        The Carousel page's controls. In line 3, <code>outerMorph</code> keeps the link pressed and the frame of the
+        slide, rather than drawing them again.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "marked", Folder = "CodeSample", View = "_MarkedExample" }' />
+
+    <h3 id="value-heading" class="mt-6 text-lg">A value to copy</h3>
+    <p class="mt-1 mb-3">
+        A read-only field with Copy joined to it.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "value", Folder = "CodeSample", View = "_ValueExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -126,6 +139,9 @@
             <li>
                 Copy needs script, so it is not on the page without it. The text around a sample says why a line is
                 marked; the mark only points, and its border stays in forced colors.
+            </li>
+            <li>
+                Without script a value to copy is still a field, whose value can be selected.
             </li>
         </ul>
     </div>

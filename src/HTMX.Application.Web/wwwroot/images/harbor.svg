@@ -1,0 +1,10 @@
+<!-- Drawn for this application: an invented harbor at dusk. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<path fill="#c7d2fe" d="M0 0h640v360H0z"/><circle cx="480" cy="150" r="56" fill="#fde68a"/>
+<path fill="#818cf8" d="M0 200l110-70 90 60 120-90 130 95 90-55 100 60v40H0z"/>
+<path fill="#1e3a8a" d="M0 220h640v140H0z"/>
+<path fill="#fde68a" opacity=".5" d="M440 232h80v6h-80zM452 250h56v6h-56zM464 268h32v6h-32z"/>
+<path fill="#f8fafc" d="M196 90v140h-86z"/><path fill="#e0e7ff" d="M206 120v110h64z"/>
+<path fill="#b45309" d="M96 240h190l-26 40H124z"/>
+<path stroke="#3b82f6" stroke-width="5" stroke-linecap="round" fill="none" d="M40 310h90M190 322h120M380 308h80M520 328h70"/>
+</svg>

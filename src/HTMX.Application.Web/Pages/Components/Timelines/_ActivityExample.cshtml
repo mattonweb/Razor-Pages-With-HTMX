@@ -1,0 +1,30 @@
+@model HTMX.Application.Web.Pages.Components.Timelines.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.Timelines
+<section card id="activity" aria-labelledby="activity-title">
+    <header card="header"><h4 id="activity-title">Harbor Lane, lately</h4></header>
+    <div card="body">
+        @foreach (IGrouping<DateOnly, ActivityEvent> day in ActivityLog.ByDay(Model.EventsShown))
+        {
+            <h5 timeline="day">@day.Key.ToString("dddd d MMMM", CultureInfo.CurrentCulture)</h5>
+            <ol timeline>
+                @foreach (ActivityEvent item in day)
+                {
+                    <li timeline="event" id="event-@item.Number" tabindex="-1" autofocus="@(item.Number == Model.FirstAdded)">
+                        <span timeline="icon"><icon name="@item.Icon" size="sm" /></span>
+                        <div timeline="what">
+                            <span><strong>@item.Who</strong> @item.What</span>
+                            <time timeline="when" datetime="@item.On.ToString("s", CultureInfo.InvariantCulture)">@item.On.ToString("HH:mm", CultureInfo.CurrentCulture)</time>
+                        </div>
+                    </li>
+                }
+            </ol>
+        }
+    </div>
+    @if (Model.EventsShown < ActivityLog.All.Count)
+    {
+        <footer card="footer">
+            <a button="secondary" id="activity-more" href="@Model.MoreAddress" hx-get="@Model.MoreRequest" hx-target="#activity" hx-swap="outerHTML">Show more</a>
+        </footer>
+    }
+</section>

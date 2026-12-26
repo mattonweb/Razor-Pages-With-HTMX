@@ -1,0 +1,31 @@
+@model HTMX.Application.Web.Pages.Components.Carousel.IndexModel
+@using HTMX.Application.Web.Pages.Components.Carousel
+<section card carousel id="places" class="max-w-[440px]" aria-labelledby="places-heading">
+    <header card="header"><h4 id="places-heading">Places</h4></header>
+    <div card="body" class="grid gap-4">
+        <div carousel="slides" id="places-slides">
+            <div carousel="slide" id="places-slide" aria-label="@Model.PicturePlace">
+                <div carousel="picture"><img src="@Url.Content(Model.Picture.File)" alt="" /></div>
+                <div class="grid gap-1">
+                    <strong class="text-base font-semibold">@Model.Picture.Title</strong>
+                    <p class="text-fg-muted">@Model.Picture.Text</p>
+                </div>
+            </div>
+        </div>
+        <div class="grid gap-3"
+             hx-boost:inherited="true" hx-target:inherited="#places" hx-swap:inherited="outerMorph" hx-sync:inherited="#places:replace">
+            <div carousel="controls">
+                <a button="icon" id="places-previous" aria-label="Previous picture" href="@Model.PictureAddress(Model.PreviousPicture)"><icon name="chevron-left" /></a>
+                <span carousel="count">@Model.PicturePlace</span>
+                <a button="icon" id="places-next" aria-label="Next picture" href="@Model.PictureAddress(Model.NextPicture)"><icon name="chevron-right" /></a>
+            </div>
+            <div carousel="thumbnails" role="group" aria-label="Pictures">
+                @for (int number = 1; number <= CarouselPictures.All.Count; number++)
+                {
+                    CarouselPicture picture = CarouselPictures.All[number - 1];
+                    <a carousel="thumbnail" id="places-@number" href="@Model.PictureAddress(number)" aria-current="@(number == Model.PictureNumber ? "true" : null)"><img src="@Url.Content(picture.File)" alt="Picture @number: @picture.Title" /></a>
+                }
+            </div>
+        </div>
+    </div>
+</section>

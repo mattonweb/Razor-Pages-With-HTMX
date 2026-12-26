@@ -9,7 +9,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// the frame; <c>code-sample="head"</c> on the head, <c>code-sample="title"</c> on what it says the lines are, and
 /// <c>code-sample="status"</c> on where "Copied" shows; <c>code-sample="code"</c> on the <c>pre</c> that holds the
 /// lines, <c>code-sample="lines"</c> on the <c>code</c> inside it, <c>code-sample="line"</c> or
-/// <c>code-sample="marked"</c> on each line, and <c>code-sample="prompt"</c> on a line's prompt.
+/// <c>code-sample="marked"</c> on each line, and <c>code-sample="prompt"</c> on a line's prompt. A value to copy that
+/// is a field rather than lines, such as a link to share, has <c>code-sample="field"</c> on the element around the
+/// control, its Copy and its status, and <c>code-sample="value"</c> on the control.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -79,10 +81,12 @@ public sealed class CodeSampleTagHelper : ComponentTagHelper
                 Marked,
             "prompt" =>
                 Prompt,
+            "field" or "value" =>
+                string.Empty,
             _ =>
                 throw new InvalidOperationException(
-                    "A code sample's parts are head, title, status, code, lines, line, marked and prompt, or none "
-                    + $"for its frame, not \"{part}\"."),
+                    "A code sample's parts are head, title, status, code, lines, line, marked, prompt, field and "
+                    + $"value, or none for its frame, not \"{part}\"."),
         };
     }
 
@@ -92,13 +96,17 @@ public sealed class CodeSampleTagHelper : ComponentTagHelper
         ArgumentNullException.ThrowIfNull(output);
 
         // The script finds the sample, its lines and their prompts by these; a class is for looks only.
-        if (part is null)
+        if (part is null or "field")
         {
             output.Attributes.SetAttribute("data-code-sample", string.Empty);
         }
         else if (part is "line" or "marked")
         {
             output.Attributes.SetAttribute("data-code-line", string.Empty);
+        }
+        else if (part == "value")
+        {
+            output.Attributes.SetAttribute("data-code-value", string.Empty);
         }
         else if (part == "prompt")
         {
