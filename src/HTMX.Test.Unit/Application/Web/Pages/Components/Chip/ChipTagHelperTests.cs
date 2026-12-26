@@ -9,8 +9,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
-/// Contains unit tests for verifying the behavior of the <see cref="ChipTagHelper"/> class: the utilities each tone
-/// gives a chip, that a class the view wrote is kept, and that a tone it does not know is refused.
+/// Contains unit tests for verifying the behavior of the <see cref="ChipTagHelper"/> class: the utilities each
+/// tone, design and size gives a chip, its dot and its Remove, that a class the view wrote is kept, and that an option
+/// it does not know is refused.
 /// </summary>
 [TestClass]
 public sealed class ChipTagHelperTests
@@ -61,19 +62,145 @@ public sealed class ChipTagHelperTests
     }
 
     /// <summary>
-    /// Unit test to verify that a tone the tag helper does not know is refused rather than drawn as some other tone.
+    /// Unit test to verify that a chip's design gives its tone that design's own colors.
     /// </summary>
+    /// <param name="design">The design.</param>
+    /// <param name="tone">The tone.</param>
+    /// <param name="utility">A utility that belongs to that design and tone.</param>
     [TestMethod]
-    public void Process_UnknownTone_ThrowsInvalidOperationException()
+    [DataRow("soft", "neutral", "bg-neutral-subtle", DisplayName = "Soft, neutral")]
+    [DataRow("soft", "success", "bg-success-subtle", DisplayName = "Soft, success")]
+    [DataRow("soft", "danger", "bg-danger-subtle", DisplayName = "Soft, danger")]
+    [DataRow("soft", "warning", "bg-warning-subtle", DisplayName = "Soft, warning")]
+    [DataRow("soft", "info", "bg-info-subtle", DisplayName = "Soft, info")]
+    [DataRow("soft", "brand", "bg-brand-subtle", DisplayName = "Soft, brand")]
+    [DataRow("outline", "neutral", "border-neutral", DisplayName = "Outline, neutral")]
+    [DataRow("outline", "success", "border-success", DisplayName = "Outline, success")]
+    [DataRow("outline", "danger", "border-danger", DisplayName = "Outline, danger")]
+    [DataRow("outline", "warning", "border-warning", DisplayName = "Outline, warning")]
+    [DataRow("outline", "info", "border-info", DisplayName = "Outline, info")]
+    [DataRow("outline", "brand", "border-brand-text", DisplayName = "Outline, brand")]
+    [DataRow("solid", "neutral", "bg-neutral-fill", DisplayName = "Solid, neutral")]
+    [DataRow("solid", "success", "bg-success-fill", DisplayName = "Solid, success")]
+    [DataRow("solid", "danger", "bg-danger-fill", DisplayName = "Solid, danger")]
+    [DataRow("solid", "warning", "bg-warning-fill", DisplayName = "Solid, warning")]
+    [DataRow("solid", "info", "bg-info-fill", DisplayName = "Solid, info")]
+    [DataRow("solid", "brand", "bg-brand", DisplayName = "Solid, brand")]
+    [DataRow("outline", "info", "bg-surface", DisplayName = "Outline, on the surface")]
+    [DataRow("solid", "warning", "text-on-warning", DisplayName = "Solid warning, its dark text")]
+    public void Process_DesignNamed_AddsTheDesignsColors(string design, string tone, string utility)
     {
         // Arrange (Given)
         TagHelperOutput output = CreateOutput();
+
+        // Act (When)
+        Process(new ChipTagHelper { Tone = tone, Design = design }, output);
+
+        // Assert (Then)
+        Assert.Contains(
+            utility,
+            ClassesOf(output),
+            $"The {design} design in the {tone} tone should have the utility {utility}.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that each size has its own height and dot, medium when the view names none.
+    /// </summary>
+    /// <param name="size">The size, or <see langword="null"/> for none.</param>
+    /// <param name="height">The height expected.</param>
+    /// <param name="dot">The dot's size expected.</param>
+    [TestMethod]
+    [DataRow(null, "h-6", "before:size-2", DisplayName = "None named")]
+    [DataRow("small", "h-5", "before:size-1.5", DisplayName = "Small")]
+    [DataRow("medium", "h-6", "before:size-2", DisplayName = "Medium")]
+    [DataRow("large", "h-7", "before:size-2", DisplayName = "Large")]
+    public void Process_SizeNamed_SetsTheHeightAndTheDot(string? size, string height, string dot)
+    {
+        // Arrange (Given)
+        TagHelperOutput output = CreateOutput();
+
+        // Act (When)
+        Process(new ChipTagHelper { Tone = "info", Size = size }, output);
+        string[] classes = ClassesOf(output);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, true),
+            (classes.Contains(height), classes.Contains(dot)),
+            $"The chip should be {height} with a {dot} dot.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a chip told to leave out its dot has nothing before its label.
+    /// </summary>
+    [TestMethod]
+    public void Process_WithoutItsDot_DrawsNothingBeforeTheLabel()
+    {
+        // Arrange (Given)
+        TagHelperOutput output = CreateOutput();
+
+        // Act (When)
+        Process(new ChipTagHelper { Tone = "info", HasDot = false }, output);
+        bool dot = ClassesOf(output).Any(static name => name.Contains("before:", StringComparison.Ordinal));
+
+        // Assert (Then)
+        Assert.IsFalse(dot, "A chip without its dot should draw nothing before its label.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the link that takes a chip away is drawn as its round x, not as a chip.
+    /// </summary>
+    [TestMethod]
+    public void Process_RemoveOnALink_DrawsTheButtonAndNotAChip()
+    {
+        // Arrange (Given)
+        TagHelperOutput output = CreateOutput();
+        output.TagName = "a";
+
+        // Act (When)
+        Process(new ChipTagHelper { Tone = "remove" }, output);
+        string[] classes = ClassesOf(output);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, false),
+            (classes.Contains("size-5"), classes.Contains("rounded-full")),
+            "The chip's Remove should be the round x, not a chip.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that an option the tag helper does not know is refused rather than drawn as some other, and
+    /// so is a chip that is a link or a button, or a Remove that is neither.
+    /// </summary>
+    /// <param name="element">The element the view wrote.</param>
+    /// <param name="tone">The tone.</param>
+    /// <param name="design">The design, or <see langword="null"/> for none.</param>
+    /// <param name="size">The size, or <see langword="null"/> for none.</param>
+    [TestMethod]
+    [DataRow("span", "critical", null, null, DisplayName = "No such tone, soft")]
+    [DataRow("span", "critical", "outline", null, DisplayName = "No such tone, outline")]
+    [DataRow("span", "critical", "solid", null, DisplayName = "No such tone, solid")]
+    [DataRow("span", "info", "dashed", null, DisplayName = "No such design")]
+    [DataRow("span", "info", null, "huge", DisplayName = "No such size")]
+    [DataRow("span", "remove", null, null, DisplayName = "A Remove nobody can press")]
+    [DataRow("a", "info", null, null, DisplayName = "A chip that is a link")]
+    [DataRow("button", "info", null, null, DisplayName = "A chip that is a button")]
+    public void Process_UnknownOption_ThrowsInvalidOperationException(
+        string element,
+        string tone,
+        string? design,
+        string? size)
+    {
+        // Arrange (Given)
+        TagHelperOutput output = CreateOutput();
+        output.TagName = element;
+        ChipTagHelper helper = new ChipTagHelper { Tone = tone, Design = design, Size = size };
         bool exceptionThrown = false;
 
         // Act (When)
         try
         {
-            Process("critical", output);
+            Process(helper, output);
         }
         catch (InvalidOperationException)
         {
@@ -83,7 +210,7 @@ public sealed class ChipTagHelperTests
         // Assert (Then)
         Assert.IsTrue(
             exceptionThrown,
-            "A tone the tag helper does not know should be refused.");
+            "An option the tag helper does not know should be refused.");
     }
 
     #endregion Public Methods
@@ -110,7 +237,16 @@ public sealed class ChipTagHelperTests
     /// <param name="output">The chip.</param>
     private static void Process(string tone, TagHelperOutput output)
     {
-        ChipTagHelper helper = new ChipTagHelper { Tone = tone };
+        Process(new ChipTagHelper { Tone = tone }, output);
+    }
+
+    /// <summary>
+    /// Runs the tag helper with the options a view gave it, as Razor would.
+    /// </summary>
+    /// <param name="helper">The tag helper.</param>
+    /// <param name="output">The chip.</param>
+    private static void Process(ChipTagHelper helper, TagHelperOutput output)
+    {
         TagHelperContext context = new TagHelperContext(
             new TagHelperAttributeList(),
             new Dictionary<object, object>(),

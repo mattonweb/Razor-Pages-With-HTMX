@@ -9,7 +9,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains integration tests for the Button page, at /components/button, run through the whole application: every
-/// look and state of the button, drawn by the button's tag helper, which sits in the page's own folder.
+/// look, design, size and state of the button, drawn by the button's tag helpers, which sit in the page's own folder.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
@@ -19,9 +19,10 @@ public sealed class IndexTests : IDisposable
     // The page's address.
     private const string Address = "/components/button";
 
-    // An element that still carries the button attribute, which the button's tag helper takes away when it draws one.
+    // An element that still carries an attribute that names a button's look, design, size or group, which the button's
+    // tag helpers take away when they draw one.
     private static readonly Regex UndrawnButton = new Regex(
-        "<[a-z]+\\b[^>]*\\sbutton=\"",
+        "<[a-z]+\\b[^>]*\\sbutton(?:-[a-z]+)?[=\\s>]",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -35,7 +36,7 @@ public sealed class IndexTests : IDisposable
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own is the whole page, with its heading
     /// left unfocused, and that the button's tag helper, found by the application in its new folder, draws every
-    /// sample on it and every button in its layout, leaving no element with the attribute that names a look.
+    /// sample on it and every button in its layout, leaving no element with an attribute that names one of its options.
     /// </summary>
     [TestMethod]
     public async Task Get_LoadedByTheBrowser_DrawsEveryButtonWithTheTagHelper()
