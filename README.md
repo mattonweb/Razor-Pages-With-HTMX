@@ -344,10 +344,10 @@ out any class no page uses.
   every filter box in the application, and the projects it shows, `FilterBoxSamples.cs`.
 - **`/components/busy-bar`** — the busy bar and what runs it: a card whose Ask again the server answers only after two
   seconds, on purpose, so the line along the card's toolbar has time to cross it while HTMX marks the card
-  `htmx-request`, and `app.js` marks it `aria-busy="true"` for as long, so that assistive technology is told it is busy
-  too. HTMX replaces the card alone and keeps the address, Ask again pressed again replaces the request still running,
-  and the keyboard stays on it by its id. Without HTMX the link loads the page once the answer is ready. Its folder,
-  `Pages/Components/BusyBar/`, also holds `BusyBarTagHelper.cs`, which draws every busy bar in the application.
+  `htmx-request`, and `htmx-requests.js` marks it `aria-busy="true"` for as long, so that assistive technology is told
+  it is busy too. HTMX replaces the card alone and keeps the address, Ask again pressed again replaces the request still
+  running, and the keyboard stays on it by its id. Without HTMX the link loads the page once the answer is ready. Its
+  folder, `Pages/Components/BusyBar/`, also holds `BusyBarTagHelper.cs`, which draws every busy bar in the application.
 - **`/components/spinner`** — the spinner: a ring that turns while something small is waited for, in three sizes. **Check
   the server** is a link the server answers only after two seconds, on purpose; while it waits, `hx-indicator` has HTMX
   mark the line the answer lands in, which shows the spinner in place of the last answer. The answer is the whole page,
@@ -834,10 +834,10 @@ out any class no page uses.
   keeps nothing. The handler tells the file's kind by its first bytes, not its name. A form refused for its title keeps
   the chosen file: with HTMX the answer's file input says `hx-preserve`, and HTMX keeps the one on the page; without
   HTMX the page asks for the file again. The page caps a request at 10 MB: a larger one is refused before it is read,
-  and the browser sees the connection lost. HTMX 4 sends with `fetch`, which reports no upload progress, so `app.js`
-  sends this form itself, with `XMLHttpRequest`, through the `ctx.fetch` HTMX sends each request with, and fills in a
-  progress bar, and the amount its label gives, hidden until then. A file received without HTMX is redirected back to
-  the form (`#send-file`), with its toast.
+  and the browser sees the connection lost. HTMX 4 sends with `fetch`, which reports no upload progress, so
+  `htmx-requests.js` sends this form itself, with `XMLHttpRequest`, through the `ctx.fetch` HTMX sends each request
+  with, and fills in a progress bar, and the amount its label gives, hidden until then. A file received without HTMX is
+  redirected back to the form (`#send-file`), with its toast.
 
 ## Sample data
 
