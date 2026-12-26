@@ -365,7 +365,20 @@ out any class no page uses.
   redirects back to the page, which shows it. Its folder, `Pages/Components/Field/`, also holds `FieldTagHelper.cs`,
   which draws every field in the application, and the two tag helpers that tie each invalid control to its message,
   `InvalidControlTagHelper.cs` and `ValidationMessageIdTagHelper.cs`, and the one that has a required control say so,
-  `RequiredControlTagHelper.cs`.
+  `RequiredControlTagHelper.cs`. `ControlSizeTagHelper.cs` gives a control a small or a large size.
+- **`/components/input-group`** — the input group: an input joined to words, an icon, a select or a button, in three
+  sizes. **Check** says whether an invented site's address is free: a GET form, so the address holds the name, whose
+  field HTMX takes out of the whole page with `hx-select` and morphs in place, so the keyboard stays in the input.
+  Without HTMX the page loads with the answer. Its folder, `Pages/Components/InputGroup/`, also holds
+  `InputGroupTagHelper.cs`, which draws every input group in the application.
+- **`/components/radio-group`** — the radio group: one value from a few, stacked with a hint each or in a row. Choosing
+  how an invented order is delivered sends the GET form (`hx-trigger="change, submit"`), and HTMX takes the new total
+  out of the answer and leaves the rest, so the arrow keys go on working. Without HTMX an Apply button, shown only
+  then, sends the form. Its folder, `Pages/Components/RadioGroup/`, also holds `RadioGroupTagHelper.cs`, which draws
+  every radio group in the application.
+- **`/components/option-cards`** — option cards: answers worth comparing, a card for each around its radio button or its
+  checkbox, all of it the click target. It has no HTMX of its own. Its folder, `Pages/Components/OptionCards/`, also
+  holds `OptionCardsTagHelper.cs`, which draws every option card in the application.
 - **`/components/form-actions`** — the form action bar: a long form that edits an invented project, Atlas, and
   ends with the bar, which sticks above the bottom of the window until the form's end comes into view, except
   in a window narrower than 768px, where it wraps and would cover too much of the window. Duplicate and
@@ -625,7 +638,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 73 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 76 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -690,7 +703,8 @@ out any class no page uses.
   checkboxes drawn as pills, each accented while checked and ringed by the focus rather than its box. The choices are a
   GET form, so the address holds them, one `has` value each; the form says `hx-trigger="change, submit"`, so checking
   a choice asks for the sample's card alone and pushes its address, and the choice keeps the keyboard by its id.
-  Without HTMX an Apply button, shown only then, sends the form. Its folder, `Pages/Components/Choices/`, also holds
+  Without HTMX an Apply button, shown only then, sends the form. Choices that need a hint are stacked instead. Its
+  folder, `Pages/Components/Choices/`, also holds
   `ChoicesTagHelper.cs`, which draws every set of choices in the application.
 - **`/components/timeline`** — the timeline: an invented depot's versions, newest first, in the shared `_Timeline`
   partial that every record's History tab draws. Each entry is a `<details>` that opens on what that version changed,
