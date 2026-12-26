@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.43.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.44.0
 visibility: public
 ---
 
@@ -523,20 +523,50 @@ last item is the current page, as text in `--text` with `aria-current="page"`.
 Images: closed [light](references/images/navigation/menu-light.png), [dark](references/images/navigation/menu-dark.png);
 open [light](references/images/navigation/menu-open-light.png), [dark](references/images/navigation/menu-open-dark.png).
 
-A short list of actions on one thing, opened by a button.
+A short list of actions on one thing, of places to go or of choices, opened by a button.
 - **Placement**: 4px below its button, with its right edge on the button's, as a menu at the right end of a row or a
-  header needs; above the button when there is no room below. If it cannot be placed by its button, it shows in the
-  middle of the window.
+  header needs; above the button when there is no room below, and with their left edges in line when there is none at
+  the left. If it cannot be placed by its button, it shows in the middle of the window.
 - **The menu**: at least 180px wide, 4px of padding, `--surface`, a 1px `--border`, `--radius-lg` and
-  `--shadow-popup`.
+  `--shadow-popup`. Past 320px high it scrolls.
 - **An item**, a link or a button: `--control-height` high, the menu's full width, 8px of padding at each side,
-  `--radius-sm`, an 18px icon in `--icon` and the label in `--text`, 8px apart, aligned left; `--surface-hover` under
-  the pointer.
-- **Groups** are separated by a 1px `--border` line with 4px above and below. An action that cannot be undone comes
-  last, its label and icon in `--danger`.
-- **The button** that opens it is usually ghost and icon-only with the `more` icon; its accessible name says whose
+  `--radius-sm`, an 18px icon in `--icon` and the label in `--text` on one line, 8px apart, aligned left;
+  `--surface-hover` under the pointer. A disabled one is in `--text-disabled`, and its label says why.
+- **Header**, when the button does not say whose menu it is: a name, semibold, over a line about it in `--text-xs` and
+  `--text-muted`, 4px above and 8px below, and a bottom `--border` with 4px after it.
+- **Groups** are separated by a 1px `--border` line with 4px above and below. A group may have a title in semibold
+  `--text-xs` and `--text-muted`, which names it to a screen reader too. An action that cannot be undone comes last,
+  its label and icon in `--danger`.
+- **A choice** is an item whose label holds a checkbox, for any number of a group, or a radio button, for one. The
+  menu stays open as it is chosen, and the page follows at once.
+- **A key hint**, at an item's right: the key, as a Kbd, that presses the item while the menu is open and at no other
+  time, so that it takes no key from the browser or from typing. The item names its key to a screen reader, the hint
+  is hidden from one, and it shows only where the key works.
+- **A split button** is a button group of two: the usual action, and a button with only the `chevron-down` icon, named
+  "More ways to" do it, whose menu holds the others.
+- **The button** that opens a menu is usually ghost and icon-only with the `more` icon; its accessible name says whose
   actions they are ("Actions for Pat Example"), and it says whether the menu is open. On a list, each row has its own.
+  One with a label ends with `chevron-down`.
 - **Closing**: Escape, or a click outside the menu.
+
+#### Popover
+
+A small panel beside the button that opens it, for a few details, links or a short form, such as a filter. The page
+around it stays usable.
+- **The panel**: 320px wide, never nearer than 16px to the window's sides, `--surface`, a 1px `--border`,
+  `--radius-lg` and `--shadow-popup`.
+- **Placement**: 4px below its button with their left edges in line, or above, left or right of it, tops in line. It
+  takes the opposite side when it does not fit, and one meant for the side goes below when neither side has room. It
+  never covers its button. If it cannot be placed by its button, it shows in the middle of the window.
+- **Header**, optional: a semibold title and a close button (ghost, icon-only, `x`) at the right, with a bottom
+  `--border`.
+- **Body**: 16px of padding; it scrolls when the window is short.
+- **Footer**, optional: the buttons at the right, 8px apart, 12px by 16px of padding and a top `--border`.
+- **Opens** on a press, never as the pointer passes. Escape, the close button or a click outside closes it, and the
+  first two leave the keyboard on the button.
+- **Accessibility**: a dialog that is not modal, named by its title or a label. The button says whether it is open,
+  and Tab goes from the button into it. Details that arrive after it opens are read politely.
+- For a label alone use a tooltip, for a list of actions a menu, and for a task that must finish first a dialog.
 
 #### Megamenu
 
@@ -855,7 +885,12 @@ from the right as it opens, and back out as it closes.
 - **Behavior**: not modal; the page beside it stays usable. Escape, the close button or a click outside closes it.
   The row it shows is the grid's selected row. It is named by its heading, and the close button takes focus as it
   opens.
-- The link that opens it is still a link to the record's page, so it works without script.
+- **Wide**: 576px (`xl`), for a form or a record with long fields.
+- **Modal**, for a form: the same panel over a `--scrim`, which a button opens and which ends with Cancel and the one
+  primary action. The page behind it cannot be used, and a click outside does not close it, so what was typed is not
+  lost to one; Escape, the close button and Cancel do. Focus moves to its first input and returns to the button. A
+  refused form stays open, with the keyboard on the first input to mend.
+- The link that opens a record's panel is still a link to the record's page, so it works without script.
 
 #### Version badge
 
@@ -1454,6 +1489,11 @@ most the window's height less 64px: `--surface`, a 1px `--border`, `--radius-lg`
   padding and a top `--border`.
 - **Behavior**: it is named by its title. Focus moves into it as it opens and returns to what opened it as it closes;
   Escape closes it, and the page behind cannot be used.
+- **Sizes**: small 384px, for one short field; medium 576px, the default; large 768px (`3xl`), for a list to choose
+  from; extra large 1024px, for two things side by side. In a window narrower than `md` the large two fill it, edge to
+  edge, with no border and square corners.
+- **Stays until answered**: Escape does not close one that needs an answer, and it has no close button. Only when
+  there is no safe way out to offer, since Escape is how most people leave a dialog.
 - Use it for a short task that must finish before the page goes on, such as a short form or a picker.
 
 #### Confirm dialog
@@ -1631,8 +1671,8 @@ A short message about an action that just ran.
 A short label for a control, most often the name of an icon-only button, shown while the pointer or the keyboard is
 on it.
 - **The tooltip**: `--inverse` with `--on-inverse` text in `--text-xs`, 4px by 8px of padding, `--radius-sm`,
-  `--shadow-popup`, as wide as its text up to 240px. It sits 6px above its control, centered, or below it where there
-  is no room above.
+  `--shadow-popup`, as wide as its text up to 240px. It sits 6px above its control, centered, or below, left or
+  right of it where there is no room above.
 - **Shows** while the pointer is over the control or the tooltip itself, so that the pointer can move onto it, and
   while the control has the keyboard's focus; it goes when both have left. **Escape** hides it without moving the
   keyboard, until the pointer or the keyboard leaves the control and comes back.
@@ -1641,4 +1681,4 @@ on it.
   It holds text only, never a link or a button, since nothing in it can be reached.
 - In forced colors it keeps a 1px border, since its fill is taken away.
 - Nothing hovers on a touch screen, so a tooltip rarely shows there; what it says is still the control's name or
-  description to assistive technology. For more than a short phrase, use a side panel or a dialog.
+  description to assistive technology. For more than a short phrase, use a popover.
