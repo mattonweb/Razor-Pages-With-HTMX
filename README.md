@@ -26,6 +26,7 @@ Run the application, then open these pages. Try each one again with script turne
 - **`/components/progress-bar`** — a long job that reports its progress.
 - **`/components/app-shell`** — a sign-in that expires, and a page the user may not see.
 
+[The talk](docs/talk.md) is a 20-minute route through some of these, for showing the application to an audience.
 [Pages](#pages) describes every page in detail, and [Versions and choices](#versions-and-choices) gives the reasons
 behind the stack.
 
@@ -35,6 +36,7 @@ behind the stack.
   customer database and everything that reads and writes it in `src/HTMX.Adapter.Customers/`, the unit tests in
   `src/HTMX.Test.Unit/`, and the integration tests, which run the whole application in memory and, for the browser
   tests among them, in Microsoft Edge, in `src/HTMX.Test.Integration/`.
+- `docs/talk.md` — notes for presenting the application: what to click, what to say, and questions to expect.
 - `CLAUDE.md` — the working agreement for AI coding sessions in this repository.
 - `src/.editorconfig` — the house C# style, a verbatim copy of the one in [Signalbox](https://github.com/mattonweb/Signalbox).
 
