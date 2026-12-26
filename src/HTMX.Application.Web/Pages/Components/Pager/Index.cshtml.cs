@@ -41,6 +41,17 @@ public sealed class IndexModel : PageModel
     /// </summary>
     public const string LastKey = "last";
 
+    /// <summary>
+    /// The query string value that says which page of the numbered orders shows.
+    /// </summary>
+    /// <remarks>It is not named page, which Razor Pages keeps for the page's own name.</remarks>
+    public const string NumberKey = "at";
+
+    /// <summary>
+    /// The partial view that draws the numbered orders' card, alone in answer to HTMX or within the page.
+    /// </summary>
+    public const string NumbersPartial = "_NumbersExample";
+
     // The page's name, for the addresses its links and answers name.
     private const string PageName = "/Components/Pager/Index";
 
@@ -100,6 +111,17 @@ public sealed class IndexModel : PageModel
     public bool FirstRowFocused { get; private set; }
 
     /// <summary>
+    /// Gets the page of the numbered orders, which a pager with page numbers goes through.
+    /// </summary>
+    public PagerSampleNumberedPage Numbered { get; private set; } = new PagerSampleNumberedPage(null);
+
+    /// <summary>
+    /// Gets a value indicating whether the current page's number takes the keyboard: when Previous or Next was
+    /// pressed with HTMX and, on the page it led to, is no longer a link.
+    /// </summary>
+    public bool NumberFocused { get; private set; }
+
+    /// <summary>
     /// Names the query string value a cursor is sent in: after for Next's, before for Previous's.
     /// </summary>
     /// <param name="cursor">The cursor.</param>
@@ -121,20 +143,33 @@ public sealed class IndexModel : PageModel
     /// <param name="shown">How many rows the growing list shows, as Load more sends it.</param>
     /// <param name="last">The growing list's last order, which a Load more HTMX sends names; ignored without
     /// HTMX.</param>
-    /// <returns>The rows and the pager under them for a Load more HTMX sends, or the whole page.</returns>
+    /// <param name="at">Which page of the numbered orders shows, as their pager sends it; HTMX gets their card
+    /// alone.</param>
+    /// <returns>The rows and the pager under them for a Load more HTMX sends, the numbered orders' card for a page of
+    /// theirs, or the whole page.</returns>
     public IActionResult OnGet(
         [FromQuery(Name = ListQuery.AfterKey)] long? after,
         [FromQuery(Name = ListQuery.BeforeKey)] long? before,
         [FromQuery(Name = ListQuery.PageSizeKey)] int? size,
         [FromQuery(Name = ShownKey)] int? shown,
-        [FromQuery(Name = LastKey)] long? last)
+        [FromQuery(Name = LastKey)] long? last,
+        [FromQuery(Name = NumberKey)] int? at)
     {
+        // One URL answers with different bodies, so a cache must keep them apart by the header that chooses.
+        HtmxHeaders.VaryByRequestType(this.Response);
+        this.Numbered = new PagerSampleNumberedPage(at);
         this.Cursor = CreateCursor(after, before);
         this.PageSize = ListQuery.ChoosePageSize(size).Value;
         int asked = Math.Clamp(shown ?? Step, Step, MostShown);
         if (last is long lastNumber && HtmxHeaders.IsPartialRequest(this.Request))
         {
             return this.LoadMore(asked - Step, lastNumber);
+        }
+
+        if (at is not null && HtmxHeaders.IsPartialRequest(this.Request))
+        {
+            this.NumberFocused = this.LostItsLink();
+            return this.Partial(NumbersPartial, this);
         }
 
         this.Orders = PagerSamples.Read(this.Cursor, this.PageSize);
@@ -152,6 +187,16 @@ public sealed class IndexModel : PageModel
     public Dictionary<string, string> RouteValues(PagerSampleCursor cursor)
     {
         return this.Values(cursor, this.Shown);
+    }
+
+    /// <summary>
+    /// Writes the address of a page of the numbered orders.
+    /// </summary>
+    /// <param name="number">The page's number.</param>
+    /// <returns>The address, such as <c>/components/pager?at=5</c>.</returns>
+    public string? NumberedAddress(int number)
+    {
+        return this.Url.Page(PageName, new Dictionary<string, string> { [NumberKey] = ListQuery.Number(number) });
     }
 
     /// <summary>
@@ -196,6 +241,17 @@ public sealed class IndexModel : PageModel
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Says whether the request came from a Previous or a Next that the answer draws as no link, so that the keyboard
+    /// would be left nowhere.
+    /// </summary>
+    /// <returns><see langword="true"/> when the control pressed is gone.</returns>
+    private bool LostItsLink()
+    {
+        return (this.Numbered.Number == 1 && HtmxHeaders.IsSentBy(this.Request, "page-previous"))
+            || (this.Numbered.Number == this.Numbered.Last && HtmxHeaders.IsSentBy(this.Request, "page-next"));
     }
 
     /// <summary>

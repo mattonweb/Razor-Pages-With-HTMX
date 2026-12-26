@@ -120,10 +120,20 @@ public abstract class GrowingListModel : PageModel
         }
 
         this.HeadingFocused = HtmxHeaders.IsHtmxRequest(this.Request);
+        this.PreparePage();
         await this.ReadAsync(cursor: null, asked, cancellationToken).ConfigureAwait(false);
         this.Shown = this.Rows.Length;
         this.GrowsFrom = this.NextGrowth();
         return this.Page();
+    }
+
+    /// <summary>
+    /// Prepares what the rest of the page shows, before the whole page is drawn. A page that shows nothing but the
+    /// growing list needs nothing here.
+    /// </summary>
+    protected virtual void PreparePage()
+    {
+        // The growing list is read by the handler itself.
     }
 
     /// <summary>

@@ -1,0 +1,30 @@
+@model HTMX.Application.Web.Pages.Components.Grid.IndexModel
+@using HTMX.Application.Web.Pages.Components.Grid
+<div card>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">Active sample people, each with a box that selects them</caption>
+            <thead>
+                <tr>
+                    <th scope="col" grid="select"><span class="sr-only">Selected</span></th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Group</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int index = 0; index < Model.ActiveSamples.Count; index++)
+                {
+                    GridSample sample = Model.ActiveSamples[index];
+                    string box = $"select-{sample.Id}";
+
+                    @* Every other box starts checked, so that the grid shows a checked row beside one that is not. *@
+                    <tr>
+                        <td grid="select"><input type="checkbox" id="@box" checked="@(index % 2 == 0)" /></td>
+                        <td grid="title"><label for="@box">@sample.Name</label><span>@sample.Email</span></td>
+                        <td>@sample.Group</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,25 @@
+@model HTMX.Application.Web.Pages.Components.ItemList.IndexModel
+@using HTMX.Application.Web.Pages.Components.ItemList
+@{
+    string? settings = Url.Page("/Components/ItemList/Index", "Settings");
+}
+<form card id="digest-form" method="post" action="@settings" asp-antiforgery="true"
+      hx-post="@settings" hx-trigger="change, submit" hx-target="this" hx-swap="outerHTML" hx-sync="this:replace">
+    <ul list aria-label="Email settings">
+        @foreach (ListSetting setting in ListSettings.All)
+        {
+            string id = $"setting-{setting.Name}";
+            <li>
+                <icon name="@setting.Icon" />
+                <div list="main">
+                    <label for="@id">@setting.Title</label>
+                    <span id="@(id)-hint">@setting.Hint</span>
+                </div>
+                <div list="control">
+                    <input type="checkbox" role="switch" switch name="on" id="@id" value="@setting.Name" checked="@Model.SettingsOn.Contains(setting.Name)" aria-describedby="@(id)-hint" />
+                </div>
+            </li>
+        }
+    </ul>
+    <button button="secondary" type="submit" class="m-4 htmx:hidden">Apply</button>
+</form>

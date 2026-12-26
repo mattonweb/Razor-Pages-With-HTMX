@@ -1,0 +1,7 @@
+@model HTMX.Application.Web.Pages.Components.ItemList.IndexModel
+@* What the form answers HTMX with: the form as it was sent, and the toast for the layout's toast region. *@
+<partial name="_SettingsExample" model="Model" />
+@if (Model.Toast is Toast toast)
+{
+    <partial name="_ToastUpdate" model="toast" />
+}

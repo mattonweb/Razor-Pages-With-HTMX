@@ -14,7 +14,8 @@
     orders, PagerSamples.cs, with no record pages. It pages for real, by key, as the record lists do. The HTMX section
     ends with the same orders in a list that grows by Load more, whose rows and pager are partials, _MoreRows and
     _MoreFooter, so that the page and the answer to Load more draw them alike; so is this list's pager, _PagedFooter,
-    which that answer draws again too.
+    which that answer draws again too. The other options are examples, each a view of its own beside this page, which
+    _Example.cshtml draws as it looks and as its code; _NumbersExample is also what a page number's answer draws alone.
 
     Previous, Next and Rows per page take the page's main content rather than the sample's card alone, so the page has
     no partial: HTMX asks for the whole page and keeps its main content, and the heading takes the keyboard.
@@ -71,67 +72,115 @@
     <partial name="_PagedFooter" model="Model" />
 </section>
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The pager's parts, with what names each and what each is</caption>
+            <caption class="sr-only">The pager's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
-                    <th scope="col">Part</th>
                     <th scope="col">Attribute</th>
-                    <th scope="col">What it is</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td class="whitespace-nowrap">The pager</td>
                     <td class="whitespace-nowrap"><code>pager</code></td>
+                    <td><span chip="neutral" chip-dot="false">Pager</span></td>
                     <td>
-                        The foot of a list's card, under a line, in three columns: the range, Previous and Next,
-                        and Rows per page. On a card narrower than 576px the range and Rows per page share the first
-                        line, and Previous and Next take the second, centered.
+                        The foot of a list's card, under a line: the range, Previous and Next, and Rows per page. On a
+                        card narrower than 576px Previous and Next take a second line.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">At the head</td>
                     <td class="whitespace-nowrap"><code>pager="head"</code></td>
+                    <td><span chip="neutral" chip-dot="false">Pager</span></td>
                     <td>
-                        A pager at the head of its card instead, with its line below it, over a list that grows as
-                        its last item comes into view, as the <a asp-page="/Components/ItemList/Index">List</a> page
-                        shows. Anything under such a list would move away with each load.
+                        At the head of its card instead, over a list that grows as its last item comes into view, as
+                        the <a asp-page="/Components/ItemList/Index">List</a> page shows.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Range</td>
+                    <td class="whitespace-nowrap"><code>pager="compact"</code></td>
+                    <td><span chip="neutral" chip-dot="false">Pager</span></td>
+                    <td>
+                        One line at any width, for a small card: the range, and Previous and Next as icon buttons.
+                    </td>
+                </tr>
+                <tr>
                     <td class="whitespace-nowrap"><code>pager="summary"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        How many rows show, of how many, in muted text at the left. A list paged by key knows how many
-                        rows its page holds and how many there are, but not where its page starts, so it says "Showing
-                        10 of 128" where the brand's image says "Showing 1–10 of 128".
+                        How many rows show, of how many. A list paged by key does not know where its page starts, so
+                        it says "Showing 10 of 128" and not "Showing 1–10 of 128".
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Previous and Next</td>
                     <td class="whitespace-nowrap"><code>pager="pages"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A <code>&lt;nav&gt;</code> in the middle, labelled "Pages", which holds Previous and Next,
-                        secondary buttons 8px apart. One with nowhere to go is not a link: it is drawn as a disabled
-                        button and says <code>aria-disabled="true"</code>. A list that grows has Load more here instead,
-                        as the <a href="#htmx-heading">HTMX</a> section shows.
+                        A <code>&lt;nav&gt;</code> that holds Previous and Next. One with nowhere to go is not a link,
+                        and is drawn as a disabled button.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Rows per page</td>
-                    <td class="whitespace-nowrap"><code>pager="size"</code></td>
+                    <td class="whitespace-nowrap"><code>pager="numbers"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A GET form at the right: its label and a select of 10, 25, 50 and 100 in figures of equal width,
-                        and an Apply button for when HTMX is not there.
+                        A <code>&lt;ul&gt;</code> of page numbers between Previous and Next, for a list that counts
+                        its pages. Of more than seven, seven places show.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>pager="number"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A page's link. The current one's says <code>aria-current="page"</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>pager="gap"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        "…", where pages are left out.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>pager="label"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The word on a Previous or a Next beside numbers. On a card narrower than 576px it is out of
+                        sight, and the arrow stands alone.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>pager="size"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A GET form at the right: a select of 10, 25, 50 and 100, and an Apply button for when HTMX is
+                        not there.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="numbers-heading" class="text-lg">Page numbers</h3>
+    <p class="mt-1 mb-3">
+        For a list a reader jumps about in. The first and the last page are always there, and nothing moves from page
+        to page.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "numbers", Folder = "Pager", View = "_NumbersExample", Data = Model }' />
+
+    <h3 id="compact-heading" class="mt-6 text-lg">In a small card</h3>
+    <p class="mt-1 mb-3">
+        The arrows alone, on the range's line. This one leads nowhere.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "compact", Folder = "Pager", View = "_CompactExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -150,6 +199,11 @@
                 After Previous, Next or a new page size, the page's heading takes the keyboard: the control pressed may
                 not be on the new page, as Next is not on the last, and a screen reader reads the heading out, so the
                 user hears that the page changed.
+            </li>
+            <li>
+                A page number's name is "Page 5", not "5" alone, and the current one says it is. A press keeps the
+                keyboard on the control pressed, or puts it on the current number when Previous or Next has nowhere left
+                to go.
             </li>
             <li>
                 Each page has an address of its own, so Back and a bookmark both return to it.
@@ -178,6 +232,11 @@
             ask an API for the rows and write the address itself; here the server draws the page the address names.
         </p>
         <p>
+            The numbered orders swap their card alone, since the reader stays beside them. Paging by number skips the
+            rows before the page, which a database still reads, and a row added meanwhile moves every page after it;
+            paging by key does neither, so the record lists do that and give up the numbers.
+        </p>
+        <p>
             A list that grows asks for less. The same orders are below, ten at first, and Load more adds the next ten
             under them, up to a hundred. The address says how many rows show, <code>?shown=20</code>, so that a reload
             or a bookmark shows as many; without HTMX, Load more is a link to that address, at the first new row
@@ -190,7 +249,7 @@
             drops a second press while the first is on its way, which would add the same ten twice.
         </p>
         <p>
-            Each sample's links keep the other's place: Previous, Next and Rows per page carry how many rows the growing
+            The first list and this one keep each other's place: Previous, Next and Rows per page carry how many rows the growing
             list shows, and Load more carries where the paged list lies.
         </p>
     </div>

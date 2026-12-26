@@ -1,0 +1,28 @@
+@model HTMX.Application.Web.Pages.Components.ItemList.IndexModel
+@using HTMX.Application.Web.Pages.Components.SidePanel
+<div card id="supplier-browser" class="flex flex-wrap"
+     hx-target:inherited="this" hx-select:inherited="#supplier-browser" hx-swap:inherited="outerHTML"
+     hx-sync:inherited="this:replace">
+    <nav class="min-w-0 flex-[1_1_240px]" aria-label="Suppliers">
+        <ul list>
+            @foreach (SidePanelSample supplier in SidePanelSamples.All)
+            {
+                bool isCurrent = supplier.Id == Model.Supplier.Id;
+                <li>
+                    <div list="main">
+                        <a id="supplier-@supplier.Id" href="@Model.SupplierAddress(supplier)" aria-current="@(isCurrent ? "true" : null)">@supplier.Name</a>
+                        <span>@supplier.Site</span>
+                    </div>
+                </li>
+            }
+        </ul>
+    </nav>
+    <section class="-mt-px -ml-px min-w-0 flex-[1_1_240px] border-t border-l border-line p-4" id="supplier-shown" aria-labelledby="supplier-shown-name" aria-live="polite">
+        <h4 id="supplier-shown-name" class="mb-3">@Model.Supplier.Name</h4>
+        <dl fields>
+            <div><dt>Status</dt><dd><span chip="@Model.Supplier.Tone">@Model.Supplier.Status</span></dd></div>
+            <div><dt>Lead</dt><dd>@Model.Supplier.Lead</dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:@Model.Supplier.Email">@Model.Supplier.Email</a></dd></div>
+        </dl>
+    </section>
+</div>

@@ -1,0 +1,25 @@
+@using HTMX.Application.Web.Pages.Components.Grid
+<div card>
+    <ul list>
+        @foreach (GridSample sample in GridSamples.All)
+        {
+            string tone = sample.Status switch
+            {
+                GridSampleStatus.Active => "success",
+                GridSampleStatus.Pending => "warning",
+                _ => "neutral",
+            };
+            <li>
+                <icon name="user" />
+                <div list="main">
+                    <strong>@sample.Name</strong>
+                    <span>@sample.Email · @sample.Group</span>
+                </div>
+                <div list="actions">
+                    <span chip="@tone">@sample.Status</span>
+                    <a button="ghost" href="mailto:@sample.Email">Email<span class="sr-only"> @sample.Name</span></a>
+                </div>
+            </li>
+        }
+    </ul>
+</div>

@@ -1,26 +1,9 @@
 @model HTMX.Application.Web.Pages.Components.Grid.IndexModel
 @using System.Globalization
 @using HTMX.Application.Web.Pages.Components.Grid
-@*
-    The sample grid, in its card, which sorts as a record list does: each sort header is a link to this page sorted by
-    its column, with the sort in the query string. The card declares the swap once for the links inside it, so HTMX
-    asks for the card alone, replaces it and pushes the address; the card shows its busy bar and its rows fade while
-    the answer is on its way, and a newer sort replaces one still running. Each sort link has an id, so HTMX puts the
-    keyboard back on it in the new card. Without HTMX each link loads the page, sorted.
-
-    Each row's menu is a popover, which opens with no script. Its items are buttons of type button outside any form,
-    so pressing one does nothing.
-*@
-<section card id="sample-grid" aria-labelledby="sample-grid-heading"
-         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
-         hx-indicator:inherited="#sample-grid" hx-sync:inherited="this:replace">
-    <header card="header"><h2 id="sample-grid-heading">A grid</h2></header>
-    <div card="body">
-        <p>
-            Name, Updated and Items sort: each header is a link to this page sorted by its column, and pressed again
-            it turns the order round. The samples have no record pages, so their titles are not links.
-        </p>
-    </div>
+<div card id="sample-grid" role="group" aria-labelledby="sort-heading"
+     hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+     hx-indicator:inherited="#sample-grid" hx-sync:inherited="this:replace">
     <div busy-bar></div>
     <div grid="scroll">
         <table grid>
@@ -80,4 +63,4 @@
             </tbody>
         </table>
     </div>
-</section>
+</div>

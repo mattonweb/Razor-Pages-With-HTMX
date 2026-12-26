@@ -1,0 +1,34 @@
+@model HTMX.Application.Web.Pages.Components.Grid.IndexModel
+@using System.Globalization
+@using System.Linq
+@using HTMX.Application.Web.Pages.Components.Grid
+<div card>
+    <div grid="scroll">
+        <table grid>
+            <caption class="sr-only">Active sample people, with their group and how many items each has</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Group</th>
+                    <th scope="col" grid="number">Items</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (GridSample sample in Model.ActiveSamples)
+                {
+                    <tr>
+                        <td grid="title"><strong>@sample.Name</strong><span>@sample.Email</span></td>
+                        <td>@sample.Group</td>
+                        <td grid="number">@sample.Items.ToString("N0", CultureInfo.CurrentCulture)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="2">Total</th>
+                    <td grid="number">@Model.ActiveSamples.Sum(static sample => sample.Items).ToString("N0", CultureInfo.CurrentCulture)</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

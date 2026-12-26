@@ -1,0 +1,40 @@
+@using System.Globalization
+@using System.Linq
+@using HTMX.Application.Web.Pages.Components.Grid
+<div card>
+    <div grid="frame" id="depot-frame" tabindex="0" role="region" aria-labelledby="depot-caption">
+        <table grid grid-sticky="both">
+            <caption class="sr-only" id="depot-caption">Boxes sent by each depot, by month</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Depot</th>
+                    @foreach (string month in GridDepots.Months)
+                    {
+                        <th scope="col" grid="number">@month</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (GridDepot depot in GridDepots.All)
+                {
+                    <tr>
+                        <th scope="row">@depot.Name</th>
+                        @foreach (int boxes in depot.Boxes)
+                        {
+                            <td grid="number">@boxes.ToString("N0", CultureInfo.CurrentCulture)</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row">Total</th>
+                    @for (int month = 0; month < GridDepots.Months.Count; month++)
+                    {
+                        <td grid="number">@GridDepots.All.Sum(depot => depot.Boxes[month]).ToString("N0", CultureInfo.CurrentCulture)</td>
+                    }
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

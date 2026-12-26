@@ -1,6 +1,6 @@
 @page "/components/list"
 @model HTMX.Application.Web.Pages.Components.ItemList.IndexModel
-@using HTMX.Application.Web.Pages.Components.Grid
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "List";
     ViewData["Section"] = "Components";
@@ -8,9 +8,8 @@
 @*
     The List component is this folder: ListTagHelper.cs holds the utilities of the list, which reach its rows and the
     icon that leads one, and of the two parts a row may have, so changing them there changes every list in the
-    application. The samples are the list the brand draws (brand-htmlx-pages, List): people with a lead icon, a second
-    line and actions, from the Grid page's invented people, and notes with neither, in an ol since their order means
-    something. The HTMX section ends with a list of the organizations that grows as it scrolls, whose items and pager
+    application. Each example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its
+    code. The people are the Grid page's and the suppliers the Side panel page's, all invented. The HTMX section ends with a list of the organizations that grows as it scrolls, whose items and pager
     are partials, _GrowingItems and _GrowingPager, so that the page and the answer to a load draw them alike.
 *@
 <header page-header>
@@ -26,112 +25,107 @@
     </p>
 </header>
 
-<section card aria-labelledby="people-heading">
-    <header card="header"><h2 id="people-heading">People</h2></header>
-    <ul list>
-        @foreach (GridSample sample in GridSamples.All)
-        {
-            string tone = sample.Status switch
-            {
-                GridSampleStatus.Active => "success",
-                GridSampleStatus.Pending => "warning",
-                _ => "neutral",
-            };
-            <li>
-                <icon name="user" />
-                <div list="main">
-                    <strong>@sample.Name</strong>
-                    <span>@sample.Email · @sample.Group</span>
-                </div>
-                <div list="actions">
-                    <span chip="@tone">@sample.Status</span>
-                    <a button="ghost" href="mailto:@sample.Email">Email<span class="sr-only"> @sample.Name</span></a>
-                </div>
-            </li>
-        }
-    </ul>
-</section>
-
-<section card aria-labelledby="notes-heading">
-    <header card="header"><h2 id="notes-heading">Notes, newest first</h2></header>
-    <ol list>
-        <li>
-            <div list="main">
-                <strong>Moved the Atlas launch to the spring</strong>
-                <span>Pat Example, 25 November 2026</span>
-            </div>
-        </li>
-        <li>
-            <div list="main">
-                <strong>Asked Group B for the sample numbers</strong>
-                <span>Sam Sample, 20 November 2026</span>
-            </div>
-        </li>
-        <li>
-            <div list="main">
-                <strong>Started the Atlas project</strong>
-                <span>Pat Example, 4 November 2026</span>
-            </div>
-        </li>
-    </ol>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The list's parts, with what names each and what each is</caption>
+            <caption class="sr-only">The list's options, with what names each and what it does</caption>
             <thead>
                 <tr>
-                    <th scope="col">Part</th>
                     <th scope="col">Attribute</th>
-                    <th scope="col">What it is</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td class="whitespace-nowrap">The list</td>
                     <td class="whitespace-nowrap"><code>list</code></td>
+                    <td><span chip="neutral" chip-dot="false">List</span></td>
                     <td>
                         A <code>ul</code>, or an <code>ol</code> when the order means something, filling its card's
-                        width, with no bullets or numbers shown.
+                        width, with no bullets or numbers. Its rows are plain <code>li</code> elements, at least 44px
+                        high.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Row</td>
-                    <td class="whitespace-nowrap">None</td>
+                    <td class="whitespace-nowrap"><code>&lt;icon&gt;</code></td>
+                    <td><span chip="neutral" chip-dot="false">Row</span></td>
                     <td>
-                        Each <code>li</code>, at least 44px high, with 12px by 16px of room and a line under every row
-                        but the last; its parts sit 12px apart, centered on one another.
+                        Optional, at the row's start: a 20px icon that says what kind of item it is.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Lead</td>
-                    <td class="whitespace-nowrap">None</td>
-                    <td>
-                        An optional 20px icon at the row's start, in the icons' color, saying what kind of item it is.
-                    </td>
-                </tr>
-                <tr>
-                    <td class="whitespace-nowrap">Main</td>
                     <td class="whitespace-nowrap"><code>list="main"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        The rest of the row's width: the title, semibold, a link when the item has a page of its own,
-                        and an optional second line in small muted text. Both break anywhere rather than overflow.
+                        The title, a link when the item has a page of its own, and an optional second line.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Actions</td>
                     <td class="whitespace-nowrap"><code>list="actions"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        Optional, at the row's end, no wider than their content, 8px apart and wrapping: a chip, buttons,
-                        or links drawn as buttons. On a card narrower than 576px they take a line of their own, 8px under
-                        the main part and starting where it starts.
+                        At the row's end: a chip, buttons, or links drawn as buttons. On a card narrower than 576px
+                        they take a line of their own.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>list="control"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        At the row's end: one switch, which stays on the row's line on any card.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>&lt;input&gt;</code></td>
+                    <td><span chip="neutral" chip-dot="false">Row</span></td>
+                    <td>
+                        A checkbox or a radio at the row's start, whose label is the title. A checked row is tinted.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>aria-current="true"</code></td>
+                    <td><span chip="neutral" chip-dot="false">Row</span></td>
+                    <td>
+                        On the title link of the row whose details show beside the list. The row is tinted.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="people-heading" class="text-lg">With an icon and actions</h3>
+    <p class="mt-1 mb-3">
+        An action names its item for a screen reader, as "Email Pat Example" does.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "people", Folder = "ItemList", View = "_PeopleExample" }' />
+
+    <h3 id="notes-heading" class="mt-6 text-lg">In order</h3>
+    <p class="mt-1 mb-3">
+        Notes, newest first, so the list is an <code>ol</code>.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "notes", Folder = "ItemList", View = "_NotesExample" }' />
+
+    <h3 id="choose-heading" class="mt-6 text-lg">Rows that can be chosen</h3>
+    <p class="mt-1 mb-3">
+        A press on a name checks its box. Nobody is invited.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "choose", Folder = "ItemList", View = "_ChooseExample", Data = Model }' />
+
+    <h3 id="settings-heading" class="mt-6 text-lg">A switch in each row</h3>
+    <p class="mt-1 mb-3">
+        Each saves as it changes.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "settings", Folder = "ItemList", View = "_SettingsExample", Data = Model }' />
+
+    <h3 id="current-heading" class="mt-6 text-lg">A current row</h3>
+    <p class="mt-1 mb-3">
+        The list beside the details of one of its items, each at an address of its own.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "current", Folder = "ItemList", View = "_CurrentExample", Data = Model }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -149,6 +143,14 @@
             <li>
                 The lead icon is for the eye alone: the title says what the item is. An action names its item for a
                 screen reader, as Email Pat Example does, out of sight after its words.
+            </li>
+            <li>
+                A checkbox or a switch is named by its row's title, and the boxes sit in a named group. The switch's
+                second line is its description.
+            </li>
+            <li>
+                The current row's link says <code>aria-current="true"</code>, and the details are a polite live region,
+                so a screen reader reads them as they change. The keyboard stays on the link pressed.
             </li>
             <li>A list with no items shows an empty state in its place, rather than an empty list.</li>
         </ul>
@@ -168,6 +170,13 @@
         <p>
             A list needs no HTMX of its own. The server draws it as HTML, so it is the same with script off, and an
             action in a row is a link, or a button in a form that posts.
+        </p>
+        <p>
+            The rows to choose and the settings are each one form around the list, whose answer is the form again and a
+            toast; the settings say <code>hx-trigger="change, submit"</code>, so that a switch saves as it turns. A
+            supplier's link loads the page at its address, from which HTMX takes the list and the details together
+            (<code>hx-select</code>), so the row and the details never disagree. An SPA would keep the choice in its
+            state and draw both from it; here the address holds it.
         </p>
         <p>
             A long list can grow without leaving the page, as the one below does: the active organizations by name,
@@ -195,3 +204,11 @@
     </ul>
     <partial name="_GrowingNext" model="Model" />
 </section>
+
+@* A form sent without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

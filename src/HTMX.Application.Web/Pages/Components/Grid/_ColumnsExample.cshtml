@@ -1,0 +1,54 @@
+@model HTMX.Application.Web.Pages.Components.Grid.IndexModel
+@using HTMX.Application.Web.Pages.Components.Grid
+@using HTMX.Application.Web.Pages.Components.SidePanel
+@{
+    string? address = Url.Page("/Components/Grid/Index");
+}
+<div card>
+    <div toolbar>
+        <p class="text-fg-muted">@SidePanelSamples.All.Count suppliers</p>
+        <div toolbar="actions">
+            <button button="secondary" type="button" id="columns-open" popovertarget="columns-menu">Columns<icon name="chevron-down" /></button>
+            <form menu id="columns-menu" popover method="get" action="@address" hx-get="@address" hx-trigger="change, submit"
+                  hx-target="#supplier-grid" hx-select="#supplier-grid" hx-select-oob="#supplier-export" hx-swap="outerHTML"
+                  hx-push-url="true" hx-sync="this:replace">
+                <input type="hidden" name="columns" value="" />
+                <fieldset>
+                    <legend menu="title">Columns</legend>
+                    @foreach (GridSupplierColumn column in GridSuppliers.Columns)
+                    {
+                        <label menu="choice"><input type="checkbox" name="columns" value="@ListQuery.Name(column)" checked="@Model.Columns.Contains(column)" />@column</label>
+                    }
+                </fieldset>
+                <button button="secondary" type="submit" class="m-2 htmx:hidden">Apply</button>
+            </form>
+            <a button="secondary" id="supplier-export" href="@(address + Model.ExportQuery)" download hx-boost="false">Export CSV</a>
+        </div>
+    </div>
+    <div grid="scroll" id="supplier-grid">
+        <table grid>
+            <caption class="sr-only">Suppliers, in order of name</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Supplier</th>
+                    @foreach (GridSupplierColumn column in Model.Columns)
+                    {
+                        <th scope="col">@column</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (SidePanelSample supplier in SidePanelSamples.All)
+                {
+                    <tr>
+                        <td grid="title"><strong>@supplier.Name</strong></td>
+                        @foreach (GridSupplierColumn column in Model.Columns)
+                        {
+                            <td>@GridSuppliers.Read(supplier, column)</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

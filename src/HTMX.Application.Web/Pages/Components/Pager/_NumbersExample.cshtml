@@ -1,0 +1,66 @@
+@model HTMX.Application.Web.Pages.Components.Pager.IndexModel
+@using HTMX.Application.Web.Pages.Components.Pager
+@{
+    PagerSampleNumberedPage numbered = Model.Numbered;
+    int current = numbered.Number;
+}
+<div card id="numbered-orders" role="group" aria-labelledby="numbers-heading"
+     hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML" hx-indicator:inherited="#numbered-orders"
+     hx-sync:inherited="this:replace">
+    <div busy-bar></div>
+    <div grid="scroll">
+        <table grid grid-size="dense">
+            <caption class="sr-only">Sample orders @numbered.From to @numbered.To</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Placed by</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (PagerSample order in numbered.Items)
+                {
+                    <tr>
+                        <td>@order.Number</td>
+                        <td>@order.PlacedBy</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div pager>
+        <p pager="summary">Showing <strong>@numbered.From–@numbered.To</strong> of <strong>@PagerSamples.All.Count</strong></p>
+        <nav pager="pages" aria-label="Pages of numbered orders">
+            @if (current > 1)
+            {
+                <a button="secondary" id="page-previous" rel="prev" href="@Model.NumberedAddress(current - 1)"><icon name="chevron-left" /><span pager="label">Previous</span></a>
+            }
+            else
+            {
+                <span button="secondary" aria-disabled="true"><icon name="chevron-left" /><span pager="label">Previous</span></span>
+            }
+            <ul pager="numbers">
+                @foreach (int? number in PagerNumbers.Around(current, numbered.Last))
+                {
+                    if (number is int target)
+                    {
+                        bool isCurrent = target == current;
+                        <li><a pager="number" id="page-@target" href="@Model.NumberedAddress(target)" aria-label="Page @target" aria-current="@(isCurrent ? "page" : null)" autofocus="@(isCurrent && Model.NumberFocused)">@target</a></li>
+                    }
+                    else
+                    {
+                        <li pager="gap" aria-hidden="true">…</li>
+                    }
+                }
+            </ul>
+            @if (current < numbered.Last)
+            {
+                <a button="secondary" id="page-next" rel="next" href="@Model.NumberedAddress(current + 1)"><span pager="label">Next</span><icon name="chevron-right" /></a>
+            }
+            else
+            {
+                <span button="secondary" aria-disabled="true"><span pager="label">Next</span><icon name="chevron-right" /></span>
+            }
+        </nav>
+    </div>
+</div>

@@ -1,0 +1,55 @@
+@model HTMX.Application.Web.Pages.Components.Grid.IndexModel
+@using System.Globalization
+@using System.Linq
+@using HTMX.Application.Web.Pages.Components.Grid
+<div class="grid gap-4">
+    <div card>
+        <div grid="scroll">
+            <table grid grid-size="dense" grid-design="striped">
+                <caption class="sr-only">Boxes sent by five depots in the last three months</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Depot</th>
+                        <th scope="col" grid="number">April</th>
+                        <th scope="col" grid="number">May</th>
+                        <th scope="col" grid="number">June</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (GridDepot depot in GridDepots.All.Take(5))
+                    {
+                        <tr>
+                            <td>@depot.Name</td>
+                            @foreach (int boxes in depot.Boxes.TakeLast(3))
+                            {
+                                <td grid="number">@boxes.ToString("N0", CultureInfo.CurrentCulture)</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div card>
+        <div grid="scroll">
+            <table grid grid-size="roomy">
+                <caption class="sr-only">Active sample people and their group</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Group</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (GridSample sample in Model.ActiveSamples)
+                    {
+                        <tr>
+                            <td grid="title"><strong>@sample.Name</strong><span>@sample.Email</span></td>
+                            <td>@sample.Group</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

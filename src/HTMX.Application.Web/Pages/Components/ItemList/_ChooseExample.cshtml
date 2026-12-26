@@ -1,0 +1,26 @@
+@model HTMX.Application.Web.Pages.Components.ItemList.IndexModel
+@using HTMX.Application.Web.Pages.Components.Grid
+@{
+    string? invite = Url.Page("/Components/ItemList/Index", "Invite");
+}
+<form card id="invite-form" method="post" action="@invite" asp-antiforgery="true"
+      hx-post="@invite" hx-target="this" hx-swap="outerHTML" hx-sync="this:drop">
+    <fieldset class="m-0 min-w-0 border-0 p-0">
+        <legend class="sr-only">People to invite</legend>
+        <ul list>
+            @foreach (GridSample person in GridSamples.All.Take(3))
+            {
+                string box = $"invite-{person.Id}";
+                <li>
+                    <input type="checkbox" name="person" id="@box" value="@person.Id" checked="@Model.Invited.Contains(person.Id)" />
+                    <div list="main">
+                        <label for="@box">@person.Name</label>
+                        <span>@person.Email</span>
+                    </div>
+                    <div list="actions"><span chip="neutral" chip-dot="false">@person.Group</span></div>
+                </li>
+            }
+        </ul>
+    </fieldset>
+    <div class="border-t border-line px-4 py-3"><button button="secondary" type="submit" id="invite-send">Invite</button></div>
+</form>
