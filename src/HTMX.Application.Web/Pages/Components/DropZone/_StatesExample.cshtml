@@ -1,0 +1,22 @@
+<div class="grid gap-4">
+    <div field data-drop-zone>
+        <label for="look-invalid">Receipts</label>
+        <div drop-zone>
+            <icon name="upload" />
+            <p><strong>Choose files</strong> or drop them here</p>
+            <input file-input type="file" id="look-invalid" multiple aria-invalid="true" aria-describedby="look-invalid-error" />
+        </div>
+        <span field="message" id="look-invalid-error">Choose at least one receipt.</span>
+        <p role="status" data-drop-count></p>
+        <ul list drop-zone="files" aria-label="Receipts to send" data-drop-list></ul>
+        <partial name="DropZone/_FileRow" />
+    </div>
+    <div field>
+        <label for="look-disabled">Pictures</label>
+        <div drop-zone>
+            <icon name="upload" />
+            <p>Pictures can be added once the record is saved</p>
+            <input file-input type="file" id="look-disabled" multiple disabled />
+        </div>
+    </div>
+</div>

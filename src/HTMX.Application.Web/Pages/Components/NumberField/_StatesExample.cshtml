@@ -1,0 +1,19 @@
+<div class="grid gap-4">
+    <div field>
+        <label for="guests">Guests</label>
+        <div input-group number-field>
+            <button button="secondary" type="button" number-field="less" aria-label="One guest fewer"><icon name="minus" /></button>
+            <input type="number" id="guests" value="12" min="0" max="8" aria-invalid="true" aria-describedby="guests-error" />
+            <button button="secondary" type="button" number-field="more" aria-label="One guest more"><icon name="plus" /></button>
+        </div>
+        <span field="message" id="guests-error">Bring 8 guests or fewer.</span>
+    </div>
+    <div field>
+        <label for="rooms">Rooms</label>
+        <div input-group number-field>
+            <button button="secondary" type="button" number-field="less" aria-label="One room fewer" disabled><icon name="minus" /></button>
+            <input type="number" id="rooms" value="1" min="1" max="4" disabled />
+            <button button="secondary" type="button" number-field="more" aria-label="One room more" disabled><icon name="plus" /></button>
+        </div>
+    </div>
+</div>

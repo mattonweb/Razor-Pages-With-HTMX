@@ -1,0 +1,30 @@
+@model HTMX.Application.Web.Pages.Components.DateField.DateFieldForm
+@{
+    string? action = Url.Page("/Components/DateField/Index");
+    string? invalid = Model.Refusal is null ? null : "true";
+}
+<form method="get" action="@action" id="visit-form" class="grid gap-4" novalidate hx-get="@action"
+      hx-trigger="change, submit" hx-target="this" hx-select="#visit-form" hx-swap="outerMorph" hx-sync="this:replace">
+    <button type="submit" name="visit.Check" value="true" hidden></button>
+    <div field>
+        <label for="visit-from">Day of the visit</label>
+        <div input-group date-field>
+            <input type="date" id="visit-from" name="visit.From" value="@Model.From?.ToString("yyyy-MM-dd")"
+                   aria-invalid="@invalid" aria-describedby="visit-answer" />
+            <button button="secondary" type="button" id="visit-open" popovertarget="visit-calendar"
+                    aria-label="Open the calendar" autofocus="@Model.OpenFocused"><icon name="calendar" /></button>
+        </div>
+        <partial name="DateField/_Calendar" model="Model.Calendar" />
+        <div id="visit-answer" role="status">
+            @if (Model.Refusal is string refusal)
+            {
+                <span field="message">@refusal</span>
+            }
+            else
+            {
+                @Model.Answer
+            }
+        </div>
+    </div>
+    <div><button button="secondary" type="submit" name="visit.Check" value="true">Check the day</button></div>
+</form>

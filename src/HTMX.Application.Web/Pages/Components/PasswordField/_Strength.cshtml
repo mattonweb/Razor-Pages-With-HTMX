@@ -1,0 +1,36 @@
+@model HTMX.Application.Web.Pages.Components.PasswordField.PasswordStrength
+@using HTMX.Application.Web.Pages.Components.PasswordField
+@*
+    How strong a new password is: the meter's three bars, the word, and the rules with whether each is met. The form
+    draws it, and the check answers with it alone, which HTMX morphs into the page. Only the word is a live region, so
+    a screen reader hears "Weak" become "Fair" once, not the rules after every key; they are in the input's description,
+    for whoever goes back to it.
+*@
+@{
+    string level = Model.Level == PasswordLevel.None ? "Not typed yet" : Model.Level.ToString();
+}
+<div id="password-strength" class="mt-1 grid gap-2">
+    <div class="flex items-center gap-3">
+        <div password-field="meter" class="flex-1" role="meter" aria-label="Strength" aria-valuemin="0" aria-valuemax="3"
+             aria-valuenow="@((int)Model.Level)" aria-valuetext="@level" data-level="@Model.Level.ToString().ToLowerInvariant()">
+            <span></span><span></span><span></span>
+        </div>
+        <span role="status" id="password-level">@(Model.Level == PasswordLevel.None ? null : level)</span>
+    </div>
+    <ul password-field="rules" id="password-rules">
+        @foreach (PasswordRule rule in Model.Rules)
+        {
+            <li>
+                @if (rule.IsMet)
+                {
+                    <icon name="check" size="sm" class="text-success" />
+                }
+                else
+                {
+                    <icon name="x" size="sm" class="text-icon" />
+                }
+                <span><span class="sr-only">@(rule.IsMet ? "Met: " : "Not met: ")</span>@rule.Text</span>
+            </li>
+        }
+    </ul>
+</div>

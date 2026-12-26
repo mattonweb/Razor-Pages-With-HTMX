@@ -23,6 +23,11 @@ public sealed record CalendarDay
     required public bool IsChosen { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the day is between the first and the last day chosen, in a range of days.
+    /// </summary>
+    public bool IsBetween { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether the day can be chosen.
     /// </summary>
     required public bool IsAvailable { get; init; }

@@ -1,0 +1,140 @@
+@page "/components/drop-zone"
+@model HTMX.Application.Web.Pages.Components.DropZone.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Drop zone";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Drop zone component is this folder: DropZoneTagHelper.cs holds the utilities of its parts, so changing them
+    there changes every drop zone in the application, and _FileRow.cshtml is a file's row, which the script copies. Each
+    example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code. The form
+    checks its files and keeps none.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Drop zone</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Drop zone</h1>
+    </div>
+    <p class="text-fg-muted">
+        Several files dropped or chosen together, listed with their pictures and sent at once, drawn by one tag helper,
+        which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The drop zone's parts, with the attribute that names each and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>drop-zone</code></td>
+                    <td><span chip="neutral" chip-dot="false">Area</span></td>
+                    <td>
+                        Holds an icon, the words, a hint and a <code>file-input</code> that covers it, so a click, the
+                        keyboard and a drop anywhere on it reach the browser's own input.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>drop-zone="files"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>On the <code>list</code> of the files chosen, in line with the area.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>drop-zone="picture"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>The 40px square in a file's row, for its picture or an icon.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>data-drop-zone</code></td>
+                    <td><span chip="neutral" chip-dot="false">Hook</span></td>
+                    <td>
+                        On the field around it all, where the script finds the input, the list, the count and the row to
+                        copy.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="send-heading" class="text-lg">Several files</h3>
+    <p class="mt-1 mb-3">
+        Choose some, then choose or drop more: they join the list. Nothing leaves your device until you press
+        Send, and the server keeps none of it.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "send", Folder = "DropZone", View = "_SendExample", Data = Model }' />
+
+    <h3 id="states-heading" class="mt-6 text-lg">Invalid and disabled</h3>
+    <p class="mt-1 mb-3">
+        The border and the message say what is wrong, and a disabled area says why.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "states", Folder = "DropZone", View = "_StatesExample" }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The control is the browser's own file input, named by its label and described by the hint. Space or Enter
+                opens the picker, so nothing here needs a drag.
+            </li>
+            <li>
+                How many files there are is a polite live region, so a screen reader hears each choice and each Remove.
+            </li>
+            <li>
+                Each Remove is named by its file. The keyboard goes from it to the next file's, and to the area when none is
+                left.
+            </li>
+            <li>
+                The focus ring and the border go round the whole area, in forced colors too.
+            </li>
+            <li>
+                Without script the browser's own file input shows in the area and names the files. There is no list and no
+                Remove; choosing again replaces them.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            The list, the pictures and Remove are script, in <code>form-fields.js</code>, since the files are still on
+            the user's device and no server has seen them. It copies a row the server drew, in a
+            <code>&lt;template&gt;</code>, and puts the files left in the browser's own input. So the form sends what the
+            list shows, and HTMX and the browser each send it as they would any other.
+        </p>
+        <p>
+            The form says <code>hx-swap="outerMorph"</code>. A refused form comes back into the same elements, and the file
+            input keeps its files, which no page could put back. Files received answer with
+            <code>HX-Reswap: outerHTML</code>, which empties it.
+        </p>
+        <p>
+            An SPA needs the same script and keeps the files in its state. Without HTMX the form posts, and a refused one
+            asks for the files again.
+        </p>
+    </div>
+</section>
+
+@* A form that passed without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

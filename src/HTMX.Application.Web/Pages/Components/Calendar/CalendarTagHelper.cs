@@ -9,8 +9,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// that holds it; <c>calendar="head"</c> on the row of the month's name between Previous month and Next month, and
 /// <c>calendar="month"</c> on the name; <c>calendar="days"</c> on the table of days, <c>calendar="weekday"</c> on each
 /// column header and <c>calendar="cell"</c> on each cell; and in a cell <c>calendar="day"</c> on a day's link,
-/// <c>calendar="today"</c> on today's, and <c>calendar="unavailable"</c> on a day that cannot be chosen. The chosen
-/// day's link says <c>aria-current="date"</c>, which draws it.
+/// <c>calendar="today"</c> on today's, <c>calendar="between"</c> on a day inside a range of days, and
+/// <c>calendar="unavailable"</c> on a day that cannot be chosen. The chosen day's link says
+/// <c>aria-current="date"</c>, which draws it. In a form a day is a submit button instead, drawn the same.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -50,7 +51,7 @@ public sealed class CalendarTagHelper : ComponentTagHelper
     // The chosen day's face is gone in forced colors, so it takes the theme's highlight, by name, and adjusts no
     // colors, so that the browser draws no plate in the window's color behind its number.
     private const string Day =
-        Shape + " text-fg hover:bg-surface-hover hover:no-underline "
+        Shape + " cursor-pointer text-fg hover:bg-surface-hover hover:no-underline "
         + "aria-[current=date]:bg-accent-fill aria-[current=date]:text-on-accent "
         + "aria-[current=date]:hover:bg-accent-fill-hover "
         + "forced-colors:aria-[current=date]:bg-[color:Highlight] "
@@ -58,6 +59,11 @@ public sealed class CalendarTagHelper : ComponentTagHelper
         + "forced-colors:aria-[current=date]:forced-color-adjust-none";
 
     private const string Today = Day + " border border-accent";
+
+    // A day between a range's first and last: the accent's wash or, in forced colors, a border in the highlight.
+    private const string Between =
+        Shape + " cursor-pointer bg-accent-subtle text-fg hover:bg-surface-hover hover:no-underline "
+        + "forced-colors:border forced-colors:border-[color:Highlight]";
 
     // In forced colors a day that cannot be chosen is the theme's gray, as a disabled button is.
     private const string Unavailable = Shape + " text-fg-disabled forced-colors:text-[color:GrayText]";
@@ -86,12 +92,14 @@ public sealed class CalendarTagHelper : ComponentTagHelper
                 Day,
             "today" =>
                 Today,
+            "between" =>
+                Between,
             "unavailable" =>
                 Unavailable,
             _ =>
                 throw new InvalidOperationException(
-                    "A calendar's parts are head, month, days, weekday, cell, day, today and unavailable, or none for "
-                    + $"its holder, not \"{part}\"."),
+                    "A calendar's parts are head, month, days, weekday, cell, day, today, between and unavailable, "
+                    + $"or none for its holder, not \"{part}\"."),
         };
     }
 

@@ -1,0 +1,17 @@
+<div class="grid gap-4">
+    <div field>
+        <label for="current-password">Password</label>
+        <div input-group password-field>
+            <input type="password" id="current-password" value="placeholder words" autocomplete="current-password" />
+            <button button="secondary" type="button" password-field="show" aria-label="Show password"><icon name="eye" /><icon name="eye-off" /></button>
+        </div>
+    </div>
+    <div field>
+        <label for="wrong-password">Password, refused</label>
+        <div input-group password-field>
+            <input type="password" id="wrong-password" autocomplete="current-password" aria-invalid="true" aria-describedby="wrong-password-error" />
+            <button button="secondary" type="button" password-field="show" aria-label="Show password"><icon name="eye" /><icon name="eye-off" /></button>
+        </div>
+        <span field="message" id="wrong-password-error">The email or the password is wrong.</span>
+    </div>
+</div>

@@ -1,0 +1,136 @@
+@page "/components/date-field"
+@model HTMX.Application.Web.Pages.Components.DateField.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Date field";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Date field component is this folder: DateFieldTagHelper.cs holds the utilities of its parts, so changing them
+    there changes every date field in the application, and the calendar in it is the Calendar component's. Each example
+    is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code. The visit and the
+    time off are invented, and nothing is kept.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Date field</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Date field</h1>
+    </div>
+    <p class="text-fg-muted">
+        A day in a form, or a range of days, typed or chosen from a calendar, drawn by one tag helper, which sits beside
+        this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The date field's parts, with the attribute that names each and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>date-field</code></td>
+                    <td><span chip="neutral" chip-dot="false">Group</span></td>
+                    <td>
+                        On an <code>input-group</code> that holds one date input, or two for a range, and the button that
+                        opens the calendar. It hides the browser's own calendar button.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>date-field="calendar"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        On the popover that holds a <code>calendar</code>, placed under the button, or over it where there
+                        is no room.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>calendar="between"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        On a day inside a range, in the
+                        <a asp-page="/Components/Calendar/Index">calendar</a>.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="day-heading" class="text-lg">A day</h3>
+    <p class="mt-1 mb-3">
+        Type it, or open the calendar. Choosing a day fills the input and closes the calendar.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "day", Folder = "DateField", View = "_DayExample", Data = Model.Visit }' />
+
+    <h3 id="range-heading" class="mt-6 text-lg">A range</h3>
+    <p class="mt-1 mb-3">
+        The first day chosen starts the range and the second ends it. A third starts another.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "range", Folder = "DateField", View = "_RangeExample", Data = Model.TimeOff }' />
+
+    <h3 id="states-heading" class="mt-6 text-lg">Invalid and disabled</h3>
+    <p class="mt-1 mb-3">
+        The input and its button keep the looks they have alone.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "states", Folder = "DateField", View = "_StatesExample" }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The input is the browser's own, so a date is typed in the user's own order of day, month and year, and a
+                screen reader reads each part. The calendar is a second way in, never the only one.
+            </li>
+            <li>
+                The button says whether the calendar is open. <kbd kbd>Tab</kbd> goes from it into the calendar,
+                <kbd kbd>Esc</kbd> closes it, and the keyboard is back on the button.
+            </li>
+            <li>
+                In the calendar the arrow keys move a day or a week, as on the Calendar page. Each day is named by its whole
+                date, and in a range by what it is there: the first day, the last, or chosen.
+            </li>
+            <li>
+                A month that changes is read out, and the keyboard stays on Previous month or Next month, even at the last
+                month there is, where the button is disabled in place.
+            </li>
+            <li>
+                A range is a group named by its legend, and each input has a name of its own.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            Every day in the calendar, and Previous month and Next month, are submit buttons of the form the field is
+            in. So whatever is typed goes with each press and none of it is lost, with HTMX and without it.
+        </p>
+        <p>
+            The form says <code>hx-swap="outerMorph"</code>, and a morph keeps the popover as it is, so the calendar
+            stays open while the month changes. Once the last day is chosen the server answers with
+            <code>HX-Reswap: outerHTML</code>: the form is replaced, so the calendar in the new one is closed, and its
+            button says <code>autofocus</code>. No script opens, closes or fills in anything.
+        </p>
+        <p>
+            An SPA would add a date picker library, with its own dates, languages and week starts. Here the server
+            draws the month in the user's culture and decides which days there are. Without HTMX each press loads the page
+            with the calendar closed, the days filled in and the keyboard on the button.
+        </p>
+    </div>
+</section>

@@ -1,0 +1,141 @@
+@page "/components/password-field"
+@model HTMX.Application.Web.Pages.Components.PasswordField.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Password field";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Password field component is this folder: PasswordFieldTagHelper.cs holds the utilities of its parts, so
+    changing them there changes every password field in the application, and PasswordChecks.cs says how strong a
+    password is. Each example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its
+    code. No password sent here is kept.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Password field</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Password field</h1>
+    </div>
+    <p class="text-fg-muted">
+        A password typed out of sight, shown on demand, and a new one's strength as it is typed, drawn by one tag
+        helper, which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The password field's parts, with the attribute that names each and what it draws</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>password-field</code></td>
+                    <td><span chip="neutral" chip-dot="false">Group</span></td>
+                    <td>On an <code>input-group</code> that holds a password input and its button.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>password-field="show"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        On the button after the input, which holds an <code>eye</code> icon and an <code>eye-off</code>
+                        one, and shows the one its state calls for.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>password-field="meter"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        Three bars, filled by its <code>data-level</code>: <code>weak</code>, <code>fair</code> or
+                        <code>strong</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>password-field="rules"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>The list of what makes a password strong, a check or a cross before each.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="show-heading" class="text-lg">Show and hide</h3>
+    <p class="mt-1 mb-3">
+        The button shows the password until it is pressed again, or until the form is sent.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "show", Folder = "PasswordField", View = "_ShowExample" }' />
+
+    <h3 id="new-heading" class="mt-6 text-lg">A new password</h3>
+    <p class="mt-1 mb-3">
+        The server says how strong it is as you type. Set password checks it once more and keeps nothing, so
+        make one up.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "new", Folder = "PasswordField", View = "_NewExample", Data = Model }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The button is named "Show password" either way, and <code>aria-pressed</code> says whether it is on, so a
+                screen reader never has to work out what a changed name means.
+            </li>
+            <li>
+                <code>autocomplete</code> says whether the password is the current one or a new one, so a password manager
+                fills in the one or offers the other. Pasting works.
+            </li>
+            <li>
+                The strength is one <code>meter</code> whose value is a word. Only that word is a live region, so a screen
+                reader hears it change and is not read the rules after every key.
+            </li>
+            <li>
+                Each rule says "Met" or "Not met" to a screen reader, so its icon is not the only sign.
+            </li>
+            <li>
+                Without script the button is not there, the password stays hidden, and the strength is checked when the form
+                is sent.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            Showing the password needs no request: a few lines in <code>form-fields.js</code> change the input's type.
+            The strength does, since the rule is the server's. The input says <code>hx-post</code>, never
+            <code>hx-get</code>, so a password is in no address and no log of one, and
+            <code>hx-trigger="input changed delay:300ms, change"</code> asks once the typing pauses.
+        </p>
+        <p>
+            The form says <code>hx-swap="outerMorph"</code>, so a password refused stays in its input to be mended,
+            though no answer ever holds it. One that passes answers with <code>HX-Reswap: outerHTML</code>, which
+            replaces the form and so empties it.
+        </p>
+        <p>
+            An SPA would ship a strength library to the browser and still have to check on the server. Here there is one
+            check, and it is the one that counts. Without HTMX the form posts and comes back with its message.
+        </p>
+    </div>
+</section>
+
+@* A form that passed without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

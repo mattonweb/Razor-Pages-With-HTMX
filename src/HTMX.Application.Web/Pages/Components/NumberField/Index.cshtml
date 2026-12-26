@@ -1,0 +1,146 @@
+@page "/components/number-field"
+@model HTMX.Application.Web.Pages.Components.NumberField.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Number field";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Number field component is this folder: NumberFieldTagHelper.cs holds what a number field adds to the input
+    group and the buttons it is made of, so changing it there changes every number field in the application. Each
+    example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code. The
+    workshop and its price are invented.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Number field</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Number field</h1>
+    </div>
+    <p class="text-fg-muted">
+        A small number with a minus and a plus button, its limits and its step, drawn by one tag helper, which sits
+        beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The number field's options, with the attribute that names each and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>number-field</code></td>
+                    <td><span chip="neutral" chip-dot="false">Group</span></td>
+                    <td>
+                        On an <code>input-group</code>, centers its number, 192px wide at most, and hides the
+                        browser's own arrows.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>number-field="less"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>The button before the number, which takes a step down.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>number-field="more"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>The button after the number, which takes a step up.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>min</code>, <code>max</code>, <code>step</code></td>
+                    <td><span chip="neutral" chip-dot="false">Limits</span></td>
+                    <td>
+                        The input's own. The buttons keep to them, and the one that would pass a limit is disabled.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>input-group-size</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>
+                        <code>small</code> or <code>large</code>, as any input group's, with the same
+                        <code>button-size</code> on both buttons.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="live-heading" class="text-lg">With limits</h3>
+    <p class="mt-1 mb-3">
+        The server prices the seats at each change. A number typed outside the limits is refused, not changed.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "live", Folder = "NumberField", View = "_SeatsExample", Data = Model }' />
+
+    <h3 id="step-heading" class="mt-6 text-lg">A step</h3>
+    <p class="mt-1 mb-3">
+        Each press moves the number by the input's own step.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "step", Folder = "NumberField", View = "_StepExample" }' />
+
+    <h3 id="sizes-heading" class="mt-6 text-lg">Sizes</h3>
+    <p class="mt-1 mb-3">
+        Small, medium and large, at the least, between and at the most.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "sizes", Folder = "NumberField", View = "_SizesExample" }' />
+
+    <h3 id="states-heading" class="mt-6 text-lg">Invalid and disabled</h3>
+    <p class="mt-1 mb-3">
+        A disabled number has both its buttons disabled.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "states", Folder = "NumberField", View = "_StatesExample" }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The control is the browser's own, named by its label. A screen reader says its value, its least and
+                its most, and <kbd kbd>↑</kbd> and <kbd kbd>↓</kbd> move it a step.
+            </li>
+            <li>
+                <kbd kbd>Tab</kbd> passes over the buttons, which do what those keys do. Each is still named by what
+                it does, for someone who explores by touch or speaks to the page.
+            </li>
+            <li>
+                A button at its limit says <code>aria-disabled</code> rather than <code>disabled</code>, so pressing
+                it down to the last step does not lose the focus.
+            </li>
+            <li>
+                Without script the buttons are not there, and the browser's own arrows are.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            The buttons are a few lines in <code>form-fields.js</code>: a press steps the input and raises
+            <code>change</code>, as the browser does for its own arrows. So the form needs nothing new. It says
+            <code>hx-trigger="change, submit"</code>, and hears a press, an arrow key or a number typed alike.
+        </p>
+        <p>
+            <code>hx-sync="this:replace"</code> drops the answer still on its way when another press comes, so the
+            total is always the last number's. <code>hx-swap="outerMorph"</code> updates the field in place, so the
+            button pressed keeps the focus.
+        </p>
+        <p>
+            An SPA would hold the number in state, and the price or the rule for it as well. Here the server has both.
+            Without HTMX an Apply button, shown only then, sends the form.
+        </p>
+    </div>
+</section>

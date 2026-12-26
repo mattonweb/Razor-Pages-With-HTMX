@@ -1,0 +1,12 @@
+@*
+    What a drop zone's list is made of. The script copies the row in the template for each file the input holds, and
+    writes its name, its size and its Remove's name in. The icon shows until the script has drawn the file's picture on
+    the canvas, and stays for a file that has none.
+*@
+<template data-drop-row>
+    <li>
+        <span drop-zone="picture"><canvas width="80" height="80" class="size-full" aria-hidden="true" hidden></canvas><icon name="file" /></span>
+        <div list="main"><strong data-drop-name></strong><span data-drop-size></span></div>
+        <button button="icon" type="button" data-action="remove-file"><icon name="x" /></button>
+    </li>
+</template>

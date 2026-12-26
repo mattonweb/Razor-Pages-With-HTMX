@@ -29,8 +29,8 @@ public static class IconGroups
             Title = "Actions",
             Names =
             [
-                "search", "filter", "plus", "more", "eye", "edit", "archive", "restore", "trash", "copy", "history",
-                "x", "check",
+                "search", "filter", "plus", "minus", "more", "eye", "eye-off", "edit", "archive", "restore", "trash",
+                "copy", "history", "x", "check", "calendar", "upload", "file",
             ],
         },
         new IconGroup

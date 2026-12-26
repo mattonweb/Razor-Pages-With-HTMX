@@ -1,0 +1,17 @@
+<div class="grid gap-4">
+    <div field>
+        <label for="return-day">Return by</label>
+        <div input-group date-field>
+            <input type="date" id="return-day" value="2020-02-29" aria-invalid="true" aria-describedby="return-day-error" />
+            <button button="secondary" type="button" aria-label="Open the calendar" disabled><icon name="calendar" /></button>
+        </div>
+        <span field="message" id="return-day-error">Choose today or a later day.</span>
+    </div>
+    <div field>
+        <label for="signed-day">Signed on</label>
+        <div input-group date-field>
+            <input type="date" id="signed-day" value="2026-12-01" disabled />
+            <button button="secondary" type="button" aria-label="Open the calendar" disabled><icon name="calendar" /></button>
+        </div>
+    </div>
+</div>

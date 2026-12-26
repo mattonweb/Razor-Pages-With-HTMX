@@ -1,0 +1,9 @@
+<div field>
+    <label for="weight">Weight in kilograms</label>
+    <div input-group number-field>
+        <button button="secondary" type="button" number-field="less" aria-label="Half a kilogram less"><icon name="minus" /></button>
+        <input type="number" id="weight" value="2.5" min="0.5" max="10" step="0.5" aria-describedby="weight-hint" />
+        <button button="secondary" type="button" number-field="more" aria-label="Half a kilogram more"><icon name="plus" /></button>
+    </div>
+    <p field="hint" id="weight-hint">In half kilograms, up to 10.</p>
+</div>

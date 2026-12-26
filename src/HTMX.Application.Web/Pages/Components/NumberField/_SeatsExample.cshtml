@@ -1,0 +1,30 @@
+@model HTMX.Application.Web.Pages.Components.NumberField.IndexModel
+@using HTMX.Application.Web.Pages.Components.NumberField
+@{
+    string? price = Url.Page("/Components/NumberField/Index");
+    bool refused = Model.Total is null;
+}
+<form method="get" action="@price" novalidate hx-get="@price" hx-trigger="change, submit" hx-target="#seats-field"
+      hx-select="#seats-field" hx-swap="outerMorph" hx-push-url="true" hx-sync="this:replace">
+    <div field id="seats-field">
+        <label for="seats">Seats</label>
+        <div input-group number-field>
+            <button button="secondary" type="button" number-field="less" aria-label="One seat fewer"><icon name="minus" /></button>
+            <input type="number" id="seats" name="seats" value="@Model.Seats" min="@IndexModel.FewestSeats"
+                   max="@IndexModel.MostSeats" aria-invalid="@(refused ? "true" : null)" aria-describedby="seats-hint seats-answer" />
+            <button button="secondary" type="button" number-field="more" aria-label="One seat more"><icon name="plus" /></button>
+        </div>
+        <p field="hint" id="seats-hint">From @IndexModel.FewestSeats to @IndexModel.MostSeats.</p>
+        <div id="seats-answer" role="status">
+            @if (refused)
+            {
+                <span field="message">Choose from @IndexModel.FewestSeats to @IndexModel.MostSeats seats.</span>
+            }
+            else
+            {
+                <span>Total: <strong>@Model.Total</strong></span>
+            }
+        </div>
+    </div>
+    <button button="secondary" type="submit" class="mt-4 htmx:hidden">Apply</button>
+</form>

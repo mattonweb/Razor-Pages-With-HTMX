@@ -33,6 +33,9 @@ public static class HtmxHeaders
     // Asks HTMX to add an address to the history after the swap, as a new entry that Back leaves.
     private const string PushUrl = "HX-Push-Url";
 
+    // Asks HTMX to swap this answer in another way than the element that sent the request says.
+    private const string Reswap = "HX-Reswap";
+
     // Asks HTMX to raise events on the page once the answer is swapped in, for elements that listen for them.
     private const string Trigger = "HX-Trigger";
 
@@ -180,6 +183,21 @@ public static class HtmxHeaders
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
         IHeaderDictionary headers = response.Headers;
         headers[PushUrl] = url;
+    }
+
+    /// <summary>
+    /// Asks HTMX to swap this one answer in another way than the element that sent the request says, such as a form
+    /// that morphs while the user works in it and is replaced once it is done, which empties it and closes what it
+    /// opened.
+    /// </summary>
+    /// <param name="response">The response.</param>
+    /// <param name="swap">How to swap it, as <c>hx-swap</c> says it, such as <c>outerHTML</c>.</param>
+    public static void SwapAs(HttpResponse response, string swap)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        ArgumentException.ThrowIfNullOrWhiteSpace(swap);
+        IHeaderDictionary headers = response.Headers;
+        headers[Reswap] = swap;
     }
 
     /// <summary>

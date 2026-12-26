@@ -1,0 +1,75 @@
+@model HTMX.Application.Web.Pages.Components.DateField.DateFieldMonth
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.Calendar
+@using HTMX.Application.Web.Pages.Components.DateField
+@using CalendarPage = HTMX.Application.Web.Pages.Components.Calendar.IndexModel
+@*
+    A date field's calendar, in the popover its button opens. Each day, Previous month and Next month are submit
+    buttons of the form around it, so what is typed in the form's inputs goes with a press, with HTMX and without it. They
+    keep their ids when HTMX morphs the form, so the calendar stays open and the keyboard stays on the one pressed. At the
+    first and the last month the button that would pass it stays too, disabled in place, for the same reason. The month's
+    name is a polite live region, since a press changes it away from the keyboard.
+*@
+@{
+    DateTimeFormatInfo names = CultureInfo.CurrentCulture.DateTimeFormat;
+    string form = Model.Form;
+    string month = CalendarPage.DayValue(Model.First);
+    string previous = CalendarPage.DayValue(Model.First.AddMonths(-1));
+    string next = CalendarPage.DayValue(Model.First.AddMonths(1));
+}
+<div popover date-field="calendar" id="@(form)-calendar" role="dialog" aria-label="Calendar">
+    <div calendar>
+        <div calendar="head">
+            <button button="icon" type="@(Model.HasPrevious ? "submit" : "button")" id="@(form)-previous"
+                    name="@(form).Month" value="@previous" aria-label="Previous month"
+                    aria-disabled="@(Model.HasPrevious ? null : "true")"><icon name="chevron-left" /></button>
+            <p calendar="month" id="@(form)-month" aria-live="polite">@Model.First.ToString("MMMM yyyy", CultureInfo.CurrentCulture)</p>
+            <button button="icon" type="@(Model.HasNext ? "submit" : "button")" id="@(form)-next"
+                    name="@(form).Month" value="@next" aria-label="Next month"
+                    aria-disabled="@(Model.HasNext ? null : "true")"><icon name="chevron-right" /></button>
+        </div>
+        <table calendar="days" aria-labelledby="@(form)-month" id="@(form)-days-@month">
+            <thead>
+                <tr>
+                    @foreach (DayOfWeek weekday in Model.Weekdays)
+                    {
+                        <th calendar="weekday" scope="col" abbr="@names.GetDayName(weekday)">@names.GetShortestDayName(weekday)</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (CalendarWeek week in Model.Weeks)
+                {
+                    <tr>
+                        @foreach (CalendarDay? day in week.Days)
+                        {
+                            <td calendar="cell">
+                                @if (day is null)
+                                {
+                                    // A cell before the month's first day or after its last.
+                                }
+                                else if (!day.IsAvailable)
+                                {
+                                    <span calendar="unavailable">
+                                        <span aria-hidden="true">@day.Date.Day</span>
+                                        <span class="sr-only">@CalendarPage.DayName(day.Date)</span>
+                                    </span>
+                                }
+                                else
+                                {
+                                    string value = CalendarPage.DayValue(day.Date);
+                                    string part = DateFieldForms.PartOf(day);
+                                    <button calendar="@part" type="submit" id="@(form)-@value" name="@(form).Pick"
+                                            value="@value" data-date="@value" aria-current="@(day.IsChosen ? "date" : null)">
+                                        <span aria-hidden="true">@day.Date.Day</span>
+                                        <span class="sr-only">@DateFieldForms.DayLabel(Model, day)</span>
+                                    </button>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

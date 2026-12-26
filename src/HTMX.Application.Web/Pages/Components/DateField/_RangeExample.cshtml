@@ -1,0 +1,33 @@
+@model HTMX.Application.Web.Pages.Components.DateField.DateFieldForm
+@{
+    string? action = Url.Page("/Components/DateField/Index");
+    string? invalid = Model.Refusal is null ? null : "true";
+}
+<form method="get" action="@action" id="leave-form" class="grid gap-4" novalidate hx-get="@action"
+      hx-trigger="change, submit" hx-target="this" hx-select="#leave-form" hx-swap="outerMorph" hx-sync="this:replace">
+    <button type="submit" name="leave.Check" value="true" hidden></button>
+    <fieldset field aria-describedby="leave-answer">
+        <legend>Time off</legend>
+        <div input-group date-field>
+            <input type="date" id="leave-from" name="leave.From" value="@Model.From?.ToString("yyyy-MM-dd")"
+                   aria-label="First day" aria-invalid="@invalid" />
+            <span input-group="text">to</span>
+            <input type="date" id="leave-to" name="leave.To" value="@Model.To?.ToString("yyyy-MM-dd")"
+                   aria-label="Last day" aria-invalid="@invalid" />
+            <button button="secondary" type="button" id="leave-open" popovertarget="leave-calendar"
+                    aria-label="Open the calendar" autofocus="@Model.OpenFocused"><icon name="calendar" /></button>
+        </div>
+        <partial name="DateField/_Calendar" model="Model.Calendar" />
+        <div id="leave-answer" role="status">
+            @if (Model.Refusal is string refusal)
+            {
+                <span field="message">@refusal</span>
+            }
+            else
+            {
+                @Model.Answer
+            }
+        </div>
+    </fieldset>
+    <div><button button="secondary" type="submit" name="leave.Check" value="true">Count the days</button></div>
+</form>

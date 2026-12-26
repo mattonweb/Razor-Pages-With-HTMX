@@ -1,0 +1,10 @@
+@model HTMX.Application.Web.Pages.Components.DropZone.IndexModel
+@*
+    What received files answer HTMX with: the form, empty again and ready for more, and, for the layout's toast region,
+    the toast that says how many came.
+*@
+<partial name="_SendExample" model="Model" />
+@if (Model.Toast is Toast toast)
+{
+    <partial name="_ToastUpdate" model="toast" />
+}

@@ -1,0 +1,34 @@
+@model HTMX.Application.Web.Pages.Components.DropZone.IndexModel
+@{
+    string? action = Url.Page("/Components/DropZone/Index");
+    string describedBy = Model.ChooseAgain ? "drop-hint drop-again" : "drop-hint";
+}
+<form method="post" action="@action" id="drop-form" enctype="multipart/form-data" asp-antiforgery="true" novalidate
+      class="grid gap-4" hx-post="@action" hx-target="this" hx-swap="outerMorph"
+      hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+    <div field data-drop-zone>
+        <label asp-for="Input.Files"></label>
+        <div drop-zone>
+            <icon name="upload" />
+            <p><strong>Choose files</strong> or drop them here</p>
+            <p field="hint" id="drop-hint">PNG or JPEG images, or PDF documents, of 1 MB or less. Five at most.</p>
+            <input file-input asp-for="Input.Files" type="file" multiple aria-describedby="@describedBy"
+                   accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" autofocus="@Model.AreaFocused" />
+        </div>
+        @if (Model.ChooseAgain)
+        {
+            <p field="hint" id="drop-again">Choose the files again: a page that comes back cannot keep them.</p>
+        }
+        <span asp-validation-for="Input.Files" field="message"></span>
+        <p role="status" data-drop-count></p>
+        <ul list drop-zone="files" aria-label="Files to send" data-drop-list></ul>
+        <partial name="DropZone/_FileRow" />
+    </div>
+    <div data-upload-progress hidden>
+        <div field>
+            <label for="drop-progress">Sending the files: <span data-upload-amount>0%</span></label>
+            <progress progress-bar id="drop-progress" max="1" value="0"></progress>
+        </div>
+    </div>
+    <div><button button="primary" type="submit">Send</button></div>
+</form>

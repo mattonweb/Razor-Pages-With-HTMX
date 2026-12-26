@@ -1,0 +1,26 @@
+@model HTMX.Application.Web.Pages.Components.PasswordField.IndexModel
+@using HTMX.Application.Web.Pages.Components.PasswordField
+@{
+    string? action = Url.Page("/Components/PasswordField/Index");
+}
+<form method="post" action="@action" id="password-form" asp-antiforgery="true" novalidate class="grid gap-4"
+      hx-post="@action" hx-target="this" hx-swap="outerMorph"
+      hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+    <div field>
+        <label for="password-email">Email</label>
+        <input id="password-email" value="pat@example.com" readonly autocomplete="username" />
+    </div>
+    <div field>
+        <label asp-for="Input.Password"></label>
+        <div input-group password-field>
+            <input asp-for="Input.Password" autocomplete="new-password" autofocus="@Model.PasswordFocused"
+                   aria-describedby="password-rules"
+                   hx-post="@Model.StrengthAddress" hx-trigger="input changed delay:300ms, change"
+                   hx-target="#password-strength" hx-swap="outerMorph" hx-sync="this:replace" />
+            <button button="secondary" type="button" password-field="show" aria-label="Show password"><icon name="eye" /><icon name="eye-off" /></button>
+        </div>
+        <span asp-validation-for="Input.Password" field="message"></span>
+        <partial name="@("PasswordField/" + IndexModel.StrengthPartial)" model="Model.Strength" />
+    </div>
+    <div><button button="primary" type="submit">Set password</button></div>
+</form>

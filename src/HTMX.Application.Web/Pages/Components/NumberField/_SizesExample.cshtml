@@ -1,0 +1,26 @@
+<div class="grid gap-4">
+    <div field>
+        <label for="small-copies">Small</label>
+        <div input-group input-group-size="small" number-field>
+            <button button="secondary" button-size="small" type="button" number-field="less" aria-label="One copy fewer"><icon name="minus" /></button>
+            <input type="number" id="small-copies" value="1" min="1" max="9" />
+            <button button="secondary" button-size="small" type="button" number-field="more" aria-label="One copy more"><icon name="plus" /></button>
+        </div>
+    </div>
+    <div field>
+        <label for="medium-copies">Medium</label>
+        <div input-group number-field>
+            <button button="secondary" type="button" number-field="less" aria-label="One copy fewer"><icon name="minus" /></button>
+            <input type="number" id="medium-copies" value="5" min="1" max="9" />
+            <button button="secondary" type="button" number-field="more" aria-label="One copy more"><icon name="plus" /></button>
+        </div>
+    </div>
+    <div field>
+        <label for="large-copies">Large</label>
+        <div input-group input-group-size="large" number-field>
+            <button button="secondary" button-size="large" type="button" number-field="less" aria-label="One copy fewer"><icon name="minus" /></button>
+            <input type="number" id="large-copies" value="9" min="1" max="9" />
+            <button button="secondary" button-size="large" type="button" number-field="more" aria-label="One copy more"><icon name="plus" /></button>
+        </div>
+    </div>
+</div>
