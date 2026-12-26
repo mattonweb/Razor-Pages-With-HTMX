@@ -191,9 +191,11 @@ out any class no page uses.
   leading to a page that shows the component on its own, apart from the records, with HTMX and without it. The cards
   and the megamenu's sample read one list, `MegamenuGroups.cs`.
 - **`/components/button`** — every look of the button (secondary, primary, ghost, danger, icon, and the ghost and
-  icon looks for an inverse surface such as a toast) and its states (disabled, a link with nowhere to go, busy, and a
-  link drawn as a button), with the attribute or markup that gives each. Its folder, `Pages/Components/Button/`, also
-  holds `ButtonTagHelper.cs`, which draws every button in the application, so the component is one folder. Its HTMX
+  icon looks for an inverse surface such as a toast), the quieter designs of primary (soft) and danger (soft and
+  outline), three sizes, an icon before or after the label, full width, a group of buttons joined edge to edge, and the
+  states (disabled, a link with nowhere to go, busy, and a link drawn as a button). One table lists the options, and
+  each has an example with its code, as on the alert's page. Its folder, `Pages/Components/Button/`, also holds
+  `ButtonTagHelper.cs`, which draws every button in the application, and `ButtonGroupTagHelper.cs`. Its HTMX
   section ends with three invented articles, shared by everyone, each with **Publish** or **Unpublish** for a user the
   Publishing policy lets publish, which the page asks as it draws the list and the handler asks again. **Withdraw the
   permission** at `/components/publishing-permission`, in another tab, and the next Publish answers 403 with the list
@@ -204,9 +206,13 @@ out any class no page uses.
   draws in its own colors; and how to add an icon. Its folder, `Pages/Components/Icon/`, also holds
   `IconTagHelper.cs`, which draws every icon in the application, and `IconGroups.cs`, the list the page draws, which
   an integration test holds to the sprite.
-- **`/components/chip`** — every tone of the chip, the status label with a dot (neutral, success, info, warning,
-  danger and brand), with the attribute that names each and the words the application uses where it has them. Its
-  folder, `Pages/Components/Chip/`, also holds `ChipTagHelper.cs`, which draws every chip in the application.
+- **`/components/chip`** — the chip, a label for a state or a kind, in six tones (neutral, success, info, warning,
+  danger and brand), three designs (soft, outline and solid) and three sizes, with its dot, with an icon in the dot's
+  place, or with neither. One table lists the options, and each has an example with its code, as on the alert's page.
+  The removable example is a row of filters, each a chip whose x is a link to the page without that filter
+  (`?lead=any`): HTMX swaps the row alone, puts the address in the history and the keyboard on the next x, and without
+  HTMX the link loads the page at the row (`#filters`). Its folder, `Pages/Components/Chip/`, also holds
+  `ChipTagHelper.cs`, which draws every chip in the application.
 - **`/components/card`** — the card and its parts, the header and the body, on a page whose every section is a card:
   one with a header, one whose header holds an action, and one with no header. Its folder, `Pages/Components/Card/`,
   also holds `CardTagHelper.cs`, the first of the components drawn on the shared `ComponentTagHelper` to move out of
