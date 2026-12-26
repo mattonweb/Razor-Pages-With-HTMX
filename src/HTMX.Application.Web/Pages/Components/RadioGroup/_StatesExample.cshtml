@@ -1,0 +1,19 @@
+<fieldset field role="radiogroup" aria-required="true" aria-invalid="true" aria-describedby="send-to-error">
+    <legend>Where should we send it?</legend>
+    <div radio-group>
+        <div radio-group="option">
+            <input type="radio" name="send-to" id="send-to-email" />
+            <label for="send-to-email">Email address</label>
+        </div>
+        <div radio-group="option">
+            <input type="radio" name="send-to" id="send-to-depot" />
+            <label for="send-to-depot">Depot</label>
+        </div>
+        <div radio-group="option">
+            <input type="radio" name="send-to" id="send-to-phone" disabled aria-describedby="send-to-phone-hint" />
+            <label for="send-to-phone">Phone</label>
+            <p field="hint" id="send-to-phone-hint">No number is on file.</p>
+        </div>
+    </div>
+    <span field="message" id="send-to-error">Choose where to send it.</span>
+</fieldset>

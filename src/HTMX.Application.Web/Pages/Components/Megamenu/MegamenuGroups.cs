@@ -92,10 +92,13 @@ public static class MegamenuGroups
             [
                 Link("Button", "Button", "Every button in the application"),
                 Link("Field", "Field", "One value in a form, with its label and message"),
+                Link("Input group", "InputGroup", "An input joined to words, an icon or a button"),
                 Link("Switch", "Switch", "A yes-or-no value that takes effect as it changes"),
                 Link("Swap", "Swap", "A button whose icon says whether it is on"),
                 Link("Theme controller", "ThemeController", "Light, dark, or as the system says"),
                 Link("Choices", "Choices", "Several values from a short fixed list"),
+                Link("Radio group", "RadioGroup", "One value from a few, all in sight"),
+                Link("Option cards", "OptionCards", "Answers to compare, a card for each"),
                 Link("Rating", "Rating", "A score from one to five stars"),
                 Link("Range slider", "RangeSlider", "A number chosen along a line"),
                 Link("OTP", "Otp", "A one-time code, a box for each figure"),

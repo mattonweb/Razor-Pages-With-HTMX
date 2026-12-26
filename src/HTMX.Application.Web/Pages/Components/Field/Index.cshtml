@@ -1,5 +1,6 @@
 @page "/components/field"
 @model HTMX.Application.Web.Pages.Components.Field.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Field";
     ViewData["Section"] = "Components";
@@ -29,54 +30,76 @@
 @* The sample form is a partial: the page draws it here, and a refused form that HTMX sent gets it alone. *@
 <partial name="_SampleForm" model="Model" />
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The field's parts, with what names each and what each is</caption>
+            <caption class="sr-only">The field's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
-                    <th scope="col">Part</th>
                     <th scope="col">Attribute</th>
-                    <th scope="col">What it is</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td class="whitespace-nowrap">The field</td>
                     <td class="whitespace-nowrap"><code>field</code></td>
+                    <td><span chip="neutral" chip-dot="false">Field</span></td>
                     <td>
-                        The label, the control at the field's full width, a hint and the message, 4px apart. A
-                        required control's label ends in a red asterisk.
+                        The label, the control at the field's full width, a hint and the
+                        message, 4px apart. A required control's label ends in a red asterisk.
+                        On a <code>&lt;fieldset&gt;</code> it holds a group of controls, named
+                        by its legend.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Hint</td>
                     <td class="whitespace-nowrap"><code>field="hint"</code></td>
-                    <td>Muted words under the control, which the control names in its description.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        Muted words under the control, which the control names in its
+                        description.
+                    </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Message</td>
                     <td class="whitespace-nowrap"><code>field="message"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        What is wrong, in red, on the framework's <code>asp-validation-for</code>, which also gives it
-                        an id. It takes no space while there is none.
+                        What is wrong, in red, on the framework's
+                        <code>asp-validation-for</code>, which also gives it an id. It takes no
+                        space while there is none.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Summary</td>
                     <td class="whitespace-nowrap"><code>field="summary"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A list of what belongs to no single field, at the top of the form. It takes no space while
-                        there is none.
+                        A list of what belongs to no single field, at the top of the form. It
+                        takes no space while there is none.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Invalid control</td>
-                    <td class="whitespace-nowrap"><code>asp-for</code></td>
+                    <td class="whitespace-nowrap"><code>control-size="small"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
                     <td>
-                        Marked invalid, its message added to its description, and the first in the answer focused.
-                        No attribute of its own: every control drawn with <code>asp-for</code> gets it.
+                        On an input, a select or a textarea: 24px high, for a tight row or card.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>control-size="large"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>
+                        40px high, for a page that is about one field. Without either a control
+                        is medium, as a form's are.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>asp-for</code></td>
+                    <td><span chip="neutral" chip-dot="false">Invalid</span></td>
+                    <td>
+                        The framework's attribute. A control drawn with it that fails is marked
+                        invalid, its message added to its description, and the first in the
+                        answer is focused.
                     </td>
                 </tr>
             </tbody>
@@ -132,6 +155,21 @@
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="looks-heading" class="text-lg">States</h3>
+    <p class="mt-1 mb-3">
+        With a hint, required, invalid, read-only and disabled.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "looks", Folder = "Field", View = "_StatesExample" }' />
+
+    <h3 id="sizes-heading" class="mt-6 text-lg">Sizes</h3>
+    <p class="mt-1 mb-3">
+        Small, medium and large, matching the button's sizes.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "sizes", Folder = "Field", View = "_SizesExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">

@@ -1,0 +1,162 @@
+@page "/components/input-group"
+@model HTMX.Application.Web.Pages.Components.InputGroup.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Input group";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Input group component is this folder: InputGroupTagHelper.cs holds the utilities of the group and its words,
+    so changing them there changes every input group in the application. Each example is a view of its own beside
+    this page, which _Example.cshtml draws as it looks and as its code. The site addresses are invented,
+    InputGroupSites.cs, and checking one keeps nothing.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Input group</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Input group</h1>
+    </div>
+    <p class="text-fg-muted">
+        An input joined to what completes it: words, an icon, a select or the button that acts on it, drawn by
+        one tag helper, which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The input group's options, with the attribute that names each and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>input-group</code></td>
+                    <td><span chip="neutral" chip-dot="false">Group</span></td>
+                    <td>
+                        Holds the parts edge to edge, in the order they read. An
+                        <code>&lt;icon&gt;</code> first or last lies inside the input. It goes
+                        in a field, after the label.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>input-group="text"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        Words that are always part of the value, on a <code>&lt;span&gt;</code>.
+                        The input names them in its description.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>input-group-size="small"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>
+                        24px high, for a tight row or card.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>input-group-size="large"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>
+                        40px high, for a page that is about one field. Without either a group is
+                        as high as any control. A button in it takes the same
+                        <code>button-size</code>.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="text-heading" class="text-lg">Words</h3>
+    <p class="mt-1 mb-3">
+        Before the input, after it, or both.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "text", Folder = "InputGroup", View = "_TextExample" }' />
+
+    <h3 id="icon-heading" class="mt-6 text-lg">An icon</h3>
+    <p class="mt-1 mb-3">
+        Inside the input, at its start or its end. The label still says what the field is.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "icon", Folder = "InputGroup", View = "_IconExample" }' />
+
+    <h3 id="select-heading" class="mt-6 text-lg">A select</h3>
+    <p class="mt-1 mb-3">
+        For a unit the user may choose. It has a name of its own.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "select", Folder = "InputGroup", View = "_SelectExample" }' />
+
+    <h3 id="button-heading" class="mt-6 text-lg">A button</h3>
+    <p class="mt-1 mb-3">
+        Check asks the server whether the address is free. Atlas and harbor are taken.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "button", Folder = "InputGroup", View = "_SiteExample", Data = Model }' />
+
+    <h3 id="sizes-heading" class="mt-6 text-lg">Sizes</h3>
+    <p class="mt-1 mb-3">
+        Small, medium and large, the button with the group.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "sizes", Folder = "InputGroup", View = "_SizesExample" }' />
+
+    <h3 id="states-heading" class="mt-6 text-lg">Invalid and disabled</h3>
+    <p class="mt-1 mb-3">
+        Each control keeps the look it has alone.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "states", Folder = "InputGroup", View = "_StatesExample" }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The label names the input alone, so <code>aria-describedby</code> adds the words: a
+                screen reader reads "Site address", then ".example.com".
+            </li>
+            <li>
+                A select or an icon-only button in the group has a name of its own, with
+                <code>aria-label</code>.
+            </li>
+            <li>
+                An icon is hidden from a screen reader, since the label says what it does.
+            </li>
+            <li>
+                <kbd kbd>Tab</kbd> visits each control in the order they read, and the one with the
+                keyboard shows its whole ring over its neighbors.
+            </li>
+            <li>
+                The parts keep their borders in forced colors, so the group keeps its shape.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            The group is markup and has no HTMX of its own; the form around it does. Check is a GET form, so
+            the address holds the name checked. It says <code>hx-get</code>, and <code>hx-select</code>
+            takes the one field out of the page the server answers with, so the handler has a single answer
+            for everyone.
+        </p>
+        <p>
+            <code>hx-swap="outerMorph"</code> updates the field in place, so the keyboard stays where it is
+            and what is typed meanwhile is kept. Check is busy until the answer comes.
+        </p>
+        <p>
+            An SPA would call an API and turn its answer into the field's state itself; here the server
+            draws the field with its answer. Without HTMX the same form loads the page with the answer in
+            place.
+        </p>
+    </div>
+</section>

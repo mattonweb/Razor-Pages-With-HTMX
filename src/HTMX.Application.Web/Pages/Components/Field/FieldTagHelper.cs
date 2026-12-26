@@ -18,7 +18,8 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// Tailwind finds the class names it generates by reading this file, so each is written out whole.
 /// </para>
 /// <para>
-/// A control is required when it says <c>aria-required="true"</c>, or carries the <c>data-val-required</c> attribute
+/// A group of radio buttons is required when its fieldset, with the radiogroup role, says <c>aria-required="true"</c>. A
+/// control is required when it says so itself, or carries the <c>data-val-required</c> attribute
 /// that the framework's tag helpers write for <c>[Required]</c>; the required control's tag helper beside this one
 /// gives such a control <c>aria-required</c>, which is what a screen reader announces. The asterisk is text the
 /// stylesheet adds after the label, which a browser would read as part of the control's name, "Name *", so it is given
@@ -44,7 +45,8 @@ public sealed class FieldTagHelper : ComponentTagHelper
         + "[&>:is(label,legend)]:text-fg [&>legend]:mb-1 "
         + "[&_:is(input:not([type=checkbox],[type=radio]),select,textarea)]:w-full "
         + "has-[:is([aria-required=true],[data-val-required])]:[&>:is(label,legend)]:after:text-danger "
-        + "has-[:is([aria-required=true],[data-val-required])]:[&>:is(label,legend)]:after:content-['_*'_/_'']";
+        + "has-[:is([aria-required=true],[data-val-required])]:[&>:is(label,legend)]:after:content-['_*'_/_''] "
+        + "aria-required:[&>legend]:after:text-danger aria-required:[&>legend]:after:content-['_*'_/_'']";
 
     private const string Hint = "text-sm text-fg-muted";
 

@@ -7,7 +7,8 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <summary>
 /// Draws choices as the brand gives them, several values from a short fixed list: <c>choices</c> on the row that holds
 /// them, 8px apart and wrapping, and <c>choices="choice"</c> on each label, a pill 28px high around its checkbox and
-/// text, which is accented while its checkbox is checked.
+/// text, which is accented while its checkbox is checked. <c>choices="list"</c> stacks them instead, and
+/// <c>choices="item"</c> on each then holds a checkbox, its label and an optional hint.
 /// </summary>
 /// <remarks>
 /// Each pill is a label around a real checkbox, so the checkbox keeps all it does: the keyboard, the form and what a
@@ -31,6 +32,8 @@ public sealed class ChoicesTagHelper : ComponentTagHelper
         + "has-focus-visible:outline-offset-2 has-focus-visible:outline-accent "
         + "forced-colors:has-focus-visible:outline-[color:Highlight]";
 
+    private const string List = "grid gap-2";
+
     /// <inheritdoc/>
     protected override string AttributeName => Name;
 
@@ -43,9 +46,13 @@ public sealed class ChoicesTagHelper : ComponentTagHelper
                 Row,
             "choice" =>
                 Choice,
+            "list" =>
+                List,
+            "item" =>
+                StackedOption.Utilities,
             _ =>
                 throw new InvalidOperationException(
-                    $"Choices' part is choice, or none for the row itself, not \"{part}\"."),
+                    $"Choices' part is choice, list or item, or none for the row itself, not \"{part}\"."),
         };
     }
 }

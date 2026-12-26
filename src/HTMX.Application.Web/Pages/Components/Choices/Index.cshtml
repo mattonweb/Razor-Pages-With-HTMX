@@ -1,5 +1,6 @@
 @page "/components/choices"
 @model HTMX.Application.Web.Pages.Components.Choices.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Choices";
     ViewData["Section"] = "Components";
@@ -18,42 +19,78 @@
     </div>
     <p class="text-fg-muted">
         Several values from a short fixed list, drawn by one tag helper, which sits beside this page. The sample shows
-        the rooms that have everything chosen; for one value from a list, use a select.
+        the rooms that have everything chosen; for one value, use a <a asp-page="/Components/RadioGroup/Index">radio group</a> or a
+        select.
     </p>
 </header>
 
 @* The sample's card is a partial: the page draws it here, and the choices' answers draw it alone. *@
 <partial name="@IndexModel.SampleRoomsPartial" model="Model" />
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The choices' parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The choices' options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>choices</code></td>
-                    <td>The element that holds the choices, in a fieldset whose legend names them</td>
-                    <td>A row of choices, 8px apart, that wraps onto more lines when it is too narrow.</td>
+                    <td><span chip="info" chip-dot="false">Layout</span></td>
+                    <td>
+                        A row of pills, 8px apart, that wraps, in a <code>&lt;fieldset
+                        field&gt;</code> whose legend names them.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>choices="choice"</code></td>
-                    <td>The <code>&lt;label&gt;</code> around each checkbox and its text</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A pill 28px high with an input border, its box 6px before its text, the click target. While its
-                        checkbox is checked it takes the accent's subtle fill, border and text.
+                        A pill, on the <code>&lt;label&gt;</code> around a checkbox and its
+                        text, 28px high and all of it the click target. While its checkbox is
+                        checked it takes the accent's subtle fill, border and text.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>choices="list"</code></td>
+                    <td><span chip="info" chip-dot="false">Layout</span></td>
+                    <td>
+                        A column, 8px apart, for choices that need a hint or more words.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>choices="item"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A choice in the column, on a <code>&lt;div&gt;</code> that holds the
+                        checkbox, its label and an optional <code>field="hint"</code>, in that
+                        order.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="row-heading" class="text-lg">In a row</h3>
+    <p class="mt-1 mb-3">
+        Pills, for choices of a word or two.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "row", Folder = "Choices", View = "_RowExample" }' />
+
+    <h3 id="list-heading" class="mt-6 text-lg">Stacked</h3>
+    <p class="mt-1 mb-3">
+        Each with a hint. A choice that cannot be made says why.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "list", Folder = "Choices", View = "_ListExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">

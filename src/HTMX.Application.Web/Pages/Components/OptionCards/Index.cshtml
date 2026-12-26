@@ -1,0 +1,113 @@
+@page "/components/option-cards"
+@model HTMX.Application.Web.Pages.Components.OptionCards.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Option cards";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Option cards component is this folder: OptionCardsTagHelper.cs holds the utilities of the cards and what
+    holds them, so changing them there changes every option card in the application. Each example is a view of its
+    own beside this page, which _Example.cshtml draws as it looks and as its code. The plans and extras are
+    invented, and nothing chosen here is sent.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Option cards</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Option cards</h1>
+    </div>
+    <p class="text-fg-muted">
+        A few answers worth comparing, a card for each around its radio button or its checkbox, drawn by one tag
+        helper, which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The option cards' options, with the attribute that names each and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>option-cards</code></td>
+                    <td><span chip="info" chip-dot="false">Layout</span></td>
+                    <td>
+                        Holds the cards, as many to a row as fit at 220px or wider, in a
+                        <code>&lt;fieldset field&gt;</code> whose legend names the choice.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>option-cards="card"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A card, on a <code>&lt;div&gt;</code> that holds a radio button or a
+                        checkbox, its label, an optional <code>&lt;icon&gt;</code> and an
+                        optional <code>field="hint"</code>, in that order.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="one-heading" class="text-lg">One answer</h3>
+    <p class="mt-1 mb-3">
+        Radio buttons that share a name. A card that cannot be chosen says why.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "one", Folder = "OptionCards", View = "_OneExample" }' />
+
+    <h3 id="several-heading" class="mt-6 text-lg">Several answers</h3>
+    <p class="mt-1 mb-3">
+        Checkboxes, so any number may be chosen, here with icons.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "several", Folder = "OptionCards", View = "_SeveralExample" }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                Each card holds a real radio button or checkbox, so a screen reader says what it is and
+                whether it is chosen, and the keyboard works as it does anywhere.
+            </li>
+            <li>
+                The label covers the card, so the whole card is a click target, and the hint is in
+                <code>aria-describedby</code>, read after the name.
+            </li>
+            <li>
+                A chosen card shows its radio button or check as well as its color, so it never differs
+                by color alone.
+            </li>
+            <li>
+                The focus ring goes round the card. In forced colors a chosen card's border is the
+                theme's highlight.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            None. A card is its radio button or checkbox, and the form around it sends the choice, on Save
+            or as it changes, as on the <a asp-page="/Components/RadioGroup/Index">Radio group</a> page.
+        </p>
+        <p>
+            An SPA would keep the chosen card in its state and mark it with a class; here the browser knows
+            which is checked, and the stylesheet draws the card from that.
+        </p>
+    </div>
+</section>

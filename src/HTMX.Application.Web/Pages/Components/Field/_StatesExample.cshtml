@@ -1,0 +1,24 @@
+<div fields>
+    <div field>
+        <label for="look-hint">Nickname</label>
+        <input id="look-hint" aria-describedby="look-hint-words" />
+        <p field="hint" id="look-hint-words">What the team calls it.</p>
+    </div>
+    <div field>
+        <label for="look-required">Depot</label>
+        <input id="look-required" aria-required="true" />
+    </div>
+    <div field>
+        <label for="look-invalid">Postcode</label>
+        <input id="look-invalid" value="12" aria-invalid="true" aria-describedby="look-invalid-message" />
+        <span field="message" id="look-invalid-message">A postcode has five figures.</span>
+    </div>
+    <div field>
+        <label for="look-read-only">Reference</label>
+        <input id="look-read-only" value="REF-10001" readonly />
+    </div>
+    <div field>
+        <label for="look-disabled">Region</label>
+        <select id="look-disabled" disabled><option>North</option></select>
+    </div>
+</div>

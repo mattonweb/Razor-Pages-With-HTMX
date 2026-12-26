@@ -1,0 +1,24 @@
+@model HTMX.Application.Web.Pages.Components.RadioGroup.IndexModel
+@using HTMX.Application.Web.Pages.Components.RadioGroup
+@{
+    string? choose = Url.Page("/Components/RadioGroup/Index");
+}
+<form method="get" action="@choose" hx-get="@choose" hx-trigger="change, submit" hx-target="#order-total"
+      hx-select="#order-total" hx-swap="outerHTML" hx-push-url="true" hx-sync="this:replace">
+    <fieldset field>
+        <legend>How should the order come?</legend>
+        <div radio-group>
+            @foreach (DeliveryOption option in DeliveryOption.All)
+            {
+                <div radio-group="option">
+                    <input type="radio" name="delivery" id="delivery-@option.Key" value="@option.Key"
+                           checked="@(option == Model.Delivery)" aria-describedby="delivery-@(option.Key)-hint" />
+                    <label for="delivery-@option.Key">@option.Name</label>
+                    <p field="hint" id="delivery-@(option.Key)-hint">@option.Hint</p>
+                </div>
+            }
+        </div>
+    </fieldset>
+    <button button="secondary" type="submit" class="mt-4 htmx:hidden">Apply</button>
+    <div role="status" class="mt-4"><p id="order-total">Total: <strong>@Model.Delivery.Total</strong></p></div>
+</form>

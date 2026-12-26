@@ -1,0 +1,17 @@
+<div class="grid gap-4">
+    <div field>
+        <label for="price">Price</label>
+        <div input-group>
+            <span input-group="text" id="price-before">$</span>
+            <input id="price" value="twelve" aria-invalid="true" aria-describedby="price-before price-error" />
+        </div>
+        <span field="message" id="price-error">Write the price in figures, such as 12.50.</span>
+    </div>
+    <div field>
+        <label for="discount">Discount</label>
+        <div input-group>
+            <input id="discount" value="0" disabled aria-describedby="discount-after" />
+            <span input-group="text" id="discount-after">%</span>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,27 @@
+@model HTMX.Application.Web.Pages.Components.InputGroup.IndexModel
+@{
+    string? check = Url.Page("/Components/InputGroup/Index");
+    string? invalid = Model.Refusal is null ? null : "true";
+}
+<form method="get" action="@check" hx-get="@check" hx-target="#site-field" hx-select="#site-field"
+      hx-swap="outerMorph" hx-push-url="true" hx-indicator="#site-check">
+    <div field id="site-field">
+        <label for="site">Site address</label>
+        <div input-group>
+            <input id="site" name="site" value="@Model.Site" autocomplete="off" spellcheck="false"
+                   aria-invalid="@invalid" aria-describedby="site-after site-answer" />
+            <span input-group="text" id="site-after">.example.com</span>
+            <button button="secondary" type="submit" id="site-check">Check</button>
+        </div>
+        <div id="site-answer" role="status">
+            @if (Model.Refusal is string refusal)
+            {
+                <span field="message">@refusal</span>
+            }
+            else if (Model.Site is not null)
+            {
+                <span class="inline-flex items-center gap-2"><span status-dot="success"></span>@Model.Site is free.</span>
+            }
+        </div>
+    </div>
+</form>

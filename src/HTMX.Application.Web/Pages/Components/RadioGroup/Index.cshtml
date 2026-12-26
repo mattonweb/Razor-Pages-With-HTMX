@@ -1,0 +1,131 @@
+@page "/components/radio-group"
+@model HTMX.Application.Web.Pages.Components.RadioGroup.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Radio group";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Radio group component is this folder: RadioGroupTagHelper.cs holds the utilities of the group's layouts, and
+    an answer's are in StackedOption.cs, which stacked choices share, so changing them there changes every radio
+    group in the application. Each example is a view of its own beside this page, which _Example.cshtml draws as it
+    looks and as its code. The order is invented, and nothing is kept.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Radio group</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Radio group</h1>
+    </div>
+    <p class="text-fg-muted">
+        One value from a few that are worth seeing at once, drawn by one tag helper, which sits beside this
+        page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The radio group's options, with the attribute that names each and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>radio-group</code></td>
+                    <td><span chip="info" chip-dot="false">Layout</span></td>
+                    <td>
+                        A column of answers, 8px apart, in a <code>&lt;fieldset field&gt;</code>
+                        whose legend asks the question.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>radio-group="row"</code></td>
+                    <td><span chip="info" chip-dot="false">Layout</span></td>
+                    <td>
+                        Short answers side by side, wrapping.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>radio-group="option"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        An answer, on a <code>&lt;div&gt;</code> that holds the radio button,
+                        its label and an optional <code>field="hint"</code>, in that order.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="delivery-heading" class="text-lg">With hints</h3>
+    <p class="mt-1 mb-3">
+        Choosing how the order comes changes its total. The server works it out.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "delivery", Folder = "RadioGroup", View = "_DeliveryExample", Data = Model }' />
+
+    <h3 id="row-heading" class="mt-6 text-lg">In a row</h3>
+    <p class="mt-1 mb-3">
+        For answers of a word or two that need no hint.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "row", Folder = "RadioGroup", View = "_RowExample" }' />
+
+    <h3 id="states-heading" class="mt-6 text-lg">Required, invalid and disabled</h3>
+    <p class="mt-1 mb-3">
+        The message belongs to the group. An answer that cannot be chosen says why.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "states", Folder = "RadioGroup", View = "_StatesExample" }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The fieldset's legend is the question, which a screen reader reads with the first answer
+                reached.
+            </li>
+            <li>
+                The radio buttons share a name, so <kbd kbd>Tab</kbd> reaches the group once and the
+                arrow keys move and choose.
+            </li>
+            <li>
+                Each label names its radio button and is a click target. The hint is outside it, in
+                <code>aria-describedby</code>, so the name stays short and the hint is read after it.
+            </li>
+            <li>
+                The group's message is in the fieldset's description, so it is read with the question.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            The group is markup; the form around it says <code>hx-trigger="change, submit"</code>, so
+            choosing an answer asks the server for the page with that answer in its address.
+            <code>hx-select</code> takes the total out of it, and nothing else changes, so the keyboard
+            stays on the answer and the arrow keys go on working.
+        </p>
+        <p>
+            <code>hx-sync="this:replace"</code> lets a newer choice replace one still on its way. Without
+            HTMX an Apply button, shown only then, sends the form.
+        </p>
+        <p>
+            An SPA would keep the choice in its state and work out the total in the browser, or call an API
+            for it, and write the address itself. Here the address is the state and the price rules are on
+            the server alone.
+        </p>
+    </div>
+</section>
