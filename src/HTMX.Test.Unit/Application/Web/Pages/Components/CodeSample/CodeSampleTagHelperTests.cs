@@ -67,6 +67,8 @@ public sealed class CodeSampleTagHelperTests
     [DataRow("status", "role", "status", DisplayName = "The status, read out")]
     [DataRow("code", "role", "region", DisplayName = "The lines, a region")]
     [DataRow("code", "tabindex", "0", DisplayName = "The lines, taking the keyboard")]
+    [DataRow("field", "data-code-sample", "", DisplayName = "A field to copy, found by the script")]
+    [DataRow("value", "data-code-value", "", DisplayName = "Its control, found by the script")]
     public void Process_APart_CarriesItsAttribute(string part, string name, string value)
     {
         // Arrange (Given)

@@ -59,9 +59,9 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (HttpStatusCode.OK, true, false, 0, 7),
+            (HttpStatusCode.OK, true, false, 0, 31),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn, drawn),
-            "The page should arrive whole, its heading unfocused, with its seven cards drawn by the tag helper.");
+            "The page should arrive whole, its heading unfocused, with its 31 cards drawn by the tag helper.");
     }
 
     /// <summary>
@@ -130,6 +130,72 @@ public sealed class IndexTests : IDisposable
                 ("Input_Text", string.Empty),
                 (focused, field),
                 "The note's field should be empty again and keep the keyboard.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Integration test to verify that HTMX asking for a tab gets the order's card alone, at that tab.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_TabAskedForByHtmx_AnswersTheOrdersCard()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer card = await Requests.GetAsync(browser, Address + "?tab=items", HtmxRequest.Partial)
+            .ConfigureAwait(false);
+        bool alone = card.Body.TrimStart().StartsWith("<section id=\"order-card\"", StringComparison.Ordinal);
+        bool items = card.Body.Contains("Two sample mugs", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, true, true),
+            (card.Status, alone, items),
+            "HTMX should get the order's card alone, showing its items.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that pressing a tab in the card's header shows its part of the order at an
+    /// address that names it: with HTMX, the keyboard staying on the tab, and with script off, which loads the page.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.Off), DisplayName = "With script off")]
+    public async Task Tab_InTheHeader_ShowsItsPart(string scripting)
+    {
+        // Arrange (Given)
+        Scripting mode = Enum.Parse<Scripting>(scripting);
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, mode).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync("#order-tab-items").ConfigureAwait(false);
+            await page.Locator("#order-card").GetByText("Two sample mugs").WaitForAsync().ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, $"{Address}?tab=items").ConfigureAwait(false);
+            string? current = await page.Locator("#order-card [aria-current=page]").GetAttributeAsync("id")
+                .ConfigureAwait(false);
+            string focused = mode == Scripting.On
+                ? await PageWaits.ForFocusAsync(page, "order-tab-items").ConfigureAwait(false)
+                : "order-tab-items";
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("order-tab-items", "order-tab-items"),
+                (current, focused),
+                "The tab pressed should be the current one and keep the keyboard.");
             Assert.IsEmpty(
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));

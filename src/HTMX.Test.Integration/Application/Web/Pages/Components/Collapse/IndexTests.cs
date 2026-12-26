@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -64,8 +65,9 @@ public sealed class IndexTests : IDisposable
         // Act (When)
         Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
         int undrawn = Undrawn.Count(page.Body);
-        string collapses = string.Join("|", DrawnCollapse.Matches(page.Body).Select(static match => Described(match)));
-        int bodies = DrawnBody.Count(page.Body);
+        string order = page.Body.Split("id=\"icon-heading\"", 2)[0];
+        string collapses = string.Join("|", DrawnCollapse.Matches(order).Select(static match => Described(match)));
+        int bodies = DrawnBody.Count(order);
 
         // Assert (Then)
         Assert.AreEqual(
@@ -97,6 +99,50 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, true, true),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body)),
             "A boosted link should get the whole page, its heading focused.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that Read more shows the rest of its text, says Read less once it has, and
+    /// stays where it was, with script on and with script off.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), DisplayName = "With script on")]
+    [DataRow(nameof(Scripting.Off), DisplayName = "With script off")]
+    public async Task ReadMore_Pressed_ShowsTheRest(string scripting)
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Enum.Parse<Scripting>(scripting))
+            .ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            ILocator summary = page.Locator("details:has(> summary > span) > summary");
+            ILocator rest = page.GetByText("The third starts in April.").First;
+            bool shownBefore = await rest.IsVisibleAsync().ConfigureAwait(false);
+            await summary.ScrollIntoViewIfNeededAsync().ConfigureAwait(false);
+            LocatorBoundingBoxResult? before = await summary.BoundingBoxAsync().ConfigureAwait(false);
+
+            // Act (When)
+            await summary.ClickAsync().ConfigureAwait(false);
+            await rest.WaitForAsync().ConfigureAwait(false);
+            string says = await summary.InnerTextAsync().ConfigureAwait(false);
+            LocatorBoundingBoxResult? after = await summary.BoundingBoxAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (false, "Read less", before?.Y),
+                (shownBefore, says.Trim(), after?.Y),
+                "The rest should show under Read less, which should not have moved.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
     }
 
     /// <summary>

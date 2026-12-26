@@ -36,8 +36,8 @@ public sealed class CollapseTagHelperTests
     [DataRow("[&>summary:hover]:bg-surface-hover", DisplayName = "The summary, filled under the pointer")]
     [DataRow("[&[open]>summary]:rounded-b-none", DisplayName = "The open summary, square at the bottom")]
     [DataRow("[&>summary>svg]:text-icon", DisplayName = "The chevron, in the icons' color")]
-    [DataRow("[&>summary>svg]:duration-150", DisplayName = "The chevron, turning in 0.15s")]
-    [DataRow("[&[open]>summary>svg]:rotate-90", DisplayName = "The chevron, a quarter turn when open")]
+    [DataRow("[&>summary>svg:first-child]:duration-150", DisplayName = "The chevron, turning in 0.15s")]
+    [DataRow("[&[open]>summary>svg:first-child]:rotate-90", DisplayName = "The chevron, a quarter turn when open")]
     public void Process_NoValue_AddsTheCollapsesUtilities(string utility)
     {
         // Arrange (Given)
@@ -51,6 +51,88 @@ public sealed class CollapseTagHelperTests
         Assert.IsTrue(
             added,
             $"The collapse should have the utility {utility}.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a chevron at the end stands at the right and is the icon that turns, that the body
+    /// moves to where the title then starts, and that the summary's first icon no longer turns.
+    /// </summary>
+    [TestMethod]
+    public void Process_ChevronAtTheEnd_TurnsTheLastIcon()
+    {
+        // Arrange (Given)
+        CollapseTagHelper collapse = new CollapseTagHelper { Chevron = "end" };
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(collapse, new TagHelperAttribute("collapse"));
+        string[] classes = ComponentRuns.ClassesOf(output);
+        bool atTheEnd = classes.Contains("[&>summary>svg:last-child]:ml-auto");
+        bool lastTurns = classes.Contains("[&[open]>summary>svg:last-child]:rotate-90");
+        bool firstTurns = classes.Contains("[&[open]>summary>svg:first-child]:rotate-90");
+        bool body = classes.Contains("[&:has(>summary>svg:only-child)>.pl-10]:pl-4");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, true, false, true),
+            (atTheEnd, lastTurns, firstTurns, body),
+            "Only the last icon should turn, at the right, with the body under the title.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the rest of a text is drawn with no frame, its summary a link that says one thing while
+    /// closed and another once open.
+    /// </summary>
+    /// <param name="utility">One of its utilities.</param>
+    [TestMethod]
+    [DataRow("[&>summary]:text-accent", DisplayName = "The summary, drawn as a link")]
+    [DataRow("[&>summary]:list-none", DisplayName = "The summary, with no marker")]
+    [DataRow("[&:not([open])>summary>span:last-child]:hidden", DisplayName = "Read less, hidden while closed")]
+    [DataRow("[&[open]>summary>span:first-child]:hidden", DisplayName = "Read more, hidden once open")]
+    public void Process_More_DrawsTheRestOfAText(string utility)
+    {
+        // Arrange (Given)
+        TagHelperAttribute attribute = new TagHelperAttribute("collapse", new HtmlString("more"));
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(new CollapseTagHelper(), attribute);
+        string[] classes = ComponentRuns.ClassesOf(output);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, false),
+            (classes.Contains(utility), classes.Contains("border")),
+            $"The rest of a text should have no frame, and the utility {utility}.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a chevron at neither end, or one on a part, is refused.
+    /// </summary>
+    /// <param name="part">The part, or an empty name for the collapse itself.</param>
+    /// <param name="chevron">Where the chevron is said to be.</param>
+    [TestMethod]
+    [DataRow("", "middle", DisplayName = "At neither end")]
+    [DataRow("body", "end", DisplayName = "On the body")]
+    public void Process_ChevronMisplaced_ThrowsInvalidOperationException(string part, string chevron)
+    {
+        // Arrange (Given)
+        CollapseTagHelper collapse = new CollapseTagHelper { Chevron = chevron };
+        TagHelperAttribute attribute = new TagHelperAttribute("collapse", new HtmlString(part));
+        bool exceptionThrown = false;
+
+        // Act (When)
+        try
+        {
+            ComponentRuns.Process(collapse, attribute);
+        }
+        catch (InvalidOperationException)
+        {
+            exceptionThrown = true;
+        }
+
+        // Assert (Then)
+        Assert.IsTrue(
+            exceptionThrown,
+            "A chevron that is not at an end of the summary should be refused.");
     }
 
     /// <summary>

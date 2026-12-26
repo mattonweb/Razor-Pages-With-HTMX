@@ -30,6 +30,9 @@ public sealed class DividerTagHelperTests
     [DataRow("labeled", "before:border-t", DisplayName = "Labeled, a line before the label")]
     [DataRow("labeled", "after:border-t", DisplayName = "Labeled, a line after the label")]
     [DataRow("labeled", "text-fg-muted", DisplayName = "Labeled, a muted label")]
+    [DataRow("labeled-start", "after:border-t", DisplayName = "Labeled at the start, a line after the label")]
+    [DataRow("labeled-vertical", "before:border-l", DisplayName = "Vertical with a label, a line above it")]
+    [DataRow("labeled-vertical", "after:min-h-4", DisplayName = "Vertical with a label, a line under it that shows")]
     public void Process_AKind_AddsItsUtilities(string part, string utility)
     {
         // Arrange (Given)
@@ -54,6 +57,7 @@ public sealed class DividerTagHelperTests
     [DataRow("", "", DisplayName = "Horizontal, none")]
     [DataRow("vertical", "vertical", DisplayName = "Vertical")]
     [DataRow("labeled", "", DisplayName = "Labeled, none")]
+    [DataRow("labeled-vertical", "", DisplayName = "Vertical with a label, none, since its text is read")]
     public void Process_AKind_SaysItsOrientationOnlyWhenVertical(string part, string orientation)
     {
         // Arrange (Given)
@@ -95,7 +99,7 @@ public sealed class DividerTagHelperTests
         // Assert (Then)
         Assert.IsTrue(
             exceptionThrown,
-            "A divider's kinds are vertical and labeled, so dashed should be refused.");
+            "A divider has no kind named dashed, so it should be refused.");
     }
 
     #endregion Public Methods

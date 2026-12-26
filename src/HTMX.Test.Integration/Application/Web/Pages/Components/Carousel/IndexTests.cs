@@ -176,6 +176,83 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Browser test to verify, in Edge, that pressing a thumbnail shows its picture at an address that names it, with
+    /// HTMX, the keyboard staying on the thumbnail, and with script off, which loads the page.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.Off), DisplayName = "With script off")]
+    public async Task Thumbnail_Pressed_ShowsItsPicture(string scripting)
+    {
+        // Arrange (Given)
+        Scripting mode = Enum.Parse<Scripting>(scripting);
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, mode).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync("#places-2").ConfigureAwait(false);
+            await page.Locator("#places-slide[aria-label='2 of 3']").WaitForAsync().ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, $"{Address}?picture=2").ConfigureAwait(false);
+            string slide = await page.InnerTextAsync("#places-slide strong").ConfigureAwait(false);
+            string focused = mode == Scripting.On
+                ? await PageWaits.ForFocusAsync(page, "places-2").ConfigureAwait(false)
+                : "places-2";
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("The depot", "places-2"),
+                (slide, focused),
+                "The second picture should show, with the keyboard kept on its thumbnail.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that the strip takes the keyboard and an arrow key brings the
+    /// next picture to its start, while the window does not scroll sideways.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Strip_ArrowKey_BringsTheNextPicture()
+    {
+        // Arrange (Given)
+        const string Offset = "() => { const strip = document.getElementById('strip'); return Math.abs("
+            + "strip.children[1].getBoundingClientRect().left - strip.getBoundingClientRect().left); }";
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await page.Locator("#strip").FocusAsync().ConfigureAwait(false);
+
+            // Act (When)
+            await page.Keyboard.PressAsync("ArrowRight").ConfigureAwait(false);
+            await page.WaitForFunctionAsync($"() => ({Offset})() < 1").ConfigureAwait(false);
+            double offset = await page.EvaluateAsync<double>(Offset).ConfigureAwait(false);
+            double window = await page.EvaluateAsync<double>("() => window.scrollX").ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.IsLessThan(
+                1,
+                offset + window,
+                "The second picture should come to rest at the strip's start, the window staying where it was.");
+        }
+    }
+
+    /// <summary>
     /// Stops the application and deletes its database.
     /// </summary>
     public void Dispose()

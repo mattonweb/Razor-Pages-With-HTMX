@@ -47,6 +47,53 @@ public sealed class IndexModelTests
     }
 
     /// <summary>
+    /// Unit test to verify that the example with thumbnails shows the picture its own query string value names, the
+    /// nearest there is when it is out of range, and goes round in a loop.
+    /// </summary>
+    /// <param name="chosen">The query string's value, or <see langword="null"/>.</param>
+    /// <param name="number">The number of the picture that should show.</param>
+    /// <param name="previous">The picture Previous should go to.</param>
+    /// <param name="next">The picture Next should go to.</param>
+    [TestMethod]
+    [DataRow(null, 1, 3, 2, DisplayName = "No picture named, the first")]
+    [DataRow(3, 3, 2, 1, DisplayName = "The last, Next to the first")]
+    [DataRow(9, 3, 2, 1, DisplayName = "Past the last, the last")]
+    public void Picture_ANumber_IsTheOneShown(int? chosen, int number, int previous, int next)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.None);
+
+        // Act (When)
+        page.ChosenPicture = chosen;
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (number, $"{number} of 3", CarouselPictures.All[number - 1].Title, previous, next),
+            (page.PictureNumber, page.PicturePlace, page.Picture.Title, page.PreviousPicture, page.NextPicture),
+            "The example should show the picture named, or the nearest, with Previous and Next going round.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that HTMX asking for a picture gets the example with thumbnails rather than the tour.
+    /// </summary>
+    [TestMethod]
+    public void OnGet_PictureAskedForByHtmx_AnswersTheThumbnails()
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.Partial);
+        page.ChosenPicture = 1;
+
+        // Act (When)
+        IActionResult result = page.OnGet(null);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            IndexModel.ThumbnailsExample,
+            (result as PartialViewResult)?.ViewName,
+            "HTMX should get the example with thumbnails alone.");
+    }
+
+    /// <summary>
     /// Unit test to verify that HTMX asking for the carousel gets it alone, varying by the request type, with the
     /// heading left alone.
     /// </summary>

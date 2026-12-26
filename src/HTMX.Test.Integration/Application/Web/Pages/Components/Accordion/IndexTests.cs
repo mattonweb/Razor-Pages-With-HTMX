@@ -70,8 +70,9 @@ public sealed class IndexTests : IDisposable
         // Act (When)
         Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
         int undrawn = Undrawn.Count(page.Body);
-        string collapses = string.Join("|", DrawnCollapse.Matches(page.Body).Select(static match => Described(match)));
-        int bodies = DrawnBody.Count(page.Body);
+        string questions = page.Body.Split("id=\"icons-heading\"", 2)[0];
+        string collapses = string.Join("|", DrawnCollapse.Matches(questions).Select(static match => Described(match)));
+        int bodies = DrawnBody.Count(questions);
         int accordions = DrawnAccordion.Count(page.Body);
 
         // Assert (Then)
@@ -81,13 +82,13 @@ public sealed class IndexTests : IDisposable
             "The page should arrive whole, its heading unfocused, with nothing left undrawn.");
         Assert.AreEqual(
             (
-                1,
+                3,
                 "Does this accordion need script? open [about-this-page]|"
                 + "What does HTMX do here? closed [about-this-page]|"
                 + "What if my browser is older? closed [about-this-page]",
                 3),
             (accordions, collapses, bodies),
-            "One accordion should frame three collapses sharing one name, only the first open, each with its body.");
+            "Three accordions should be drawn, the first of three collapses sharing one name, only the first open.");
     }
 
     /// <summary>

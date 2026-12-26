@@ -46,13 +46,37 @@ public sealed class MaskTagHelperTests
     }
 
     /// <summary>
+    /// Unit test to verify that each round shape makes its element square and clips it.
+    /// </summary>
+    /// <param name="shape">The shape, as the view names it.</param>
+    /// <param name="clip">The utility that clips the element.</param>
+    [TestMethod]
+    [DataRow("circle", "[clip-path:circle(50%)]", DisplayName = "The circle")]
+    [DataRow("squircle", "[clip-path:inset(0_round_40%)]", DisplayName = "The squircle")]
+    public void Process_ARoundShape_ClipsTheSquareToIt(string shape, string clip)
+    {
+        // Arrange (Given)
+        TagHelperAttribute attribute = new TagHelperAttribute("mask", new HtmlString(shape));
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(new MaskTagHelper(), attribute);
+        string[] classes = [.. ComponentRuns.ClassesOf(output)];
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, true),
+            (classes.Contains("aspect-square"), classes.Contains(clip)),
+            "The shape should make its element square and clip it.");
+    }
+
+    /// <summary>
     /// Unit test to verify that the shapes are listed in the order the brand gives them.
     /// </summary>
     [TestMethod]
-    public void Shapes_Always_AreTheBrandsFour()
+    public void Shapes_Always_AreTheBrandsSix()
     {
         // Arrange (Given)
-        const string Expected = "hexagon,diamond,pentagon,star";
+        const string Expected = "hexagon,diamond,pentagon,star,circle,squircle";
 
         // Act (When)
         string shapes = string.Join(",", MaskTagHelper.Shapes);
@@ -61,7 +85,7 @@ public sealed class MaskTagHelperTests
         Assert.AreEqual(
             Expected,
             shapes,
-            "The shapes should be the brand's four, in its order.");
+            "The shapes should be the brand's six, in its order.");
     }
 
     /// <summary>

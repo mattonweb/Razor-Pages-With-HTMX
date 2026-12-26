@@ -28,9 +28,9 @@ public sealed class IndexTests : IDisposable
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
-    // A masked picture: an image with no text alternative, square and clipped to a polygon, then the shape's name.
+    // A masked picture: an image with no text alternative, square and clipped, then the shape's name.
     private static readonly Regex Masked = new Regex(
-        "<img(?=[^>]*\\salt=\"\")[^>]*\\sclass=\"[^\"]*aspect-square \\[clip-path:(?<polygon>polygon\\([^)]+\\))\\]\""
+        "<img(?=[^>]*\\salt=\"\")[^>]*\\sclass=\"[^\"]*aspect-square \\[clip-path:(?<clip>[a-z]+\\([^)]+\\))\\]\""
         + "[^>]*>\\s*<code>mask=\"(?<shape>[a-z]+)\"</code>",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
@@ -65,7 +65,7 @@ public sealed class IndexTests : IDisposable
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), UndrawnPart.Count(page.Body)),
             "The page should arrive whole, its heading unfocused, with nothing left undrawn.");
         Assert.AreEqual(
-            "hexagon,diamond,pentagon,star",
+            "hexagon,diamond,pentagon,star,circle,squircle",
             shapes,
             "The illustration should be cut to each shape, in the brand's order.");
     }
@@ -86,14 +86,14 @@ public sealed class IndexTests : IDisposable
         string stylesheet = await browser.GetStringAsync(new Uri("/css/app.css", UriKind.Relative))
             .ConfigureAwait(false);
         string[] missing = [.. Masked.Matches(page.Body)
-            .Select(static match => "clip-path: " + match.Groups["polygon"].Value.Replace('_', ' '))
+            .Select(static match => "clip-path: " + match.Groups["clip"].Value.Replace('_', ' '))
             .Where(rule => !stylesheet.Contains(rule, StringComparison.Ordinal))];
 
         // Assert (Then)
         Assert.AreEqual(
-            (4, 0),
+            (6, 0),
             (Masked.Count(page.Body), missing.Length),
-            "The stylesheet should draw every shape's polygon, not: " + string.Join(" | ", missing));
+            "The stylesheet should clip a picture to every shape, not: " + string.Join(" | ", missing));
     }
 
     /// <summary>

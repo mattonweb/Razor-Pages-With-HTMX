@@ -1,6 +1,7 @@
 namespace HTMX.Test.Integration.Application.Web.Pages.Components.Divider;
 
 using System;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
@@ -45,6 +46,12 @@ public sealed class IndexTests : IDisposable
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
+    // A label with the line after it alone, and one in the middle of a vertical line, drawn.
+    private static readonly Regex OtherLabeled = new Regex(
+        "<div(?=[^>]*\\sclass=\"[^\"]*after:border-[tl])(?![^>]*before:border-t)[^>]*>(?<label>[^<]+)</div>",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
     // The application, started on the first request with a database of its own and stopped when the test ends.
     private readonly ApplicationFactory _application = new ApplicationFactory();
 
@@ -73,6 +80,10 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, true, false, 0, (1, 1, 1)),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn, kinds),
             "The page should arrive whole, its heading unfocused, with one of each divider drawn.");
+        Assert.AreEqual(
+            "Thursday 3 December,Friday 4 December,or",
+            string.Join(",", OtherLabeled.Matches(page.Body).Select(static match => match.Groups["label"].Value)),
+            "The two labels at the start and the one on a vertical line should be drawn.");
     }
 
     /// <summary>

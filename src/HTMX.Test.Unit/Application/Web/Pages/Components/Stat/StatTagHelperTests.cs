@@ -30,6 +30,10 @@ public sealed class StatTagHelperTests
     [DataRow("figure", "text-2xl", DisplayName = "A figure, large")]
     [DataRow("figure", "tabular-nums", DisplayName = "A figure, in figures of equal width")]
     [DataRow("change", "[&>svg]:text-icon", DisplayName = "A change, its arrow in the icon color")]
+    [DataRow("label", "[&>svg]:text-icon", DisplayName = "A label, its icon in the icon color")]
+    [DataRow("label", "justify-between", DisplayName = "A label, its icon at the right end")]
+    [DataRow("progress", "mt-3", DisplayName = "A progress bar, 12px under the words")]
+    [DataRow("action", "mt-3", DisplayName = "An action, 12px under the rest")]
     public void Process_APart_AddsItsUtilities(string part, string utility)
     {
         // Arrange (Given)

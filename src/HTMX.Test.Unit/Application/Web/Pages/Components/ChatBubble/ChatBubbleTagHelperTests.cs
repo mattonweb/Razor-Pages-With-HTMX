@@ -38,6 +38,14 @@ public sealed class ChatBubbleTagHelperTests
     [DataRow("their-bubble", "border", DisplayName = "A bubble, bordered for forced colors")]
     [DataRow("composer", "border-t", DisplayName = "The form, under a line")]
     [DataRow("row", "[&>button]:flex-none", DisplayName = "The row, Send keeping its width")]
+    [DataRow("avatar", "row-span-2", DisplayName = "An avatar, beside the header and the bubble")]
+    [DataRow(
+        "theirs",
+        "has-[>[data-chat-avatar]]:grid-cols-[auto_minmax(0,1fr)]",
+        DisplayName = "Others' message, an avatar at its start")]
+    [DataRow("yours", "[&>[data-chat-avatar]]:col-start-2", DisplayName = "Your message, an avatar at its end")]
+    [DataRow("footer", "text-fg-muted", DisplayName = "The footer, muted")]
+    [DataRow("file", "not-first:mt-2", DisplayName = "A file, 8px under the text")]
     public void Process_APart_AddsItsUtilities(string part, string utility)
     {
         // Arrange (Given)
@@ -56,13 +64,35 @@ public sealed class ChatBubbleTagHelperTests
     }
 
     /// <summary>
+    /// Unit test to verify that an avatar is found by the message that makes room for it, and says nothing to a screen
+    /// reader, since the header names the author.
+    /// </summary>
+    [TestMethod]
+    public void Process_AnAvatar_IsMarkedAndHidden()
+    {
+        // Arrange (Given)
+        TagHelperAttribute attribute = new TagHelperAttribute("chat", new HtmlString("avatar"));
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(new ChatBubbleTagHelper(), attribute);
+        bool marked = output.Attributes.ContainsName("data-chat-avatar");
+        string? hidden = output.Attributes["aria-hidden"]?.Value?.ToString();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, "true"),
+            (marked, hidden),
+            "The avatar should be marked for its message and hidden from a screen reader.");
+    }
+
+    /// <summary>
     /// Unit test to verify that a part the chat does not have is refused rather than drawn.
     /// </summary>
     [TestMethod]
     public void Process_AnUnknownPart_ThrowsInvalidOperationException()
     {
         // Arrange (Given)
-        TagHelperAttribute attribute = new TagHelperAttribute("chat", new HtmlString("avatar"));
+        TagHelperAttribute attribute = new TagHelperAttribute("chat", new HtmlString("reaction"));
         bool exceptionThrown = false;
 
         // Act (When)
@@ -78,7 +108,7 @@ public sealed class ChatBubbleTagHelperTests
         // Assert (Then)
         Assert.IsTrue(
             exceptionThrown,
-            "A chat has no avatar part, so it should be refused.");
+            "A chat has no reaction part, so it should be refused.");
     }
 
     #endregion Public Methods

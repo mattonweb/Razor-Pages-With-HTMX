@@ -201,6 +201,49 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Browser test to verify, in Edge, that Show more adds the activity log's next events: with HTMX, the keyboard
+    /// going to the first of them and the address staying as it was, and with script off, which loads the page at the first
+    /// of them, the roll-backs in its address kept.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <param name="address">Where the page should be afterwards.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), "?back=2", DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.Off), "?back=2&shown=8#event-5", DisplayName = "With script off")]
+    public async Task ShowMore_InTheActivityLog_AddsOlderEvents(string scripting, string address)
+    {
+        // Arrange (Given)
+        Scripting mode = Enum.Parse<Scripting>(scripting);
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, mode).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync($"{Address}?back=2").ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync("#activity-more").ConfigureAwait(false);
+            await page.Locator("#event-8").WaitForAsync().ConfigureAwait(false);
+            string focused = mode == Scripting.On
+                ? await PageWaits.ForFocusAsync(page, "event-5").ConfigureAwait(false)
+                : "event-5";
+            int events = await page.Locator("#activity li").CountAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (8, "event-5", true),
+                (events, focused, page.Url.EndsWith(Address + address, StringComparison.Ordinal)),
+                "Eight events should show, the fifth taking the keyboard, at the address expected.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
     /// Stops the application and deletes its database.
     /// </summary>
     public void Dispose()

@@ -30,8 +30,20 @@ public sealed class IndexTests : IDisposable
 
     // An avatar, drawn: an image named for the user, its initials in a circle 32px across.
     private static readonly Regex DrawnAvatar = new Regex(
-        "<span role=\"img\" aria-label=\"(?<name>[^\"]+)\" class=\"[^\"]*\\bsize-8\\b[^\"]*\\brounded-full\\b[^\"]*\">"
+        "<span role=\"img\" aria-label=\"(?<name>[^\"]+)\" class=\"[^\"]*\\brounded-full\\b[^\"]*\\bsize-8\\b[^\"]*\">"
         + "DU</span>",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
+    // The opening tag of any avatar, by the round shape and the initials' weight that every one has.
+    private static readonly Regex Circle = new Regex(
+        "<(?:img|span)[^>]*\\sclass=\"inline-grid flex-none place-items-center rounded-full[^>]*>",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
+    // An avatar that a screen reader is given a name for, or not given at all.
+    private static readonly Regex Named = new Regex(
+        "\\s(?:alt=\"[^\"]+\"|aria-label=\"[^\"]+\"|aria-hidden=\"true\")",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -63,9 +75,9 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (HttpStatusCode.OK, true, false, 0, "Signed in as Demo User | Demo User"),
+            (HttpStatusCode.OK, true, false, 0, "Signed in as Demo User"),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn, named),
-            "The page should arrive whole, its heading unfocused, with the header's avatar and the sample's drawn.");
+            "The page should arrive whole, its heading unfocused, with the header's avatar drawn.");
     }
 
     /// <summary>
@@ -86,6 +98,30 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, true, true),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body)),
             "A boosted link should get the whole page, its heading focused.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that every avatar on the page is named by its person, or hidden where the name is
+    /// written beside it, and that the group says how many people it leaves out.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_LoadedByTheBrowser_NamesEveryAvatar()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
+        string[] circles = [.. Circle.Matches(page.Body).Select(static match => match.Value)];
+        int unnamed = circles.Count(static circle => !Named.IsMatch(circle));
+        bool more = page.Body.Contains("aria-label=\"3 more people\"", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (16, 0, true),
+            (circles.Length, unnamed, more),
+            "Every avatar should be named or hidden, and the group should say how many people it leaves out.");
     }
 
     /// <summary>

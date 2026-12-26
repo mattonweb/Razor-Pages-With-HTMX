@@ -89,9 +89,9 @@ public sealed class IndexTests : IDisposable
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn),
             "The page should arrive whole, its heading unfocused, with nothing left undrawn.");
         Assert.AreEqual(
-            (2, true, "$1234", 1, 2),
+            (5, true, "$1234", 1, 6),
             (titles.Length, named, prompts, MarkedLine.Count(page.Body), CopyButton.Count(page.Body)),
-            "Both samples should be named regions with hidden prompts, one line marked, and a Copy button each.");
+            "The samples and the examples' code should be named regions, one line marked, each with a Copy button.");
     }
 
     /// <summary>
@@ -144,6 +144,48 @@ public sealed class IndexTests : IDisposable
                 (copied.Length > 0, copied, said),
                 (shown, clipboard, status),
                 "Copy should be there only with script, and copy the lines without their prompts, saying so.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that Copy beside a link to share copies the link, that the example's own Copy,
+    /// which holds it, copies the example's code instead, and that each says so in its own status.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Copy_BesideALink_CopiesTheLinkAlone()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await page.EvaluateAsync(
+                    "() => { navigator.clipboard.writeText = async (text) => { window.copiedText = text; }; }")
+                .ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync("#share [data-action='copy-code']").ConfigureAwait(false);
+            await page.Locator("#share [role='status']", new PageLocatorOptions { HasText = "Copied" })
+                .WaitForAsync()
+                .ConfigureAwait(false);
+            string link = await page.EvaluateAsync<string>("() => window.copiedText").ConfigureAwait(false);
+            await page.ClickAsync("[data-action='copy-code'][aria-describedby='value-heading']").ConfigureAwait(false);
+            await page.WaitForFunctionAsync("() => window.copiedText.startsWith('<div')").ConfigureAwait(false);
+            string code = await page.EvaluateAsync<string>("() => window.copiedText").ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("https://atlas.example/projects/harbor-lane?view=team", true),
+                (link, code.StartsWith("<div field code-sample=\"field\"", StringComparison.Ordinal)),
+                "Each Copy should copy what is its own: the link, and the example's code.");
             Assert.IsEmpty(
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));

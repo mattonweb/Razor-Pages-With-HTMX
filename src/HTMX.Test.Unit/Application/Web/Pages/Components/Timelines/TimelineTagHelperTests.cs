@@ -53,6 +53,13 @@ public sealed class TimelineTagHelperTests
     [DataRow("body", "gap-3", DisplayName = "The body, 12px between the diff and the actions")]
     [DataRow("actions", "gap-2", DisplayName = "The actions, 8px apart")]
     [DataRow("note", "text-fg-muted", DisplayName = "A note, muted")]
+    [DataRow("event", "pl-9", DisplayName = "An event, indented 36px")]
+    [DataRow("event", "first:before:top-3", DisplayName = "An event, the line from the first circle's center")]
+    [DataRow("icon", "size-6", DisplayName = "An event's circle, 24px")]
+    [DataRow("icon", "border-line-input", DisplayName = "An event's circle, ringed")]
+    [DataRow("what", "flex-wrap", DisplayName = "What happened, wrapping")]
+    [DataRow("day", "text-fg-muted", DisplayName = "A day, muted")]
+    [DataRow("day", "not-first:mt-4", DisplayName = "A day, 16px below the one before")]
     public void Process_APart_AddsItsUtilities(string part, string utility)
     {
         // Arrange (Given)

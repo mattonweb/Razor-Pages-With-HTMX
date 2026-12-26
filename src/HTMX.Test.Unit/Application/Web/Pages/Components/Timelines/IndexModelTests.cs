@@ -1,6 +1,7 @@
 namespace HTMX.Test.Unit.Application.Web.Pages.Components.Timelines;
 
 using System;
+using System.Linq;
 using HTMX.Application.Web.Pages.Components.Timelines;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -40,6 +41,80 @@ public sealed class IndexModelTests
             (focused, 4, "/components/timeline?handler=RollBack&back=2", "#sample-timeline"),
             (page.HeadingFocused, page.Timeline.Current.Value, page.Timeline.RollBackAction, page.Timeline.Target),
             "The timeline should be at version 4, posting to its own address, the heading focused only for HTMX.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the activity log shows four events at first and never more than there are, and that
+    /// Show more leads to the next ones, keeping the roll-backs.
+    /// </summary>
+    /// <param name="shown">How many events the query string asks for, or <see langword="null"/>.</param>
+    /// <param name="expected">How many should show.</param>
+    /// <param name="more">Where Show more should lead without HTMX.</param>
+    [TestMethod]
+    [DataRow(null, 4, "/components/timeline?back=2&shown=8#event-5", DisplayName = "None asked for")]
+    [DataRow(8, 8, "/components/timeline?back=2&shown=12#event-9", DisplayName = "Eight")]
+    [DataRow(99, 9, "/components/timeline?back=2&shown=13#event-10", DisplayName = "More than there are")]
+    [DataRow(-1, 4, "/components/timeline?back=2&shown=8#event-5", DisplayName = "Fewer than none")]
+    public void EventsShown_AsAskedFor_StaysWithinTheLog(int? shown, int expected, string more)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.None);
+        page.Shown = shown;
+
+        // Act (When)
+        page.OnGet([2]);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (expected, more, (int?)null),
+            (page.EventsShown, page.MoreAddress, page.FirstAdded),
+            "The log should show what was asked for, within what it holds, and move no keyboard.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that Show more is answered with the log alone, the keyboard going to the first event it
+    /// added, and that it asks for the next ones in turn.
+    /// </summary>
+    /// <param name="shown">How many events were asked for.</param>
+    /// <param name="first">The first event added.</param>
+    [TestMethod]
+    [DataRow(8, 5, DisplayName = "The second four")]
+    [DataRow(12, 9, DisplayName = "The last, fewer than four")]
+    public void OnGetActivity_MoreEvents_FocusesTheFirstAdded(int shown, int first)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.Partial);
+        page.Shown = shown;
+
+        // Act (When)
+        IActionResult result = page.OnGetActivity(null);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (IndexModel.ActivityExample, (int?)first),
+            ((result as PartialViewResult)?.ViewName, page.FirstAdded),
+            "The log should come back alone, its first added event taking the keyboard.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the log's days are newest first, as their events are, and lose none.
+    /// </summary>
+    [TestMethod]
+    public void ByDay_EveryEvent_ComesNewestFirst()
+    {
+        // Arrange (Given)
+        const string Expected = "4:3,3:2,2:2,1:2";
+
+        // Act (When)
+        string days = string.Join(
+            ",",
+            ActivityLog.ByDay(ActivityLog.All.Count).Select(static day => $"{day.Key.Day}:{day.Count()}"));
+
+        // Assert (Then)
+        Assert.AreEqual(
+            Expected,
+            days,
+            "Each day should hold its own events, the newest day first.");
     }
 
     /// <summary>

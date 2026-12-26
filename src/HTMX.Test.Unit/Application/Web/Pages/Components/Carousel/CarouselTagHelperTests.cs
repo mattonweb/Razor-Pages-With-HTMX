@@ -37,6 +37,13 @@ public sealed class CarouselTagHelperTests
         "dot",
         "forced-colors:aria-[current=true]:before:bg-[color:Highlight]",
         DisplayName = "The slide shown's dot, the highlight in forced colors")]
+    [DataRow("picture", "[&>img]:object-cover", DisplayName = "The picture, an image cropped")]
+    [DataRow("thumbnail", "w-16", DisplayName = "A thumbnail, 64px wide")]
+    [DataRow("thumbnail", "aria-[current=true]:border-accent", DisplayName = "The slide shown's thumbnail, ringed")]
+    [DataRow("thumbnails", "flex-wrap", DisplayName = "The thumbnails, wrapping")]
+    [DataRow("count", "tabular-nums", DisplayName = "The count, in figures of equal width")]
+    [DataRow("strip", "snap-mandatory", DisplayName = "The strip, each slide coming to rest")]
+    [DataRow("strip", "[&>li]:w-[85%]", DisplayName = "The strip, the next slide's edge showing")]
     public void Process_APart_AddsItsUtilities(string part, string utility)
     {
         // Arrange (Given)
@@ -85,6 +92,7 @@ public sealed class CarouselTagHelperTests
     [DataRow("slide", "role", "group", DisplayName = "The slide, a group")]
     [DataRow("slide", "aria-roledescription", "slide", DisplayName = "The slide, described as a slide")]
     [DataRow("picture", "aria-hidden", "true", DisplayName = "The picture, hidden")]
+    [DataRow("strip", "tabindex", "0", DisplayName = "The strip, taking the keyboard")]
     public void Process_APart_SaysWhatItIs(string part, string name, string value)
     {
         // Arrange (Given)

@@ -71,6 +71,52 @@ public sealed class IndexModelTests
     }
 
     /// <summary>
+    /// Unit test to verify that the order's current tab is the one the address names, or the first, and that its
+    /// address names it.
+    /// </summary>
+    /// <param name="name">The tab, as the query string names it, or <see langword="null"/>.</param>
+    /// <param name="expected">The name of the tab that should be current.</param>
+    [TestMethod]
+    [DataRow(null, "delivery", DisplayName = "None named")]
+    [DataRow("ITEMS", "items", DisplayName = "One named, in capitals")]
+    [DataRow("history", "delivery", DisplayName = "No such tab")]
+    public void CurrentTab_AName_IsTheOneShown(string? name, string expected)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(new NoteBoard(), HtmxRequest.None);
+
+        // Act (When)
+        page.TabName = name;
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (expected, $"/Components/Card/Index?tab={expected}"),
+            (page.CurrentTab.Name, page.TabAddress(page.CurrentTab)),
+            "The tab named should be the current one, at an address that names it.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that HTMX asking for a tab gets the order's card alone, varying by the request type, rather
+    /// than the notes' card, which asks for the same page with no tab.
+    /// </summary>
+    [TestMethod]
+    public void OnGet_TabAskedForByHtmx_AnswersTheOrdersCard()
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(new NoteBoard(), HtmxRequest.Partial);
+        page.TabName = "items";
+
+        // Act (When)
+        IActionResult result = page.OnGet();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (IndexModel.TabsExample, "HX-Request-Type"),
+            ((result as PartialViewResult)?.ViewName, page.Response.Headers.Vary.ToString()),
+            "HTMX should get the order's card alone.");
+    }
+
+    /// <summary>
     /// Unit test to verify that a note written with HTMX is on the board, and the answer is the note's card, empty
     /// again, its field taking the keyboard, with HX-Trigger naming the event the notes' card listens for.
     /// </summary>
@@ -159,6 +205,7 @@ public sealed class IndexModelTests
         {
             PageContext = context,
             MetadataProvider = new EmptyModelMetadataProvider(),
+            Url = new StubUrlHelper(context),
         };
     }
 
