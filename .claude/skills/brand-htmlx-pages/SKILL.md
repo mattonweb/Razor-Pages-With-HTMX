@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, file input, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.39.0
+version: 3.40.0
 visibility: public
 ---
 
@@ -199,7 +199,13 @@ full ring (Inputs). Focus is never hidden without that replacement.
 Images: [light](references/images/foundations/button-light.png), [dark](references/images/foundations/button-dark.png).
 
 - **Measure.** `--control-height` high, 12px of padding at each side, `--radius-sm`, a 1px border, semibold text that
-  never wraps, and an 18px icon 8px before the label.
+  never wraps, and an 18px icon 8px before the label, or after it when it says where the button leads, as a chevron
+  does.
+- **Sizes**: medium, as above, is the default. **Small** is 24px high with 8px of padding at each side, `--text-xs`, a
+  14px icon 6px from the label and a 12px spinner, for a row or a card too tight for the default. **Large** is 40px high
+  with 16px of padding, `--text-base` and a 20px icon, for the one action a landing page or an empty page is about. The
+  controls in a row are all one size, and a form's are medium.
+- **Full width**: a button may fill a narrow space, such as a card's foot or a phone's width, its label in the middle.
 - **Secondary**, the default: a `--surface` face, a `--border-input` border and `--text`; `--surface-hover` under the
   pointer.
 - **Primary**: an `--accent-fill` face and border with `--on-accent` text; `--accent-fill-hover` under the pointer,
@@ -208,6 +214,14 @@ Images: [light](references/images/foundations/button-light.png), [dark](referenc
   toolbar or header, Add and Remove in a form, and Undo in a toast.
 - **Danger**: a `--danger-fill` face and border with `--on-accent` text; `--danger-fill-hover` under the pointer.
   Only for an action that cannot be undone; an action that can be undone is never danger.
+- **Designs.** Primary and danger are solid, as above, and each has a quieter design for when a solid one would say too
+  much. The meaning stays the same.
+  - **Soft primary**: an `--accent-subtle` face and border with `--accent` text, its border `--accent` under the
+    pointer. For an action worth a look that is not the view's main one, so a view may have several.
+  - **Soft danger**: a `--danger-subtle` face and border with `--danger` text, its border `--danger` under the pointer.
+  - **Outline danger**: a `--surface` face with a `--danger` border and text, and a `--danger-subtle` face under the
+    pointer. Either quiet danger suits a button that only opens the question, or one repeated on every row; the
+    button that carries the deletion out is solid.
 - **Icon-only**: square, `--control-height` on each side with no padding, and always an accessible name. Usually
   ghost.
 - **Disabled**: a `--neutral-subtle` face and border with `--text-disabled` text, and a not-allowed cursor; it does
@@ -217,6 +231,10 @@ Images: [light](references/images/foundations/button-light.png), [dark](referenc
   turns in its middle (a 2px ring of `--border` with an `--accent` arc; on a primary button, `--on-accent` at 40%
   with an `--on-accent` arc). It ignores further clicks, and says `aria-busy="true"`.
 - **A row of buttons** sits 8px apart and wraps.
+- **A button group** joins a few related actions edge to edge, such as Previous and Next: secondary buttons of one size,
+  neighbors sharing one border, only the outer corners rounded, and the button under the pointer or with the focus drawn
+  above its neighbors so that its border and ring are whole. It has the group role and a name, and does not wrap. Each
+  button acts; a choice of one among a few is a segmented control.
 
 ### Form controls
 
@@ -655,10 +673,28 @@ A table of records, filling its card's width and scrolling sideways when the car
 
 Images: [light](references/images/data-display/chip-light.png), [dark](references/images/data-display/chip-dark.png).
 
-A status label with a dot, never a button: 24px high, 10px of padding at each side, `--radius-full`, a 1px border in
-the tone's line, the tone's subtle fill and text, `--text-xs` semibold, never wrapping, with an 8px dot in the tone's
-text color 6px before the label. Tones `success`, `danger`, `warning`, `info` and `brand` (`--brand-text` on
-`--brand-subtle`, with a `--brand-subtle` line); neutral is the default.
+A label for a state or a kind, never a button: 24px high, 10px of padding at each side, `--radius-full`, a 1px border,
+`--text-xs` semibold, never wrapping.
+- **Dot**: 8px, in the label's color, 6px before it, on a chip that names a state. A chip that names a kind or a value,
+  such as a tag or a filter, has none.
+- **Icon** (optional): 14px, in the label's color, in the dot's place.
+- **Tones** `success`, `danger`, `warning`, `info` and `brand`; neutral is the default.
+- **Designs**:
+  - **Soft**, the default: the tone's line, subtle fill and text (`--brand-text` on `--brand-subtle`, with a
+    `--brand-subtle` line).
+  - **Outline**, quieter, for a table with many chips: a `--surface` face, which keeps the text readable on a hovered or
+    selected row, with a border and text in the tone's text color.
+  - **Solid**, louder, for the few that must be found at a glance: the tone's strong fill and a border of the same
+    color, with `--on-accent` text (`--on-warning` on the warning's, `--on-brand` on `--brand`).
+- **Sizes**: medium, as above, is the default. **Small** is 20px high with 8px of padding, a 6px dot or a 12px icon 4px
+  before the label. **Large** is 28px high with 12px of padding, `--text-sm` and a 16px icon. Chips side by side are one
+  size.
+- **Remove** (optional), on a medium or large chip that stands for something the user put there: a round 20px button at
+  the end, 24px to press, holding a 14px `x` in the label's color, washed with that color at 12% under the pointer. Its
+  name says what it removes, "Remove Lead: Pat Example", since a row of them would otherwise all say Remove. The chip
+  itself is still no button. Removing what the address holds, such as a filter, is a link; removing what a record holds,
+  such as a tag, posts. The keyboard goes to the next chip's Remove.
+- In forced colors every design keeps its border.
 
 #### Indicator
 
