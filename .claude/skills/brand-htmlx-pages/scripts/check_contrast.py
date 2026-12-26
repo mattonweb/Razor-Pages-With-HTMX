@@ -22,6 +22,8 @@ PAIRS = [
     ("accent", "surface-hover", 4.5),
     ("on-accent", "accent-fill", 4.5), ("on-accent", "accent-fill-hover", 4.5), ("on-accent", "accent-fill-active", 4.5),
     ("on-accent", "danger-fill", 4.5), ("on-accent", "danger-fill-hover", 4.5),
+    ("on-accent", "success-fill", 4.5), ("on-accent", "info-fill", 4.5), ("on-accent", "neutral-fill", 4.5),
+    ("on-warning", "warning-fill", 4.5),
     ("brand-text", "brand-subtle", 4.5), ("brand-text", "surface", 4.5), ("on-brand", "brand", 4.5),
     ("border-input", "surface", 3.0),
     ("accent", "neutral-line", 3.0),
@@ -29,7 +31,7 @@ PAIRS = [
 ]
 PAIRS += [(tone, background, 4.5)
           for tone in ("success", "danger", "warning", "info", "neutral")
-          for background in ("surface", f"{tone}-subtle")]
+          for background in ("surface", "bg", f"{tone}-subtle")]
 
 
 def read_tokens(path):

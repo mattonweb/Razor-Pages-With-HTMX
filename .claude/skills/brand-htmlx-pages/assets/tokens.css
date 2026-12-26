@@ -47,10 +47,12 @@
   --on-inverse:         light-dark(#ffffff, #242424);
   --accent-on-inverse:  light-dark(#479ef5, #0f6cbd);   /* each mode borrows the other mode's accent */
 
-  /* Status tones: text color, subtle fill, and line. Used by chips, alerts and toasts. */
+  /* Status tones: text color, subtle fill, line, and a strong fill for a solid design, the same in both modes, with
+     --on-accent text on it, or --on-warning on the warning's. */
   --success:        light-dark(#107c10, #54b054);   /* Gallery success */
   --success-subtle: light-dark(#f1faf1, #102a10);
   --success-line:   light-dark(#9fd89f, #2a5d2a);
+  --success-fill:   #107c10;
 
   --danger:         light-dark(#d13438, #e37d80);   /* Gallery danger */
   --danger-subtle:  light-dark(#fdf3f4, #3b1a1b);
@@ -61,14 +63,18 @@
   --warning:        light-dark(#a35200, #ffa800);   /* MudBlazor Warning, darkened in light mode */
   --warning-subtle: light-dark(#fff4e5, #3a2a0a);
   --warning-line:   light-dark(#ffc46b, #7a5200);
+  --warning-fill:   #ffa800;                        /* MudBlazor Warning, too light for white text */
+  --on-warning:     #242424;
 
   --info:           light-dark(#0b6aa2, #3299ff);   /* MudBlazor Info, darkened in light mode */
   --info-subtle:    light-dark(#e9f4fe, #0e2740);
   --info-line:      light-dark(#90cbf9, #1d5a96);
+  --info-fill:      #0b6aa2;
 
   --neutral:        light-dark(#616161, #adadad);
   --neutral-subtle: light-dark(#f0f0f0, #333333);
   --neutral-line:   light-dark(#d1d1d1, #4d4d4d);
+  --neutral-fill:   #616161;
 
   /* Type: Gallery (Fluent) sets Segoe UI; MudBlazor sets Roboto. Both are in the stack. The sizes, each with its
      line height, the weights and the headings' leading are Tailwind CSS's, under its names and at its values. */

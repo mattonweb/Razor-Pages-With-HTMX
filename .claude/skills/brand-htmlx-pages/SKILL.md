@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, file input, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.38.0
+version: 3.39.0
 visibility: public
 ---
 
@@ -70,8 +70,9 @@ Pages use tokens only, never a literal color. The roles:
   `--surface-hover`, `--border` for dividers and frames, `--border-input` for form-control borders.
 - **Inverse**, a toast's colors, reversing the page's: `--inverse`, `--on-inverse` and `--accent-on-inverse`.
 - **Tones** for statuses: `success`, `danger`, `warning`, `info` and `neutral`, each a text color (`--success`), a
-  subtle fill (`--success-subtle`) and a line (`--success-line`). Danger also has `--danger-fill` and
-  `--danger-fill-hover`, the face of a danger button.
+  subtle fill (`--success-subtle`), a line (`--success-line`) and a strong fill (`--success-fill`), the face of a solid
+  design, with `--on-accent` text on it, or `--on-warning` on the warning's, which is too light for white. Danger also
+  has `--danger-fill-hover`, for a danger button.
 - **Scrim**: `--scrim`, behind a modal dialog.
 
 Every text pair passes WCAG AA (4.5:1) in both modes, and icons, form-control borders and the part of a progress bar
@@ -1373,12 +1374,27 @@ centered and as wide as its content (at most the card's width less 32px), 12px f
 
 Images: [light](references/images/feedback/alert-light.png), [dark](references/images/feedback/alert-dark.png).
 
-A banner between the page header and the content about a state that lasts, 16px above the content: the tone's subtle
-fill, a 1px border in the tone's line, `--radius-lg`, 12px by 16px of padding, its parts 12px apart and wrapping.
-- A 20px icon in the tone's text color, 1px lower than the text's top; the content, taking the room (at least 280px
-  before it wraps), its title and text 2px apart; then at most one or two buttons, 8px apart.
-- Tones `info`, `success`, `warning` and `danger`; neutral is the default. The text keeps `--text`; the tone colors
-  the icon, fill and line.
+A banner between the page header and the content about a state that lasts, 16px above the content: a 1px border,
+`--radius-lg`, 12px by 16px of padding, its parts 12px apart and wrapping.
+- **Icon** (optional): 20px, first, 1px lower than the text's top. Without one the content starts at the padding.
+- **Content**: taking the room (at least 280px before the buttons wrap below it, and always beside the icon), its title
+  and text 2px apart, and any list bulleted, indented 20px.
+- **Actions** (optional): at most one or two secondary buttons, 8px apart.
+- **Dismiss** (optional), for a state the user may put away, such as an announcement: a ghost, icon-only `x` button in
+  the top right corner, 6px from both edges, in the color of the alert's text, washed with that color at 12% under
+  the pointer. The content keeps clear of it. The server keeps that the alert was put away, so it does not come back
+  with the next page, and the keyboard goes to what takes the alert's place. An alert about a state the user must
+  deal with has none.
+- **Tones** `info`, `success`, `warning` and `danger`; neutral is the default.
+- **Designs**:
+  - **Soft**, the default: the tone's subtle fill, a border in the tone's line, and the icon in the tone's text color.
+    The text keeps `--text`.
+  - **Outline**, quieter, for an alert inside a card or beside others: no fill, a border and an icon in the tone's text
+    color. The text keeps `--text`.
+  - **Solid**, louder, for the one state a page must not let the user miss: the tone's strong fill and a border of the
+    same color, its text, icon, links and focus rings in the fill's text color (`--on-accent`, or `--on-warning`). One
+    solid alert to a page.
+- In forced colors every design keeps its border, and the text says what the fill did.
 - A failure that needs attention now has the alert role; the rest have the status role.
 
 #### Toast
