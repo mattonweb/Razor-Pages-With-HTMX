@@ -2,6 +2,11 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-26 (attended session with Matt): every component has its options, and its card a drawing.** The 85
+  component pages have the layout the entry below describes. Each card at `/components` is headed by an illustration, a
+  symbol named for the component's folder in `wwwroot/illustrations.svg`, painted with the brand's tokens alone; a new
+  component needs one, which an integration test checks. The application's script is three files, none over 500 lines:
+  `app.js` for the pages, `htmx-requests.js` for the requests HTMX sends, and `form-fields.js`.
 - **2026-12-25 (attended session with Matt): each component is being given more options, and its page a new layout.** A
   component page shows each option as an example, a heading and a sentence over a frame with **Preview**, **Code** and
   **Copy**, drawn by `Pages/Components/_Example.cshtml` from a view of its own. Alert is the first, and the model for the
