@@ -313,6 +313,11 @@ out any class no page uses.
   too. HTMX replaces the card alone and keeps the address, Ask again pressed again replaces the request still running,
   and the keyboard stays on it by its id. Without HTMX the link loads the page once the answer is ready. Its folder,
   `Pages/Components/BusyBar/`, also holds `BusyBarTagHelper.cs`, which draws every busy bar in the application.
+- **`/components/spinner`** — the spinner: a ring that turns while something small is waited for, in three sizes. **Check
+  the server** is a link the server answers only after two seconds, on purpose; while it waits, `hx-indicator` has HTMX
+  mark the line the answer lands in, which shows the spinner in place of the last answer. The answer is the whole page,
+  and `hx-select` takes that line out of it, so without HTMX the link loads the same page. Its folder,
+  `Pages/Components/Spinner/`, also holds `SpinnerTagHelper.cs`; a busy button draws its own spinner.
 - **`/components/empty-state`** — the empty state and its parts: one of each kind the application has, a list with
   nothing in it yet, a filter that matches nothing, with Clear filter, and an address that names nothing, with Back
   to orders, each in a card, so its heading is an `h3` under the card's. The two actions lead to the Filter box and
@@ -469,6 +474,10 @@ out any class no page uses.
   since the one pressed has gone, and Show all brings every notice back. The badge's figures are hidden from a
   screen reader, which hears "Inbox, 3 notices" in the heading. Its folder, `Pages/Components/Indicator/`, also
   holds `IndicatorTagHelper.cs`, which draws every indicator in the application.
+- **`/components/status-dot`** — the status dot: a dot in one of five tones, beside the words that say what it means, in
+  three sizes, and alone in a narrow column, where it is there or not and has a name. A screen reader skips a dot with
+  words beside it. It has no HTMX of its own: the server draws the dot and its words together. Its folder,
+  `Pages/Components/StatusDot/`, also holds `StatusDotTagHelper.cs`, which draws every status dot in the application.
 - **`/components/countdown`** — the countdown: a hold on two seats at an invented workshop that ends a minute after
   Hold seats posts, the moment it ends in `?until=` in the address. The application's script counts the minutes and
   seconds down on the page's own clock and, at zero, raises `countdown-ended`; the card says
@@ -616,13 +625,14 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 71 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 73 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
   `MegamenuTagHelper.cs`, which draws every megamenu in the application, and `MegamenuGroups.cs`, the places it lists.
 - **`/components/progress-bar`** — the progress bar: invented tasks held still at three points on their way, each a
-  field whose label says how far it has got in words or figures, so the bar is never the only way to tell. The bar is
+  field whose label says how far it has got in words or figures, so the bar is never the only way to tell, and three no
+  longer moving, in the tones for finished, held up and stopped short. The bar is
   a `<progress>`, which gives it the progressbar role, its value and its maximum. It has no HTMX of its own: what moves
   it is the task, as the HTMX section's pretend job shows, which takes ten seconds, a step a second, counted from when
   it started. **Start the job** goes to the job's own address, `?job=10001`: by a redirect to the job without HTMX, and
@@ -665,7 +675,9 @@ out any class no page uses.
   with Undo. One answer updates two places: the card that replaces the reminder's, and an `<hx-partial>` that HTMX swaps
   into the layout's toast region, a polite status region in every page. Undo is a form that posts the withdrawal, so it
   works without script too, and the keyboard stays on the card's button throughout. Without HTMX each post redirects
-  back, the reminder's state in the address, with the toast waiting in TempData. Its folder,
+  back, the reminder's state in the address, with the toast waiting in TempData. A button for each tone shows a toast
+  with its icon: most toasts have none, and one that says something finished, was only partly done or failed has one,
+  as when a request HTMX sent fails. Its folder,
   `Pages/Components/Toasts/`, named so that its namespace hides no page's `Toast` record, also holds
   `ToastTagHelper.cs`, which draws every toast in the application and the region they appear in.
 - **`/components/switch`** — the switch: three invented notification settings in a fieldset, each a checkbox with the
