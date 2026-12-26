@@ -1,13 +1,15 @@
 @page "/components/chip"
 @model HTMX.Application.Web.Pages.Components.Chip.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Chip";
     ViewData["Section"] = "Components";
 }
 @*
-    The Chip component is this folder: ChipTagHelper.cs holds every tone's Tailwind utilities, and a view names the
-    tone in the span's chip attribute, so changing a tone there changes every chip in the application. This page shows
-    each tone as the brand gives them (brand-htmlx-pages, Chip), with the words the application uses where it has them.
+    The Chip component is this folder: ChipTagHelper.cs holds the utilities of every tone, design and size, and a view
+    names them on the span, so changing one there changes every chip in the application. Each example is a view of its
+    own beside this page, _SoftExample and so on, which _Example.cshtml draws as it looks and as its code. The removable
+    chips are filters whose links work.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -17,57 +19,150 @@
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Chip</h1>
     </div>
     <p class="text-fg-muted">
-        Every chip in the application, a status label with a dot, is drawn by one tag helper, which sits beside this
-        page.
+        A label for a state or a kind, drawn by one tag helper, which sits beside this page. Each option below has an
+        example, as it looks and as its code.
     </p>
 </header>
 
-<section card aria-labelledby="tones-heading">
-    <header card="header"><h2 id="tones-heading">Tones</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The chip's tones, with the attribute that names each and when to use it</caption>
+            <caption class="sr-only">The chip's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
-                    <th scope="col">Sample</th>
                     <th scope="col">Attribute</th>
-                    <th scope="col">Use it for</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td><span chip="neutral">Archived</span></td>
                     <td class="whitespace-nowrap"><code>chip="neutral"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
                     <td>A state that asks for nothing, such as an archived record or a draft. It is the default tone.</td>
                 </tr>
                 <tr>
-                    <td><span chip="success">Active</span></td>
                     <td class="whitespace-nowrap"><code>chip="success"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
                     <td>A state that is as it should be, such as an active record or a published article.</td>
                 </tr>
                 <tr>
-                    <td><span chip="info">New</span></td>
                     <td class="whitespace-nowrap"><code>chip="info"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
                     <td>A state worth a look that is neither good nor bad, such as a notice not yet seen.</td>
                 </tr>
                 <tr>
-                    <td><span chip="warning">Expiring</span></td>
                     <td class="whitespace-nowrap"><code>chip="warning"</code></td>
-                    <td>A state that will need attention soon. The application has none yet.</td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>A state that will need attention soon.</td>
                 </tr>
                 <tr>
-                    <td><span chip="danger">Failed</span></td>
                     <td class="whitespace-nowrap"><code>chip="danger"</code></td>
-                    <td>A state that has gone wrong. The application has none yet.</td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>A state that has gone wrong.</td>
                 </tr>
                 <tr>
-                    <td><span chip="brand">Preview</span></td>
                     <td class="whitespace-nowrap"><code>chip="brand"</code></td>
-                    <td>A label in the brand's own color rather than a state's. The application has none yet.</td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>A label in the brand's own color rather than a state's.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chip-design="soft"</code></td>
+                    <td><span chip="info" chip-dot="false">Design</span></td>
+                    <td>A pale fill with a line round it. It is the default, so it need not be written.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chip-design="outline"</code></td>
+                    <td><span chip="info" chip-dot="false">Design</span></td>
+                    <td>A border on the surface, and no fill.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chip-design="solid"</code></td>
+                    <td><span chip="info" chip-dot="false">Design</span></td>
+                    <td>A strong fill, with the label in the color that reads on it.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chip-size="small"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>20px high.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chip-size="medium"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>24px high. It is the default, so it need not be written.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chip-size="large"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>28px high, with larger type.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chip-dot="false"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>Leaves out the dot, for a chip that names a kind rather than a state.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>&lt;icon name="…" /&gt;</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>Optional: before the label, in the dot's place.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>chip="remove"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>Optional: the link or button at the end of the chip that takes it away.</td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="designs-heading">
+    <h2 id="designs-heading" class="text-sm text-fg-muted">Designs</h2>
+    <h3 id="soft-heading" class="text-lg">Soft</h3>
+    <p class="mt-1 mb-3">
+        The tone's pale fill, a line round it, and a dot. It is the default, and suits a status in a list or
+        beside a title.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "soft", Folder = "Chip", View = "_SoftExample" }' />
+
+    <h3 id="outline-heading" class="mt-6 text-lg">Outline</h3>
+    <p class="mt-1 mb-3">
+        A border in the tone, on the surface: <code>chip-design="outline"</code>. It is quieter, for a table
+        with many chips.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "outline", Folder = "Chip", View = "_OutlineExample" }' />
+
+    <h3 id="solid-heading" class="mt-6 text-lg">Solid</h3>
+    <p class="mt-1 mb-3">
+        The tone's strong fill: <code>chip-design="solid"</code>. It is louder, for the few chips that must be
+        found at a glance.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "solid", Folder = "Chip", View = "_SolidExample" }' />
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="dot-heading" class="text-lg">Dot, icon or neither</h3>
+    <p class="mt-1 mb-3">
+        The dot says that the chip names a state. A tag names a kind, so it leaves the dot out with
+        <code>chip-dot="false"</code>, and an icon takes the dot's place by itself.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "dot", Folder = "Chip", View = "_DotExample" }' />
+
+    <h3 id="sizes-heading" class="mt-6 text-lg">Sizes</h3>
+    <p class="mt-1 mb-3">
+        Small, medium and large. Chips side by side are one size.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "sizes", Folder = "Chip", View = "_SizesExample" }' />
+
+    <h3 id="remove-heading" class="mt-6 text-lg">Removable</h3>
+    <p class="mt-1 mb-3">
+        For something the user put there, such as a filter or a tag. The chip is still no button: its x is a
+        link here, since the address keeps the filters, and would be a button in a form that posts for a tag a
+        record keeps.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "remove", Folder = "Chip", View = "_RemoveExample", Data = Model }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -76,25 +171,42 @@
         <ul class="m-0 grid list-disc gap-2 pl-5">
             <li>
                 A chip is text in a <code>&lt;span&gt;</code>, never a button: it takes no focus and does nothing when
-                pressed.
+                pressed. Only the x of a removable chip does, and its name says what it removes, such as
+                "Remove Lead: Pat Example".
             </li>
             <li>
-                Its color and dot only repeat its words, so the label says the state on its own, for a screen reader and
+                The x is 20px, and 24px to press. When it goes with its chip, the keyboard moves to the next chip's x, or
+                to the link that puts the filters back.
+            </li>
+            <li>
+                Its color, dot and icon only repeat its words, so the label says the state on its own, for a screen reader and
                 for anyone who cannot tell the colors apart.
             </li>
-            <li>In forced colors its fill goes, its border stays, and its dot takes the theme's text color.</li>
+            <li>
+                Every design's text passes 4.5:1 on its fill, in light and dark. In forced colors the fill goes, the
+                border stays, and the dot takes the theme's text color.
+            </li>
         </ul>
     </div>
 </section>
 
 <section card aria-labelledby="htmx-heading">
     <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
-    <div card="body">
-        <p class="m-0">
-            None. A chip is markup and utilities, with nothing to send or swap, so it works the same with or without
-            HTMX. When an action changes a record's status, the server's answer draws the chip again with whatever else
-            changed. An SPA would keep the status in its state and choose the chip's words and color from it in the
-            browser; here the server chooses both as it draws the record.
+    <div card="body" class="grid gap-4">
+        <p>
+            A chip that only labels needs none. It is markup and utilities, with nothing to send or swap. When an action
+            changes a record's status, the server's answer draws the chip again with whatever else changed.
+        </p>
+        <p>
+            A removable chip's x sends one request. In the example above each x is a link to this page without its filter
+            (<code>?lead=any</code>), which HTMX gets with <code>hx-get</code>, swapping the row of filters alone and
+            putting the address in the history (<code>hx-push-url</code>), so Back brings the filter back. Without HTMX
+            the same link loads the page, at the filters.
+        </p>
+        <p>
+            An SPA would keep the status and the filters in its state, choose each chip's words and color from it in the
+            browser, and write code to match that state to the address. Here the address is the state, and the server
+            draws the chips from it.
         </p>
     </div>
 </section>

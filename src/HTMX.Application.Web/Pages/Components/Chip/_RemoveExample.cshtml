@@ -1,0 +1,31 @@
+@model HTMX.Application.Web.Pages.Components.Chip.IndexModel
+@using HTMX.Application.Web.Pages.Components.Chip
+@{
+    string? all = Url.Page("/Components/Chip/Index");
+}
+<div id="filters" class="flex flex-wrap items-center gap-2"
+     hx-target:inherited="this" hx-swap:inherited="outerHTML" hx-push-url:inherited="true">
+    @if (Model.Filters.Count > 0)
+    {
+        <ul class="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Filters">
+            @foreach (ChipFilter filter in Model.Filters)
+            {
+                string? without = Url.Page("/Components/Chip/Index", Model.RouteValuesWithout(filter));
+                <li>
+                    <span chip="info" chip-dot="false">
+                        @filter.Name: @filter.Value
+                        <a chip="remove" id="@IndexModel.IdOf(filter)" href="@(without)#filters" hx-get="@without"
+                           aria-label="Remove @filter.Name: @filter.Value" autofocus="@Model.IsFocused(filter)">
+                            <icon name="x" />
+                        </a>
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+    @if (Model.AnyRemoved)
+    {
+        <a button="ghost" button-size="small" href="@(all)#filters" hx-get="@all"
+           autofocus="@Model.RestoreFocused">Put the filters back</a>
+    }
+</div>
