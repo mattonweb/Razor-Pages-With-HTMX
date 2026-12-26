@@ -250,13 +250,17 @@ out any class no page uses.
   list sends the antiforgery token in the `RequestVerificationToken` header through `hx-headers:inherited`. The alert's
   **Mark all as seen** and **Mark all as new** are forms, which draw the alert and the notices together with HTMX, and
   redirect back to them (`#notices`) without it, when nothing marks itself.
-- **`/components/grid`** — the grid's parts and the three grids the brand draws, of invented people: one that sorts
-  by Name, Updated and Items, with a chip, an archived row, a column of numbers and a menu on each row; one with a
-  selection column, whose checked rows are tinted with no script; and one that is read-only. The first sorts as a
-  record list does, its sort in the query string, and HTMX replaces its card alone. Its folder,
-  `Pages/Components/Grid/`, also holds `GridTagHelper.cs`, which draws every grid in the application, and the samples
-  it shows, `GridSamples.cs`. Its Parts table, like each component page's table of parts, states, tones, looks, sizes or
-  options, is a stacking grid, `grid="stack"`: on a card narrower than 576px each row stacks, its sentence under its
+- **`/components/grid`** — the grid's options, each an example: one that sorts by Name, Updated and Items, with a chip,
+  an archived row, a column of numbers and a menu on each row; a selection column, whose checked rows are tinted with
+  no script; a read-only grid with a totals row; dense, striped and roomy rows; a report whose header and first column
+  stay in place as it scrolls, by the keyboard too; and suppliers whose columns are chosen in a menu and exported. The
+  first sorts as a record list does, its sort in the query string, and HTMX replaces its card alone. The columns are in
+  the query string as well: HTMX takes the table and the Export link out of the same answer (`hx-select-oob`), and the
+  menu stays open. **Export CSV** is a plain link to a page handler, whose file `CsvFile.cs` writes: UTF-8 with a byte
+  order mark, and any value that starts as a formula made harmless. The folder, `Pages/Components/Grid/`, also holds
+  `GridTagHelper.cs`, which draws every grid in the application, and the samples it shows. Its Options table, like each
+  component page's table of parts, states, tones, looks, sizes or options, is a stacking grid, `grid="stack"`: on a
+  card narrower than 576px each row stacks, its sentence under its
   name, rather than squeezing the sentence into a column a word wide. Its HTMX section ends with a grid of four invented
   items and how many of each are on hand, on one shelf shared by everyone, each row saving its own count from 0 to 999.
   A form can't hold a table row's cells, so each row's form sits in its last cell around **Save**, and the count's field
@@ -300,7 +304,9 @@ out any class no page uses.
   the ten after the last row, by key (`&last=10010`), adds them to the table (`hx-swap="beforeend"`), draws both
   pagers again in the same answer through `<hx-partial>` elements, so that the paged list's links carry the new count,
   names the new address in `HX-Replace-Url`, and puts the keyboard on the first new row; `hx-sync="this:drop"` drops a
-  second press while the first is on its way.
+  second press while the first is on its way. Two examples show its other forms: page numbers (`?at=5`), seven places
+  at most, chosen by `PagerNumbers.cs`, whose card HTMX replaces alone, keeping the keyboard on the control pressed; and
+  a compact pager on one line, for a small card.
 - **`/components/breadcrumbs`** — the breadcrumbs and their parts: the page's own trail is the sample, since a
   second trail would be a second landmark with the same label, and a table gives the trail each kind of page in the
   application draws, from a list to a contact's edit form. The "/" between items has empty alternative text, so a
@@ -340,7 +346,8 @@ out any class no page uses.
   it counts. HTMX replaces the list's card alone; a filter that matches nothing in the view says so, with a Clear filter
   that keeps the view and puts the keyboard back in the box. On a narrow window the status filter wraps under the box.
   Its folder, `Pages/Components/Toolbar/`, also holds `ToolbarTagHelper.cs`, which draws every toolbar in the
-  application, and the projects it shows, `ToolbarSamples.cs`.
+  application, and the projects it shows, `ToolbarSamples.cs`. Its optional actions, such as Columns and Export, are on
+  the Grid page.
 - **`/components/hero`** — the hero and its parts: the page's one hero, which opens a landing page for the invented
   projects, with the home page's illustration, whose alternative text is empty since it only decorates, and two
   actions, Projects and Archived projects, which lead to the Toolbar page's views. On a card narrower than 576px the
@@ -444,9 +451,11 @@ out any class no page uses.
   to the page at the order (`#order`). The order binds as a parameter of its own handlers, so that Save does not check
   it. Its folder, `Pages/Components/FieldRows/`, also holds `FieldRowsTagHelper.cs`, which draws every field of rows in
   the application, the contact form's too.
-- **`/components/list`** — the list and its parts: the Grid page's invented people, each led by an icon with a
-  second line, a status chip and an Email link, and three notes, newest first, in an `ol` with neither. Its HTMX
-  section says a list needs no HTMX of its own, and ends with one that grows as it scrolls: the active organizations
+- **`/components/list`** — the list's options, each an example: the Grid page's invented people, each led by an icon
+  with a second line, a status chip and an Email link; three notes, newest first, in an `ol` with neither; people
+  chosen by a checkbox, whose label is the row's title; settings with a switch in each row, saved as they turn; and
+  suppliers beside the details of the current one, at an address of its own (`?supplier=10003`). The two forms work
+  with script off and keep nothing. Its HTMX section says a list needs no HTMX of its own, and ends with one that grows as it scrolls: the active organizations
   by name, ten at first and the next ten as the list's end comes into view, up to a hundred. An empty element after
   the last item asks for them (`hx-trigger="revealed"`), sharing the list's queue with Load more, in the pager at the
   list's head (`hx-sync="#more-rows:drop"`); each answer draws the pager and that element again through
@@ -841,6 +850,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   downloaded. Each checks the console for errors and runs on its own, and some run again without HTMX's script or
   with script off: an example on the Alert page switched to its code by an arrow key and its announcement dismissed,
   the keyboard after Remove on the Rows page's order, Enter in a row of the Grid page's stock grid,
+  a column chosen and exported there, its report's header and first column staying as it scrolls, the keyboard after a
+  page number and after Next on the Pager page, a switch and a current row on the List page,
   Enter in the contact forms and in that order, notices marked seen as they scroll into view, a boosted link and Back,
   a filter typed again while the first answer is held back, a second Enter while a save is held back, which sends
   nothing, Publish refused once the permission was withdrawn, the Visitors' room entered without a pass, and an answer
@@ -853,7 +864,7 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   filling the window with it until Escape or a link, a toast leaving on Dismiss and once it has faded, Edge drawing
   the favicon from its SVG, the
   keyboard's focus drawn as an outline on each kind of control, in the page's own colors and in the forced colors of a
-  Windows contrast theme, a link in a paragraph underlined and a grid's title not, the Grid page's Parts table
+  Windows contrast theme, a link in a paragraph underlined and a grid's title not, the Grid page's Options table
   stacking its rows in a window 320px wide and keeping its table, rows, headers and cells for a screen reader, a
   required field named without its asterisk and said to be required, and pages that grew too wide fitting a window
   320px wide without scrolling sideways. They find what they check by role, text, id or a `data-` attribute, never by
