@@ -7,7 +7,8 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <summary>
 /// Draws a progress bar as the brand gives it, how far a task with a known end has got: <c>progress-bar</c> on a
 /// <c>&lt;progress&gt;</c>, whose <c>max</c> and <c>value</c> say how far, as wide as the field it sits in. The element
-/// gives the bar the progressbar role, its value and its maximum, and the field's label names it.
+/// gives the bar the progressbar role, its value and its maximum, and the field's label names it. The part done is in
+/// the accent, or, with <c>progress-bar="success"</c>, <c>"warning"</c> or <c>"danger"</c>, in that tone.
 /// </summary>
 /// <remarks>
 /// The element is the track, 8px high and fully rounded, and the part done is a pseudo-element the browser draws:
@@ -26,13 +27,19 @@ public sealed class ProgressBarTagHelper : ComponentTagHelper
 
     private const string Bar = "block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-neutral-line "
         + "[&::-webkit-progress-bar]:bg-transparent "
-        + "[&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-accent "
-        + "[&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-accent "
+        + "[&::-webkit-progress-value]:rounded-full [&::-moz-progress-bar]:rounded-full "
         + "forced-colors:border forced-colors:border-[color:CanvasText] "
         + "forced-colors:[&::-webkit-progress-value]:bg-[color:Highlight] "
         + "forced-colors:[&::-webkit-progress-value]:forced-color-adjust-none "
         + "forced-colors:[&::-moz-progress-bar]:bg-[color:Highlight] "
-        + "forced-colors:[&::-moz-progress-bar]:forced-color-adjust-none";
+        + "forced-colors:[&::-moz-progress-bar]:forced-color-adjust-none ";
+
+    // The part done, in each browser's own pseudo-element: the accent while the task moves, and a tone once it has
+    // finished, is held up or has stopped short.
+    private const string Accent = "[&::-webkit-progress-value]:bg-accent [&::-moz-progress-bar]:bg-accent";
+    private const string Success = "[&::-webkit-progress-value]:bg-success [&::-moz-progress-bar]:bg-success";
+    private const string Warning = "[&::-webkit-progress-value]:bg-warning [&::-moz-progress-bar]:bg-warning";
+    private const string Danger = "[&::-webkit-progress-value]:bg-danger [&::-moz-progress-bar]:bg-danger";
 
     /// <inheritdoc/>
     protected override string AttributeName => Name;
@@ -43,10 +50,17 @@ public sealed class ProgressBarTagHelper : ComponentTagHelper
         return part switch
         {
             null =>
-                Bar,
+                Bar + Accent,
+            "success" =>
+                Bar + Success,
+            "warning" =>
+                Bar + Warning,
+            "danger" =>
+                Bar + Danger,
             _ =>
                 throw new InvalidOperationException(
-                    $"A progress bar has no parts or kinds, so \"{part}\" is not one of them."),
+                    "A progress bar's tone is success, warning or danger, or none while the task moves, "
+                    + $"not \"{part}\"."),
         };
     }
 }

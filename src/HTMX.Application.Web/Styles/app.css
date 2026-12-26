@@ -64,6 +64,9 @@
   --color-inverse: var(--inverse);
   --color-on-inverse: var(--on-inverse);
   --color-accent-on-inverse: var(--accent-on-inverse);
+  --color-success-on-inverse: var(--success-on-inverse);
+  --color-warning-on-inverse: var(--warning-on-inverse);
+  --color-danger-on-inverse: var(--danger-on-inverse);
   --color-success: var(--success);
   --color-success-subtle: var(--success-subtle);
   --color-success-line: var(--success-line);

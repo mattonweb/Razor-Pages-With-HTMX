@@ -58,8 +58,9 @@ public static class MegamenuGroups
             Links =
             [
                 Link("Grid", "Grid", "A list of records, sorted and paged"),
-                Link("Chip", "Chip", "A status label with a dot"),
+                Link("Chip", "Chip", "A label for a state or a kind"),
                 Link("Indicator", "Indicator", "A count or a dot on an element's corner"),
+                Link("Status dot", "StatusDot", "A dot in a tone, beside its words"),
                 Link("Aura", "Aura", "A light around the card to start with"),
                 Link("Empty state", "EmptyState", "What a list says when it has nothing"),
                 Link("List", "ItemList", "Items each read on their own"),
@@ -115,6 +116,7 @@ public static class MegamenuGroups
             [
                 Link("Dialog", "Dialog", "A short task that must finish first"),
                 Link("Skeleton", "Skeleton", "The shape of what is still loading"),
+                Link("Spinner", "Spinner", "A ring that turns while something is waited for"),
                 Link("Busy bar", "BusyBar", "A line that runs while a card waits"),
                 Link("Progress bar", "ProgressBar", "How far a task has got, along a line"),
                 Link("Radial progress", "RadialProgress", "How much is done, around a ring"),

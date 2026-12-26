@@ -1,0 +1,10 @@
+@{
+    string? show = Url.Page("/Components/Toasts/Index", "Show");
+}
+<form method="post" action="@show" asp-antiforgery="true" hx-post="@show" hx-swap="none"
+      class="flex flex-wrap items-center gap-2">
+    <button button="secondary" type="submit" name="tone" value="Neutral">Archive a record</button>
+    <button button="secondary" type="submit" name="tone" value="Success">Finish a report</button>
+    <button button="secondary" type="submit" name="tone" value="Warning">Import with two left out</button>
+    <button button="secondary" type="submit" name="tone" value="Danger">Fail an import</button>
+</form>

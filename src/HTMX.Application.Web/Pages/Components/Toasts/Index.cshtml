@@ -1,16 +1,16 @@
 @page "/components/toast"
 @model HTMX.Application.Web.Pages.Components.Toasts.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Toast";
     ViewData["Section"] = "Components";
 }
 @*
     The Toast component is this folder: ToastTagHelper.cs holds the utilities of the toast region, which the layout
-    writes once, and of a toast, which the shared partial _Toast draws for every page, so changing them there changes
-    every toast in the application. The folder is named Toasts so that its namespace hides no page's Toast record.
-
-    The sample is an invented reminder, sent and withdrawn: each answers with a toast, and the first toast's Undo
-    withdraws it. Its state is in the address, so nothing is kept.
+    writes once, and of a toast, which the shared partial _Toast draws for every page, so changing them there
+    changes every toast in the application. The folder is named Toasts so that its namespace hides no page's Toast
+    record. Each example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its
+    code, and its buttons work. The reminder's state is in the address, so nothing is kept.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -20,51 +20,73 @@
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Toast</h1>
     </div>
     <p class="text-fg-muted">
-        A short message about an action that just ran, at the bottom of the window, with Undo when the action can be
-        undone, drawn by one tag helper, which sits beside this page.
+        A short message about an action that just ran, at the bottom of the window, with Undo when the action
+        can be undone, drawn by one tag helper, which sits beside this page.
     </p>
 </header>
 
-<partial name="@IndexModel.ReminderPartial" model="Model" />
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The toast's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The toast's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td class="whitespace-nowrap"><code>toast="region"</code></td>
-                    <td>The layout's one <code>&lt;div&gt;</code> with the status role, <code>#toasts</code></td>
-                    <td>
-                        The place toasts appear, 24px above the bottom of the window and centered, its toasts 8px apart,
-                        letting clicks through around them.
-                    </td>
+                    <td class="whitespace-nowrap"><code>toast</code></td>
+                    <td><span chip="neutral" chip-dot="false">Toast</span></td>
+                    <td>A toast at least 44px high on the inverse surface, on a <code>&lt;div&gt;</code> marked <code>data-toast</code>. It rises as it fades in, and fades away after 8 seconds unless the pointer or the keyboard is on it. Most toasts have no tone.</td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap"><code>toast</code></td>
-                    <td>A <code>&lt;div&gt;</code> in the region, marked <code>data-toast</code></td>
-                    <td>
-                        A toast at least 44px high on the inverse surface, rounded, with a shadow, its parts 12px apart.
-                        It rises as it fades in, and fades away after 8 seconds unless the pointer or the keyboard is on
-                        it.
-                    </td>
+                    <td class="whitespace-nowrap"><code>toast="success"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>Something waited for has finished. Its icon is <code>check-circle</code>.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>toast="warning"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>Something was only partly done, or a time ran out. Its icon is <code>alert</code>.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>toast="danger"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>Something failed or was refused. Its icon is <code>x-circle</code>.</td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>toast="message"</code></td>
-                    <td>A <code>&lt;span&gt;</code> in a toast</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>The message, taking the room before Undo and Dismiss.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>toast="region"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>The layout's one live region, <code>#toasts</code>, where toasts appear, 24px above the bottom of the window, letting clicks through around them.</td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="undo-heading" class="text-lg">With Undo</h3>
+    <p class="mt-1 mb-3">
+        The first toast has Undo, which posts the withdrawal, and the second has nothing to undo.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "undo", Folder = "Toasts", View = "_ReminderExample", Data = Model }' />
+
+    <h3 id="tones-heading" class="mt-6 text-lg">Tones</h3>
+    <p class="mt-1 mb-3">
+        Each button shows a toast. The page sets <code>Tone</code> on its <code>Toast</code>, and the shared
+        partial draws the icon.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "tones", Folder = "Toasts", View = "_TonesExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -83,6 +105,7 @@
                 Undo is a form that posts, so it works without script. Dismiss needs script, so without it the button is
                 not there, and the toast fades away by itself.
             </li>
+            <li>A toast's icon only repeats its message, so a screen reader skips it.</li>
             <li>A toast never covers a bar of actions at the bottom of the window: the region rises above it.</li>
             <li>In forced colors a toast's face and shadow are gone, so it keeps a border.</li>
         </ul>

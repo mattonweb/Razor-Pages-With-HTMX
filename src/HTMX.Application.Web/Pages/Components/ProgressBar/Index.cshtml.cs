@@ -118,7 +118,7 @@ public sealed class IndexModel : PageModel
             return this.Partial(JobPartial, this);
         }
 
-        this.Toast = new Toast { Message = $"Job {this.Job} has finished." };
+        this.Toast = new Toast { Message = $"Job {this.Job} has finished.", Tone = ToastTone.Success };
         return this.Partial(FinishedPartial, this);
     }
 

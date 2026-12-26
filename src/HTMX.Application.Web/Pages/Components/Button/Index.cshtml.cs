@@ -172,7 +172,11 @@ public sealed class IndexModel : PageModel
         this.MayPublish = false;
         this.ArticlesHeadingFocused = true;
         this.Articles = this._desk.All();
-        this.Toast = new Toast { Message = "You may not publish articles. The list now shows only what you may do." };
+        this.Toast = new Toast
+        {
+            Message = "You may not publish articles. The list now shows only what you may do.",
+            Tone = ToastTone.Danger,
+        };
         return HtmxHeaders.IsPartialRequest(this.Request) ? this.Partial(AnswerPartial, this) : this.Page();
     }
 }

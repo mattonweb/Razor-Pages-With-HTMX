@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 public static class TempDataToasts
 {
     private const string MessageKey = "ToastMessage";
+    private const string ToneKey = "ToastTone";
     private const string UndoKey = "ToastUndo";
     private const string UndoTargetKey = "ToastUndoTarget";
 
@@ -24,6 +25,7 @@ public static class TempDataToasts
         ArgumentNullException.ThrowIfNull(tempData);
         ArgumentNullException.ThrowIfNull(toast);
         tempData[MessageKey] = toast.Message;
+        tempData[ToneKey] = toast.Tone.ToString();
         tempData[UndoKey] = toast.UndoAction;
         tempData[UndoTargetKey] = toast.UndoTarget;
     }
@@ -43,11 +45,14 @@ public static class TempDataToasts
             return null;
         }
 
+        // TempData holds no enum, so the tone waits as its name.
+        _ = Enum.TryParse(tempData[ToneKey] as string, out ToastTone tone);
         string? undo = tempData[UndoKey] as string;
         string target = tempData[UndoTargetKey] as string ?? undoTarget;
         return new Toast
         {
             Message = message,
+            Tone = tone,
             UndoAction = undo,
             UndoTarget = undo is null ? null : target,
         };

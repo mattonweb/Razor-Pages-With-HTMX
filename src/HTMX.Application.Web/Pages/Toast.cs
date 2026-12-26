@@ -12,6 +12,11 @@ public sealed record Toast
     required public string Message { get; init; }
 
     /// <summary>
+    /// Gets the toast's tone, which gives it an icon; neutral, with none, unless it says otherwise.
+    /// </summary>
+    public ToastTone Tone { get; init; }
+
+    /// <summary>
     /// Gets the address Undo posts to, or <see langword="null"/> when the action cannot be undone from here.
     /// </summary>
     public string? UndoAction { get; init; }

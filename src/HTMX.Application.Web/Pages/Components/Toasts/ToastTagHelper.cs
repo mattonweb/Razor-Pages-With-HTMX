@@ -7,7 +7,8 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <summary>
 /// Draws a toast as the brand gives it, a short message about an action that just ran: <c>toast="region"</c> on the
 /// one live region toasts appear in, which the layout writes, <c>toast</c> on a toast, and <c>toast="message"</c> on
-/// its message, which takes the room before Undo and Dismiss.
+/// its message, which takes the room before Undo and Dismiss. <c>toast="success"</c>, <c>"warning"</c> or
+/// <c>"danger"</c> on a toast colors the icon it holds; <c>toast="neutral"</c> is the same as none.
 /// </summary>
 /// <remarks>
 /// The region is fixed 24px above the bottom of the window, centered, never nearer than 16px to its sides, and lets
@@ -42,15 +43,22 @@ public sealed class ToastTagHelper : ComponentTagHelper
     {
         return part switch
         {
-            null =>
+            null or "neutral" =>
                 Toast,
+            "success" =>
+                Toast + " [&>svg]:text-success-on-inverse",
+            "warning" =>
+                Toast + " [&>svg]:text-warning-on-inverse",
+            "danger" =>
+                Toast + " [&>svg]:text-danger-on-inverse",
             "region" =>
                 Region,
             "message" =>
                 Message,
             _ =>
                 throw new InvalidOperationException(
-                    $"A toast's part is region or message, or none for the toast itself, not \"{part}\"."),
+                    "A toast's tone is neutral, success, warning or danger, and its part region or message, "
+                    + $"not \"{part}\"."),
         };
     }
 }

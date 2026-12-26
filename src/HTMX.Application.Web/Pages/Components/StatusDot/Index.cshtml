@@ -1,0 +1,134 @@
+@page "/components/status-dot"
+@model HTMX.Application.Web.Pages.Components.StatusDot.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Status dot";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Status dot component is this folder: StatusDotTagHelper.cs holds the utilities of each tone and size, so
+    changing them there changes every status dot in the application. Each example is a view of its own beside this
+    page, which _Example.cshtml draws as it looks and as its code. The people and services are invented.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Status dot</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Status dot</h1>
+    </div>
+    <p class="text-fg-muted">
+        A dot in a tone, beside the words that say what it means, where a chip would be too much. It is drawn by
+        one tag helper, which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The status dot's options, with the attribute that names each and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>status-dot</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>Neutral, for what is off or not known. It goes on an empty <code>&lt;span&gt;</code>.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>status-dot="success"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>As it should be, such as online.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>status-dot="warning"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>Needs attention soon, or is only partly there.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>status-dot="danger"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>Has gone wrong.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>status-dot="info"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>Worth knowing, and neither good nor bad.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>status-dot-size="small"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>6px, beside small type.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>status-dot-size="large"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>12px, beside a heading. Without either a dot is 8px.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="tones-heading" class="text-lg">Tones</h3>
+    <p class="mt-1 mb-3">
+        Each beside its words. The words are the state, and the dot repeats them.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "tones", Folder = "StatusDot", View = "_TonesExample" }' />
+
+    <h3 id="sizes-heading" class="mt-6 text-lg">Sizes</h3>
+    <p class="mt-1 mb-3">
+        Small, medium and large, each beside type of its own size.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "sizes", Folder = "StatusDot", View = "_SizesExample" }' />
+
+    <h3 id="alone-heading" class="mt-6 text-lg">Without words beside it</h3>
+    <p class="mt-1 mb-3">
+        In a column too narrow for words, a dot is there or not, so its color is never the only sign. An
+        <code>aria-label</code> names it, and the tag helper gives it the image role.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "alone", Folder = "StatusDot", View = "_AloneExample" }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                A screen reader skips a dot that has words beside it (<code>aria-hidden="true"</code>),
+                and reads the name of one that has none.
+            </li>
+            <li>
+                The tone is never the only sign, for anyone who cannot tell the colors apart: the words say the state, or,
+                in a narrow column, the dot is there or not.
+            </li>
+            <li>
+                Each tone stands out from the surface and the page by at least 3:1, in light and dark.
+                In forced colors every dot takes the theme's text color.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            None. A dot is markup, with nothing to send or swap. When a state changes, the server's answer
+            draws the dot again with its words, as the <a asp-page="/Components/Spinner/Index">Spinner</a>
+            page's check does.
+        </p>
+        <p>
+            An SPA would keep the state in the browser and choose the dot's color and words from it; here
+            the server chooses both together, so they cannot disagree.
+        </p>
+    </div>
+</section>

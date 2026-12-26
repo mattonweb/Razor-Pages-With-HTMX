@@ -46,6 +46,9 @@
   --inverse:            light-dark(#242424, #f5f5f5);
   --on-inverse:         light-dark(#ffffff, #242424);
   --accent-on-inverse:  light-dark(#479ef5, #0f6cbd);   /* each mode borrows the other mode's accent */
+  --success-on-inverse: light-dark(#54b054, #107c10);   /* and its tones, for a toast's icon */
+  --warning-on-inverse: light-dark(#ffa800, #a35200);
+  --danger-on-inverse:  light-dark(#e37d80, #d13438);
 
   /* Status tones: text color, subtle fill, line, and a strong fill for a solid design, the same in both modes, with
      --on-accent text on it, or --on-warning on the warning's. */

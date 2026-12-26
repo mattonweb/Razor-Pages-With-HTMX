@@ -1,0 +1,121 @@
+@page "/components/spinner"
+@model HTMX.Application.Web.Pages.Components.Spinner.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Spinner";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Spinner component is this folder: SpinnerTagHelper.cs holds the utilities of each size, so changing them
+    there changes every spinner in the application but a busy button's, which the button draws over its own label.
+    Each example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code.
+    Check the server waits for a real answer.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Spinner</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Spinner</h1>
+    </div>
+    <p class="text-fg-muted">
+        A ring that turns while something small is waited for, outside a button, drawn by one tag helper, which
+        sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The spinner's options, with the attribute that names each and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>spinner</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>16px, beside its words. It goes on an empty <code>&lt;span&gt;</code>.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>spinner="small"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>12px, beside small type.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>spinner="large"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>32px, alone in the middle of an empty space.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="sizes-heading" class="text-lg">Sizes</h3>
+    <p class="mt-1 mb-3">
+        Small and medium beside the words that say what is waited for, and large alone, named by an
+        <code>aria-label</code>.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "sizes", Folder = "Spinner", View = "_SizesExample" }' />
+
+    <h3 id="check-heading" class="mt-6 text-lg">While an answer is on its way</h3>
+    <p class="mt-1 mb-3">
+        The server holds this answer back for two seconds, on purpose. The spinner and its words take the place
+        of the line until it comes.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "check", Folder = "Spinner", View = "_CheckExample", Data = Model }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                A screen reader skips a spinner that has words beside it
+                (<code>aria-hidden="true"</code>), and reads the name of one that has none.
+            </li>
+            <li>
+                The line the answer lands in has the status role from the start, and says
+                <code>aria-busy="true"</code> while it waits, so a screen reader reads the answer when
+                it comes. The keyboard stays on the button.
+            </li>
+            <li>
+                When the user asks for less motion it turns half as fast rather than stop, so it still
+                says that something is under way.
+            </li>
+            <li>
+                In forced colors it is a gray ring with a highlighted arc.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            The button names the line in <code>hx-indicator</code>, so while the request is on its way HTMX
+            puts <code>htmx-request</code> on the line, and the stylesheet shows the spinner and hides the
+            old answer. Nothing has to start the spinner or stop it, whether the request succeeds or fails.
+        </p>
+        <p>
+            The answer is this whole page, and <code>hx-select</code> takes the one line out of it, so the
+            handler has a single answer for everyone. Without HTMX the same link loads the page with the
+            time in place, and the browser shows its own progress.
+        </p>
+        <p>
+            An SPA would keep a loading flag, set it before the request, clear it after, and remember to
+            clear it on a failure too. Here the request itself is the flag. A <a
+            asp-page="/Components/Button/Index">button</a> that sends a request can show its own spinner,
+            and a whole card runs the <a asp-page="/Components/BusyBar/Index">busy bar</a>.
+        </p>
+    </div>
+</section>

@@ -136,15 +136,18 @@
         Toast unplannedAnswer = new Toast
         {
             Message = "Something went wrong, so that may not have been done. Reload the page, then try again.",
+            Tone = ToastTone.Danger,
         };
         Toast timedOut = new Toast
         {
             Message = "The server took too long to answer, so that may not have been done. "
                 + "Reload the page, then try again.",
+            Tone = ToastTone.Danger,
         };
         Toast connectionLost = new Toast
         {
             Message = "The page couldn't reach the server. Check your connection, then try again.",
+            Tone = ToastTone.Danger,
         };
     }
     <template id="request-failed-answer"><partial name="_Toast" model="unplannedAnswer" /></template>

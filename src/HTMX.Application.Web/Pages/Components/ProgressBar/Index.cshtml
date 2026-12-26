@@ -1,18 +1,16 @@
 @page "/components/progress-bar"
 @model HTMX.Application.Web.Pages.Components.ProgressBar.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Progress bar";
     ViewData["Section"] = "Components";
 }
 @*
-    The Progress bar component is this folder: ProgressBarTagHelper.cs holds the utilities of the bar, so changing them
-    there changes every progress bar in the application, the File input page's among them. The samples are
-    invented tasks held still at three points on their way, so that each can be looked at, and, in the HTMX section, a
-    pretend job whose bar the server moves, a partial (_Job) that the page and each answer to the job draw alike.
-
-    Each bar is a <progress> in a field, named by the field's label, which says how far the task has got in words or
-    figures too, so the bar is never the only way to tell. The element gives it the progressbar role, its value and its
-    maximum; it is not a live region, which would speak at every step.
+    The Progress bar component is this folder: ProgressBarTagHelper.cs holds the utilities of the bar and its tones,
+    so changing them there changes every progress bar in the application, the File input page's among them. Each
+    example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code; their
+    tasks are invented and held still. The HTMX section ends with a pretend job whose bar the server moves, a
+    partial (_Job) that the page and each answer to the job draw alike.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -22,57 +20,62 @@
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Progress bar</h1>
     </div>
     <p class="text-fg-muted">
-        How far a task with a known end has got, as a line that fills from its left, drawn by one tag helper, which
-        sits beside this page. Its label says how far too, in words or figures.
+        How far a task with a known end has got, as a line that fills from its left, drawn by one tag helper,
+        which sits beside this page. Its label says how far too, in words or figures.
     </p>
 </header>
 
-<section card aria-labelledby="samples-heading">
-    <header card="header"><h2 id="samples-heading">Three tasks on their way</h2></header>
-    <div card="body">
-        <div class="grid gap-4">
-            <div field>
-                <label for="report-progress">Building the report: 0 of 10 steps done</label>
-                <progress progress-bar id="report-progress" max="10" value="0"></progress>
-            </div>
-            <div field>
-                <label for="upload-progress">Sending the file: 42%</label>
-                <progress progress-bar id="upload-progress" max="100" value="42"></progress>
-            </div>
-            <div field>
-                <label for="import-progress">Importing the contacts: 7 of 10 steps done</label>
-                <progress progress-bar id="import-progress" max="10" value="7"></progress>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The progress bar's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The progress bar's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>progress-bar</code></td>
-                    <td>
-                        A <code>&lt;progress&gt;</code> with its <code>max</code> and <code>value</code>, in a field
-                    </td>
-                    <td>
-                        A track 8px high, fully rounded and as wide as its field, with the part done in the accent from
-                        its left, rounded at its end too.
-                    </td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>The accent, while the task moves. It goes on a <code>&lt;progress&gt;</code> with its <code>max</code> and <code>value</code>, in a field, and draws a track 8px high and as wide as the field.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>progress-bar="success"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>Finished, for a bar that stays on the page.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>progress-bar="warning"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>Held up, such as paused.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>progress-bar="danger"</code></td>
+                    <td><span chip="success" chip-dot="false">Tone</span></td>
+                    <td>Stopped short.</td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="stages-heading" class="text-lg">On its way</h3>
+    <p class="mt-1 mb-3">
+        Three tasks, not started, under way and nearly done. Each label says how far.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "stages", Folder = "ProgressBar", View = "_StagesExample" }' />
+
+    <h3 id="tones-heading" class="mt-6 text-lg">Tones</h3>
+    <p class="mt-1 mb-3">
+        For a task that is no longer moving: finished, held up or stopped short. The label says which.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "tones", Folder = "ProgressBar", View = "_TonesExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -89,8 +92,9 @@
             <li>
                 It is not a live region, which would speak at every step. What ends the task says so, in a toast.
             </li>
+            <li>A tone only repeats the label, which says that the task is finished, paused or stopped.</li>
             <li>It moves only as the task does, with no motion of its own.</li>
-            <li>In forced colors the track keeps a border and the part done is the theme's highlight.</li>
+            <li>In forced colors the track keeps a border and the part done is the theme's highlight, whatever its tone.</li>
         </ul>
     </div>
 </section>

@@ -1,0 +1,23 @@
+@model HTMX.Application.Web.Pages.Components.Spinner.IndexModel
+@{
+    string? check = Url.Page("/Components/Spinner/Index", "Check");
+}
+<div class="flex flex-wrap items-center gap-4">
+    <a button="secondary" href="@(check)#connection" hx-get="@check" hx-target="#connection-answer"
+       hx-select="#connection-answer" hx-swap="outerHTML" hx-indicator="#connection">Check the server</a>
+    <div id="connection" role="status" class="group">
+        <span class="hidden items-center gap-2 group-busy:inline-flex"><span spinner></span>Checking…</span>
+        <span id="connection-answer" class="inline-flex items-center gap-2 group-busy:hidden">
+            @if (Model.CheckedAt is string time)
+            {
+                <span status-dot="success"></span>
+                @:The server answered at @time UTC.
+            }
+            else
+            {
+                <span status-dot></span>
+                @:Not checked yet.
+            }
+        </span>
+    </div>
+</div>

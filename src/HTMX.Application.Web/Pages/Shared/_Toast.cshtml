@@ -5,9 +5,23 @@
     keeps the id toast-undo, so that HTMX puts the focus back on the next toast's Undo when the response replaces
     this one. The toast leaves by itself after 8 seconds (animate-toast), its fade waiting while the pointer or the
     keyboard is on it; app.js removes it then, or when Dismiss is pressed, and finds it by data-toast rather than by
-    the classes that style it. Undo and Dismiss take the ghost looks made for an inverse surface.
+    the classes that style it. Undo and Dismiss take the ghost looks made for an inverse surface. A toast with a tone
+    has its icon first, which a screen reader skips, since the message says it all.
 *@
-<div toast data-toast>
+@{
+    (string tone, string? icon) = Model.Tone switch
+    {
+        ToastTone.Success => ("success", "check-circle"),
+        ToastTone.Warning => ("warning", "alert"),
+        ToastTone.Danger => ("danger", "x-circle"),
+        _ => ("neutral", null),
+    };
+}
+<div toast="@tone" data-toast>
+    @if (icon is not null)
+    {
+        <icon name="@icon" />
+    }
     <span toast="message">@Model.Message</span>
     @if (Model.UndoAction is string undo)
     {

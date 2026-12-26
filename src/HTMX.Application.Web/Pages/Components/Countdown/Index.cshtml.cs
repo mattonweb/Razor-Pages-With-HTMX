@@ -131,7 +131,11 @@ public sealed class IndexModel : PageModel
             this.ActionFocused = !ranOut;
             if (ranOut && this.Hold == CountdownHold.Ended)
             {
-                this.Toast = new Toast { Message = "The hold on your seats has ended. Nothing was booked." };
+                this.Toast = new Toast
+                {
+                    Message = "The hold on your seats has ended. Nothing was booked.",
+                    Tone = ToastTone.Warning,
+                };
             }
 
             return this.Partial(AnswerPartial, this);
