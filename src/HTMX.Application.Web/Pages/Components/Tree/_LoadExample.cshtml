@@ -1,0 +1,29 @@
+@model HTMX.Application.Web.Pages.Components.Tree.TreeLevel
+@using HTMX.Application.Web.Pages.Components.Tree
+<ul tree aria-label="@Model.Label">
+    @foreach (TreeNode node in Model.Nodes)
+    {
+        <li>
+            @if (node.Children.Count == 0)
+            {
+                <div tree="item"><icon name="file" size="sm" />@node.Name<span tree="fact">@node.Size</span></div>
+            }
+            else if (Model.Open.Contains(node.Id))
+            {
+                <details tree="branch" id="folder-@node.Id" open>
+                    <summary><icon name="chevron-right" size="sm" /><icon name="folder" size="sm" />@node.Name</summary>
+                    <partial name="Tree/_LoadExample" model="Model with { Nodes = node.Children, Label = null }" />
+                </details>
+            }
+            else
+            {
+                string? inside = Url.Page("/Components/Tree/Index", "Folder", new { id = node.Id });
+                string? address = Url.Page("/Components/Tree/Index", null, new { open = Model.Open.Append(node.Id) }, null, null, $"folder-{node.Id}");
+                <details tree="branch" id="folder-@node.Id" hx-get="@inside" hx-trigger="toggle once" hx-target="find [data-inside]" hx-swap="outerHTML">
+                    <summary><icon name="chevron-right" size="sm" /><icon name="folder" size="sm" />@node.Name</summary>
+                    <p tree="item" data-inside><a href="@address">Show what is in @node.Name</a></p>
+                </details>
+            }
+        </li>
+    }
+</ul>

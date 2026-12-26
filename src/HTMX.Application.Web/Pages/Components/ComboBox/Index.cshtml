@@ -1,0 +1,156 @@
+@page "/components/combo-box"
+@model HTMX.Application.Web.Pages.Components.ComboBox.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Combo box";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Combo box component is this folder: ComboBoxTagHelper.cs holds the utilities of its parts, so changing them
+    there changes every combo box in the application, the multi-select's too. ComboSearch.cs searches,
+    _Suggestions.cshtml draws what it finds, and wwwroot/js/form-fields.js opens it and moves through it. Each example
+    is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code. The venues are
+    invented, and nothing is booked.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Combo box</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Combo box</h1>
+    </div>
+    <p class="text-fg-muted">
+        A text input that suggests matches as you type, for one value from a list too long for a select, drawn by one
+        tag helper, which sits beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The combo box's parts, with the attribute that names each and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>combo-box</code></td>
+                    <td><span chip="neutral" chip-dot="false">Group</span></td>
+                    <td>
+                        On the element that holds the text input, the button and the suggestions.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>combo-box="suggestions"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The panel under the input, which starts <code>hidden</code>. HTMX puts the server's answer in
+                        it.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>combo-box="option"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        One suggestion: a name, a line about it, and an optional small picture.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>combo-box="note"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The line under the suggestions that says how many more there are, or in their place that there
+                        are none.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>data-combo-id</code></td>
+                    <td><span chip="neutral" chip-dot="false">Input</span></td>
+                    <td>
+                        On a hidden input: the id of the suggestion chosen, which tells two of the same name apart.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>data-combo-adds</code></td>
+                    <td><span chip="neutral" chip-dot="false">Group</span></td>
+                    <td>
+                        Sends the form once a suggestion is chosen, as a <a
+                        asp-page="/Components/MultiSelect/Index">multi-select</a> does.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="venue-heading" class="text-lg">A venue</h3>
+    <p class="mt-1 mb-3">
+        Type a name or a town, such as “har” or “Sampleton”. Two venues are called Old Mill, so typing that and
+        pressing Choose asks which.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "venue", Folder = "ComboBox", View = "_VenueExample", Data = Model.Venue }' />
+
+    <h3 id="states-heading" class="mt-6 text-lg">Invalid and disabled</h3>
+    <p class="mt-1 mb-3">
+        The looks any text input has.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "states", Folder = "ComboBox", View = "_StatesExample" }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The keyboard stays in the input. <kbd kbd>↓</kbd> and <kbd kbd>↑</kbd> open the suggestions and move
+                through them, <kbd kbd>Enter</kbd> chooses, and <kbd kbd>Esc</kbd> closes them and keeps what was
+                typed.
+            </li>
+            <li>
+                The input has the combobox role. It says whether its suggestions are open, and
+                <code>aria-activedescendant</code> names the one the arrow keys are on, so a screen reader reads each
+                as it is reached.
+            </li>
+            <li>
+                How many venues match is written into a status line as it changes, which a screen reader reads and the
+                eye does not need.
+            </li>
+            <li>
+                Nothing is chosen by typing alone, or by leaving the field. Text that names no venue, or several, is
+                refused in words, with the matches as buttons.
+            </li>
+            <li>
+                The button is out of the <kbd kbd>Tab</kbd> order, since the arrow keys do what it does.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            The input asks for its own suggestions: <code>hx-trigger="input changed delay:200ms, suggest"</code> sends
+            what is typed once the typing pauses, and <code>hx-sync="this:replace"</code> drops an older question, so
+            the newest answer always wins. The answer is HTML, swapped into the panel, and an
+            <code>&lt;hx-partial&gt;</code> in it fills in the status line.
+        </p>
+        <p>
+            The script searches nothing and draws nothing. It opens the panel, moves the highlight and fills the
+            input. An SPA would add a select library, load the list as JSON or call a search API, and filter and draw
+            it in the browser. Here the list stays on the server, however long it is.
+        </p>
+        <p>
+            What counts is the text, so without HTMX, or with no script at all, the field is a text input: the form is
+            sent, the server finds the venue the text names, and when there are several it offers them as buttons. The
+            script gives the input its role and shows its button only where HTMX is there to answer.
+        </p>
+    </div>
+</section>

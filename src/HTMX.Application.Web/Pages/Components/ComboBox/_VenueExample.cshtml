@@ -1,0 +1,44 @@
+@model HTMX.Application.Web.Pages.Components.ComboBox.VenueChoice
+@using HTMX.Application.Web.Pages.Components.ComboBox
+@{
+    string? action = Url.Page("/Components/ComboBox/Index");
+    string? suggest = Url.Page("/Components/ComboBox/Index", "Suggest");
+    ComboOption? chosen = Model.Match.Chosen;
+}
+<form id="venue-form" method="get" action="@action" class="grid gap-4" novalidate
+      hx-get="@action" hx-target="this" hx-swap="outerHTML">
+    <div field>
+        <label for="venue">Venue</label>
+        <div combo-box>
+            <input type="text" id="venue" name="venue" value="@Model.Text" autocomplete="off" aria-required="true"
+                   aria-invalid="@(Model.Match.Refusal is null ? null : "true")" aria-describedby="venue-answer"
+                   autofocus="@Model.IsFocused" hx-get="@suggest" hx-include="#venue-id"
+                   hx-trigger="input changed delay:200ms, suggest" hx-target="#venue-suggestions" hx-sync="this:replace" />
+            <input type="hidden" id="venue-id" name="venueId" value="@chosen?.Id" data-combo-id />
+            <button button="icon" button-size="small" type="button" hidden tabindex="-1" data-action="show-suggestions"
+                    aria-label="Show the venues"><icon name="chevron-down" /></button>
+            <div combo-box="suggestions" id="venue-suggestions" hidden></div>
+        </div>
+        <span class="sr-only" role="status" id="venue-status"></span>
+        <div id="venue-answer" class="grid gap-2">
+            @if (Model.Match.Refusal is string refusal)
+            {
+                <span field="message">@refusal</span>
+            }
+            else if (chosen is not null)
+            {
+                <span field="hint">@chosen.Name, @chosen.Detail. Nothing was booked.</span>
+            }
+            @if (Model.Match.Candidates.Count > 0)
+            {
+                <div class="flex flex-wrap gap-2">
+                    @foreach (ComboOption option in Model.Match.Candidates)
+                    {
+                        <button button="secondary" button-size="small" type="submit" name="pick" value="@option.Id">@option.Name, @option.Detail</button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+    <div><button button="secondary" type="submit" id="venue-choose">Choose</button></div>
+</form>

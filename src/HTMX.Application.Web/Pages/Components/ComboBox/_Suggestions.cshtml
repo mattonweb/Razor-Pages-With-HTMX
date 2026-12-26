@@ -1,0 +1,43 @@
+@model HTMX.Application.Web.Pages.Components.ComboBox.ComboSuggestions
+@using HTMX.Application.Web.Pages.Components.ComboBox
+@*
+    A combo box's suggestions, which HTMX puts in the panel under the input, and how many there are, for the status line
+    a screen reader reads. The script reads each suggestion's name and id from its data- attributes.
+*@
+@{
+    string field = Model.From.Field;
+    int more = Model.Matching - Model.Options.Count;
+}
+@if (Model.Options.Count > 0)
+{
+    <ul role="listbox" id="@(field)-list" aria-label="@Model.From.Several" class="m-0 list-none p-0">
+        @foreach (ComboOption option in Model.Options)
+        {
+            <li role="option" combo-box="option" id="@(field)-option-@option.Id" aria-selected="false"
+                data-name="@option.Name" data-value="@option.Id">
+                @if (option.Picture is string picture)
+                {
+                    <img avatar avatar-size="small" src="@picture" alt="" />
+                }
+                <span class="min-w-0 flex-1 wrap-anywhere">
+                    @option.Name
+                    <span class="block text-xs text-fg-muted">@option.Detail</span>
+                </span>
+                @if (option.Id == Model.ChosenId)
+                {
+                    <icon name="check" size="sm" />
+                    <span class="sr-only">chosen</span>
+                }
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p combo-box="note">No @Model.From.One matches “@Model.Text”.</p>
+}
+@if (more > 0)
+{
+    <p combo-box="note">@more more match. Keep typing to find them.</p>
+}
+<hx-partial hx-target="#@(field)-status" hx-swap="innerHTML">@Model.Count</hx-partial>

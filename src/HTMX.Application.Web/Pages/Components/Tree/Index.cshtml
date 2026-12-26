@@ -1,0 +1,148 @@
+@page "/components/tree"
+@model HTMX.Application.Web.Pages.Components.Tree.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Tree view";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Tree view component is this folder: TreeTagHelper.cs holds the utilities of its parts, so changing them there
+    changes every tree in the application. Each example is a view of its own beside this page, which _Example.cshtml
+    draws as it looks and as its code. The first is the real list of component pages; the files are invented, and
+    nothing is shared.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Tree view</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Tree view</h1>
+    </div>
+    <p class="text-fg-muted">
+        Things inside things, each branch opened and closed where it stands, drawn by one tag helper, which sits
+        beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The tree's parts, with the attribute that names each and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>tree</code></td>
+                    <td><span chip="neutral" chip-dot="false">List</span></td>
+                    <td>
+                        On each <code>ul</code>, the first and those inside a branch, which start further in along a
+                        line.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>tree="branch"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A <code>&lt;details&gt;</code>. Its <code>&lt;summary&gt;</code> starts with a small
+                        <code>chevron-right</code>, which turns as the branch opens; <code>open</code> draws it open.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>tree="item"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A leaf: a link, a checkbox's label or plain text. The link that says
+                        <code>aria-current="page"</code> is tinted.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>tree="fact"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        Optional, at a row's right: a size or a count.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>tree="choice"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        On an <code>li</code> that starts with a checkbox.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="pages-heading" class="text-lg">Pages and the current one</h3>
+    <p class="mt-1 mb-3">
+        The component pages by section. This page's branch is open and its link is marked.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "pages", Folder = "Tree", View = "_PagesExample" }' />
+
+    <h3 id="load-heading" class="mt-6 text-lg">Loaded as it opens</h3>
+    <p class="mt-1 mb-3">
+        Each folder asks for what is in it the first time it opens.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "load", Folder = "Tree", View = "_LoadExample", Data = Model.Folders }' />
+
+    <h3 id="share-heading" class="mt-6 text-lg">With checkboxes</h3>
+    <p class="mt-1 mb-3">
+        A folder's box checks everything in it, and shows a dash while only some of it is checked.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "share", Folder = "Tree", View = "_ShareExample", Data = Model }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The tree is lists inside lists, and each branch is a disclosure, so a screen reader says how many
+                things a level holds and whether a branch is open.
+            </li>
+            <li>
+                <kbd kbd>Tab</kbd> reaches each branch and link, and <kbd kbd>Enter</kbd> or <kbd kbd>Space</kbd>
+                opens a branch. It does not claim the tree role, which would promise arrow keys and a single <kbd
+                kbd>Tab</kbd> stop.
+            </li>
+            <li>
+                The current page's link says <code>aria-current="page"</code>, and it is semibold as well as tinted,
+                so its color is not the only sign.
+            </li>
+            <li>
+                A folder's checkbox is named by the folder, and one that shows a dash is read as partly checked. The
+                files alone are sent, so the answer is always what the boxes beside them say.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            A branch that is already on the page needs no HTMX, and no script: <code>&lt;details&gt;</code> opens it.
+        </p>
+        <p>
+            A folder that loads says <code>hx-trigger="toggle once"</code>, so the first time it opens HTMX asks for
+            what is in it, and the answer takes the place of the link that was there. The folders in the answer say
+            the same, so a tree of any depth loads a level at a time. An SPA would fetch each level as JSON and keep
+            which ones are open in its state; here the browser keeps that.
+        </p>
+        <p>
+            Without HTMX an opened folder shows that link, <strong>Show what is in</strong> it, which loads the page
+            with the folder drawn open and its id in the address, <code>?open=10001</code>. It is also the way on when
+            a request fails. With script off a folder's own checkbox is not on the page, since only script makes it
+            work.
+        </p>
+    </div>
+</section>

@@ -1,0 +1,121 @@
+@page "/components/multi-select"
+@model HTMX.Application.Web.Pages.Components.MultiSelect.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Multi-select";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Multi-select component is this folder: MultiSelectTagHelper.cs holds the utilities of the box and its tags, so
+    changing them there changes every multi-select in the application. The input in it is the Combo box component's,
+    suggestions and script included, and a tag is a chip. The example is a view of its own beside this page, which
+    _Example.cshtml draws as it looks and as its code. The people are invented, and nobody is invited.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Multi-select</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Multi-select</h1>
+    </div>
+    <p class="text-fg-muted">
+        Several values from a long list, each a tag that can be taken away, drawn by one tag helper, which sits beside
+        this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The multi-select's parts, with the attribute that names each and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>multi-select</code></td>
+                    <td><span chip="neutral" chip-dot="false">Group</span></td>
+                    <td>
+                        The box that looks like a text input and grows with what it holds. It takes the focus and the
+                        invalid look of the input in it.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>multi-select="tags"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The list of what is chosen, each a <a asp-page="/Components/Chip/Index">chip</a> with a hidden
+                        input and its Remove.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>combo-box</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The <a asp-page="/Components/ComboBox/Index">combo box</a> after the tags.
+                        <code>data-combo-adds</code> on it sends the form once a suggestion is chosen.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="people-heading" class="text-lg">People</h3>
+    <p class="mt-1 mb-3">
+        Type a name or a team, such as “workshop”. The suggestions leave out whoever is chosen.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "people", Folder = "MultiSelect", View = "_PeopleExample", Data = Model.People }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The arrow keys, <kbd kbd>Enter</kbd> and <kbd kbd>Esc</kbd> do what they do in a combo box. Once
+                someone is added the keyboard is back in the input, empty, for the next.
+            </li>
+            <li>
+                Each Remove is a button named for whom it removes. It gives the keyboard to the next one, so several
+                can go one after another, and to the input after the last.
+            </li>
+            <li>
+                The tags are a list named Chosen, so a screen reader says how many there are as it enters it.
+            </li>
+            <li>
+                The line under the box says what the last press did and how many are chosen, in a status line that
+                stays on the page, so a screen reader reads it as it changes.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            Everyone chosen travels in the form, as a hidden input in their tag. Choosing a suggestion sends the form,
+            and the server adds the person and answers with the form. Remove is a submit button of the same form with
+            the person's id as its value. So the server alone decides who is in the list, and the browser keeps no
+            copy of it.
+        </p>
+        <p>
+            <code>hx-include="#people-chosen"</code> sends the tags with each question, so the suggestions leave out
+            whoever is chosen. The answer names its address in <code>HX-Replace-Url</code>, so loading the page again
+            shows the same people.
+        </p>
+        <p>
+            An SPA would hold the list in its state and draw the tags from it, then send it all at the end. Here the
+            page is the state. Without HTMX an <strong>Add</strong> button adds what was typed, each press loads the
+            page, and nothing is lost.
+        </p>
+    </div>
+</section>

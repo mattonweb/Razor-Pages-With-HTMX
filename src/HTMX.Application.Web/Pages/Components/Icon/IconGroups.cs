@@ -30,7 +30,7 @@ public static class IconGroups
             Names =
             [
                 "search", "filter", "plus", "minus", "more", "eye", "eye-off", "edit", "archive", "restore", "trash",
-                "copy", "history", "x", "check", "calendar", "upload", "file",
+                "copy", "history", "x", "check", "calendar", "upload", "file", "folder", "grip",
             ],
         },
         new IconGroup

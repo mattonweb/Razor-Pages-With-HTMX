@@ -1,0 +1,21 @@
+@using HTMX.Application.Web.Pages.Components.Megamenu
+<nav card aria-label="Component pages">
+    <div card="body">
+        <ul tree>
+            @foreach (MegamenuGroup group in MegamenuGroups.All)
+            {
+                <li>
+                    <details tree="branch" open="@(group.Key == "data-display")">
+                        <summary><icon name="chevron-right" size="sm" />@group.Name<span tree="fact">@group.Links.Count</span></summary>
+                        <ul tree>
+                            @foreach (MegamenuLink link in group.Links)
+                            {
+                                <li><a tree="item" asp-page="@link.Page" aria-current="@(link.Page == "/Components/Tree/Index" ? "page" : null)">@link.Name</a></li>
+                            }
+                        </ul>
+                    </details>
+                </li>
+            }
+        </ul>
+    </div>
+</nav>

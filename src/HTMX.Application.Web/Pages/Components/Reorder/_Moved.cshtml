@@ -1,0 +1,7 @@
+@model HTMX.Application.Web.Pages.Components.Reorder.IndexModel
+@* What a move answers HTMX with: the form in its new order, and the toast for the layout's toast region. *@
+<partial name="_PlanExample" model="Model" />
+@if (Model.Toast is Toast toast)
+{
+    <partial name="_ToastUpdate" model="toast" />
+}

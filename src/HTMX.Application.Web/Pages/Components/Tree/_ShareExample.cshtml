@@ -1,0 +1,35 @@
+@model HTMX.Application.Web.Pages.Components.Tree.IndexModel
+@using HTMX.Application.Web.Pages.Components.Tree
+@{
+    string? share = Url.Page("/Components/Tree/Index");
+}
+<form card method="get" action="@share" hx-get="@share" hx-target="#share-answer" hx-swap="innerHTML">
+    <input type="hidden" name="handler" value="Share" />
+    <fieldset card="body">
+        <legend class="sr-only">Files to share</legend>
+        <ul tree>
+            @foreach (TreeNode folder in TreeFiles.All[0].Children.Where(static node => node.Children.Count > 0))
+            {
+                <li tree="choice">
+                    <input type="checkbox" data-action="check-branch" aria-labelledby="share-@folder.Id" autocomplete="off" />
+                    <details tree="branch" open>
+                        <summary><icon name="chevron-right" size="sm" /><icon name="folder" size="sm" /><span id="share-@folder.Id">@folder.Name</span></summary>
+                        <ul tree>
+                            @foreach (TreeNode file in folder.Children.Where(static node => node.Children.Count == 0))
+                            {
+                                <li tree="choice">
+                                    <input type="checkbox" name="file" value="@file.Id" id="share-@file.Id" checked="@Model.Shared.Contains(file.Id)" />
+                                    <label tree="item" for="share-@file.Id">@file.Name<span tree="fact">@file.Size</span></label>
+                                </li>
+                            }
+                        </ul>
+                    </details>
+                </li>
+            }
+        </ul>
+    </fieldset>
+    <footer card="footer">
+        <button button="secondary" type="submit">Share</button>
+        <span role="status" id="share-answer" class="text-fg-muted">@if (Model.IsShared) { <partial name="Tree/_Shared" model="Model" /> }</span>
+    </footer>
+</form>

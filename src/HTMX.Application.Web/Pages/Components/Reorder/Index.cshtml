@@ -1,0 +1,138 @@
+@page "/components/reorder"
+@model HTMX.Application.Web.Pages.Components.Reorder.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Reorder list";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Reorder list component is this folder: ReorderTagHelper.cs holds the utilities of the handle and of a row
+    being dragged, so changing them there changes every reorder list in the application; the rows are the List
+    component's. wwwroot/js/form-fields.js moves the rows. The example is a view of its own beside this page, which
+    _Example.cshtml draws as it looks and as its code. The day is invented, and its order is kept in the address
+    alone.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Reorder list</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Reorder list</h1>
+    </div>
+    <p class="text-fg-muted">
+        A list whose order the user sets, by dragging a row or with its buttons, drawn by one tag helper, which sits
+        beside this page.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The reorder list's parts, with the attribute that names each and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>reorder</code></td>
+                    <td><span chip="neutral" chip-dot="false">List</span></td>
+                    <td>
+                        Beside <code>list</code> on an <code>ol</code> in a form. It draws the row being dragged.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>reorder="handle"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        What a row is dragged by, around the <code>grip</code> icon. It is not on the page without
+                        script.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>data-reorder-id</code></td>
+                    <td><span chip="neutral" chip-dot="false">Input</span></td>
+                    <td>
+                        On each row's hidden input, which holds its id. The form sends them in the order the rows
+                        stand in.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>data-reorder-moved</code></td>
+                    <td><span chip="neutral" chip-dot="false">Input</span></td>
+                    <td>
+                        On one hidden input, into which the script writes the id of the row that was dragged.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="plan-heading" class="text-lg">A day's steps</h3>
+    <p class="mt-1 mb-3">
+        Drag a row by its handle, or press an arrow. The order is saved at once.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "plan", Folder = "Reorder", View = "_PlanExample", Data = Model }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                Move up and Move down do everything a drag does, so the order can be changed from the keyboard, with a
+                screen reader, or by anyone who cannot drag. Each names its step.
+            </li>
+            <li>
+                The keyboard stays on the button pressed as its row moves. At the top and the bottom the button that
+                has nowhere to go says <code>aria-disabled="true"</code> and keeps the keyboard.
+            </li>
+            <li>
+                A toast says which step moved and where it is now, such as 2 of 5, and a screen reader reads it.
+            </li>
+            <li>
+                The list is an <code>ol</code>, since its order means something. The handle is hidden from a screen
+                reader, which has the buttons.
+            </li>
+            <li>
+                <kbd kbd>Esc</kbd> during a drag puts the row back. The rows make room at once, with no motion.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            Each row holds its id in a hidden input, so the form always sends the order the rows stand in. A drag
+            moves the rows and sends the form; Move up and Move down are submit buttons of the same form that name a
+            row. One handler answers both, with the list as it now is and a toast.
+        </p>
+        <p>
+            The script only moves rows. The server puts every step in the order it is sent, leaves out what it does
+            not know and adds what was missing, so no order that arrives can lose a step. If the request fails, the
+            rows go back to where they were.
+        </p>
+        <p>
+            An SPA would add a drag-and-drop library, keep the order in its state and send it as JSON. Here the order
+            is the form. Without script the handles are not on the page, each button loads it in the new order, and
+            the keyboard is on the button that was pressed.
+        </p>
+    </div>
+</section>
+
+@* A form sent without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

@@ -1,0 +1,59 @@
+@model HTMX.Application.Web.Pages.Components.MultiSelect.PeopleChoice
+@using HTMX.Application.Web.Pages.Components.ComboBox
+@using HTMX.Application.Web.Pages.Components.MultiSelect
+@{
+    string? action = Url.Page("/Components/MultiSelect/Index");
+    string? suggest = Url.Page("/Components/MultiSelect/Index", "Suggest");
+}
+<form id="people-form" method="get" action="@action" novalidate hx-get="@action" hx-target="this" hx-swap="outerHTML">
+    <button type="submit" hidden></button>
+    <div field>
+        <label for="find">People to invite</label>
+        <div multi-select>
+            <ul multi-select="tags" id="people-chosen" role="list" aria-label="Chosen">
+                @foreach (ComboOption person in Model.Chosen)
+                {
+                    <li>
+                        <span chip="neutral" chip-dot="false">
+                            @person.Name
+                            <input type="hidden" name="person" value="@person.Id" />
+                            <button chip="remove" type="submit" name="remove" value="@person.Id" id="@PeopleChoices.RemoveId(person)"
+                                    aria-label="Remove @person.Name" autofocus="@(Model.FocusedId == PeopleChoices.RemoveId(person))"><icon name="x" /></button>
+                        </span>
+                    </li>
+                }
+            </ul>
+            <div combo-box data-combo-adds>
+                <input type="text" id="find" name="find" value="@Model.Text" autocomplete="off"
+                       aria-invalid="@(Model.Refusal is null ? null : "true")" aria-describedby="find-message"
+                       autofocus="@(Model.FocusedId == PeopleChoices.InputId)" hx-get="@suggest" hx-include="#people-chosen"
+                       hx-trigger="input changed delay:200ms, suggest" hx-target="#find-suggestions" hx-sync="this:replace" />
+                <input type="hidden" name="findId" data-combo-id />
+                <div combo-box="suggestions" id="find-suggestions" hidden></div>
+            </div>
+        </div>
+        <span class="sr-only" role="status" id="find-status"></span>
+        <div id="find-message" class="grid gap-2 empty:hidden">@if (Model.Refusal is string refusal)
+            {
+                <span field="message">@refusal</span>
+            }</div>
+        @if (Model.Candidates.Count > 0)
+        {
+            <div class="flex flex-wrap gap-2">
+                @foreach (ComboOption option in Model.Candidates)
+                {
+                    <button button="secondary" button-size="small" type="submit" name="pick" value="@option.Id">@option.Name</button>
+                }
+            </div>
+        }
+    </div>
+    <button button="secondary" type="submit" class="mt-2 htmx:hidden">Add</button>
+</form>
+@if (Model.IsAnswer)
+{
+    <hx-partial hx-target="#people-said" hx-swap="innerHTML">@Model.Said @Model.Count</hx-partial>
+}
+else
+{
+    <p class="mt-2 text-fg-muted" role="status" id="people-said">@Model.Said @Model.Count</p>
+}

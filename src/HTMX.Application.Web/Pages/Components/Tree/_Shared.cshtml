@@ -1,0 +1,8 @@
+@model HTMX.Application.Web.Pages.Components.Tree.IndexModel
+@* What the Share button is answered with, on the page and for HTMX alike. *@
+@(Model.Shared.Count switch
+{
+    0 => "No file was chosen.",
+    1 => "1 file chosen. Nothing was shared.",
+    _ => $"{Model.Shared.Count} files chosen. Nothing was shared.",
+})

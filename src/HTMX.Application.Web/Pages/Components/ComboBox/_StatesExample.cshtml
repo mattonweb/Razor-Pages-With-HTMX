@@ -1,0 +1,17 @@
+<div class="grid gap-4">
+    <div field>
+        <label for="refused-venue">Invalid</label>
+        <div combo-box>
+            <input type="text" id="refused-venue" value="Harbour" autocomplete="off" aria-invalid="true" aria-describedby="refused-venue-error" />
+            <button button="icon" button-size="small" type="button" hidden tabindex="-1" data-action="show-suggestions" aria-label="Show the venues"><icon name="chevron-down" /></button>
+        </div>
+        <span field="message" id="refused-venue-error">No venue matches “Harbour”.</span>
+    </div>
+    <div field>
+        <label for="booked-venue">Disabled</label>
+        <div combo-box>
+            <input type="text" id="booked-venue" value="Harbor Room" autocomplete="off" disabled />
+            <button button="icon" button-size="small" type="button" hidden tabindex="-1" data-action="show-suggestions" aria-label="Show the venues" disabled><icon name="chevron-down" /></button>
+        </div>
+    </div>
+</div>

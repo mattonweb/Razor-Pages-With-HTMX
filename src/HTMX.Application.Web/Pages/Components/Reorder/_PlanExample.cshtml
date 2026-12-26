@@ -1,0 +1,31 @@
+@model HTMX.Application.Web.Pages.Components.Reorder.IndexModel
+@using HTMX.Application.Web.Pages.Components.Reorder
+@{
+    string? move = Url.Page("/Components/Reorder/Index", "Move");
+}
+<form card id="plan-form" method="post" action="@move" asp-antiforgery="true"
+      hx-post="@move" hx-target="this" hx-swap="outerHTML" hx-sync="this:drop">
+    <input type="hidden" name="moved" data-reorder-moved />
+    <ol list reorder aria-label="The day's steps, in order">
+        @for (int index = 0; index < Model.Steps.Count; index++)
+        {
+            PlanStep step = Model.Steps[index];
+            bool isFirst = index == 0;
+            bool isLast = index == Model.Steps.Count - 1;
+            <li>
+                <span reorder="handle"><icon name="grip" /></span>
+                <input type="hidden" name="step" value="@step.Id" data-reorder-id />
+                <div list="main">
+                    <strong>@step.Title</strong>
+                    <span>@step.About</span>
+                </div>
+                <div list="control">
+                    <button button="icon" type="@(isFirst ? "button" : "submit")" name="up" value="@step.Id" id="up-@step.Id" aria-label="Move up: @step.Title"
+                            aria-disabled="@(isFirst ? "true" : null)" autofocus="@(Model.FocusedId == $"up-{step.Id}")"><icon name="arrow-up" /></button>
+                    <button button="icon" type="@(isLast ? "button" : "submit")" name="down" value="@step.Id" id="down-@step.Id" aria-label="Move down: @step.Title"
+                            aria-disabled="@(isLast ? "true" : null)" autofocus="@(Model.FocusedId == $"down-{step.Id}")"><icon name="arrow-down" /></button>
+                </div>
+            </li>
+        }
+    </ol>
+</form>
