@@ -10,7 +10,7 @@ using AlertPage = HTMX.Application.Web.Pages.Components.Alert.IndexModel;
 
 /// <summary>
 /// Contains unit tests for verifying the behavior of the <see cref="AlertPage"/> class: the Alert page, which shows
-/// the alert in each of its tones, and notices that mark themselves seen as they come into view, under an alert that
+/// the alert's designs and options, an announcement the user dismisses, and notices that mark themselves seen as they come into view, under an alert that
 /// counts the new ones and whose buttons mark them all.
 /// </summary>
 [TestClass]
@@ -162,6 +162,48 @@ public sealed class IndexModelTests
             16,
             page.NewNotices,
             "Every notice should be new.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that Dismiss and Show it again answer HTMX with the announcement's place alone, as it is
+    /// now, with the keyboard on the button that takes the place of the one pressed.
+    /// </summary>
+    /// <param name="dismiss">Whether Dismiss was pressed, rather than Show it again.</param>
+    [TestMethod]
+    [DataRow(true, DisplayName = "Dismiss")]
+    [DataRow(false, DisplayName = "Show it again")]
+    public void OnPostDismissOrShow_ByHtmx_AnswersTheAnnouncementAlone(bool dismiss)
+    {
+        // Arrange (Given)
+        AlertPage page = CreatePage(new NoticeBoard(), HtmxRequest.Partial);
+
+        // Act (When)
+        IActionResult result = dismiss ? page.OnPostDismiss() : page.OnPostShow();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("_DismissExample", dismiss, true),
+            ((result as PartialViewResult)?.ViewName, page.AnnouncementDismissed, page.AnnouncementFocused),
+            "HTMX should get the announcement's place alone, with the keyboard on its button.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that Dismiss, pressed without HTMX, redirects back to the page, at the announcement's place.
+    /// </summary>
+    [TestMethod]
+    public void OnPostDismiss_WithoutHtmx_RedirectsToTheAnnouncement()
+    {
+        // Arrange (Given)
+        AlertPage page = CreatePage(new NoticeBoard(), HtmxRequest.None);
+
+        // Act (When)
+        RedirectToPageResult? redirect = page.OnPostDismiss() as RedirectToPageResult;
+
+        // Assert (Then)
+        Assert.AreEqual(
+            "announcement",
+            redirect?.Fragment,
+            "The browser should be sent back to the announcement's place.");
     }
 
     #endregion Public Methods

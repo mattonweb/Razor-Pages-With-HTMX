@@ -2,25 +2,28 @@ namespace HTMX.Test.Integration.Application.Web.Pages.Components;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using HTMX.Application.Web.Pages.Components;
 using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
-/// Contains integration tests for the Components page, at /components, run through the whole application: every page
-/// it lists says how its component uses HTMX. In Edge, every link is boosted, so HTMX loads the next page in place and
-/// the keyboard goes to its heading, Back included.
+/// Contains integration tests for the Components page, at /components, run through the whole application: its cards are
+/// in alphabetical order, one for each component's folder, and every page it lists says how its component uses HTMX. In
+/// Edge, every link is boosted, so HTMX loads the next page in place and the keyboard goes to its heading, Back
+/// included.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
 {
     #region Private Fields
 
-    // A component page the table lists, by the address its link leads to.
+    // A component page a card leads to, by the address its link leads to.
     private static readonly Regex ListedPage = new Regex(
-        "<a[^>]*\\shref=\"(/components/[^\"]+)\"",
+        "<a[^>]*\\shref=\"(/components/[^\"]+)\"[^>]*>(?<name>[^<]+)</a>",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -72,6 +75,30 @@ public sealed class IndexTests : IDisposable
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
         }
+    }
+
+    /// <summary>
+    /// Integration test to verify that the page has a card for every component, in alphabetical order.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_Cards_AreEveryComponentInAlphabeticalOrder()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        const string Folder = "HTMX.Application.Web.Pages.Components.";
+        int components = typeof(ExampleSource).Assembly.GetTypes()
+            .Count(static type => type.Name == "IndexModel"
+                && type.Namespace?.StartsWith(Folder, StringComparison.Ordinal) == true);
+
+        // Act (When)
+        Answer page = await Requests.GetAsync(browser, "/components", HtmxRequest.None).ConfigureAwait(false);
+        string[] names = [.. ListedPage.Matches(page.Body).Select(static link => link.Groups["name"].Value)];
+        string[] sorted = [.. names.Order(StringComparer.OrdinalIgnoreCase)];
+
+        // Assert (Then)
+        Assert.HasCount(components, names, "Every component should have a card.");
+        CollectionAssert.AreEqual(sorted, names, "The cards should be in alphabetical order.");
     }
 
     /// <summary>

@@ -9,14 +9,15 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using HTMX.Application.Web.Pages.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains integration tests for the Alert page, at /components/alert, run through the whole application: the alert
-/// in each of its tones, drawn by the alert's tag helper, which sits in the page's own folder, and its notices, each of
-/// which marks itself seen with no form around it, and passes the antiforgery check only with the token the list sends
-/// in a header.
+/// in each of its designs and tones, drawn by the alert's tag helper, which sits in the page's own folder, each example
+/// with its code; an announcement that stays away once it is dismissed; and its notices, each of which marks itself seen
+/// with no form around it, and passes the antiforgery check only with the token the list sends in a header.
 /// </summary>
 [TestClass]
 public sealed class IndexTests : IDisposable
@@ -30,6 +31,12 @@ public sealed class IndexTests : IDisposable
     private const string FifthSeen = "/components/alert?notice=10005&handler=Seen";
     private const string AllSeen = "/components/alert?handler=AllSeen";
 
+    // The address Dismiss posts to.
+    private const string Dismiss = "/components/alert?handler=Dismiss";
+
+    // Finds the text of a whole element, not of the code that also holds it.
+    private static readonly LocatorGetByTextOptions Exactly = new LocatorGetByTextOptions { Exact = true };
+
     // An element that still carries the alert attribute, which the alert's tag helper takes away when it draws one.
     // The role="alert" attribute does not count, since its name is role.
     private static readonly Regex UndrawnAlert = new Regex(
@@ -38,9 +45,10 @@ public sealed class IndexTests : IDisposable
         TimeSpan.FromSeconds(1));
 
     // An alert the tag helper drew, by the shape every tone has, which a chip in the same tone has not, and its tone, by
-    // its fill.
+    // its border, whose name ends as its design's does: -line when soft, -fill when solid, and with the tone in outline.
     private static readonly Regex DrawnAlert = new Regex(
-        "class=\"mb-4 flex flex-wrap items-start\\b[^\"]*\\bbg-(?<tone>neutral|info|success|warning|danger)-subtle\\b",
+        "class=\"relative mb-4 flex flex-wrap items-start\\b[^\"]*\\sborder-(?<tone>neutral|info|success|warning|danger)"
+        + "(?<design>-line|-fill)?[\\s\"]",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -53,12 +61,11 @@ public sealed class IndexTests : IDisposable
 
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own is the whole page, with its heading
-    /// left unfocused, and that the alert's tag helper, found by the application in its new folder, draws one alert in
-    /// each tone, in the brand's order, then the notices' alert, in the info tone while some are new, leaving no element
-    /// with the attribute that names an alert or one of its parts.
+    /// left unfocused, and that the alert's tag helper draws the first three examples, soft, outline and solid, with an
+    /// alert in each tone, leaving no element with the attribute that names an alert or one of its parts.
     /// </summary>
     [TestMethod]
-    public async Task Get_LoadedByTheBrowser_DrawsAnAlertInEachTone()
+    public async Task Get_LoadedByTheBrowser_DrawsEachDesignInEachTone()
     {
         // Arrange (Given)
         HttpClient browser = this._application.CreateBrowser();
@@ -66,14 +73,15 @@ public sealed class IndexTests : IDisposable
         // Act (When)
         Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
         int undrawn = UndrawnAlert.Count(page.Body);
-        IEnumerable<string> tones = DrawnAlert.Matches(page.Body).Select(static match => match.Groups["tone"].Value);
-        string drawn = string.Join(" ", tones);
+        string[] tones = [.. DrawnAlert.Matches(page.Body).Select(static match => match.Groups["tone"].Value)];
+        string[] designs = [.. DrawnAlert.Matches(page.Body).Select(static match => match.Groups["design"].Value)];
+        string drawn = string.Join(" ", tones.Take(5)) + ", " + string.Join(" ", designs.Take(15).Distinct());
 
         // Assert (Then)
         Assert.AreEqual(
-            (HttpStatusCode.OK, true, false, 0, "neutral info warning success danger info"),
+            (HttpStatusCode.OK, true, false, 0, "neutral info success warning danger, -line  -fill"),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn, drawn),
-            "The page should arrive whole, its heading unfocused, with each alert drawn by the tag helper in its tone.");
+            "The page should arrive whole, its heading unfocused, each alert drawn in its design and tone.");
     }
 
     /// <summary>
@@ -191,6 +199,87 @@ public sealed class IndexTests : IDisposable
                 (0, 16, "notices-all-new"),
                 (seenOnLoad, seenAfterScroll, focused),
                 "Notices should be seen only once scrolled into view, and the button keep the keyboard.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Integration test to verify that Dismiss, posted without HTMX, sends the browser back to the page, which, given the
+    /// cookie that answer set, leaves the announcement out, and offers to show it again. The test sends the cookie
+    /// itself: it is secure, and the test's client, over HTTP, would keep it back.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task PostDismiss_WithoutHtmx_KeepsTheAnnouncementAway()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        string token = await Requests.ReadAntiforgeryTokenAsync(browser, Address).ConfigureAwait(false);
+        IEnumerable<KeyValuePair<string, string>> form = Html.Form(token, []);
+        WebApplicationFactoryClientOptions options = new WebApplicationFactoryClientOptions { HandleCookies = false };
+        HttpClient reader = this._application.CreateClient(options);
+
+        // Act (When)
+        Answer answer = await Requests.PostAsync(browser, Dismiss, HtmxRequest.None, form).ConfigureAwait(false);
+        string kept = answer.Headers["Set-Cookie"].Split(';')[0];
+        Dictionary<string, string> cookie = new Dictionary<string, string> { ["Cookie"] = kept };
+        Answer page = await Requests.GetAsync(reader, Address, HtmxRequest.None, cookie).ConfigureAwait(false);
+        bool shown = page.Body.Contains("<strong>Reports have moved.</strong>", StringComparison.Ordinal);
+        bool offered = page.Body.Contains(">Show it again</button>", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.Redirect, false, true),
+            (answer.Status, shown, offered),
+            "The announcement should stay away once dismissed, with a way to show it again.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that an example shows its preview first, that the arrow key moves its switch to
+    /// Code, which shows the view's code in the preview's place, and that Dismiss takes the announcement away and puts
+    /// the keyboard on what takes its place. The console reports no error.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Example_SwitchedToCode_ShowsTheCodeAndDismissWorks()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            ILocator example = page.GetByRole(AriaRole.Group, new PageGetByRoleOptions { Name = "With a list" });
+            ILocator preview = example.GetByText("Three rows of the file could not be read", Exactly);
+            ILocator code = example.GetByRole(AriaRole.Region);
+
+            // Act (When)
+            bool previewFirst = await preview.IsVisibleAsync().ConfigureAwait(false)
+                && !await code.IsVisibleAsync().ConfigureAwait(false);
+            await example.GetByRole(AriaRole.Radio, new LocatorGetByRoleOptions { Name = "Preview" })
+                .PressAsync("ArrowRight")
+                .ConfigureAwait(false);
+            await code.WaitForAsync().ConfigureAwait(false);
+            string? shown = await code.TextContentAsync().ConfigureAwait(false);
+            bool previewGone = !await preview.IsVisibleAsync().ConfigureAwait(false);
+            await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Dismiss", Exact = true })
+                .ClickAsync()
+                .ConfigureAwait(false);
+            await page.Locator("#announcement button:focus", new PageLocatorOptions { HasText = "Show it again" })
+                .WaitForAsync()
+                .ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (true, true),
+                (previewFirst, previewGone),
+                "The preview should show first, and the code take its place.");
+            Assert.Contains("<li>Row 4 has no name.</li>", shown ?? string.Empty, "The code should be the view's.");
             Assert.IsEmpty(
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
