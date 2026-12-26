@@ -1,9 +1,9 @@
-// The script of the form fields that need some, beside app.js, which is the rest of the application's. A number
-// field's buttons step its number, a password field's button shows the password, a drop zone lists the files it holds,
-// which stay on the user's device until the form is sent, a combo box opens the suggestions the server sends it, a
-// tree's checkboxes follow one another, and a reorder list's rows are dragged by their handles. As in app.js, every
-// listener is on the document, because HTMX swaps in new elements, and each field is found by its data- attributes,
-// never by a class.
+// The script of the form fields that need some, beside app.js, for the pages, and htmx-requests.js, for the requests
+// HTMX sends. A number field's buttons step its number, a password field's button shows the password, a drop zone lists
+// the files it holds, which stay on the user's device until the form is sent, a combo box opens the suggestions the
+// server sends it, a tree's checkboxes follow one another, and a reorder list's rows are dragged by their handles. As
+// in app.js, every listener is on the document, because HTMX swaps in new elements, and each field is found by its
+// data- attributes, never by a class.
 (() => {
   // A number field's buttons. A press steps the input as its own arrow keys do, which keeps to its min, max and step,
   // and raises input and change, so that a form that listens for the user's own change hears this one. The button that
@@ -418,7 +418,8 @@
   });
 
   // The answer replaces the form with the order that was saved. A form still on the page once its request is over was
-  // not answered, so its rows go back to the order the server knows; app.js says in a toast that the request failed.
+  // not answered, so its rows go back to the order the server knows; htmx-requests.js says in a toast
+  // that the request failed.
   const unsaved = new Map();
   document.addEventListener("htmx:finally:request", () => {
     for (const [form, putBack] of unsaved) {
