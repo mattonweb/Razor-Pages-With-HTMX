@@ -101,9 +101,9 @@ public sealed class ContentSecurityPolicyTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (4, 4, false),
+            (5, 5, false),
             (scripts.Count, named, nonce == nextNonce),
-            "The page's four scripts should each carry its nonce, and the next page should get another.");
+            "The page's five scripts should each carry its nonce, and the next page should get another.");
     }
 
     /// <summary>
