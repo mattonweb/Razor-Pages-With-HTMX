@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, tree view, reorder list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, combo box, multi-select, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.47.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite, illustrations and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, tree view, reorder list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, combo box, multi-select, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.48.0
 visibility: public
 ---
 
@@ -184,6 +184,26 @@ full ring (Inputs). Focus is never hidden without that replacement.
   `calendar`, `upload`, `file`, `folder`, `grip`, `info`, `check-circle`, `alert`, `x-circle`, `inbox`, `star`,
   `monitor`, `sun`, `moon`. A missing icon is drawn into the sprite on the same grid as plain strokes, never fetched
   from an icon set.
+
+### Illustrations
+
+A small drawing that stands for a thing in a list of things to choose from, such as a component on a page that lists
+them, where an icon would say too little. It is a schematic of the thing itself, not a scene. An application draws its
+own; the brand gives the rule and no files.
+- **Size**: drawn on a grid 192 wide and 112 high and shown at that size, centered in a panel of `--bg` with a bottom
+  `--border`, as wide as its card and at its top. It is never scaled, and its 1px lines stand on half pixels, so that
+  they stay sharp.
+- **Drawing**: what the thing shows, in the shape its own spec gives it: surfaces are `--surface` with a 1px
+  `--neutral-line` or, for a control or what floats, `--border-input`; words are bars with round ends, a title's 6px in
+  `--border-input` and text's 4px in `--neutral-line`.
+- **Color**: tokens only, so that it follows the page's mode. The part the thing is about has the accent, or the
+  violet or a tone where the thing itself has one, and the rest is gray.
+- **Forced colors**: the browser leaves a drawing's colors alone, so the page gives the tokens the theme's own: surfaces
+  `Canvas`, titles `CanvasText`, text and frames `GrayText`, and what had a color `Highlight`, with
+  `HighlightText` on it. The violet's pale fill is `GrayText` with `Canvas` on it, so that a filled badge still stands
+  out from it.
+- **Accessibility**: it is decoration, hidden from assistive technology, since the name beside it says what it shows. It
+  is never the only way to tell two things apart, never a link of its own, and never moves.
 
 ### Favicon
 
