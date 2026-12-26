@@ -319,6 +319,18 @@ out any class no page uses.
   version badge, and Archive and Edit, whose buttons do nothing. The sample sits in a card, so its heading is an `h2`
   and it has no trail, which keeps the page's one `h1` and one trail. Its folder, `Pages/Components/PageHeader/`,
   also holds `PageHeaderTagHelper.cs`, which draws every page's header in the application.
+- **`/components/combo-box`** — the combo box: an invented venue found by its name or its town. The input asks for its
+  own suggestions as the typing pauses (`hx-trigger="input changed delay:200ms, suggest"`), and the server searches
+  and draws them; `wwwroot/js/form-fields.js` opens them, moves through them with the arrow keys and fills in the one
+  chosen, the focus staying in the input. The text is what counts: a name two venues share is answered with both as
+  buttons, so the form works as a plain text input without HTMX or script. Its folder, `Pages/Components/ComboBox/`,
+  also holds `ComboBoxTagHelper.cs`, which draws every combo box in the application, and `ComboSearch.cs`, the search.
+- **`/components/multi-select`** — the multi-select: invented people chosen in a combo box, each becoming a tag with a
+  Remove. The people chosen are hidden inputs in the form, which each press sends, so the server alone keeps the list;
+  `hx-include` sends them with each question too, so that the suggestions leave them out. The address holds them
+  (`HX-Replace-Url`), and a status line says what each press did. Without HTMX an Add button adds what was typed. Its
+  folder, `Pages/Components/MultiSelect/`, also holds `MultiSelectTagHelper.cs`, which draws every multi-select in the
+  application.
 - **`/components/filter-box`** — the filter box and its parts: a list of twelve invented projects that narrows as you
   type, by a project's name or by who leads it, 300ms after the last key. The filter is in the query string under the
   record lists' key, and HTMX replaces the list's card alone, keeping the keyboard and the caret in the box by its id; a
@@ -431,6 +443,18 @@ out any class no page uses.
   HTMX the form comes back as it was and the keyboard goes back to the button; without HTMX the browser is
   redirected back to the page, which shows the toast. Its folder, `Pages/Components/FormActions/`, also holds
   `FormActionsTagHelper.cs`, which draws every form's bar in the application.
+- **`/components/tree`** — the tree view: the component pages by section with the current one marked, folders that ask
+  for what is in them the first time they open, and folders and files with checkboxes. Each branch is a `<details>`,
+  so the browser opens it. One that loads says `hx-trigger="toggle once"`, and holds a link to the page with that
+  folder open (`?open=10001`) until the answer takes its place, which is the way in without HTMX. `form-fields.js`
+  keeps a folder's checkbox in step with those in it. Its folder, `Pages/Components/Tree/`, also holds
+  `TreeTagHelper.cs`, which draws every tree in the application.
+- **`/components/reorder`** — the reorder list: the steps of an invented day, put in order by dragging a row by its
+  handle or with its Move up and Move down buttons. Each row holds its id in a hidden input, so the form posts the
+  order the rows stand in, and one handler answers a drag and a button with the list and a toast. The script moves the
+  rows, and puts them back on Escape or when the request fails. The order is in the address, by a redirect without
+  HTMX. Its folder, `Pages/Components/Reorder/`, also holds `ReorderTagHelper.cs`, which draws every reorder list in
+  the application.
 - **`/components/fields`** — the fields: an invented person's details, as a record's Details card draws them, with each
   kind of value the brand names: an email and a web address as links, two phone numbers under one label, a manager as a
   related-record link, a job title never set, which reads "Not set", an identifier in monospace, and notes that span the
@@ -691,7 +715,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 81 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 85 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -867,6 +891,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   page number and after Next on the Pager page, a switch and a current row on the List page,
   the tabs in a card's header, older events added to the Timeline page's activity log, a thumbnail and the swiped strip on
   the Carousel page, Read more on the Collapse page, a link copied on the Code sample page,
+  a venue chosen with the arrow keys on the Combo box page, people added and removed on the Multi-select page,
+  folders loaded as they open on the Tree view page, a row dragged, and put back, on the Reorder list page,
   Enter in the contact forms and in that order, notices marked seen as they scroll into view, a boosted link and Back,
   a filter typed again while the first answer is held back, a second Enter while a save is held back, which sends
   nothing, Publish refused once the permission was withdrawn, the Visitors' room entered without a pass, and an answer
