@@ -223,17 +223,18 @@ out any class no page uses.
   `hx-trigger="notes-changed from:document"`, asks for itself again at the page's own address and moves no keyboard.
   The note's card knows nothing of the notes' card. A refused note raises nothing. Without HTMX the note's card posts,
   and the redirect back draws the page at that card (`#note-card`), with the notes as they are then.
-- **`/components/dialog`** — the dialog and its parts, with a card for each kind: a dialog holding a short form; a
-  confirm dialog in each of its tones, danger for a permanent delete, warning for an action that is not allowed and
-  info for one that removes nothing; and a preview dialog with a diff. Each of their buttons opens its dialog with
-  `commandfor`, with no script, and each of those dialogs' forms says `method="dialog"`, so nothing is sent. Its folder,
-  `Pages/Components/Dialog/`, also holds `DialogTagHelper.cs`, which draws every dialog in the application. Its HTMX
-  section ends with three invented files on one list shared by everyone, each with a **Delete** that asks first. Delete
-  is a link to the file's page at `/components/dialog/delete/{file}`, which asks the same question and posts to the
-  same handler, so it works on any browser, with script or without it. A `<template>` beside it holds the button that
-  opens the file's `<dialog>`, and `app.js` puts that button in the link's place when the browser has invoker
-  commands. The dialog's form deletes with HTMX and leaves the keyboard on the next row's Delete; the page's form is
-  redirected back to the files (`#files`) with its toast. **Put them all back** starts again.
+- **`/components/dialog`** — the dialog: one holding a short form; one of each other size, small, large and extra
+  large, the last two of which fill a phone's window; a confirm dialog in each of its tones, danger for a permanent
+  delete, warning for an action that is not allowed and info for one that removes nothing; one that Escape does not
+  close, since it needs an answer (`closedby="none"`); and a preview with a diff. Each button opens its dialog with
+  `commandfor`, with no script, and each of those dialogs' forms says `method="dialog"`, so nothing is sent. Its
+  folder, `Pages/Components/Dialog/`, also holds `DialogTagHelper.cs`, which draws every dialog in the application.
+  Its HTMX section ends with three invented files on one list shared by everyone, each with a **Delete** that asks
+  first. Delete is a link to the file's page at `/components/dialog/delete/{file}`, which asks the same question and
+  posts to the same handler, so it works on any browser, with script or without it. A `<template>` beside it holds the
+  button that opens the file's `<dialog>`, and `app.js` puts that button in the link's place when the browser has
+  invoker commands. The dialog's form deletes with HTMX and leaves the keyboard on the next row's Delete; the page's
+  form is redirected back to the files (`#files`) with its toast. **Put them all back** starts again.
 - **`/components/alert`** — the alert, a banner about a state that lasts, in three designs (soft, outline and solid)
   and five tones (neutral, info, success, warning and danger). One table lists its options, and each has an example
   under a heading and a sentence: without an icon, with a title, with a list, with actions, in a narrow space, and
@@ -263,11 +264,19 @@ out any class no page uses.
   included. With HTMX the answer is the row alone and a toast, and what is typed in the other rows stays. Without it, a
   redirect back draws the page at that grid (`#stock`), with the toast and the first grid sorted as it was. A refused
   count answers 422 with only its row marked.
-- **`/components/menu`** — the menu and its parts: an invented contact's actions (View, Edit, Duplicate and, after a
-  line, Delete permanently in the danger color), opened by the ghost button at the right of its card's header. The
-  menu is a popover, which its button opens with `popovertarget` and Escape or a click outside closes, with no script,
-  and the browser places it below the button, or above when there is no room below. Its items do nothing when pressed.
-  Its folder, `Pages/Components/Menu/`, also holds `MenuTagHelper.cs`, which draws every menu in the application.
+- **`/components/menu`** — the menu: an invented contact's actions under a header, two of them pressed by a key while
+  the menu is open (`app.js`, from `aria-keyshortcuts`); links in groups with titles; checkboxes and radio buttons
+  that choose a table's columns and order; a split button; and a list long enough to scroll. Each menu is a popover,
+  which its button opens with `popovertarget` and Escape or a click outside closes, with no script. An action posts,
+  and the answer replaces the button and its menu and names the action in a toast; nothing is changed. The choices are
+  a GET form whose answer HTMX takes the table from, so the menu stays open; without HTMX it has an Apply button. Its
+  folder, `Pages/Components/Menu/`, also holds `MenuTagHelper.cs`, which draws every menu in the application.
+- **`/components/popover`** — the popover: a small panel beside its button, opened and placed by the browser with no
+  script, on any of four sides and below its button on a phone. A supplier's details are fetched the first time theirs
+  opens (`hx-trigger="toggle once"`), in place of a link to the supplier's page, which is there without HTMX. A filter
+  in the second is a GET form whose answer HTMX takes the list from, so the popover stays open; without HTMX it has an
+  Apply button. Its folder, `Pages/Components/Popover/`, also holds `PopoverTagHelper.cs`, which draws every popover
+  in the application.
 - **`/components/segmented`** — the segmented control and its parts: a status filter at the right end of a list's
   toolbar, over six invented projects, whose segments (Active, Archived and All, each with its count) show the active
   ones, the archived ones or all of them. The view is in the query string under the record lists' key, and HTMX
@@ -470,12 +479,12 @@ out any class no page uses.
   each answer is the whole page, and the last step redirects back with a toast. The sample keeps nothing. Its
   folder, `Pages/Components/Steps/`, also holds `StepsTagHelper.cs`, which draws every set of steps in the
   application.
-- **`/components/tooltip`** — the tooltip and its placements: a toolbar of icon-only buttons, each named by its
-  tooltip through `aria-labelledby`, and a Restore button whose tooltip, below it, describes it through
-  `aria-describedby`. The stylesheet shows a tooltip while the pointer or the keyboard is on its control, and lets
-  the pointer move onto it; `wwwroot/js/app.js` hides it on Escape without moving the keyboard. It uses no HTMX,
-  and its HTMX section says so. Its folder, `Pages/Components/Tooltip/`, also holds `TooltipTagHelper.cs`, which
-  draws every tooltip in the application.
+- **`/components/tooltip`** — the tooltip and its four sides: a toolbar of icon-only buttons, each named by its
+  tooltip through `aria-labelledby`, and buttons whose tooltips describe them through `aria-describedby`. The
+  stylesheet shows a tooltip while the pointer or the keyboard is on its control, and lets the pointer move onto it;
+  `wwwroot/js/app.js` hides it on Escape without moving the keyboard. It uses no HTMX, and its HTMX section says so.
+  Its folder, `Pages/Components/Tooltip/`, also holds `TooltipTagHelper.cs`, which draws every tooltip in the
+  application.
 - **`/components/stat`** — the stat and its parts: four invented figures for this week, month or year, each with
   its change from the period before in words. A segmented control chooses the period, which is in the query string,
   `?period=week` or `?period=year`; the card says `hx-boost:inherited`, so HTMX follows a segment's link, asks for
@@ -665,7 +674,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 80 in all, each with a line about it. Each button opens the popover after it with
+  links to its component pages, 81 in all, each with a line about it. Each button opens the popover after it with
   `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
   anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
   panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
@@ -754,8 +763,11 @@ out any class no page uses.
   card with that supplier's panel and pushes its address, so Back closes the panel. The close link is boosted to the
   page without a panel and says `hx-swap="outerHTML swap:200ms"`, so the panel slides out while HTMX marks the card
   `htmx-swapping`; `app.js` presses it on Escape or a click outside, first giving the keyboard back to the name that
-  opened the panel. Its folder, `Pages/Components/SidePanel/`, also holds `SidePanelTagHelper.cs`, which draws every
-  side panel in the application, and `Record.cshtml`, each supplier's own page.
+  opened the panel. A second panel is modal and wide and holds a form that asks for another supplier, which the server
+  checks and does not keep. The browser opens it with `commandfor`. A refused form comes back with its panel drawn
+  open, morphed in place with HTMX and as part of the page without it; one that passes says `HX-Reswap: outerHTML`,
+  which closes the panel. Its folder, `Pages/Components/SidePanel/`, also holds `SidePanelTagHelper.cs`,
+  which draws every side panel in the application, and `Record.cshtml`, each supplier's own page.
 - **`/components/bulk-bar`** — the bulk bar: invented tasks in a grid with a selection column, and the bar after it
   that acts on the boxes checked. The boxes and the bar's actions are one form that posts, and the stylesheet shows
   the bar while a box in it is checked, so it needs no script to appear; `app.js` only counts the boxes checked.
