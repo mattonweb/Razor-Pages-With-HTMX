@@ -195,5 +195,25 @@ public sealed class HtmxHeadersTests
             "The request should count as the element's only when HX-Source names its id.");
     }
 
+    /// <summary>
+    /// Unit test to verify that an answer can ask HTMX to swap it in a way of its own.
+    /// </summary>
+    [TestMethod]
+    public void SwapAs_AWay_NamesItInTheHeader()
+    {
+        // Arrange (Given)
+        DefaultHttpContext http = new DefaultHttpContext();
+        HttpResponse response = http.Response;
+
+        // Act (When)
+        HtmxHeaders.SwapAs(response, "outerHTML");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            "outerHTML",
+            response.Headers["HX-Reswap"].ToString(),
+            "HX-Reswap should name how to swap the answer.");
+    }
+
     #endregion Public Methods
 }

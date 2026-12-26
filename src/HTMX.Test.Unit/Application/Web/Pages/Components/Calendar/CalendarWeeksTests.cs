@@ -98,5 +98,29 @@ public sealed class CalendarWeeksTests
             "Today and the day chosen should be marked, and only the days before today be unavailable.");
     }
 
+    /// <summary>
+    /// Unit test to verify that a range marks its first and last day as chosen and the days between them as between.
+    /// </summary>
+    [TestMethod]
+    public void For_ARange_MarksItsEndsAndTheDaysBetween()
+    {
+        // Arrange (Given)
+        DateOnly today = new DateOnly(2026, 12, 12);
+        DateOnly from = new DateOnly(2026, 12, 15);
+        DateOnly to = new DateOnly(2026, 12, 18);
+
+        // Act (When)
+        IReadOnlyList<CalendarWeek> laidOut = CalendarWeeks.For(today, DayOfWeek.Sunday, today, from, to);
+        List<CalendarDay> days = [.. laidOut.SelectMany(static week => week.Days).OfType<CalendarDay>()];
+        string chosen = string.Join(",", days.Where(static day => day.IsChosen).Select(static day => day.Date.Day));
+        string between = string.Join(",", days.Where(static day => day.IsBetween).Select(static day => day.Date.Day));
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("15,18", "16,17"),
+            (chosen, between),
+            "The ends should be chosen, and only the days between them between.");
+    }
+
     #endregion Public Methods
 }

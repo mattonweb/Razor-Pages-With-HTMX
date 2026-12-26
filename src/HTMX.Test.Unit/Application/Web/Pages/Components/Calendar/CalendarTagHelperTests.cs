@@ -35,6 +35,8 @@ public sealed class CalendarTagHelperTests
     [DataRow("day", "aria-[current=date]:bg-accent-fill", DisplayName = "A day chosen, the accent's fill")]
     [DataRow("day", "forced-colors:aria-[current=date]:bg-[color:Highlight]", DisplayName = "A day chosen, forced")]
     [DataRow("today", "border-accent", DisplayName = "Today, an accent border")]
+    [DataRow("between", "bg-accent-subtle", DisplayName = "A day inside a range, washed")]
+    [DataRow("between", "forced-colors:border-[color:Highlight]", DisplayName = "A day inside a range, forced")]
     [DataRow("unavailable", "text-fg-disabled", DisplayName = "A day that cannot be chosen, disabled")]
     [DataRow("unavailable", "forced-colors:text-[color:GrayText]", DisplayName = "A day that cannot be chosen, gray")]
     public void Process_APart_AddsItsUtilities(string part, string utility)
