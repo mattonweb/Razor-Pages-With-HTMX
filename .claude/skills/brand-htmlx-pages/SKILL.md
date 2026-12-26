@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, file input, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.40.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, switch, swap, theme controller, choices, rating, range slider, OTP, file input, calendar, rows, relation field, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.41.0
 visibility: public
 ---
 
@@ -68,7 +68,8 @@ Pages use tokens only, never a literal color. The roles:
 - **Neutrals.** `--text`, `--text-muted` for secondary text, `--text-disabled`, `--icon` for icons beside text,
   `--bg` the page behind everything, `--surface` for cards, the header, the nav and anything floating,
   `--surface-hover`, `--border` for dividers and frames, `--border-input` for form-control borders.
-- **Inverse**, a toast's colors, reversing the page's: `--inverse`, `--on-inverse` and `--accent-on-inverse`.
+- **Inverse**, a toast's colors, reversing the page's: `--inverse`, `--on-inverse` and `--accent-on-inverse`, with
+  `--success-on-inverse`, `--warning-on-inverse` and `--danger-on-inverse` for a toast's icon.
 - **Tones** for statuses: `success`, `danger`, `warning`, `info` and `neutral`, each a text color (`--success`), a
   subtle fill (`--success-subtle`), a line (`--success-line`) and a strong fill (`--success-fill`), the face of a solid
   design, with `--on-accent` text on it, or `--on-warning` on the warning's, which is too light for white. Danger also
@@ -99,7 +100,7 @@ The page lets it, and keeps what a fill or a shadow showed with the theme's own 
   button hides its label in `ButtonFace` and turns a `GrayText` ring with a `Highlight` top.
 - **Disabled**: a disabled button's text and border are `GrayText`.
 - **Edges**: what is drawn by its fill alone (the avatar, a version badge, a tab's count, a toast) has a 1px border in
-  the theme's text color, and a chip's dot takes that color too.
+  the theme's text color, and a chip's dot and a status dot take that color too.
 - **Icons** take the color of the text around them.
 
 The browser draws a plate in the window color behind text whose colors it forces, so a part filled with `Highlight`
@@ -151,7 +152,7 @@ at its values.
 
 ### Motion
 
-A button's spinner turns once a second, steadily, as Tailwind CSS's spin does; the busy bar crosses in 1.1s, easing in
+A spinner turns once a second, steadily, as Tailwind CSS's spin does; the busy bar crosses in 1.1s, easing in
 and out; the side panel slides in and out over 0.2s, easing out; a switch, a swap's icons, a timeline's chevron, a
 collapse's chevron, a megamenu's chevron and a floating action button's plus move in 0.15s; a toast rises 8px as it
 fades in over 0.2s, easing out, and fades out over 0.3s, easing in; a text rotate's words take turns every 1.5s, once; a
@@ -711,6 +712,19 @@ center 2px inside the corner.
 - A count that changes as the page is used is redrawn with the element it marks, never apart from it.
 - The indicator hangs past the corner by half its width, so whatever stands beside the element it marks keeps
   20px from it.
+
+#### Status dot
+
+A dot in a tone, beside the words that say what it means, where a chip would be too much, such as "Online" by a name or
+a line of a list.
+- **Dot**: 8px, `--radius-full`, in the tone's text color, 8px before its words. **Small** is 6px, for small type;
+  **large** is 12px, beside a heading.
+- **Tones** `success`, `warning`, `danger` and `info`; neutral is the default, for what is off or not known.
+- **The words are the state**; the dot only repeats them, so a screen reader skips it. In a place with no room for words,
+  such as a narrow column, the dot is there or not there, under a heading that says what it marks, so that its color is
+  never the only sign; it takes a name and the image role, and the empty place says so to a screen reader too.
+- It does not move. In forced colors every tone is the theme's text color.
+- A state that is the point of the row is a chip; a dot on the corner of something is an indicator.
 
 #### Aura
 
@@ -1352,6 +1366,21 @@ rows where a list's rows will be, lines where its words will be.
   content drawn, shown only when the page's script cannot fetch it (Conventions).
 - When the user asks for reduced motion, the fade slows to 4s rather than stopping, as other busy indicators do.
 
+#### Spinner
+
+A ring that turns while something small is waited for, outside a button: an answer that takes a second or two and lands
+in a line or a corner of a card.
+- **Ring**: 16px, a 2px ring of `--border` with an `--accent` arc, 8px before its words. **Small** is 12px, in small
+  type; **large** is 32px with a 3px ring, alone in the middle of an empty space.
+- **Words beside it** say what is waited for, "Checking…", and a screen reader skips the ring. A ring alone takes a name
+  and the image role.
+- The place the answer will land says `aria-busy="true"` while it waits, and is a live region, so the answer is read when
+  it comes.
+- It turns once a second, and once every two when the user asks for reduced motion. In forced colors it is a `GrayText`
+  ring with a `Highlight` arc.
+- A button that sent the request shows its own (Buttons); a card or a list that is waiting runs the busy bar; content
+  still loading for the first time shows a skeleton; a task whose progress is known shows the progress bar.
+
 #### Busy bar
 
 Images: [light](references/images/feedback/busy-bar-light.png), [dark](references/images/feedback/busy-bar-dark.png).
@@ -1377,6 +1406,9 @@ rounded at its end too.
 - **Accessibility**: it has the progressbar role, named by its label, with its value and its maximum, so a screen
   reader reads how far it has got when asked. It is not a live region, which would speak at every step; what ends the
   task says so, in a toast. In forced colors the track keeps a border and the part done a fill (Forced colors).
+- **Tones**: the part done is `--accent` while the task moves, `--success` once it is finished and its bar stays on the
+  page, `--warning` while it is held up, and `--danger` once it has stopped short. The label says so in words
+  ("Building the report: stopped at 3 of 10 steps"). In forced colors every tone is the same.
 - Use it only when how far the task has got is known. A request whose end cannot be measured shows the busy bar, or
   its button's spinner.
 
@@ -1449,6 +1481,11 @@ A short message about an action that just ran.
   undone, is a ghost button in `--accent-on-inverse`, washed with `--on-inverse` at 12% under the pointer; like every
   action it works without script (Conventions). Dismiss is ghost and icon-only with the `x` icon in `--on-inverse`,
   washed the same way under the pointer, and needs script (Conventions).
+- **Tones**: most toasts have none, since the message says enough. One has a 20px icon before its message, when the
+  result is not the one a glance would expect: `check-circle` in `--success-on-inverse` for something waited for that
+  has finished, `alert` in `--warning-on-inverse` for something only partly done or a time that ran out, and `x-circle` in
+  `--danger-on-inverse` for something that failed or was refused. The surface stays the same, and the message says it all
+  without the icon.
 - **Motion**: it rises 8px as it fades in, and fades away by itself after 8 seconds, waiting while the pointer or
   the keyboard is on it.
 

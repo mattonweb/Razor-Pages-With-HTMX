@@ -28,6 +28,8 @@ PAIRS = [
     ("border-input", "surface", 3.0),
     ("accent", "neutral-line", 3.0),
     ("on-inverse", "inverse", 4.5), ("accent-on-inverse", "inverse", 4.5),
+    ("success-on-inverse", "inverse", 3.0), ("warning-on-inverse", "inverse", 3.0), ("danger-on-inverse", "inverse", 3.0),
+    ("success", "neutral-line", 3.0), ("warning", "neutral-line", 3.0), ("danger", "neutral-line", 3.0),
 ]
 PAIRS += [(tone, background, 4.5)
           for tone in ("success", "danger", "warning", "info", "neutral")
