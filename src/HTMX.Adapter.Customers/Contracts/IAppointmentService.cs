@@ -28,6 +28,13 @@ public interface IAppointmentService
     Task<AppointmentSingleResponse?> FindAsync(AppointmentId id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Reads what the calendar can be narrowed to: the organizations and the owners its appointments name.
+    /// </summary>
+    /// <param name="cancellationToken">Signals that the caller no longer needs the choices.</param>
+    /// <returns>The organizations and the owners, each by name, archived ones included.</returns>
+    Task<AppointmentChoicesResponse> ListChoicesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Creates an appointment that starts and ends on one day, with an active organization, a contact who is active and
     /// belongs to it, if one is named, and an active owner.
     /// </summary>

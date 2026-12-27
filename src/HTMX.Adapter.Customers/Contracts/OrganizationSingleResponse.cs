@@ -50,4 +50,10 @@ public sealed record OrganizationSingleResponse
     /// Gets when the organization was archived, and by whom, or <see langword="null"/> while it is active.
     /// </summary>
     public RecordChange? Archived { get; init; }
+
+    /// <summary>
+    /// Gets the latest appointment on the calendar with the organization, or <see langword="null"/> when there is none.
+    /// While there is one, the organization cannot be deleted.
+    /// </summary>
+    public AppointmentReference? LatestAppointment { get; init; }
 }

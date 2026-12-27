@@ -43,6 +43,16 @@ internal sealed class AppointmentService : IAppointmentService
     }
 
     /// <inheritdoc/>
+    public async Task<AppointmentChoicesResponse> ListChoicesAsync(CancellationToken cancellationToken = default)
+    {
+        AppointmentOrganization[] organizations = await this._provider
+            .ListOrganizationsAsync(cancellationToken)
+            .ConfigureAwait(false);
+        UserReference[] owners = await this._provider.ListOwnersAsync(cancellationToken).ConfigureAwait(false);
+        return new AppointmentChoicesResponse { Organizations = organizations, Owners = owners };
+    }
+
+    /// <inheritdoc/>
     public async Task<AppointmentCreateResponse> CreateAsync(
         AppointmentCreateRequest request,
         CancellationToken cancellationToken = default)

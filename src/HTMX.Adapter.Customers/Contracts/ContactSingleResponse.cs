@@ -60,4 +60,10 @@ public sealed record ContactSingleResponse
     /// Gets when the contact was archived, and by whom, or <see langword="null"/> while they are active.
     /// </summary>
     public RecordChange? Archived { get; init; }
+
+    /// <summary>
+    /// Gets the latest appointment on the calendar with the contact, or <see langword="null"/> when there is none.
+    /// While there is one, the contact cannot be deleted.
+    /// </summary>
+    public AppointmentReference? LatestAppointment { get; init; }
 }

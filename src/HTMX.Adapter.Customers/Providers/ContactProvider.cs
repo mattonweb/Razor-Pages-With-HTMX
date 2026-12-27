@@ -50,8 +50,8 @@ internal sealed class ContactProvider
     }
 
     /// <summary>
-    /// Reads one contact with every value they hold, the organization they belong to, and the users who created, last
-    /// changed and archived them, all in one query.
+    /// Reads one contact with every value they hold, the organization they belong to, the latest appointment
+    /// with them, and the users who created, last changed and archived them, all in one query.
     /// </summary>
     /// <remarks>
     /// As for an organization, each user is a join on the Users table, an outer join for the archiver, who is set only
@@ -65,6 +65,8 @@ internal sealed class ContactProvider
         IQueryable<Contact> contacts = this._context.Set<Contact>();
         IQueryable<Organization> organizations = this._context.Set<Organization>();
         IQueryable<User> users = this._context.Set<User>();
+        IQueryable<Appointment> onCalendar = this._context.Set<Appointment>()
+            .Where(static appointment => appointment.DeletedOn == null);
         IQueryable<ContactSingleResponse> found =
             from contact in contacts
             where contact.Id == id
@@ -122,6 +124,24 @@ internal sealed class ContactProvider
                             ArchivedOn = archiver.ArchivedOn,
                         },
                     },
+
+                // The appointment's own organization, which the contact may have left since.
+                LatestAppointment = onCalendar
+                    .Where(appointment => appointment.ContactId == contact.Id)
+                    .Join(
+                        organizations,
+                        static appointment => appointment.OrganizationId,
+                        static held => held.Id,
+                        static (appointment, held) => new { Appointment = appointment, held.Name })
+                    .OrderByDescending(static row => row.Appointment.StartsAt)
+                    .ThenByDescending(static row => row.Appointment.Id)
+                    .Select(static row => new AppointmentReference
+                    {
+                        Id = row.Appointment.Id,
+                        StartsAt = row.Appointment.StartsAt,
+                        Organization = row.Name,
+                    })
+                    .FirstOrDefault(),
             };
         return found.FirstOrDefaultAsync(cancellationToken);
     }
@@ -147,7 +167,8 @@ internal sealed class ContactProvider
     }
 
     /// <summary>
-    /// Reads an organization's contacts in name order, starting just past a cursor's contact. A page before its cursor
+    /// Reads an organization's contacts in name order, each with the latest appointment with them, starting just past
+    /// a cursor's contact. A page before its cursor
     /// is read backwards from it, nearest first.
     /// </summary>
     /// <remarks>
@@ -171,6 +192,9 @@ internal sealed class ContactProvider
         OrganizationId organization = request.Organization;
         bool backwards = request.Cursor?.Position == CursorPosition.Before;
         IQueryable<Contact> contacts = this._context.Set<Contact>();
+        IQueryable<Organization> organizations = this._context.Set<Organization>();
+        IQueryable<Appointment> onCalendar = this._context.Set<Appointment>()
+            .Where(static appointment => appointment.DeletedOn == null);
         IQueryable<Contact> matching = contacts.Where(contact => contact.OrganizationId == organization);
         if (cursorKey is not null)
         {
@@ -182,7 +206,7 @@ internal sealed class ContactProvider
             : matching.OrderBy(static contact => contact.Name).ThenBy(static contact => contact.Id);
         return sorted
             .Take(limit.Value)
-            .Select(static contact => new ContactSummary
+            .Select(contact => new ContactSummary
             {
                 Id = contact.Id,
                 Name = contact.Name,
@@ -190,6 +214,22 @@ internal sealed class ContactProvider
                 Email = contact.Email,
                 PhoneNumbers = contact.PhoneNumbers,
                 ArchivedOn = contact.ArchivedOn,
+                LatestAppointment = onCalendar
+                    .Where(appointment => appointment.ContactId == contact.Id)
+                    .Join(
+                        organizations,
+                        static appointment => appointment.OrganizationId,
+                        static held => held.Id,
+                        static (appointment, held) => new { Appointment = appointment, held.Name })
+                    .OrderByDescending(static row => row.Appointment.StartsAt)
+                    .ThenByDescending(static row => row.Appointment.Id)
+                    .Select(static row => new AppointmentReference
+                    {
+                        Id = row.Appointment.Id,
+                        StartsAt = row.Appointment.StartsAt,
+                        Organization = row.Name,
+                    })
+                    .FirstOrDefault(),
                 Version = contact.Version,
             })
             .ToArrayAsync(cancellationToken);

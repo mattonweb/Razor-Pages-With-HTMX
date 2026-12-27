@@ -49,8 +49,8 @@ internal sealed class OrganizationProvider
     }
 
     /// <summary>
-    /// Reads one organization with every value it holds, its number of contacts, and the users who created, last
-    /// changed and archived it, all in one query.
+    /// Reads one organization with every value it holds, its number of contacts, the latest appointment with it,
+    /// and the users who created, last changed and archived it, all in one query.
     /// </summary>
     /// <remarks>
     /// Each user the organization names is a join on the Users table: an inner join for the creator and the last
@@ -68,6 +68,8 @@ internal sealed class OrganizationProvider
         IQueryable<Contact> contacts = this._context.Set<Contact>();
         IQueryable<User> users = this._context.Set<User>();
         IQueryable<Organization> organizations = this._context.Set<Organization>();
+        IQueryable<Appointment> onCalendar = this._context.Set<Appointment>()
+            .Where(static appointment => appointment.DeletedOn == null);
         IQueryable<OrganizationSingleResponse> found =
             from organization in organizations
             where organization.Id == id
@@ -115,6 +117,25 @@ internal sealed class OrganizationProvider
                             ArchivedOn = archiver.ArchivedOn,
                         },
                     },
+
+                // The name comes from a join of its own: read from the organization above, it would take SQL's APPLY,
+                // which SQLite does not have.
+                LatestAppointment = onCalendar
+                    .Where(appointment => appointment.OrganizationId == organization.Id)
+                    .Join(
+                        organizations,
+                        static appointment => appointment.OrganizationId,
+                        static held => held.Id,
+                        static (appointment, held) => new { Appointment = appointment, held.Name })
+                    .OrderByDescending(static row => row.Appointment.StartsAt)
+                    .ThenByDescending(static row => row.Appointment.Id)
+                    .Select(static row => new AppointmentReference
+                    {
+                        Id = row.Appointment.Id,
+                        StartsAt = row.Appointment.StartsAt,
+                        Organization = row.Name,
+                    })
+                    .FirstOrDefault(),
             };
         return found.FirstOrDefaultAsync(cancellationToken);
     }

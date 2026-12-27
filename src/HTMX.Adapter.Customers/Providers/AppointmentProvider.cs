@@ -157,6 +157,54 @@ internal sealed class AppointmentProvider
     }
 
     /// <summary>
+    /// Reads the organizations that appointments on the calendar are with, by name.
+    /// </summary>
+    /// <param name="cancellationToken">Signals that the caller no longer needs the organizations.</param>
+    /// <returns>The organizations, archived ones included.</returns>
+    public Task<AppointmentOrganization[]> ListOrganizationsAsync(CancellationToken cancellationToken = default)
+    {
+        IQueryable<Appointment> appointments = this.OnCalendar();
+        IQueryable<Organization> organizations = this._context.Set<Organization>();
+        return organizations
+            .Where(organization => appointments.Any(appointment => appointment.OrganizationId == organization.Id))
+            .OrderBy(static organization => organization.Name)
+            .ThenBy(static organization => organization.Id)
+            .Select(static organization => new AppointmentOrganization
+            {
+                Organization = new OrganizationReference
+                {
+                    Id = organization.Id,
+                    Name = organization.Name,
+                    ArchivedOn = organization.ArchivedOn,
+                },
+                Industry = organization.Industry,
+            })
+            .ToArrayAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Reads the users who own appointments on the calendar, by name.
+    /// </summary>
+    /// <param name="cancellationToken">Signals that the caller no longer needs the owners.</param>
+    /// <returns>The owners, archived ones included.</returns>
+    public Task<UserReference[]> ListOwnersAsync(CancellationToken cancellationToken = default)
+    {
+        IQueryable<Appointment> appointments = this.OnCalendar();
+        IQueryable<User> users = this._context.Set<User>();
+        return users
+            .Where(user => appointments.Any(appointment => appointment.OwnerId == user.Id))
+            .OrderBy(static user => user.DisplayName)
+            .ThenBy(static user => user.Id)
+            .Select(static user => new UserReference
+            {
+                Id = user.Id,
+                Name = user.DisplayName,
+                ArchivedOn = user.ArchivedOn,
+            })
+            .ToArrayAsync(cancellationToken);
+    }
+
+    /// <summary>
     /// Reads one appointment's row to change it, deleted or not, since a restore changes a deleted one. The context
     /// keeps track of the row, so a later <see cref="SaveChangeAsync"/> in the same request writes only what changed.
     /// </summary>

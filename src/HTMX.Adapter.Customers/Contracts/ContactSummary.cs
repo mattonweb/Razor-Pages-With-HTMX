@@ -38,6 +38,12 @@ public sealed record ContactSummary
     public DateTime? ArchivedOn { get; init; }
 
     /// <summary>
+    /// Gets the latest appointment on the calendar with the contact, or <see langword="null"/> when there is none.
+    /// While there is one, the contact cannot be deleted.
+    /// </summary>
+    public AppointmentReference? LatestAppointment { get; init; }
+
+    /// <summary>
     /// Gets the version the contact is at, which an action that cannot be undone, sent from the list, names.
     /// </summary>
     required public VersionNumber Version { get; init; }
