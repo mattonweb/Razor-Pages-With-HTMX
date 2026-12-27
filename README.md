@@ -862,8 +862,9 @@ out any class no page uses.
 
 ## Sample data
 
-The database starts with invented data, built in `src/HTMX.Adapter.Customers/Data/Seed/` as histories, one version
-per change, with each current row built from its latest version:
+The database starts with invented data, built in `src/HTMX.Adapter.Customers/Data/Seed/`. Users, organizations and
+contacts are written as histories, one version per change, with each current row built from its latest version;
+appointments keep a version number and no history:
 
 - **49 users**, 42 active and 7 archived, so the list runs to five pages of ten with a last page of nine.
 - **1,000 organizations**, 946 active and 54 archived, so paging is tested properly at every page size, the Archived
@@ -875,12 +876,16 @@ per change, with each current row built from its latest version:
   out because each has a part to play; the other 1,492 are generated, none to three for each generated organization
   and 18 in all at Placeholder Logistics, so its own list of contacts pages. Each joined their organization while it
   was active.
+- **About 265 appointments**, visits, calls and meetings, from 60 days before the day the application starts to 60 days
+  after it; the exact number depends on the day of the week. Eight are written out, four of them today, so the calendar
+  is never empty; the rest fill the weekdays, one to six a day. An appointment is by the office's clock, with no time
+  zone, and starts and ends on one day. No page shows them yet.
 
 The seed is written without logging its SQL, so the console shows only the SQL each request runs.
 
 - **Identifiers run from 10001** for every kind of record. Every identifier is five digits wide, a comfortable target
   when it is a link. New records carry on from the seed's highest (users from 10050, organizations from 11001,
-  contacts from 11501), and a deleted record's identifier is never given out again.
+  contacts from 11501, appointments from the one after the seed's last), and a deleted record's identifier is never given out again.
 - **Dates are always recent.** Every date is written as a time before the application starts, such as
   `startedOn.AddDays(-236)`, so the demo looks the same whenever it runs: Pat Example was edited 13 minutes ago, and
   the oldest user was created about eight months ago.
@@ -890,6 +895,11 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   two contacts, so cannot be deleted, and Draft Distribution (10013) is archived with none, so can. Among the contacts,
   Ainsley Archetype (10001) moved from Fictional Freight to Placeholder Logistics, so Fictional Freight can be deleted
   once it is archived, although Ainsley's history names it, and Darcy Dataset (10004) is archived and can be deleted.
+  Among the appointments, "Review the mockups" (10006) is with Mockup Media and "Tour of the sample warehouse" (10007) is
+  Sam Sample's, each made before the other was archived.
+- **An appointment keeps what it names.** An organization, a contact or a user cannot be deleted while an appointment on
+  the calendar names them. A deleted appointment keeps its row, so that Undo can bring the same one back, but keeps
+  nothing else from being deleted.
 
 ## Versions and choices
 
