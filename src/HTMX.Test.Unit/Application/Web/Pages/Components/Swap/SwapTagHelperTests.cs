@@ -34,6 +34,9 @@ public sealed class SwapTagHelperTests
     [DataRow("on", "duration-150", DisplayName = "The on icon, turning in 0.15s")]
     [DataRow("off", "motion-reduce:transition-none", DisplayName = "The off icon, at once with reduced motion")]
     [DataRow("on", "motion-reduce:transition-none", DisplayName = "The on icon, at once with reduced motion")]
+    [DataRow("words", "inline-grid", DisplayName = "The words, sharing a cell")]
+    [DataRow("word-off", "in-data-[swap=on]:invisible", DisplayName = "The first word, hidden while on")]
+    [DataRow("word-on", "in-data-[swap=off]:invisible", DisplayName = "The second word, hidden while off")]
     public void Process_APart_AddsItsUtilities(string part, string utility)
     {
         // Arrange (Given)
@@ -49,6 +52,29 @@ public sealed class SwapTagHelperTests
         Assert.IsTrue(
             added,
             $"The part should have the utility {utility}.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the words say in <c>data-swap</c> whether they are on, which shows one of them.
+    /// </summary>
+    /// <param name="on">Whether they are on.</param>
+    /// <param name="expected">What they should say.</param>
+    [TestMethod]
+    [DataRow(false, "off", DisplayName = "Off")]
+    [DataRow(true, "on", DisplayName = "On")]
+    public void Process_TheWords_SayWhetherTheyAreOn(bool on, string expected)
+    {
+        // Arrange (Given)
+        SwapTagHelper helper = new SwapTagHelper { On = on };
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(helper, new TagHelperAttribute("swap", new HtmlString("words")));
+
+        // Assert (Then)
+        Assert.AreEqual(
+            expected,
+            output.Attributes["data-swap"].Value,
+            "The words should say whether they are on.");
     }
 
     /// <summary>

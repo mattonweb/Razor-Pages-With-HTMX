@@ -1,6 +1,7 @@
 namespace HTMX.Test.Unit.Application.Web.Pages.Components.Rating;
 
 using System;
+using System.Linq;
 using HTMX.Application.Web.Pages.Components.Rating;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -130,6 +131,73 @@ public sealed class IndexModelTests
             1,
             page.ModelState["Input.Score"]?.Errors.Count,
             "The score should carry one message, whether binding refused it or none was sent.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that Clear rating takes back the score sent with it: HTMX gets the form with no star chosen,
+    /// the first taking the keyboard, and the toast.
+    /// </summary>
+    [TestMethod]
+    public void OnPost_ClearByHtmx_AnswersTheFormWithNoStarChosen()
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.Partial);
+        page.Input.Score = 4;
+        page.Clear = true;
+
+        // Act (When)
+        IActionResult result = page.OnPost();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (IndexModel.ReceivedPartial, "Rating cleared. Nothing was saved.", null, true),
+            ((result as PartialViewResult)?.ViewName, page.Toast?.Message, page.Input.Score, page.ScoreFocused),
+            "HTMX should get the form with no star chosen, its first star focused, and the toast.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that Clear rating sent without HTMX redirects, leaving the toast and no score.
+    /// </summary>
+    [TestMethod]
+    public void OnPost_ClearWithoutHtmx_RedirectsWithNoScore()
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.None);
+        page.Input.Score = 4;
+        page.Clear = true;
+
+        // Act (When)
+        IActionResult result = page.OnPost();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, null, "Rating cleared. Nothing was saved."),
+            (result is RedirectToPageResult, page.TempData["RatingScore"], page.TempData["ToastMessage"]),
+            "The form should redirect, leaving the toast and no score.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a score shown is drawn to the nearest half star.
+    /// </summary>
+    /// <param name="score">The score.</param>
+    /// <param name="expected">The part each of the five stars should be.</param>
+    [TestMethod]
+    [DataRow(0.0, "off off off off off", DisplayName = "None")]
+    [DataRow(3.2, "on on on off off", DisplayName = "Just past a whole star")]
+    [DataRow(3.25, "on on on half off", DisplayName = "Halfway to the half")]
+    [DataRow(3.6, "on on on half off", DisplayName = "Near the half")]
+    [DataRow(3.75, "on on on on off", DisplayName = "Halfway to the next")]
+    [DataRow(5.0, "on on on on on", DisplayName = "All")]
+    public void PartOf_AScore_DrawsTheNearestHalfStar(double score, string expected)
+    {
+        // Act (When)
+        string stars = string.Join(' ', Enumerable.Range(1, 5).Select(star => IndexModel.PartOf(score, star)));
+
+        // Assert (Then)
+        Assert.AreEqual(
+            expected,
+            stars,
+            "The stars should show the score to the nearest half.");
     }
 
     #endregion Public Methods

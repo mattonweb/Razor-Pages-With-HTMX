@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -123,6 +124,51 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.Redirect, "/components/swap#star-10002"),
             (answer.Status, answer.Headers["Location"]),
             "The post should redirect to the page, at the session's button.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that the button of words says what a press does next, at the same width, with
+    /// the keyboard still on it when HTMX sent it. The console reports no error.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.Off), DisplayName = "With script off")]
+    public async Task Press_TheWords_ChangesTheButtonsName(string scripting)
+    {
+        // Arrange (Given)
+        Scripting mode = Enum.Parse<Scripting>(scripting);
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, mode).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            ILocator button = page.Locator("#follow-workshop");
+            LocatorBoundingBoxResult? before = await button.BoundingBoxAsync().ConfigureAwait(false);
+            await button.FocusAsync().ConfigureAwait(false);
+
+            // Act (When)
+            await page.Keyboard.PressAsync("Enter").ConfigureAwait(false);
+            PageGetByRoleOptions named = new PageGetByRoleOptions { Name = "Unfollow", Exact = true };
+            await page.GetByRole(AriaRole.Button, named).WaitForAsync().ConfigureAwait(false);
+            LocatorBoundingBoxResult? after = await button.BoundingBoxAsync().ConfigureAwait(false);
+            string focused = mode == Scripting.On
+                ? await PageWaits.ForFocusAsync(page, "follow-workshop").ConfigureAwait(false)
+                : "a new page";
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (before?.Width, mode == Scripting.On ? "follow-workshop" : "a new page"),
+                (after?.Width, focused),
+                "The button should keep its width, and the keyboard when HTMX sent it.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
     }
 
     /// <summary>

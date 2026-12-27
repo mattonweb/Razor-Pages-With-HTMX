@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -63,7 +64,7 @@ public sealed class IndexTests : IDisposable
         // Act (When)
         Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
         int undrawn = UndrawnPart.Count(page.Body);
-        int boxes = Box.Count(page.Body);
+        int boxes = Box.Count(Html.Card(page.Body, "otp-card"));
         bool input = CodeInput.IsMatch(page.Body);
 
         // Assert (Then)
@@ -141,6 +142,48 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, true, true),
             (answer.Status, Html.IsWholePage(answer.Body), verified),
             "The browser should get the whole page, verified.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that a code pasted with a space between its halves fills the field without it
+    /// and sends itself, and that a full field of another kind of character does not. The console reports no error.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Paste_ACodeInTwoHalves_SendsItself()
+    {
+        // Arrange (Given)
+        Scripting mode = Scripting.On;
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, mode).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            ILocator field = page.Locator("#Input_Code");
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await field.PressSequentiallyAsync("24681x").ConfigureAwait(false);
+            string kept = await field.InputValueAsync().ConfigureAwait(false);
+
+            // Act (When)
+            await field.SelectTextAsync().ConfigureAwait(false);
+            await field.EvaluateAsync(
+                "field => { const data = new DataTransfer(); data.setData('text', '246 810'); "
+                + "field.dispatchEvent(new ClipboardEvent('paste', "
+                + "{ clipboardData: data, bubbles: true, cancelable: true })); }").ConfigureAwait(false);
+            string focused = await PageWaits.ForFocusAsync(page, "otp-heading").ConfigureAwait(false);
+            string heading = await page.InnerTextAsync("#otp-heading").ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("24681x", "otp-heading", "Email address verified"),
+                (kept, focused, heading),
+                "The field with a letter should stay, and the code pasted with a space should be sent and be right.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
     }
 
     /// <summary>

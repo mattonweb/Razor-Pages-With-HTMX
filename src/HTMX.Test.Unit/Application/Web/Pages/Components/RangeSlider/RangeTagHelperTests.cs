@@ -28,6 +28,13 @@ public sealed class RangeTagHelperTests
     [DataRow("row", "justify-between", DisplayName = "The label row, its label and value at either end")]
     [DataRow("value", "tabular-nums", DisplayName = "The value, in figures of equal width")]
     [DataRow("scale", "text-xs", DisplayName = "The scale, small")]
+    [DataRow("", "p-0", DisplayName = "The slider, its thumb reaching the ends")]
+    [DataRow("marks", "[&>span]:w-0", DisplayName = "The marks, each centered under the thumb")]
+    [DataRow("pair", "relative", DisplayName = "A pair, holding two sliders over one track")]
+    [DataRow("span", "[&>line]:stroke-accent-fill", DisplayName = "The line between two thumbs")]
+    [DataRow("thumb", "pointer-events-none", DisplayName = "A thumb, its slider letting the pointer through")]
+    [DataRow("thumb", "[&::-webkit-slider-thumb]:pointer-events-auto", DisplayName = "A thumb, taking the pointer")]
+    [DataRow("thumb", "data-[raised=true]:z-1", DisplayName = "A thumb, on top when raised")]
     public void Process_APart_AddsItsUtilities(string part, string utility)
     {
         // Arrange (Given)
@@ -52,7 +59,7 @@ public sealed class RangeTagHelperTests
     public void Process_AnUnknownPart_ThrowsInvalidOperationException()
     {
         // Arrange (Given)
-        TagHelperAttribute attribute = new TagHelperAttribute("range", new HtmlString("thumb"));
+        TagHelperAttribute attribute = new TagHelperAttribute("range", new HtmlString("knob"));
         bool exceptionThrown = false;
 
         // Act (When)
@@ -68,7 +75,7 @@ public sealed class RangeTagHelperTests
         // Assert (Then)
         Assert.IsTrue(
             exceptionThrown,
-            "A range slider's parts are row, value and scale, so thumb should be refused.");
+            "A range slider has no part named knob, so it should be refused.");
     }
 
     #endregion Public Methods

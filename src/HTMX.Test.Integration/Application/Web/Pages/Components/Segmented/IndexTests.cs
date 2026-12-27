@@ -78,7 +78,7 @@ public sealed class IndexTests : IDisposable
         int undrawn = UndrawnSegmented.Count(page.Body);
         string segments = Joined(DrawnSegment, "id", page.Body);
         string current = Joined(CurrentSegment, "id", page.Body);
-        string counts = Joined(DrawnCount, "count", page.Body);
+        string counts = Joined(DrawnCount, "count", Html.Card(page.Body, "sample-list"));
         string projects = Joined(ProjectTitle, "name", page.Body);
 
         // Assert (Then)

@@ -100,6 +100,31 @@ public sealed class IndexModelTests
             "A session there is not should not be found.");
     }
 
+    /// <summary>
+    /// Unit test to verify that following the workshop is kept, and answered with the example for HTMX and with a
+    /// redirect to its button otherwise.
+    /// </summary>
+    /// <param name="kind">What sent the request, by its name in <see cref="HtmxRequest"/>.</param>
+    /// <param name="view">The view answered with, or <see langword="null"/> for a redirect.</param>
+    /// <param name="fragment">The element redirected to, or <see langword="null"/> for a view.</param>
+    [TestMethod]
+    [DataRow(nameof(HtmxRequest.Partial), IndexModel.WordsExample, null, DisplayName = "Sent by HTMX")]
+    [DataRow(nameof(HtmxRequest.None), null, "follow-workshop", DisplayName = "Sent by the browser")]
+    public void OnPostFollow_AnyRequest_KeepsItAndAnswers(string kind, string? view, string? fragment)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(Enum.Parse<HtmxRequest>(kind), new SwapSessions());
+
+        // Act (When)
+        IActionResult result = page.OnPostFollow(following: true);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, view, fragment),
+            (page.Following, (result as PartialViewResult)?.ViewName, (result as RedirectToPageResult)?.Fragment),
+            "The workshop should be followed, and the answer be the example or a redirect to it.");
+    }
+
     #endregion Public Methods
 
     #region Private Methods

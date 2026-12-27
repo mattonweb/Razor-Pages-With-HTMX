@@ -40,6 +40,10 @@ public sealed class SwitchTagHelperTests
     [DataRow("label", "min-h-control", DisplayName = "The label, at least as high as a control")]
     [DataRow("label", "gap-2", DisplayName = "The label, its text 8px after the track")]
     [DataRow("label", "cursor-pointer", DisplayName = "The label, the click target")]
+    [DataRow("", "disabled:bg-neutral-line", DisplayName = "The track, disabled and off")]
+    [DataRow("", "disabled:checked:bg-fg-disabled", DisplayName = "The track, disabled and on")]
+    [DataRow("label", "has-disabled:text-fg-disabled", DisplayName = "The label of a disabled switch")]
+    [DataRow("hint", "pl-11", DisplayName = "The hint, in line with the label's text")]
     public void Process_APart_AddsItsUtilities(string part, string utility)
     {
         // Arrange (Given)

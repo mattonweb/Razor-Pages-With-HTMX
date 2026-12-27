@@ -96,9 +96,9 @@ public sealed class IndexTests : IDisposable
     /// <summary>
     /// Integration test to verify that the page loaded by the browser on its own is the whole page, with its heading
     /// left unfocused, and that the field's tag helper, found by the application in its new folder, draws each of the
-    /// form's seven fields and the examples' eight, their hints and their messages, each of the form's with the id its own
-    /// tag helper gives it, leaving no element with the attribute that names the field or one of its parts, and none
-    /// of the form's controls invalid.
+    /// form's seven fields and the examples' nine, their hints and their messages, each of the form's with the id its
+    /// own tag helper gives it, leaving no element with the attribute that names the field or one of its parts, and
+    /// none of the form's controls invalid.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [TestMethod]
@@ -121,7 +121,7 @@ public sealed class IndexTests : IDisposable
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn),
             "The page should arrive whole, its heading unfocused, with nothing left undrawn.");
         Assert.AreEqual(
-            (15, "code-hint ends-hint owner-hint status-hint look-hint-words", messages, 0),
+            (16, "code-hint ends-hint owner-hint status-hint look-hint-words", messages, 0),
             (drawn, Joined(DrawnHint, page.Body), Joined(DrawnMessage, page.Body), invalid),
             "The fields, their hints and their messages should be drawn, with none of the form's invalid.");
     }

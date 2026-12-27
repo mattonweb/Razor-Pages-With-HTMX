@@ -47,6 +47,69 @@ public sealed class IndexModelTests
     }
 
     /// <summary>
+    /// Unit test to verify that the from-and-to example shows the projects in its range, kept within the scale and in
+    /// order, and raises its lower thumb past the middle of the scale.
+    /// </summary>
+    /// <param name="from">The smallest team sent, or <see langword="null"/>.</param>
+    /// <param name="to">The largest team sent, or <see langword="null"/>.</param>
+    /// <param name="range">The range shown.</param>
+    /// <param name="found">What the live region says.</param>
+    /// <param name="raised">Whether the lower thumb is on top.</param>
+    [TestMethod]
+    [DataRow(null, null, "5-12", "4 of 8 projects: Beacon, Compass, Harbor, Orchard", false, DisplayName = "No range")]
+    [DataRow(
+        8,
+        3,
+        "3-8",
+        "4 of 8 projects: Atlas, Beacon, Compass, Orchard",
+        false,
+        DisplayName = "The wrong way round")]
+    [DataRow(
+        1,
+        99,
+        "2-20",
+        "8 of 8 projects: Atlas, Beacon, Compass, Harbor, Lantern, Meadow, Orchard, Summit",
+        false,
+        DisplayName = "Past the scale")]
+    [DataRow(20, 20, "20-20", "1 of 8 projects: Summit", true, DisplayName = "Both at the highest")]
+    [DataRow(9, 11, "9-11", "0 of 8 projects", false, DisplayName = "None in the range")]
+    public void OnGet_ARange_ShowsTheProjectsInIt(int? from, int? to, string range, string found, bool raised)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.None);
+
+        // Act (When)
+        page.OnGet(null, from, to);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (range, found, raised),
+            ($"{page.From}-{page.To}", page.Between, page.FromRaised),
+            "The example should show the projects in the range, kept within the scale and in order.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a size's place along the scale is a percentage, its decimals after a point.
+    /// </summary>
+    /// <param name="size">The size.</param>
+    /// <param name="expected">Its place.</param>
+    [TestMethod]
+    [DataRow(2, "0%", DisplayName = "The lowest")]
+    [DataRow(5, "16.67%", DisplayName = "Between two whole percentages")]
+    [DataRow(20, "100%", DisplayName = "The highest")]
+    public void PlaceOf_ASize_SaysHowFarAlongItIs(int size, string expected)
+    {
+        // Act (When)
+        string place = IndexModel.PlaceOf(size);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            expected,
+            place,
+            "The place should be the size's share of the scale.");
+    }
+
+    /// <summary>
     /// Unit test to verify that the count says how many projects show of how many.
     /// </summary>
     [TestMethod]
@@ -86,7 +149,8 @@ public sealed class IndexModelTests
     }
 
     /// <summary>
-    /// Unit test to verify that the page loaded whole gets the whole page, its heading focused only when HTMX loaded it.
+    /// Unit test to verify that the page loaded whole gets the whole page, its heading focused only when HTMX loaded
+    /// it.
     /// </summary>
     /// <param name="kind">What sent the request, by its name in <see cref="HtmxRequest"/>.</param>
     /// <param name="focused">Whether the heading should take the focus.</param>

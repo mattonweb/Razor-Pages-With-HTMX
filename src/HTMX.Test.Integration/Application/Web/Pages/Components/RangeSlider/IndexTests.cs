@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -132,6 +133,57 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, true, true, "20", 8),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), value, Project.Count(page.Body)),
             "A boosted link should get the whole page with every project, its heading focused.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that a range's lower thumb stops at the upper one, that the values and the line
+    /// between them follow, and that HTMX then says which projects are in the range, the keyboard left on the thumb.
+    /// The console reports no error.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task End_OnTheLowerThumb_StopsAtTheUpperOne()
+    {
+        // Arrange (Given)
+        Scripting mode = Scripting.On;
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, mode).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            ILocator lower = page.Locator("#smallest-team");
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await lower.FocusAsync().ConfigureAwait(false);
+
+            // Act (When)
+            await page.Keyboard.PressAsync("End").ConfigureAwait(false);
+            await page.Locator("#team-range-found")
+                .Filter(new LocatorFilterOptions { HasText = "1 of 8 projects: Harbor" })
+                .WaitForAsync()
+                .ConfigureAwait(false);
+            string value = await lower.InputValueAsync().ConfigureAwait(false);
+            string said = await page.InnerTextAsync("output[for=smallest-team]").ConfigureAwait(false);
+            string? raised = await lower.GetAttributeAsync("data-raised").ConfigureAwait(false);
+            string? start = await page.GetAttributeAsync("[data-range-pair] line", "x1").ConfigureAwait(false);
+            string? end = await page.GetAttributeAsync("[data-range-pair] line", "x2").ConfigureAwait(false);
+            string focused = await PageWaits.ForFocusAsync(page, "smallest-team").ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, Address + "?from=12&to=12").ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("12", "12", "true", "smallest-team"),
+                (value, said, raised, focused),
+                "The lower thumb should stop at twelve, say so, lie on top and keep the keyboard.");
+            Assert.AreEqual(
+                end,
+                start,
+                "The line between two thumbs at one place should have no length.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
     }
 
     /// <summary>

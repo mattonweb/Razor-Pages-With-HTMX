@@ -7,6 +7,7 @@ using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -149,6 +150,48 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.Redirect, "/users"),
             (answer.Status, answer.Headers["Location"]),
             "The post should redirect to the page the control was pressed on.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that the menu and the control in the header agree whichever is used, the menu
+    /// left open and the keyboard on the choice. The console reports no error.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Choose_InTheMenuThenTheHeader_KeepsTheTwoInStep()
+    {
+        // Arrange (Given)
+        Scripting mode = Scripting.On;
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, mode).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await page.ClickAsync("#theme-menu-open").ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync("label:has(#theme-menu-dark)").ConfigureAwait(false);
+            await page.Locator("#theme-menu-open[aria-label='Theme: Dark']").WaitForAsync().ConfigureAwait(false);
+            string? root = await page.GetAttributeAsync("html", "data-theme").ConfigureAwait(false);
+            string? pressed = await page.GetAttributeAsync("#theme-dark", "aria-pressed").ConfigureAwait(false);
+            bool open = await page.IsVisibleAsync("#theme-menu").ConfigureAwait(false);
+            string focused = await PageWaits.ForFocusAsync(page, "theme-menu-dark").ConfigureAwait(false);
+            await page.ClickAsync("#theme-light").ConfigureAwait(false);
+            await page.Locator("#theme-menu-open[aria-label='Theme: Light']").WaitForAsync().ConfigureAwait(false);
+            bool light = await page.IsCheckedAsync("#theme-menu-light").ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("dark", "true", true, "theme-menu-dark", true),
+                (root, pressed, open, focused, light),
+                "The menu should turn the page and the header dark and stay open, and follow the header to light.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
     }
 
     /// <summary>

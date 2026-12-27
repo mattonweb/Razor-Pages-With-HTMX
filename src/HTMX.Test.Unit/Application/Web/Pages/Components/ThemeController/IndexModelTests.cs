@@ -109,6 +109,30 @@ public sealed class IndexModelTests
             "A mode there is not should be refused, with no cookie.");
     }
 
+    /// <summary>
+    /// Unit test to verify that a choice raises an event for another control on the page when HTMX sent it, and only
+    /// then.
+    /// </summary>
+    /// <param name="kind">What sent the request, by its name in <see cref="HtmxRequest"/>.</param>
+    /// <param name="expected">The event raised, or an empty string.</param>
+    [TestMethod]
+    [DataRow(nameof(HtmxRequest.Partial), IndexModel.ThemeChanged, DisplayName = "Sent by HTMX")]
+    [DataRow(nameof(HtmxRequest.None), "", DisplayName = "Sent by the browser")]
+    public void OnPost_AChoice_RaisesTheEventForHtmx(string kind, string expected)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(Enum.Parse<HtmxRequest>(kind));
+
+        // Act (When)
+        page.OnPost("dark", "/");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            expected,
+            page.Response.Headers["HX-Trigger"].ToString(),
+            "Only HTMX should be asked to raise the event.");
+    }
+
     #endregion Public Methods
 
     #region Private Methods

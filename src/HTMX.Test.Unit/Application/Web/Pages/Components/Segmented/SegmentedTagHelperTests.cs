@@ -31,6 +31,7 @@ public sealed class SegmentedTagHelperTests
     [DataRow(null, "flex-wrap", DisplayName = "Track, wrapping on a narrow space")]
     [DataRow("segment", "h-7", DisplayName = "Segment, 28px high")]
     [DataRow("segment", "grow", DisplayName = "Segment, sharing its line")]
+    [DataRow("segment", "[&>svg]:size-[18px]", DisplayName = "Segment, its icon 18px")]
     [DataRow("segment", "aria-[current=page]:bg-surface", DisplayName = "Segment, current")]
     [DataRow(
         "segment",

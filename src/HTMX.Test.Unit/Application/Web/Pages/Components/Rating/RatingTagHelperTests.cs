@@ -32,6 +32,10 @@ public sealed class RatingTagHelperTests
     [DataRow("shown", "[&_svg]:size-5", DisplayName = "A score shown, in 20px stars")]
     [DataRow("on", "[&>svg]:fill-current", DisplayName = "A star shown, filled")]
     [DataRow("off", "text-icon", DisplayName = "A star shown, an outline")]
+    [DataRow("half", "[&>svg+svg]:[clip-path:inset(0_50%_0_0)]", DisplayName = "A star shown, half filled")]
+    [DataRow("line", "gap-2", DisplayName = "The line around the stars and what follows")]
+    [DataRow("score", "tabular-nums", DisplayName = "The score, in figures of equal width")]
+    [DataRow("count", "text-fg-muted", DisplayName = "How many gave one, muted")]
     public void Process_APart_AddsItsUtilities(string part, string utility)
     {
         // Arrange (Given)
@@ -56,7 +60,7 @@ public sealed class RatingTagHelperTests
     public void Process_AnUnknownPart_ThrowsInvalidOperationException()
     {
         // Arrange (Given)
-        TagHelperAttribute attribute = new TagHelperAttribute("rating", new HtmlString("half"));
+        TagHelperAttribute attribute = new TagHelperAttribute("rating", new HtmlString("quarter"));
         bool exceptionThrown = false;
 
         // Act (When)
@@ -72,7 +76,7 @@ public sealed class RatingTagHelperTests
         // Assert (Then)
         Assert.IsTrue(
             exceptionThrown,
-            "A rating's parts are star, shown, on and off, so half should be refused.");
+            "A rating draws whole and half stars, so quarter should be refused.");
     }
 
     #endregion Public Methods

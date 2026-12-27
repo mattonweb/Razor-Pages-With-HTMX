@@ -7,6 +7,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -116,6 +117,38 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Integration test to verify that Clear rating comes with a score, after the button Enter presses, which sends the
+    /// score, and that pressing it answers the form with no star chosen and without the button.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Post_ClearByHtmx_AnswersTheFormWithNoStarChosen()
+    {
+        // Arrange (Given)
+        const string clearButton = "name=\"Clear\" value=\"true\"";
+        HttpClient browser = this._application.CreateBrowser();
+        IEnumerable<KeyValuePair<string, string>> form = await FormAsync(browser, "4").ConfigureAwait(false);
+        Answer scored = await Requests.PostAsync(browser, Address, HtmxRequest.Partial, form).ConfigureAwait(false);
+        int enter = scored.Body.IndexOf("<button type=\"submit\" hidden", StringComparison.Ordinal);
+        int clear = scored.Body.IndexOf(clearButton, StringComparison.Ordinal);
+
+        // Act (When)
+        form = form.Append(new KeyValuePair<string, string>("Clear", "true"));
+        Answer card = await Requests.PostAsync(browser, Address, HtmxRequest.Partial, form).ConfigureAwait(false);
+        bool chosen = card.Body.Contains("checked=\"checked\"", StringComparison.Ordinal);
+        bool left = card.Body.Contains(clearButton, StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.IsTrue(
+            enter >= 0 && enter < clear,
+            "Clear rating should come with a score, after the button Enter presses.");
+        Assert.AreEqual(
+            (HttpStatusCode.OK, false, false, true),
+            (card.Status, chosen, left, Html.Focused(card.Body, "score-1")),
+            "The form should come back with no star chosen, the button gone and the first star focused.");
+    }
+
+    /// <summary>
     /// Integration test to verify that the form sent without HTMX and with no score answers 422 with the whole page,
     /// its first star taking the keyboard and the fieldset described by the message.
     /// </summary>
@@ -166,6 +199,58 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.Redirect, Address, true, true),
             (answer.Status, answer.Headers["Location"], chosen, toast),
             "The form should redirect back to the page, which shows the score chosen and the toast.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that Clear rating takes back a score just given, and leaves the page with it:
+    /// the keyboard goes to the first star when HTMX sent it. The console reports no error.
+    /// </summary>
+    /// <param name="scripting">How much script the page runs, by its name in <see cref="Scripting"/>.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow(nameof(Scripting.On), DisplayName = "With HTMX")]
+    [DataRow(nameof(Scripting.Off), DisplayName = "With script off")]
+    public async Task Click_ClearRating_TakesTheScoreBack(string scripting)
+    {
+        // Arrange (Given)
+        Scripting mode = Enum.Parse<Scripting>(scripting);
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, mode).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await page.FocusAsync("#score-3").ConfigureAwait(false);
+            await page.Keyboard.PressAsync("Space").ConfigureAwait(false);
+            if (mode == Scripting.Off)
+            {
+                PageGetByRoleOptions apply = new PageGetByRoleOptions { Name = "Apply", Exact = true };
+                await page.GetByRole(AriaRole.Button, apply).ClickAsync().ConfigureAwait(false);
+            }
+
+            // Act (When)
+            ILocator clear = page.Locator("#rating-form button[name=Clear]");
+            await clear.ClickAsync().ConfigureAwait(false);
+            await edge.Toast.Filter(new LocatorFilterOptions { HasText = "Rating cleared." })
+                .WaitForAsync()
+                .ConfigureAwait(false);
+            int chosen = await page.Locator("#rating-form input:checked").CountAsync().ConfigureAwait(false);
+            int left = await clear.CountAsync().ConfigureAwait(false);
+            string focused = mode == Scripting.On
+                ? await PageWaits.ForFocusAsync(page, "score-1").ConfigureAwait(false)
+                : "a new page";
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (0, 0, mode == Scripting.On ? "score-1" : "a new page"),
+                (chosen, left, focused),
+                "No star should be chosen, the button gone, and the keyboard on the first star when HTMX sent it.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
     }
 
     /// <summary>
