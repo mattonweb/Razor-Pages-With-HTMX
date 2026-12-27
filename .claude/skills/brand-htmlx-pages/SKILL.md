@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite, illustrations and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, tree view, reorder list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, combo box, multi-select, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.48.0
+version: 3.49.0
 visibility: public
 ---
 
@@ -94,7 +94,7 @@ The page lets it, and keeps what a fill or a shadow showed with the theme's own 
   color, so it shows the full ring.
 - **Current**: the current link in the side nav, the current segment of a segmented control and the current
   version's badge are `Highlight` behind `HighlightText`. The current tab's bar is `Highlight`, and the other tabs
-  have no bar, rather than one in the text color.
+  have no bar, rather than one in the text color. A tab that cannot be opened is `GrayText`.
 - **Busy and progress**: the busy bar's segment and the part of a progress bar or a radial progress that is done
   are `Highlight`, a progress bar's track has a 1px border, and a radial progress's track is `GrayText`. A busy
   button hides its label in `ButtonFace` and turns a `GrayText` ring with a `Highlight` top.
@@ -181,9 +181,9 @@ full ring (Inputs). Focus is never hidden without that replacement.
 - **The sprite's names:** `logo`, `menu`, `home`, `users`, `user`, `building`, `palette`, `list`, `external`,
   `chevron-left`, `chevron-right`, `chevron-down`, `arrow-up`, `arrow-down`, `sort`, `search`, `filter`, `plus`,
   `minus`, `more`, `eye`, `eye-off`, `edit`, `archive`, `restore`, `trash`, `copy`, `history`, `x`, `check`,
-  `calendar`, `upload`, `file`, `folder`, `grip`, `info`, `check-circle`, `alert`, `x-circle`, `inbox`, `star`,
-  `monitor`, `sun`, `moon`. A missing icon is drawn into the sprite on the same grid as plain strokes, never fetched
-  from an icon set.
+  `calendar`, `upload`, `file`, `folder`, `grip`, `info`, `check-circle`, `alert`, `x-circle`, `inbox`, `bell`,
+  `star`, `monitor`, `sun`, `moon`. A missing icon is drawn into the sprite on the same grid as plain strokes, never
+  fetched from an icon set.
 
 ### Illustrations
 
@@ -311,9 +311,9 @@ without script shows it in two ways:
   secondary submit button, shown only when the page's script cannot apply the form: when the browser runs no script,
   or when the script that applies it failed to load.
 
-**Words.** A filter's placeholder reads "Filter …", never "Search …". A value never set reads "Not set", never a blank
-or a dash. An archived record says "Archived" in a neutral chip. A link that opens a new tab says "(opens in a new
-tab)", out of sight after its label and in its tooltip.
+**Words.** A filter's placeholder reads "Filter …", never "Search …", which only the header's search says. A value never
+set reads "Not set", never a blank or a dash. An archived record says "Archived" in a neutral chip. A link that opens a
+new tab says "(opens in a new tab)", out of sight after its label and in its tooltip.
 
 **Sample text.** Text in examples, images and demonstrations is invented and obviously so: names like Pat Example and
 Sam Sample, addresses at `example.com`, `example.org` or `example.net`, websites under `.example`.
@@ -336,7 +336,21 @@ main content beside it.
 - **Header**: `--header-height` high, sticking to the top, `--surface` with a bottom `--border`, 8px of padding at
   each side and 8px between items. At the left, the menu button (ghost, icon-only, `menu`), then the product: the
   28px `logo` and the product's name in `--text-base` semibold `--text`, 8px apart, never underlined. At the right
-  end, whatever belongs to the whole application, such as the theme controller, ending with the avatar.
+  end, whatever belongs to the whole application, such as the theme controller, ending with the avatar or the user
+  menu.
+- **Header search** (optional), for an application whose records are looked up from anywhere: a form that sends with
+  GET to the page that lists what it finds, between the product and the header's end, centered in the room there and at
+  most 360px wide. It is one field, an input group that starts with the `search` icon, named and with a placeholder that
+  says what it searches, such as "Search organizations". Enter sends it; it does not search as the user types. Below
+  `md` it has no room, and an icon-only button, `search`, that leads to the same page takes its place.
+- **Notices** (optional): an icon-only button, `bell`, with an indicator that counts the notices not yet seen, 20px from
+  what follows it. Its name says the count in words, such as "Notices, 3 new". It opens a popover that lists the newest
+  few, a new one marked with a dot and the word "New" out of sight, and whose footer marks them all as seen and leads to
+  the page that has them all. Marking them takes the count off the button and leaves the popover open.
+- **User menu** (optional), in the avatar's place at the end: a round button that holds the avatar and opens a menu,
+  whose header gives the user's name and address, and whose items are their own page, their settings and, last in a
+  group of its own, Sign out. Its name says who is signed in, such as "Account menu, signed in as Demo User", and the
+  avatar in it is decoration.
 - **Side nav**: `--nav-width` wide, or `--nav-rail-width` as a rail; it sticks below the header, fills the rest of
   the window's height and scrolls on its own. Full from `lg` and a rail below that; the menu button switches
   between the two and says whether the nav is expanded, and an application may pin either. The menu button needs
@@ -352,9 +366,9 @@ main content beside it.
 Images: [light](references/images/layout/avatar-light.png), [dark](references/images/layout/avatar-dark.png).
 
 A person in a circle: their initials, or their picture. Every page has one, the signed-in user's initials at the right
-end of the header, named "Signed in as …". Others help the eye where people are what the page is about: beside a name in
-a conversation or a team, or as a group on a card. A name is always there too, beside the avatar or as its accessible
-name; grids, panels and histories show names alone.
+end of the header, named "Signed in as …", or held by the user menu's button (App shell). Others help the eye where
+people are what the page is about: beside a name in a conversation or a team, or as a group on a card. A name is always
+there too, beside the avatar or as its accessible name; grids, panels and histories show names alone.
 - **Initials**: a 32px circle of `--brand-subtle` with one or two letters in `--brand-text`, `--text-xs` semibold
   capitals.
 - **Picture**: fills the circle, cropped from its middle. A person with none has their initials, so no avatar is ever an
@@ -476,6 +490,14 @@ Links to the sections of one page, each section with its own address, in a navig
 - **Current**, `aria-current="page"`: `--accent` text and an `--accent` bar.
 - **Count** (optional), after the label, 8px away: a pill at least 20px wide, 6px of padding at each side,
   `--neutral-subtle` with `--text-muted` `--text-xs` figures of equal width.
+- **Icon** (optional), before the label, 8px away: 18px, in the tab's own text color. Either every tab in the row has
+  one or none does, and none is an icon alone.
+- **Unavailable**: a section the user cannot open now, in `--text-disabled`, with no change under the pointer. It is a
+  link that leads nowhere and says `aria-disabled="true"`, and a line near the tabs, or its label, says why. A section
+  the user will never have is left out.
+- **Vertical**, for more sections than fit in a row, or with long names: the tabs in a column 200px wide, the section
+  beside them 24px away. The border is on the column's right, and each tab's bar covers it. In a card narrower than `xl`
+  the column is a row over the section again.
 - Use tabs to split one page into sections; moving between pages is the side nav's job.
 
 #### Collapse
@@ -553,6 +575,10 @@ is, and links grouped by what they lead to, so that a reader who has scrolled to
   apart, as many to a row as fit, so that they stack one under another on a phone.
 - **Bottom**: under them, 24px down, a line of small print in `--text-xs` `--text-muted`, such as that the data is
   invented, above a top `--border` with 16px over it; its items wrap, 8px apart.
+- **One line**, for a page that needs only its small print and a few links, such as a sign-in page: 16px by 24px of
+  padding, and everything in one row in the middle, 8px by 24px apart, wrapping: the product, the links 16px apart in
+  one list with no title, and the small print in `--text-xs` `--text-muted`. Its list is one navigation landmark, named
+  by a label such as "Footer".
 - **Accessibility**: the footer of the page itself is its `contentinfo` landmark, a `footer` outside `main`. Each
   group is a navigation landmark named by its title, which is a heading. A link that leaves the application says so
   (Conventions).
@@ -574,7 +600,16 @@ above and below, links 2px apart.
   along its inner left edge.
 - **Group label** (optional), over a group of links: `--text-xs` semibold capitals in `--text-muted`, spaced 0.04em,
   with 16px of padding above, 4px below and 14px at the sides.
-- **Rail**: the labels and group labels leave the screen but stay in the accessibility tree.
+- **Count** (optional), at a link's right end, 12px from its label at least: a tab's count (Tabs), for work that waits
+  in that place, such as open orders. A word out of sight after the figure says what it counts. It changes as the page
+  is drawn, not under the user.
+- **Branch** (optional), for a place with pages of its own: a row like a link, with a 16px `chevron-right` at its right
+  end that points down while it is open, and under it the branch's links, 36px high, with no icon, their labels in line
+  with the branch's. It opens and closes in place, by itself, without a request. The page is drawn with the branch that
+  holds the current link open; closed, that branch's own label and icon are in `--accent`, semibold. One level only.
+- **Rail**: the labels and group labels leave the screen but stay in the accessibility tree. So do the counts. A branch
+  cannot open in the rail, so a plain link to the place's first page, with the branch's icon and its name, takes its
+  place.
 - **Foot**: links that leave the application, such as to its source repository, pinned to the bottom of the nav under
   a top `--border`, 8px below it. Such a link opens a new tab, leads with the `external` icon, and says it opens a new
   tab (Conventions).
@@ -587,6 +622,11 @@ Images: [light](references/images/navigation/breadcrumbs-light.png),
 Where a page sits: an ordered list of links in a navigation landmark labelled "Breadcrumb", in `--text-sm`, 8px apart
 and wrapping, with a "/" in `--text-disabled` 8px before each item after the first. The links are `--accent`; the
 last item is the current page, as text in `--text` with `aria-current="page"`.
+- **Home as an icon** (optional): the first link is the 16px `home` icon, named "Home", with a tooltip that says so.
+  An application does it on every page or on none.
+- **A long trail**, of more than four items: the first item and the last two stay, and the ones between fold into a menu
+  (Menu), opened by a 24px high button with the 16px `more` icon in their place in the list, whose name says how many it
+  holds, such as "Show 3 more pages". The menu lists them from the top down. Text that is not a link is never folded.
 
 #### Menu
 
@@ -661,6 +701,9 @@ application whose main navigation runs across the top rather than down a side na
 - **Accessibility**: each button says whether its panel is open, and the panel follows its button, so Tab goes from
   the button into its links. The panel is a list of links named by its button, not an ARIA menu: Tab, not the arrow
   keys, moves through it. Every place in it can be reached another way too, such as an index page.
+- **End** (optional): at the bar's right end, whatever belongs to the whole application, as at the end of the app
+  shell's header (App shell): search, notices and the user menu, 8px apart. It wraps below the buttons when there is no
+  room.
 - In forced colors the open button's line is `Highlight`, and the panel keeps its border.
 - Use it once, at the top of the page, for an application of many places in a few groups; never beside a side nav
   that lists the same places, and never for actions on one thing, which a menu holds.
@@ -726,8 +769,18 @@ each label is centered under its circle in `--text-sm`.
 - **Current**: a 2px `--accent-fill` circle on `--surface`, its number in `--accent`, the line before it in
   `--accent-fill`, and its label in `--font-weight-semibold`. It says `aria-current="step"`.
 - **To come**: a 2px `--border-input` circle, its number and label in `--text-muted`, the line before it `--border`.
-- The row is an ordered list with a name of its own, such as "Steps". The steps are where the user stands, not links:
-  a task that lets the user go back gives the form its own Back button.
+- **Error**: a step already left that has something to put right: a 2px `--danger` circle on `--surface` with an `x`
+  icon in `--danger`, its label in `--danger`, and the line before it in `--accent-fill`. Its label says, out of sight,
+  that the step needs attention.
+- **Detail** (optional), a line under each label in `--text-xs` `--text-muted`, 2px below it, such as what the step asks
+  for or the answer it was given.
+- **Going back**: a done step, or one with an error, may lead back to itself, its label a link, or a button that sends
+  the form where the form carries the answers, in the label's own color and underlined under the pointer. A step to come
+  is never one: the task's own Next button is the way on. A task that lets the user go back keeps its Back button too.
+- **Vertical**, for steps with details, or beside the form in a narrow space: a column of steps, each circle at the left
+  with its label and detail 12px to its right, and 24px between steps. The line runs down from each circle to the next,
+  4px short of both.
+- The steps are an ordered list with a name of its own, such as "Steps".
 - In forced colors the circles and the line are drawn as borders, so they stay.
 - Use it for a task of three to five steps. For more, or for steps that can be done in any order, use tabs.
 

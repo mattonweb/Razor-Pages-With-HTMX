@@ -57,6 +57,7 @@
   <symbol id="alert" viewBox="0 0 24 24"><path d="M10.3 4.9 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
   <symbol id="x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
   <symbol id="inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 2.5h5L16 13h5M3 13l2.5-7.5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M5.5 16.5c1-1.2 1.5-2.7 1.5-4.5v-2a5 5 0 0 1 10 0v2c0 1.8.5 3.3 1.5 4.5zM12 3v2M10 19.5a2.2 2.2 0 0 0 4 0"/></symbol>
 
   <!-- Rating -->
   <symbol id="star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.85-4.25 4.15 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.65l5.9-.85z"/></symbol>
