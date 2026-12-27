@@ -1,0 +1,18 @@
+@model HTMX.Application.Web.Pages.Components.Skeleton.SkeletonLayout
+@*
+    A list's skeleton, a row for each the page expects: an icon, a title and a second line. It is drawn with the list
+    itself, so its rows are the rows of the list that replaces it. The element around it says aria-busy="true" and
+    names what is loading.
+*@
+<ul list aria-hidden="true">
+    @for (int row = 0; row < Model.Count; row++)
+    {
+        <li>
+            <span skeleton="circle" class="size-5"></span>
+            <div list="main">
+                <span skeleton="line" class="w-40 max-w-full"></span>
+                <span skeleton="line" class="w-32 max-w-full"></span>
+            </div>
+        </li>
+    }
+</ul>

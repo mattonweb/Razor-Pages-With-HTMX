@@ -1,0 +1,11 @@
+@using HTMX.Application.Web.Pages.Components.Skeleton
+<div class="grid items-start gap-4 md:grid-cols-2">
+    <div aria-busy="true">
+        <span class="sr-only">Loading the note</span>
+        <partial name="Skeleton/_CardSkeleton" model="new SkeletonLayout()" />
+    </div>
+    <div aria-busy="true">
+        <span class="sr-only">Loading the workshop</span>
+        <partial name="Skeleton/_CardSkeleton" model="new SkeletonLayout { HasPicture = true, Count = 2 }" />
+    </div>
+</div>

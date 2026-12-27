@@ -1,0 +1,5 @@
+@using HTMX.Application.Web.Pages.Components.Skeleton
+<div card aria-busy="true">
+    <span class="sr-only">Loading the depots</span>
+    <partial name="Skeleton/_GridSkeleton" model="new SkeletonLayout { Count = 4, Columns = 4 }" />
+</div>

@@ -10,9 +10,11 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 
 /// <summary>
 /// Draws a radial progress as the brand gives it, a ring around a percentage that fills clockwise from the top:
-/// <c>radial-progress</c> on the element that holds the figure, 80px across, and <c>radial-progress="small"</c> for
-/// one 48px across. The view gives the percentage in <c>aria-valuenow</c>, and the figure, its name and its words as
-/// the element's content, <c>aria-labelledby</c> and <c>aria-valuetext</c>.
+/// <c>radial-progress</c> on the element that holds the figure, 80px across, <c>radial-progress="small"</c> for one
+/// 48px across and <c>radial-progress="large"</c> for one 128px across. The part done is in the accent, or, with
+/// <c>radial-progress-tone="success"</c>, <c>"warning"</c> or <c>"danger"</c>, in that tone. The view gives the
+/// percentage in <c>aria-valuenow</c>, and the figure, its name and its words as the element's content,
+/// <c>aria-labelledby</c> and <c>aria-valuetext</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -25,20 +27,27 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// so that the dash drawn is the percentage itself. The page's security policy allows no inline style, and an SVG's
 /// own attributes are not one. Rotated a quarter turn back, the dash starts at the top.
 /// </para>
+/// <para>
+/// The tone is a bound attribute, public and settable because Razor sets it; that is the framework's shape, as a page
+/// model's bound property is.
+/// </para>
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
 public sealed class RadialProgressTagHelper : ComponentTagHelper
 {
     private const string Name = "radial-progress";
+    private const string ToneAttributeName = "radial-progress-tone";
 
     private const string ValueName = "aria-valuenow";
 
     private const string Holder = "relative isolate inline-flex shrink-0 items-center justify-center font-semibold "
         + "tabular-nums";
 
-    private const string Large = Holder + " size-20 text-base";
+    private const string Medium = Holder + " size-20 text-base";
 
     private const string Small = Holder + " size-12 text-xs";
+
+    private const string Large = Holder + " size-32 text-2xl";
 
     // The ring is drawn on 80 units, its circle's middle 4 in from the edge, so the track is a tenth of its width.
     private const string RingStart = "<svg class=\"absolute inset-0 -z-10 size-full -rotate-90 "
@@ -46,11 +55,19 @@ public sealed class RadialProgressTagHelper : ComponentTagHelper
         + "<circle class=\"stroke-neutral-line forced-colors:stroke-[color:GrayText]\" cx=\"40\" cy=\"40\" r=\"36\" "
         + "fill=\"none\" stroke-width=\"8\" />";
 
-    private const string DoneFormat = "<circle class=\"stroke-accent forced-colors:stroke-[color:Highlight]\" "
+    private const string DoneFormat = "<circle class=\"{1} forced-colors:stroke-[color:Highlight]\" "
         + "cx=\"40\" cy=\"40\" r=\"36\" fill=\"none\" stroke-width=\"8\" stroke-linecap=\"round\" pathLength=\"100\" "
         + "stroke-dasharray=\"{0} 100\" />";
 
     private const string RingEnd = "</svg>";
+
+    /// <summary>
+    /// Gets or sets the tone of the part done: <see langword="null"/> for the accent, while what the ring measures
+    /// moves; <c>success</c>, once it is finished; <c>warning</c>, while it is held up or nearly full; or
+    /// <c>danger</c>, once it has stopped short or has no room left.
+    /// </summary>
+    [HtmlAttributeName(ToneAttributeName)]
+    public string? Tone { get; set; }
 
     /// <summary>
     /// Works out a percentage as a radial progress shows it: a whole number from 0 to 100, rounded down, so that
@@ -78,12 +95,14 @@ public sealed class RadialProgressTagHelper : ComponentTagHelper
         return part switch
         {
             null =>
-                Large,
+                Medium,
             "small" =>
                 Small,
+            "large" =>
+                Large,
             _ =>
                 throw new InvalidOperationException(
-                    $"A radial progress's kind is small, or none for one 80px across, not \"{part}\"."),
+                    $"A radial progress's size is small or large, or none for one 80px across, not \"{part}\"."),
         };
     }
 
@@ -91,9 +110,10 @@ public sealed class RadialProgressTagHelper : ComponentTagHelper
     /// Gives the element the progressbar role from 0 to 100, and draws the ring behind its figure, filled as far as
     /// <c>aria-valuenow</c> says.
     /// </summary>
-    /// <param name="part">The kind, as the view names it, or <see langword="null"/> for one 80px across.</param>
+    /// <param name="part">The size, as the view names it, or <see langword="null"/> for one 80px across.</param>
     /// <param name="output">The element as it will be written.</param>
-    /// <exception cref="InvalidOperationException">The element says no percentage in <c>aria-valuenow</c>.</exception>
+    /// <exception cref="InvalidOperationException">The element says no percentage in <c>aria-valuenow</c>, or names a
+    /// tone the ring does not have.</exception>
     protected override void AddAttributesFor(string? part, TagHelperOutput output)
     {
         ArgumentNullException.ThrowIfNull(output);
@@ -103,11 +123,12 @@ public sealed class RadialProgressTagHelper : ComponentTagHelper
         output.Attributes.SetAttribute("aria-valuemax", "100");
         output.Attributes.SetAttribute(ValueName, percent.ToString(CultureInfo.InvariantCulture));
         output.PreContent.AppendHtml(RingStart);
+        string tone = this.ToneClass();
 
         // A dash of no length would still show its rounded ends, as a dot at the top.
         if (percent > 0)
         {
-            output.PreContent.AppendHtml(string.Format(CultureInfo.InvariantCulture, DoneFormat, percent));
+            output.PreContent.AppendHtml(string.Format(CultureInfo.InvariantCulture, DoneFormat, percent, tone));
         }
 
         output.PreContent.AppendHtml(RingEnd);
@@ -148,5 +169,29 @@ public sealed class RadialProgressTagHelper : ComponentTagHelper
         using StringWriter writer = new StringWriter(CultureInfo.InvariantCulture);
         html.WriteTo(writer, HtmlEncoder.Default);
         return writer.ToString();
+    }
+
+    /// <summary>
+    /// Gives the color of the part done.
+    /// </summary>
+    /// <returns>The utility.</returns>
+    /// <exception cref="InvalidOperationException">The ring has no such tone.</exception>
+    private string ToneClass()
+    {
+        return this.Tone switch
+        {
+            null =>
+                "stroke-accent",
+            "success" =>
+                "stroke-success",
+            "warning" =>
+                "stroke-warning",
+            "danger" =>
+                "stroke-danger",
+            _ =>
+                throw new InvalidOperationException(
+                    "A radial progress's tone is success, warning or danger, or none while it moves, "
+                    + $"not \"{this.Tone}\"."),
+        };
     }
 }

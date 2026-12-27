@@ -1,5 +1,7 @@
 @page "/components/skeleton"
 @model HTMX.Application.Web.Pages.Components.Skeleton.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@using HTMX.Application.Web.Pages.Components.Skeleton
 @{
     ViewData["Title"] = "Skeleton";
     ViewData["Section"] = "Components";
@@ -7,12 +9,19 @@
 }
 @*
     The Skeleton component is this folder: SkeletonTagHelper.cs holds the utilities of each shape, so changing them
-    there changes every skeleton in the application. The sample is the skeleton the brand draws (brand-htmlx-pages,
-    Skeleton), standing in for this month's figures, a list the server draws slowly on purpose. The element around the
-    shapes says hx-get with the Figures handler's address, hx-trigger="load" and hx-swap="outerHTML", so HTMX asks for
-    the figures as soon as it processes the page, and they take its place (code-htmx-pages, section 10). It says
-    aria-busy="true" and names what is loading out of sight, since its shapes are hidden. Without HTMX nothing would
-    ask, so it also holds a link to the same handler, which htmx:hidden shows only when HTMX is not there.
+    there changes every one in the application.
+
+    Three partial views draw the ready-made layouts, a list, a card and a grid, from a SkeletonLayout. Each is drawn
+    with the component it stands for, so its rows and padding are that component's own and cannot drift from it.
+
+    The sample at the top is the list's skeleton, standing in for this month's figures, which the server draws slowly
+    on purpose. The element around it says hx-get with the Figures handler's address, hx-trigger="load" and
+    hx-swap="outerHTML", so HTMX asks for the figures as soon as it processes the page, and they take its place
+    (code-htmx-pages, section 10). It says aria-busy="true" and names what is loading out of sight, since its shapes
+    are hidden. Without HTMX nothing would ask, so it also holds a link to the same handler, which htmx:hidden shows
+    only when HTMX is not there.
+
+    Each example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -23,7 +32,8 @@
     </div>
     <p class="text-fg-muted">
         Gray shapes where content will be while the server draws it, drawn by one tag helper, which sits beside this
-        page. The server takes a second and a half over this month's figures, on purpose, so that the skeleton shows.
+        page, one by one or in a ready-made layout. The server takes a second and a half over this month's figures, on
+        purpose, so that the skeleton shows.
     </p>
 </header>
 
@@ -37,57 +47,96 @@
     {
         <div id="figures" hx-get="@figures" hx-trigger="load" hx-swap="outerHTML" aria-busy="true">
             <span class="sr-only">Loading this month's figures</span>
-            <ul list aria-hidden="true">
-                @for (int row = 0; row < 3; row++)
-                {
-                    <li>
-                        <span skeleton="circle" class="size-5"></span>
-                        <div list="main">
-                            <span skeleton="line" class="w-40"></span>
-                            <span skeleton="line" class="w-32"></span>
-                        </div>
-                    </li>
-                }
-            </ul>
+            <partial name="_ListSkeleton" model="new SkeletonLayout()" />
             <p class="px-4 pb-4 htmx:hidden"><a href="@figures">Show this month's figures</a></p>
         </div>
     }
 </section>
 
-<section card aria-labelledby="shapes-heading">
-    <header card="header"><h2 id="shapes-heading">Shapes</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The skeleton's shapes: a sample, the attribute, what each stands for</caption>
+            <caption class="sr-only">The skeleton's options, with the attribute or view that names each and what it does</caption>
             <thead>
                 <tr>
-                    <th scope="col">Sample</th>
                     <th scope="col">Attribute</th>
-                    <th scope="col">What it stands for</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td><span skeleton="line" class="w-32"></span></td>
+                    <td class="whitespace-nowrap"><code>skeleton</code></td>
+                    <td><span chip="neutral" chip-dot="false">Shape</span></td>
+                    <td>A block, such as an image or a chart, at the size the view gives it.</td>
+                </tr>
+                <tr>
                     <td class="whitespace-nowrap"><code>skeleton="line"</code></td>
+                    <td><span chip="neutral" chip-dot="false">Shape</span></td>
                     <td>
-                        A line of text: 12px high, centered on the line it stands for. The view gives it a width, and the
-                        last line of a paragraph a shorter one.
+                    A line of text: 12px high, centered on the line it stands for. The view gives it a width, and the
+                    last line of a paragraph a shorter one.
                     </td>
                 </tr>
                 <tr>
-                    <td><span skeleton="circle" class="size-5"></span></td>
                     <td class="whitespace-nowrap"><code>skeleton="circle"</code></td>
+                    <td><span chip="neutral" chip-dot="false">Shape</span></td>
                     <td>An icon or a picture, at the size the view gives it.</td>
                 </tr>
                 <tr>
-                    <td><span skeleton class="h-12 w-20"></span></td>
-                    <td class="whitespace-nowrap"><code>skeleton</code></td>
-                    <td>A block, such as an image or a chart, at the size the view gives it.</td>
+                    <td class="whitespace-nowrap"><code>_ListSkeleton</code></td>
+                    <td><span chip="info" chip-dot="false">Layout</span></td>
+                    <td>
+                    A partial view: a list of <code>Count</code> rows, three unless the page expects another number,
+                    each an icon and two lines.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>_CardSkeleton</code></td>
+                    <td><span chip="info" chip-dot="false">Layout</span></td>
+                    <td>
+                    A partial view: a card with a title and <code>Count</code> lines, and a picture across its top
+                    with <code>HasPicture</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>_GridSkeleton</code></td>
+                    <td><span chip="info" chip-dot="false">Layout</span></td>
+                    <td>
+                    A partial view: a grid with a header, <code>Count</code> rows and <code>Columns</code> columns.
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="shapes-heading" class="text-lg">Shapes</h3>
+    <p class="mt-1 mb-3">
+        A circle, lines and a block, put together by the page in the places the content will take.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "shapes", Folder = "Skeleton", View = "_ShapesExample" }' />
+
+    <h3 id="list-heading" class="mt-6 text-lg">A list</h3>
+    <p class="mt-1 mb-3">
+        Two rows, for a page that expects two.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "list", Folder = "Skeleton", View = "_ListLayoutExample" }' />
+
+    <h3 id="card-heading" class="mt-6 text-lg">A card</h3>
+    <p class="mt-1 mb-3">
+        With lines alone, and with a picture.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "card", Folder = "Skeleton", View = "_CardLayoutExample" }' />
+
+    <h3 id="grid-heading" class="mt-6 text-lg">A grid</h3>
+    <p class="mt-1 mb-3">
+        Four rows of four columns.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "grid", Folder = "Skeleton", View = "_GridLayoutExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">

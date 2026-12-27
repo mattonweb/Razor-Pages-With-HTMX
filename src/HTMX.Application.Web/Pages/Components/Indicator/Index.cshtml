@@ -1,15 +1,18 @@
 @page "/components/indicator"
 @model HTMX.Application.Web.Pages.Components.Indicator.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @using HTMX.Application.Web.Pages.Components.Indicator
 @{
     ViewData["Title"] = "Indicator";
     ViewData["Section"] = "Components";
 }
 @*
-    The Indicator component is this folder: IndicatorTagHelper.cs holds the utilities of the holder, the badge and the
-    dot, so changing them there changes every indicator in the application. The first sample is an inbox of invented
-    notices, IndicatorNotices.cs, whose badge counts the notices shown as they are hidden; the second shows a dot, and
-    a count above 99.
+    The Indicator component is this folder: IndicatorTagHelper.cs holds the utilities of the holder, the badge, the
+    word and the dot, and of each corner and tone, so changing them there changes every one in the application.
+
+    The sample at the top is an inbox of invented notices, IndicatorNotices.cs, whose badge counts the notices shown
+    as they are hidden. Each example is a view of its own beside this page, which _Example.cshtml draws as it looks
+    and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -19,67 +22,103 @@
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Indicator</h1>
     </div>
     <p class="text-fg-muted">
-        A count or a dot pinned to the corner of another element, drawn by one tag helper, which sits beside this page.
-        Hiding a notice counts it down; nothing is saved.
+        A count, a word or a dot pinned to a corner of another element, drawn by one tag helper, which sits beside this
+        page. Hiding a notice counts it down; nothing is saved.
     </p>
 </header>
 
 <partial name="@IndexModel.NoticesPartial" model="Model" />
 
-<section card aria-labelledby="more-heading">
-    <header card="header"><h2 id="more-heading">A dot, and a large count</h2></header>
-    <div card="body" class="flex flex-wrap items-center gap-10">
-        <span class="inline-flex items-center gap-5">
-            <span indicator>
-                <icon name="user" />
-                <span indicator="dot"></span>
-            </span>
-            <span>Robin Sample<span class="sr-only">, new</span></span>
-        </span>
-        <span class="inline-flex items-center gap-5">
-            <span indicator>
-                <icon name="inbox" />
-                <span indicator="badge">@IndexModel.BadgeOf(128)</span>
-            </span>
-            <span>Archive<span class="sr-only">, 128 notices</span></span>
-        </span>
-    </div>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The indicator's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The indicator's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>indicator</code></td>
-                    <td>An element around the one it marks</td>
-                    <td>A holder the size of what it marks, for the badge or dot to sit on.</td>
+                    <td><span chip="neutral" chip-dot="false">Indicator</span></td>
+                    <td>
+                    The holder around the element it marks, the size of that element, for the badge, word or dot to
+                    sit on.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>indicator="round"</code></td>
+                    <td><span chip="neutral" chip-dot="false">Indicator</span></td>
+                    <td>The same around a circle, such as an avatar: a mark sits on the circle's edge.</td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>indicator="badge"</code></td>
-                    <td>An element holding the count</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>A count: a pill at least 20px square, saying 99+ above 99.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>indicator="word"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A pill in the accent color over the holder's top right corner, at least 20px square, saying
-                        99+ above 99.
+                    A short word, such as "New", in the same pill with more room at its sides, for a button or a card.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>indicator="dot"</code></td>
-                    <td>An empty element</td>
-                    <td>A 10px dot in the danger color over the same corner, for a state with no number.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>A 10px dot on an empty element, for a state with no number.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>indicator-corner</code></td>
+                    <td><span chip="info" chip-dot="false">Side</span></td>
+                    <td>
+                    On any of the three: <code>top-left</code>, <code>bottom-right</code> or <code>bottom-left</code>,
+                    rather than the top right.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>indicator-tone</code></td>
+                    <td><span chip="neutral" chip-dot="false">Tone</span></td>
+                    <td>
+                    On any of the three: <code>accent</code>, <code>danger</code>, <code>success</code>,
+                    <code>warning</code>, <code>info</code> or <code>neutral</code>. A badge or a word is accent
+                    without one, and a dot danger.
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="kinds-heading" class="text-lg">A count or a dot</h3>
+    <p class="mt-1 mb-3">
+        A count of what waits, 99+ once it is above 99, and a dot for something new that has no number.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "kinds", Folder = "Indicator", View = "_KindsExample" }' />
+
+    <h3 id="word-heading" class="mt-6 text-lg">A word</h3>
+    <p class="mt-1 mb-3">
+        On something wide enough to carry it: a card or a button.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "word", Folder = "Indicator", View = "_WordExample" }' />
+
+    <h3 id="corners-heading" class="mt-6 text-lg">Corners</h3>
+    <p class="mt-1 mb-3">
+        The top right unless something is there already, or the corner has a meaning, such as who is online.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "corners", Folder = "Indicator", View = "_CornersExample" }' />
+
+    <h3 id="tones-heading" class="mt-6 text-lg">Tones</h3>
+    <p class="mt-1 mb-3">
+        What the count is of, said in words too.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "tones", Folder = "Indicator", View = "_TonesExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -87,14 +126,18 @@
     <div card="body">
         <ul class="m-0 grid list-disc gap-2 pl-5">
             <li>
-                The badge and the dot are hidden from a screen reader, which hears what they say in words beside them,
-                such as "Inbox, 3 notices" in the card's heading.
+                The badge, the word and the dot are hidden from a screen reader, which hears what they say in words
+                beside them, such as "Inbox, 3 notices" in the card's heading. The words say what a tone means too, so
+                color is never the only sign.
             </li>
             <li>
                 Each Hide link names its notice, and once it is pressed the keyboard goes on to the next notice's link,
                 since the one pressed has gone.
             </li>
-            <li>A 2px border in the surface's color keeps the badge and the dot their shape in forced colors.</li>
+            <li>
+                A 2px border in the surface's color keeps all three their shape in forced colors, where every tone is
+                the same.
+            </li>
         </ul>
     </div>
 </section>

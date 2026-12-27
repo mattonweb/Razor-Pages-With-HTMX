@@ -1,0 +1,29 @@
+@model HTMX.Application.Web.Pages.Components.Skeleton.SkeletonLayout
+@*
+    A grid's skeleton: a header row, and a row for each the page expects. It is drawn with the grid itself, so its rows
+    are as high as those of the grid that replaces it. The element around it says aria-busy="true" and names what is
+    loading; a busy grid's rows fade to half strength, which these must not, since the shapes are pale already.
+*@
+<div grid="scroll" aria-hidden="true">
+    <table grid class="[&>tbody]:opacity-100!">
+        <thead>
+            <tr>
+                @for (int column = 0; column < Model.Columns; column++)
+                {
+                    <th scope="col"><span skeleton="line" class="w-24"></span></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (int row = 0; row < Model.Count; row++)
+            {
+                <tr>
+                    @for (int column = 0; column < Model.Columns; column++)
+                    {
+                        <td><span skeleton="line" class="@(column == 0 ? "w-32" : "w-20")"></span></td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

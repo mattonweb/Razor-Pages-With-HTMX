@@ -1,15 +1,17 @@
 @page "/components/radial-progress"
 @model HTMX.Application.Web.Pages.Components.RadialProgress.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @using HTMX.Application.Web.Pages.Components.RadialProgress
 @{
     ViewData["Title"] = "Radial progress";
     ViewData["Section"] = "Components";
 }
 @*
-    The Radial progress component is this folder: RadialProgressTagHelper.cs holds the utilities of a large and a
-    small ring, and draws the ring itself, so changing them there changes every radial progress in the application.
-    The first sample is a checklist of invented tasks, RadialTasks.cs, whose ring fills as they are marked done; the
-    second shows the small ring at four values.
+    The Radial progress component is this folder: RadialProgressTagHelper.cs holds the utilities of each size and
+    tone, and draws the ring itself, so changing them there changes every one in the application.
+
+    The sample at the top is a checklist of invented tasks, RadialTasks.cs, whose ring fills as they are marked done.
+    Each example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -26,54 +28,74 @@
 
 <partial name="@IndexModel.ChecklistPartial" model="Model" />
 
-<section card aria-labelledby="small-heading">
-    <header card="header"><h2 id="small-heading">Small, seats taken by room</h2></header>
-    <ul card="body" class="m-0 flex list-none flex-wrap gap-x-8 gap-y-4 p-4">
-        @foreach ((string room, int taken) in new[] { ("Room A", 0), ("Room B", 25), ("Room C", 70), ("Room D", 100) })
-        {
-            string labelId = "room-" + room[^1];
-            <li class="flex items-center gap-3">
-                <div radial-progress="small" aria-valuenow="@taken" aria-labelledby="@labelId">@taken%</div>
-                <span id="@labelId">@room</span>
-            </li>
-        }
-    </ul>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The radial progress's kinds: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The radial progress's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>radial-progress</code></td>
-                    <td>An element holding the percentage</td>
+                    <td><span chip="neutral" chip-dot="false">Radial progress</span></td>
                     <td>
-                        A ring 80px across around the figure, its track 8px, filled in the accent color from the top,
-                        clockwise, as far as the percentage.
+                    A ring 80px across around the percentage the element holds, filled from the top, clockwise, as far
+                    as that percentage.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>radial-progress="small"</code></td>
-                    <td>The same</td>
-                    <td>The same, 48px across, its track a tenth of that and its figure smaller.</td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>The same, 48px across, its figure smaller, for a row of a list.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>radial-progress="large"</code></td>
+                    <td><span chip="warning" chip-dot="false">Size</span></td>
+                    <td>The same, 128px across, its figure larger, for the one figure a card is about.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>radial-progress-tone</code></td>
+                    <td><span chip="neutral" chip-dot="false">Tone</span></td>
+                    <td>
+                    The color of the part done: <code>success</code>, <code>warning</code> or <code>danger</code>,
+                    rather than the accent.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>aria-valuenow</code></td>
-                    <td>Either</td>
+                    <td><span chip="neutral" chip-dot="false">Value</span></td>
                     <td>The percentage, a whole number from 0 to 100, which the ring is filled to.</td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="sizes-heading" class="text-lg">Sizes</h3>
+    <p class="mt-1 mb-3">
+        The track is a tenth of the ring at each size.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "sizes", Folder = "RadialProgress", View = "_SizesExample" }' />
+
+    <h3 id="tones-heading" class="mt-6 text-lg">Tones</h3>
+    <p class="mt-1 mb-3">
+        The accent while it moves; then finished, held up, or stopped short, which the words say too.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "tones", Folder = "RadialProgress", View = "_TonesExample" }' />
+
+    <h3 id="rooms-heading" class="mt-6 text-lg">Small rings in a row</h3>
+    <p class="mt-1 mb-3">
+        How full each invented room is, in a tone once it is nearly full and once no seat is left.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "rooms", Folder = "RadialProgress", View = "_RoomsExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -88,7 +110,11 @@
                 Each task's link names its task, and keeps its id when the card is drawn again, so the keyboard stays
                 on it.
             </li>
-            <li>In forced colors the track is the theme's gray and the part done its highlight.</li>
+            <li>
+                A tone's meaning is in the words beside the ring, such as "Stopped at 3 of 10 steps", never in its color
+                alone.
+            </li>
+            <li>In forced colors the track is the theme's gray and the part done its highlight, whatever its tone.</li>
         </ul>
     </div>
 </section>

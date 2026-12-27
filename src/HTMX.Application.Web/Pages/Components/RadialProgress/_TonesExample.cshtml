@@ -1,0 +1,34 @@
+<ul class="m-0 flex list-none flex-wrap items-center gap-x-8 gap-y-4 p-0">
+    <li class="flex items-center gap-3">
+        <div radial-progress aria-valuenow="42" aria-labelledby="tone-moving"
+             aria-valuetext="42 of 100 files sent">42%</div>
+        <div>
+            <strong id="tone-moving" class="block font-semibold">Sending the files</strong>
+            <span class="text-sm text-fg-muted">42 of 100 files sent</span>
+        </div>
+    </li>
+    <li class="flex items-center gap-3">
+        <div radial-progress radial-progress-tone="success" aria-valuenow="100" aria-labelledby="tone-finished"
+             aria-valuetext="Finished: 10 of 10 steps done">100%</div>
+        <div>
+            <strong id="tone-finished" class="block font-semibold">Importing the contacts</strong>
+            <span class="text-sm text-fg-muted">Finished: 10 of 10 steps done</span>
+        </div>
+    </li>
+    <li class="flex items-center gap-3">
+        <div radial-progress radial-progress-tone="warning" aria-valuenow="64" aria-labelledby="tone-paused"
+             aria-valuetext="Paused at 64 of 100 pages">64%</div>
+        <div>
+            <strong id="tone-paused" class="block font-semibold">Printing the badges</strong>
+            <span class="text-sm text-fg-muted">Paused at 64 of 100 pages</span>
+        </div>
+    </li>
+    <li class="flex items-center gap-3">
+        <div radial-progress radial-progress-tone="danger" aria-valuenow="30" aria-labelledby="tone-stopped"
+             aria-valuetext="Stopped at 3 of 10 steps">30%</div>
+        <div>
+            <strong id="tone-stopped" class="block font-semibold">Building the report</strong>
+            <span class="text-sm text-fg-muted">Stopped at 3 of 10 steps</span>
+        </div>
+    </li>
+</ul>

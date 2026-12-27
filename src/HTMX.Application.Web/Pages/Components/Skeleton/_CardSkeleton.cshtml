@@ -1,0 +1,19 @@
+@model HTMX.Application.Web.Pages.Components.Skeleton.SkeletonLayout
+@*
+    A card's skeleton: its title, the lines of its body, the last one shorter, and the picture across its top when it
+    has one. It is drawn with the card itself, so its header, padding and picture are those of the card that replaces
+    it. The element around it says aria-busy="true" and names what is loading.
+*@
+<div card aria-hidden="true">
+    @if (Model.HasPicture)
+    {
+        <div card="picture" class="overflow-hidden"><span skeleton class="size-full"></span></div>
+    }
+    <div card="header"><span skeleton="line" class="w-40 max-w-full"></span></div>
+    <div card="body">
+        @for (int line = 1; line <= Model.Count; line++)
+        {
+            <span skeleton="line" class="@(line == Model.Count ? "w-3/5" : "w-full")"></span>
+        }
+    </div>
+</div>
