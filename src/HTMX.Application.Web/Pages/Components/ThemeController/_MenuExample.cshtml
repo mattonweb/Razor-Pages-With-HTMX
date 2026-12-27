@@ -1,0 +1,29 @@
+@model HTMX.Application.Web.Pages.Components.ThemeController.IndexModel
+@using HTMX.Application.Web.Pages.Components.ThemeController
+@{
+    string? address = Url.Page("/Components/ThemeController/Index");
+    (ThemeChoice Choice, string Icon, string Label)[] options =
+    [
+        (ThemeChoice.System, "monitor", "System"),
+        (ThemeChoice.Light, "sun", "Light"),
+        (ThemeChoice.Dark, "moon", "Dark"),
+    ];
+    (ThemeChoice _, string shown, string word) = options.Single(option => option.Choice == Model.Choice);
+}
+<div id="theme-menu-example" hx-get="@address" hx-trigger="@(IndexModel.ThemeChanged) from:document"
+     hx-select="#theme-menu-example" hx-swap="outerMorph">
+    <button button="icon" type="button" id="theme-menu-open" popovertarget="theme-menu" aria-label="Theme: @word" title="Theme: @word"><icon name="@shown" /></button>
+    <form menu id="theme-menu" popover method="post" action="@address" asp-antiforgery="true"
+          hx-post="@address" hx-trigger="change, submit" hx-target="#theme-controller" hx-swap="outerMorph" hx-sync="this:replace">
+        <input type="hidden" name="returnUrl" value="@address" />
+        <fieldset>
+            <legend menu="title">Theme</legend>
+            @foreach ((ThemeChoice option, string icon, string label) in options)
+            {
+                string value = ThemeCookie.RootValue(option);
+                <label menu="choice"><input type="radio" id="theme-menu-@value" name="theme" value="@value" checked="@(option == Model.Choice)" /><icon name="@icon" />@label</label>
+            }
+        </fieldset>
+        <button button="secondary" type="submit" class="m-2 htmx:hidden">Apply</button>
+    </form>
+</div>

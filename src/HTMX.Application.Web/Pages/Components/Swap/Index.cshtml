@@ -1,14 +1,16 @@
 @page "/components/swap"
 @model HTMX.Application.Web.Pages.Components.Swap.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @using HTMX.Application.Web.Pages.Components.Swap
 @{
     ViewData["Title"] = "Swap";
     ViewData["Section"] = "Components";
 }
 @*
-    The Swap component is this folder: SwapTagHelper.cs holds the utilities of the button and its two icons, so
-    changing them there changes every swap in the application. The sample is a list of invented sessions at an
-    invented workshop, SwapSessions.cs, each with a star button that the server keeps the state of.
+    The Swap component is this folder: SwapTagHelper.cs holds the utilities of the button and its two icons or words,
+    so changing them there changes every swap in the application. The sample is a list of invented sessions at an
+    invented workshop, SwapSessions.cs, each with a star button that the server keeps the state of. Each example is a
+    view of its own beside this page, which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -18,7 +20,7 @@
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Swap</h1>
     </div>
     <p class="text-fg-muted">
-        A button that shows whether something is on by which of two icons it holds, drawn by one tag helper, which
+        A button that shows whether something is on by which of two icons, or words, it holds, drawn by one tag helper, which
         sits beside this page. The stars are one list for everyone who opens the page, and nothing leaves it.
     </p>
 </header>
@@ -41,40 +43,86 @@
     </ul>
 </section>
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The swap's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The swap's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>swap</code></td>
-                    <td>An icon-only button with <code>aria-pressed</code></td>
-                    <td>A holder for the two icons, one over the other.</td>
+                    <td><span chip="neutral" chip-dot="false">Swap</span></td>
+                    <td>
+                    On an icon-only button with <code>aria-pressed</code>: a holder for the two icons, one over the
+                    other.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>swap="off"</code></td>
-                    <td>The first icon</td>
-                    <td>Shown while the button is not pressed, in the button's icon color.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    The first icon, shown while the button is not pressed, in the button's icon color.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>swap="on"</code></td>
-                    <td>The second icon</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        Shown while the button is pressed, filled in the warning color; each turns a quarter turn as
-                        the other takes its place.
+                    The second icon, shown while the button is pressed, filled in the warning color; each turns a
+                    quarter turn as the other takes its place.
                     </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>swap="words"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    In a button of words: an element around the two, as wide as the longer, so that the button keeps
+                    its width.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>swap-on</code></td>
+                    <td><span chip="success" chip-dot="false">State</span></td>
+                    <td>
+                    On <code>swap="words"</code>: whether what the words are about is on, <code>true</code> or
+                    <code>false</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>swap="word-off"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>What a press does while it is off, such as "Follow".</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>swap="word-on"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>What a press does while it is on, such as "Unfollow".</td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="icons-heading" class="text-lg">Icons</h3>
+    <p class="mt-1 mb-3">
+        Off and on, side by side. The stars above are the same button, saved by the server.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "icons", Folder = "Swap", View = "_IconsExample" }' />
+
+    <h3 id="words-heading" class="mt-6 text-lg">Words</h3>
+    <p class="mt-1 mb-3">
+        Where an icon would not say enough. The words say what a press does, so they change as the server keeps it.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "words", Folder = "Swap", View = "_WordsExample", Data = Model }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -84,6 +132,11 @@
             <li>
                 Each button's name stays the same, "Star" and the session's title, and it says whether the session is
                 starred in <code>aria-pressed</code>, which a screen reader reads as pressed or not pressed.
+            </li>
+            <li>
+                A button of words says nothing in <code>aria-pressed</code>: its name is the word that shows, "Follow"
+                or "Unfollow", and "Unfollow, pressed" would say two things at once. The other word is hidden from a
+                screen reader too.
             </li>
             <li>
                 The button is kept when the server answers, so the keyboard stays on it, and the change is read out

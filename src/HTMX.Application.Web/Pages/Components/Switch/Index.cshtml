@@ -1,13 +1,15 @@
 @page "/components/switch"
 @model HTMX.Application.Web.Pages.Components.Switch.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Switch";
     ViewData["Section"] = "Components";
 }
 @*
-    The Switch component is this folder: SwitchTagHelper.cs holds the utilities of the switch and its label, so
-    changing them there changes every switch in the application. The sample is three invented notification settings,
-    which save as a switch changes and keep nothing.
+    The Switch component is this folder: SwitchTagHelper.cs holds the utilities of the switch, its label and its hint,
+    so changing them there changes every switch in the application. The sample is three invented notification
+    settings, which save as a switch changes and keep nothing. Each example is a view of its own beside this page,
+    which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -28,35 +30,76 @@
     </div>
 </section>
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The switch's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The switch's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>switch</code></td>
-                    <td>A checkbox that says <code>role="switch"</code></td>
+                    <td><span chip="neutral" chip-dot="false">Switch</span></td>
                     <td>
-                        A track 36px by 20px, in the input border's color when off and the accent when on, with a 16px
-                        knob 2px inside it that slides 16px.
+                    On a checkbox that says <code>role="switch"</code>: a track 36px by 20px, in the input border's
+                    color when off and the accent when on, with a 16px knob 2px inside it that slides 16px.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>switch="label"</code></td>
-                    <td>The <code>&lt;label&gt;</code> around the checkbox and its text</td>
-                    <td>The click target, at least as high as a control, its text 8px after the track.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    The <code>&lt;label&gt;</code> around the checkbox and its text: the click target, at least as
+                    high as a control, its text 8px after the track.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>switch="hint"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    Optional: a muted line under the label, in line with its text, which the switch names in its
+                    <code>aria-describedby</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>disabled</code></td>
+                    <td><span chip="success" chip-dot="false">State</span></td>
+                    <td>
+                    On the checkbox: the track, and the label around it, in the disabled colors, the knob still saying
+                    on or off.
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="states-heading" class="text-lg">On, off and disabled</h3>
+    <p class="mt-1 mb-3">
+        A disabled switch still shows which way it is set.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "states", Folder = "Switch", View = "_StatesExample" }' />
+
+    <h3 id="hint-heading" class="mt-6 text-lg">With a hint</h3>
+    <p class="mt-1 mb-3">
+        A line for what the setting does, or for why it cannot be changed.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "hint", Folder = "Switch", View = "_HintExample" }' />
+
+    <h3 id="list-heading" class="mt-6 text-lg">A list of settings</h3>
+    <p class="mt-1 mb-3">
+        Settings that each need a word of explanation, in a list, a component of its own: the name and the hint at the
+        left, the switch at the right end. The List page's settings save as each switch changes.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "list", Folder = "Switch", View = "_ListExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -68,6 +111,10 @@
                 <kbd kbd>Space</kbd> turns it.
             </li>
             <li>Its label names it and is the click target, so the text turns it as the track does.</li>
+            <li>
+                A hint is outside the label, so it is read after the name as the switch's description and is no part
+                of the name. A disabled switch is passed by Tab, so its hint says why where everyone can read it.
+            </li>
             <li>The switches sit in a fieldset whose legend names what they set.</li>
             <li>The focus ring goes round the track.</li>
             <li>

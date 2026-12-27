@@ -11,11 +11,17 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 /// <remarks>
 /// A press posts the mode chosen and the address of the page it was pressed on. The server keeps the choice in a
 /// cookie; HTMX gets the control back with the choice pressed and morphs it into the header, and the application's
-/// script sets the root element's mode from it. Without HTMX the post redirects to the page it was pressed on, which
-/// the layout draws in the new mode.
+/// script sets the root element's mode from it. The answer also raises <see cref="ThemeChanged"/>, by which this page's
+/// menu example, a second control, draws itself again. Without HTMX the post redirects to the page it was pressed on,
+/// which the layout draws in the new mode.
 /// </remarks>
 public sealed class IndexModel : PageModel
 {
+    /// <summary>
+    /// The event HTMX raises once a choice is kept, which a control elsewhere on the page listens for.
+    /// </summary>
+    public const string ThemeChanged = "theme-changed";
+
     // Where a press goes back to when the address it sent is not one of this application's.
     private const string Home = "/";
 
@@ -26,16 +32,22 @@ public sealed class IndexModel : PageModel
     public bool HeadingFocused { get; private set; }
 
     /// <summary>
+    /// Gets the mode chosen, which the menu example draws.
+    /// </summary>
+    public ThemeChoice Choice { get; private set; }
+
+    /// <summary>
     /// Shows the page.
     /// </summary>
     public void OnGet()
     {
+        this.Choice = ThemeCookie.Read(this.Request);
         this.HeadingFocused = HtmxHeaders.IsHtmxRequest(this.Request);
     }
 
     /// <summary>
-    /// Keeps the mode chosen: HTMX gets the control with it pressed, and the browser on its own is sent back to the page
-    /// the control was pressed on.
+    /// Keeps the mode chosen: HTMX gets the control with it pressed, and the browser on its own is sent back to the
+    /// page the control was pressed on.
     /// </summary>
     /// <param name="theme">The mode chosen: system, light or dark.</param>
     /// <param name="returnUrl">The address of the page the control was pressed on.</param>
@@ -56,6 +68,7 @@ public sealed class IndexModel : PageModel
             return this.LocalRedirect(back);
         }
 
+        HtmxHeaders.RaiseEvent(this.Response, ThemeChanged);
         return this.Partial(ThemeControl.Partial, new ThemeControl { Choice = choice, ReturnUrl = back });
     }
 

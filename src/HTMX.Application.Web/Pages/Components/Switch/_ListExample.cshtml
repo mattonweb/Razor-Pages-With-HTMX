@@ -1,0 +1,32 @@
+<section card aria-labelledby="site-settings-heading">
+    <header card="header"><h4 id="site-settings-heading" class="text-base">Site settings</h4></header>
+    <ul list>
+        <li>
+            <div list="main">
+                <label for="site-lights">Lights off at night</label>
+                <span id="site-lights-hint">From 22:00 to 06:00.</span>
+            </div>
+            <div list="control">
+                <input type="checkbox" role="switch" switch id="site-lights" aria-describedby="site-lights-hint" checked />
+            </div>
+        </li>
+        <li>
+            <div list="main">
+                <label for="site-heating">Heating at weekends</label>
+                <span id="site-heating-hint">Kept at 12 degrees when off.</span>
+            </div>
+            <div list="control">
+                <input type="checkbox" role="switch" switch id="site-heating" aria-describedby="site-heating-hint" />
+            </div>
+        </li>
+        <li>
+            <div list="main">
+                <label for="site-alarm">Alarm</label>
+                <span id="site-alarm-hint">Set by the depot, so it cannot be changed here.</span>
+            </div>
+            <div list="control">
+                <input type="checkbox" role="switch" switch id="site-alarm" aria-describedby="site-alarm-hint" checked disabled />
+            </div>
+        </li>
+    </ul>
+</section>

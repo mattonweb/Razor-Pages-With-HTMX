@@ -3,8 +3,8 @@ namespace HTMX.Application.Web.Pages.Components.Swap;
 using System;
 
 /// <summary>
-/// The Swap page's sessions: invented sessions at an invented workshop, each starred or not, one list for everyone
-/// who opens the page.
+/// The Swap page's sessions: invented sessions at an invented workshop, each starred or not, and whether the
+/// workshop itself is followed: one list for everyone who opens the page.
 /// </summary>
 public sealed class SwapSessions
 {
@@ -16,6 +16,35 @@ public sealed class SwapSessions
         new SwapSession { Id = 10003, Title = "Sample data that looks invented", Detail = "13:30, Room A" },
         new SwapSession { Id = 10004, Title = "Keyboards first", Detail = "15:00, Room C" },
     ];
+
+    // Whether the workshop itself is followed, under the same lock.
+    private bool _following;
+
+    /// <summary>
+    /// Gets a value indicating whether the workshop is followed.
+    /// </summary>
+    public bool Following
+    {
+        get
+        {
+            lock (this._sessions)
+            {
+                return this._following;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Follows the workshop, or stops.
+    /// </summary>
+    /// <param name="following">Whether it is followed.</param>
+    public void Follow(bool following)
+    {
+        lock (this._sessions)
+        {
+            this._following = following;
+        }
+    }
 
     /// <summary>
     /// Reads every session, in order.

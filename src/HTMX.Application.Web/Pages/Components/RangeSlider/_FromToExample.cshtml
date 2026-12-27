@@ -1,0 +1,27 @@
+@model HTMX.Application.Web.Pages.Components.RangeSlider.IndexModel
+@using HTMX.Application.Web.Pages.Components.RangeSlider
+@{
+    string? address = Url.Page("/Components/RangeSlider/Index");
+}
+<form method="get" action="@address" class="grid gap-3"
+      hx-get="@address" hx-trigger="input delay:250ms, submit" hx-target="#team-range-found"
+      hx-select="#team-range-found" hx-swap="outerMorph" hx-push-url="true" hx-sync="this:replace">
+    <div field role="group" aria-labelledby="team-range">
+        <div range="row">
+            <strong id="team-range" class="text-sm">Team size</strong>
+            <span range="value">
+                <output for="smallest-team">@Model.From</output> to <output for="largest-team">@Model.To</output> people
+            </span>
+        </div>
+        <div range="pair">
+            <svg range="span"><line x1="@IndexModel.PlaceOf(Model.From)" x2="@IndexModel.PlaceOf(Model.To)" y1="50%" y2="50%" /></svg>
+            <input range="thumb" type="range" id="smallest-team" name="@IndexModel.FromKey" value="@Model.From"
+                   min="@IndexModel.SmallestTeam" max="@IndexModel.LargestTeam" aria-label="Smallest team" data-raised="@(Model.FromRaised ? "true" : "false")" />
+            <input range="thumb" type="range" id="largest-team" name="@IndexModel.ToKey" value="@Model.To"
+                   min="@IndexModel.SmallestTeam" max="@IndexModel.LargestTeam" aria-label="Largest team" />
+        </div>
+        <div range="scale" aria-hidden="true"><span>@IndexModel.SmallestTeam</span><span>@IndexModel.LargestTeam</span></div>
+    </div>
+    <button button="secondary" type="submit" class="justify-self-start htmx:hidden">Apply</button>
+    <p role="status" id="team-range-found" class="text-sm text-fg-muted">@Model.Between</p>
+</form>

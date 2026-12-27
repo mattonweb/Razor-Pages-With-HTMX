@@ -1,9 +1,9 @@
 // The script of the form fields that need some, beside app.js, for the pages, and htmx-requests.js, for the requests
 // HTMX sends. A number field's buttons step its number, a password field's button shows the password, a drop zone lists
 // the files it holds, which stay on the user's device until the form is sent, a combo box opens the suggestions the
-// server sends it, a tree's checkboxes follow one another, and a reorder list's rows are dragged by their handles. As
-// in app.js, every listener is on the document, because HTMX swaps in new elements, and each field is found by its
-// data- attributes, never by a class.
+// server sends it, a tree's checkboxes follow one another, a reorder list's rows are dragged by their handles, and the
+// two thumbs of a range slider keep their order. As in app.js, every listener is on the document, because HTMX swaps in
+// new elements, and each field is found by its data- attributes, never by a class.
 (() => {
   // A number field's buttons. A press steps the input as its own arrow keys do, which keeps to its min, max and step,
   // and raises input and change, so that a form that listens for the user's own change hears this one. The button that
@@ -44,6 +44,31 @@
     input.dispatchEvent(new Event("change", { bubbles: true }));
   });
   document.addEventListener("input", (event) => markLimits(event.target));
+
+  // A range slider with two thumbs is two sliders over one track. A thumb stops at the other, the line between them
+  // follows, and the lower one lies on top past the middle of the scale, so that two thumbs at the highest value can be
+  // parted. The listener captures the input, so that the value is put right before app.js shows it and HTMX sends it.
+  const placeOf = (slider) =>
+    `${(slider.valueAsNumber - slider.min) * 100 / (slider.max - slider.min)}%`;
+
+  document.addEventListener("input", (event) => {
+    const pair = event.target.closest?.("[data-range-pair]");
+    if (!pair) {
+      return;
+    }
+
+    const [from, to] = pair.querySelectorAll("input");
+    if (event.target === from) {
+      from.value = Math.min(from.valueAsNumber, to.valueAsNumber);
+    } else {
+      to.value = Math.max(from.valueAsNumber, to.valueAsNumber);
+    }
+
+    const line = pair.querySelector("line");
+    line.setAttribute("x1", placeOf(from));
+    line.setAttribute("x2", placeOf(to));
+    from.dataset.raised = String(from.valueAsNumber * 2 > Number(from.min) + Number(from.max));
+  }, { capture: true });
 
   // A password field's button shows the password by making its input a text one, and says so in aria-pressed. The
   // password is hidden again before its form is sent, so that the browser offers to save it and never keeps it among

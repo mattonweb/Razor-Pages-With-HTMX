@@ -94,6 +94,13 @@
                     </td>
                 </tr>
                 <tr>
+                    <td class="whitespace-nowrap"><code>&lt;optgroup label="…"&gt;</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        In a select: options of one kind, under its name, which the browser draws.
+                    </td>
+                </tr>
+                <tr>
                     <td class="whitespace-nowrap"><code>asp-for</code></td>
                     <td><span chip="neutral" chip-dot="false">Invalid</span></td>
                     <td>
@@ -170,6 +177,13 @@
         Small, medium and large, matching the button's sizes.
     </p>
     <partial name="_Example" model='new ComponentExample { Id = "sizes", Folder = "Field", View = "_SizesExample" }' />
+
+    <h3 id="groups-heading" class="mt-6 text-lg">Options in groups</h3>
+    <p class="mt-1 mb-3">
+        A select whose options fall into kinds, each a group with a name. A disabled group cannot be chosen from. With
+        <code>asp-items</code>, a <code>SelectListItem</code> names its group.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "groups", Folder = "Field", View = "_GroupsExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">

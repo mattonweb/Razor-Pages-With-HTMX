@@ -160,19 +160,34 @@
     }
   });
 
-  // A one-time code field, an input with data-otp-field, sends its form once it holds as many digits as it takes,
-  // typed or pasted, as Verify would: HTMX sends the form when it hears the submit, and without HTMX the browser
-  // does. A trigger filter on the form could say the same, but HTMX compiles a filter from the attribute's text,
-  // which the page's security policy refuses.
+  // A one-time code field, an input with data-otp-field, sends its form once it holds as many characters as it takes,
+  // all of the kind its pattern names, typed or pasted, as Verify would: HTMX sends the form when it hears the submit,
+  // and without HTMX the browser does. A trigger filter on the form could say the same, but HTMX compiles a filter from
+  // the attribute's text, which the page's security policy refuses.
   document.addEventListener("input", (event) => {
     const field = event.target;
     if (!(field instanceof HTMLInputElement) || !field.hasAttribute("data-otp-field")) {
       return;
     }
 
-    if (field.value.length === field.maxLength && /^[0-9]+$/.test(field.value)) {
+    if (field.value.length === field.maxLength && !field.validity.patternMismatch) {
       field.form?.requestSubmit();
     }
+  });
+
+  // A code is often sent in two halves, "246 810", and pasted with the space, which would push its last character past
+  // the length the field takes. So the spaces and hyphens are left out of what is pasted.
+  document.addEventListener("paste", (event) => {
+    const field = event.target;
+    if (!(field instanceof HTMLInputElement) || !field.hasAttribute("data-otp-field")) {
+      return;
+    }
+
+    event.preventDefault();
+    const code = event.clipboardData.getData("text").replace(/[\s-]/g, "");
+    const room = field.maxLength - field.value.length + field.selectionEnd - field.selectionStart;
+    field.setRangeText(code.slice(0, room), field.selectionStart, field.selectionEnd, "end");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
   });
 
   // A calendar's days, the links or a form's buttons in a table marked data-calendar-days, are one stop for Tab, as the

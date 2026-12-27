@@ -8,7 +8,9 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// Draws a rating as the brand gives it, a score from one to five: <c>rating</c> on the row that holds five radio
 /// buttons, each out of sight, and after each its label, <c>rating="star"</c>, which holds a <c>star</c> icon. A score
 /// that cannot be changed is <c>rating="shown"</c> on a span with the image role, holding five stars, each
-/// <c>rating="on"</c> or <c>rating="off"</c>.
+/// <c>rating="on"</c>, <c>rating="off"</c> or <c>rating="half"</c>, which holds the icon twice. Beside the stars, in a
+/// <c>rating="line"</c>, may stand the score, <c>rating="score"</c>, how many gave one, <c>rating="count"</c>, or a
+/// button that clears the rating.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -41,6 +43,17 @@ public sealed class RatingTagHelper : ComponentTagHelper
 
     private const string Off = "text-icon";
 
+    // The second of its two icons lies over the first, an outline, filled and cut off at the middle.
+    private const string Half =
+        "relative text-icon [&>svg+svg]:absolute [&>svg+svg]:inset-0 [&>svg+svg]:fill-current "
+        + "[&>svg+svg]:text-warning [&>svg+svg]:[clip-path:inset(0_50%_0_0)]";
+
+    private const string Line = "flex flex-wrap items-center gap-2";
+
+    private const string Score = "text-sm font-semibold tabular-nums";
+
+    private const string Count = "text-sm text-fg-muted";
+
     /// <inheritdoc/>
     protected override string AttributeName => Name;
 
@@ -59,9 +72,18 @@ public sealed class RatingTagHelper : ComponentTagHelper
                 On,
             "off" =>
                 Off,
+            "half" =>
+                Half,
+            "line" =>
+                Line,
+            "score" =>
+                Score,
+            "count" =>
+                Count,
             _ =>
                 throw new InvalidOperationException(
-                    $"A rating's parts are star, shown, on and off, or none for the row, not \"{part}\"."),
+                    "A rating's parts are star, shown, on, off, half, line, score and count, or none for the row, not "
+                    + $"\"{part}\"."),
         };
     }
 }

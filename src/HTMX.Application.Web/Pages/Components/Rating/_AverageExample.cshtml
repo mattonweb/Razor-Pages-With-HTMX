@@ -1,0 +1,21 @@
+@using HTMX.Application.Web.Pages.Components.Rating
+@{
+    const double average = 3.6;
+}
+<div rating="line">
+    <span rating="shown" role="img" aria-label="Rated @average out of 5">
+        @for (int star = 1; star <= IndexModel.MostStars; star++)
+        {
+            string part = IndexModel.PartOf(average, star);
+            <span rating="@part">
+                <icon name="star" />
+                @if (part == "half")
+                {
+                    <icon name="star" />
+                }
+            </span>
+        }
+    </span>
+    <span rating="score" aria-hidden="true">@average</span>
+    <span rating="count">18 ratings</span>
+</div>

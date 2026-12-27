@@ -23,6 +23,19 @@ public sealed class IndexModel : PageModel
     /// </summary>
     public const string StarPartial = "_Star";
 
+    /// <summary>
+    /// The example that follows the workshop, within the page or alone in answer to HTMX.
+    /// </summary>
+    public const string WordsExample = "_WordsExample";
+
+    /// <summary>
+    /// The handler the example's button posts to.
+    /// </summary>
+    public const string FollowHandler = "Follow";
+
+    // The id of the example's button, which a post without HTMX comes back to.
+    private const string FollowId = "follow-workshop";
+
     // The board the stars are kept on.
     private readonly SwapSessions _sessions;
 
@@ -46,6 +59,11 @@ public sealed class IndexModel : PageModel
     /// Gets the sessions, in order.
     /// </summary>
     public IReadOnlyList<SwapSession> Sessions { get; private set; } = [];
+
+    /// <summary>
+    /// Gets a value indicating whether the workshop is followed.
+    /// </summary>
+    public bool Following => this._sessions.Following;
 
     /// <summary>
     /// Names a session's star button, which keeps its id in every answer, so that a morph keeps it.
@@ -88,5 +106,22 @@ public sealed class IndexModel : PageModel
         }
 
         return this.Partial(StarPartial, starredSession);
+    }
+
+    /// <summary>
+    /// Follows the workshop, or stops: HTMX gets the button's form in its new state, and the browser on its own is sent
+    /// back to the page, at the button.
+    /// </summary>
+    /// <param name="following">Whether the workshop is to be followed.</param>
+    /// <returns>The form for HTMX; a redirect otherwise.</returns>
+    public IActionResult OnPostFollow(bool following)
+    {
+        this._sessions.Follow(following);
+        if (!HtmxHeaders.IsHtmxRequest(this.Request))
+        {
+            return this.RedirectToPage(null, null, null, FollowId);
+        }
+
+        return this.Partial(WordsExample, this);
     }
 }

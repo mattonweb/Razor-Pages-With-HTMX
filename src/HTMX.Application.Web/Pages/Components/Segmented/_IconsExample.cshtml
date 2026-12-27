@@ -1,0 +1,9 @@
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Components.Segmented
+<nav segmented aria-label="Show, with icons">
+    <a segmented="segment" asp-page="/Components/Segmented/Index" asp-fragment="sample-list" aria-current="page"><icon name="check-circle" />Active</a>
+    <a segmented="segment" asp-page="/Components/Segmented/Index" asp-fragment="sample-list"
+       asp-all-route-data="IndexModel.StatusRouteValues(RecordStatus.Archived)"><icon name="archive" />Archived</a>
+    <a segmented="segment" asp-page="/Components/Segmented/Index" asp-fragment="sample-list"
+       asp-all-route-data="IndexModel.StatusRouteValues(RecordStatus.All)"><icon name="list" />All</a>
+</nav>

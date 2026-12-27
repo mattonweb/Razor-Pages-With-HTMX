@@ -1,14 +1,16 @@
 @page "/components/theme-controller"
 @model HTMX.Application.Web.Pages.Components.ThemeController.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Theme controller";
     ViewData["Section"] = "Components";
 }
 @*
-    The Theme controller component is this folder: ThemeControllerTagHelper.cs holds the utilities of the track and its
-    buttons, _ThemeControl.cshtml draws the control the layout puts in every page's header, ThemeCookie.cs keeps the
-    choice, and this page's model is the handler every control posts to. The page itself explains the control: it has
-    no sample of its own, since the one in the header is the real thing.
+    The Theme controller component is this folder: ThemeControllerTagHelper.cs holds the utilities of the track and
+    its buttons, _ThemeControl.cshtml draws the control the layout puts in every page's header, ThemeCookie.cs keeps
+    the choice, and this page's model is the handler every control posts to. The control in the header is the real
+    thing, and the menu example works beside it. Each example is a view of its own beside this page, which
+    _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -38,35 +40,63 @@
     </div>
 </section>
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The theme controller's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The theme controller's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>theme-controller</code></td>
-                    <td>A group named "Theme"</td>
-                    <td>The track, as a segmented control's, its buttons 2px apart.</td>
+                    <td><span chip="neutral" chip-dot="false">Track</span></td>
+                    <td>
+                    A group named "Theme": the track, as a segmented control's, its buttons 2px apart.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>theme-controller="option"</code></td>
-                    <td>An icon-only button with <code>aria-pressed</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A 28px button whose icon is muted until it is pressed, when it takes the surface's face and a
-                        card's shadow, or the theme's highlight in forced colors.
+                    An icon-only button with <code>aria-pressed</code>: 28px, its icon muted until it is pressed, when
+                    it takes the surface's face and a card's shadow, or the theme's highlight in forced colors.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>menu</code></td>
+                    <td><span chip="neutral" chip-dot="false">Menu</span></td>
+                    <td>
+                    In place of the track, in a header with no room for it: a <a
+                    asp-page="/Components/Menu/Index">menu</a> of three choices, opened by an icon-only button that
+                    shows the mode chosen.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="track-heading" class="text-lg">A track</h3>
+    <p class="mt-1 mb-3">
+        The three modes side by side, as in this application's header. These buttons only show how it looks.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "track", Folder = "ThemeController", View = "_TrackExample" }' />
+
+    <h3 id="menu-heading" class="mt-6 text-lg">A menu</h3>
+    <p class="mt-1 mb-3">
+        For a narrow header: one button in place of three, which works here as the one in the header does. An
+        application shows the track or the menu, or, with <code>max-md:hidden</code> and <code>md:hidden</code>, each
+        at its own width.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "menu", Folder = "ThemeController", View = "_MenuExample", Data = Model }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -84,6 +114,11 @@
             <li>
                 The pressed button differs in its face and shadow, not only its color, and takes the theme's highlight
                 in forced colors, which choose the page's colors themselves whatever mode is chosen.
+            </li>
+            <li>
+                The button of the menu says the choice in its name, "Theme: Dark", and as its tooltip. The choices are
+                radio buttons, so Tab reaches them once and the arrow keys move along them, changing the page at once,
+                and the menu stays open until Escape.
             </li>
             <li>Below 768px the product's name leaves the header for a screen reader alone, so that the control fits.</li>
         </ul>
@@ -106,6 +141,12 @@
             A component framework would keep the choice in local storage and set the mode from script once the
             page has loaded, after the browser has already drawn it in the other mode. Here the server draws the page
             in the mode chosen, and script only changes the page already open.
+        </p>
+        <p>
+            The menu example posts to the same handler and puts the answer in the header. Every answer also raises
+            <code>theme-changed</code>, by its <code>HX-Trigger</code> header, and the example listens for it and
+            draws itself again, so the two controls agree whichever is used. An application with one control needs
+            none of that.
         </p>
         <p>Without HTMX the post redirects to the page the control was pressed on, drawn in the new mode.</p>
     </div>

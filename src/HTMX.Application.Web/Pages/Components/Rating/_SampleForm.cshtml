@@ -10,6 +10,10 @@
     with what the post answers: the form with its stars as chosen and a toast, or the form with 422 when no star was
     chosen. The radio with the focus has an id, so HTMX gives it the focus again in the new form, and a newer choice
     replaces one still on its way. Without HTMX the Apply button sends the form, shown only then.
+
+    Clear rating is there once a star is chosen. It sends the form too, with its own name, and the answer has no star
+    chosen and the keyboard on the first, since the button that had it is gone. Enter presses a form's first button,
+    which is not to be that one, so a button with no name, which sends the score, is there before it, out of sight.
 *@
 @{
     string? action = Url.Page("/Components/Rating/Index");
@@ -17,15 +21,22 @@
 }
 <form id="rating-form" method="post" action="@action" asp-antiforgery="true" novalidate
       hx-post="@action" hx-trigger="change, submit" hx-target="this" hx-swap="outerHTML" hx-sync="this:replace">
+    <button type="submit" hidden></button>
     <fieldset field aria-describedby="@(invalid ? "Input_Score-error" : null)">
         <legend>How useful was the Harbor Lane workshop?</legend>
-        <div rating>
-            @for (int score = 1; score <= IndexModel.MostStars; score++)
+        <div rating="line">
+            <div rating>
+                @for (int score = 1; score <= IndexModel.MostStars; score++)
+                {
+                    <input type="radio" class="sr-only" id="score-@score" name="Input.Score" value="@score"
+                           aria-label="@IndexModel.Words(score)" checked="@(Model.Input.Score == score)"
+                           autofocus="@(Model.ScoreFocused && score == 1)" />
+                    <label rating="star" for="score-@score"><icon name="star" /></label>
+                }
+            </div>
+            @if (Model.Input.Score is not null && !invalid)
             {
-                <input type="radio" class="sr-only" id="score-@score" name="Input.Score" value="@score"
-                       aria-label="@IndexModel.Words(score)" checked="@(Model.Input.Score == score)"
-                       autofocus="@(Model.ScoreFocused && score == 1)" />
-                <label rating="star" for="score-@score"><icon name="star" /></label>
+                <button button="ghost" button-size="small" type="submit" name="Clear" value="true">Clear rating</button>
             }
         </div>
         <span asp-validation-for="Input.Score" field="message"></span>

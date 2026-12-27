@@ -1,5 +1,6 @@
 @page "/components/otp"
 @model HTMX.Application.Web.Pages.Components.Otp.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @using HTMX.Application.Web.Pages.Components.Otp
 @{
     ViewData["Title"] = "OTP";
@@ -7,8 +8,9 @@
 }
 @*
     The OTP component is this folder: OtpTagHelper.cs holds the utilities of the row of boxes and the input over them,
-    so changing them there changes every one-time code field in the application. The sample verifies an invented
-    email address with a code the page shows, since it sends no email.
+    so changing them there changes every one-time code field in the application. The sample verifies an invented email
+    address with a code the page shows, since it sends no email. Each example is a view of its own beside this page,
+    which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -25,43 +27,88 @@
 
 <partial name="_Card" model="Model" />
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The code field's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The code field's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>otp</code></td>
-                    <td>An element around the boxes and the input</td>
+                    <td><span chip="neutral" chip-dot="false">Field</span></td>
                     <td>
-                        A row as wide as its boxes, with the focus ring round it, and the boxes' borders in the accent
-                        color while the input has the keyboard and in the danger color while it is invalid.
+                    An element around the boxes and the input: a row as wide as its boxes, with the focus ring round
+                    it, and the boxes' borders in the accent color while the input has the keyboard and in the danger
+                    color while it is invalid.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>otp="box"</code></td>
-                    <td>An empty element for each digit</td>
-                    <td>A box 48px high and two digits wide, hidden from a screen reader.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    An empty element for each character: a box 48px high and two digits wide, hidden from a screen
+                    reader.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>otp="field"</code></td>
-                    <td>The input, after the boxes</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        The input over the boxes, with no look of its own and its digits spaced so that each lands in
-                        its box; <code>data-otp-field</code>, which the application's script finds it by.
+                    The input, after the boxes: it lies over them with no look of its own, its characters spaced so
+                    that each lands in its box. It gets <code>data-otp-field</code>, which the application's script
+                    finds it by, and the keyboard and the pattern for what it takes.
                     </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>otp-takes="letters"</code></td>
+                    <td><span chip="success" chip-dot="false">Kind</span></td>
+                    <td>
+                    On the input: letters as well as digits, shown in capitals, with the ordinary keyboard. Without it
+                    the field takes digits.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>otp-layout="halves"</code></td>
+                    <td><span chip="info" chip-dot="false">Layout</span></td>
+                    <td>
+                    On the holder: the boxes of each half edge to edge, with a gap between the halves.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>otp="first"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>In halves, the first box of each half.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>otp="last"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>In halves, the last box of each half.</td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="letters-heading" class="text-lg">Letters and digits</h3>
+    <p class="mt-1 mb-3">
+        For a code that has both. It may be typed in either case, so the server compares it in one.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "letters", Folder = "Otp", View = "_LettersExample" }' />
+
+    <h3 id="halves-heading" class="mt-6 text-lg">A gap in the middle</h3>
+    <p class="mt-1 mb-3">
+        For a code sent in two halves. The field holds no space, and one that is pasted with the code is left out.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "halves", Folder = "Otp", View = "_HalvesExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -74,11 +121,16 @@
                 in, by <code>autocomplete="one-time-code"</code>.
             </li>
             <li>
-                It asks for the number keyboard with <code>inputmode="numeric"</code>, and takes six characters at most.
+                It asks for the number keyboard with <code>inputmode="numeric"</code>, or the ordinary one for a code
+                with letters, and takes six characters at most. Its hint says which it takes.
             </li>
             <li>
                 A code refused empties the field and puts the keyboard back in it, with the error named in its
                 description; the right code puts the keyboard on the heading that says the address is verified.
+            </li>
+            <li>
+                The gap between two halves is for the eye alone: the field is one input either way, so the arrow keys
+                and a screen reader pass from the third character to the fourth.
             </li>
             <li>The boxes are drawn by their borders, so forced colors keep them.</li>
         </ul>

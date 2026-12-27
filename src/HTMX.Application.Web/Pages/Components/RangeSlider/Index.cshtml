@@ -1,5 +1,6 @@
 @page "/components/range-slider"
 @model HTMX.Application.Web.Pages.Components.RangeSlider.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @using HTMX.Application.Web.Pages.Components.RangeSlider
 @{
     ViewData["Title"] = "Range slider";
@@ -8,14 +9,15 @@
 }
 @*
     The Range slider component is this folder: RangeTagHelper.cs holds the utilities of the slider, its label row, its
-    value and its scale, so changing them there changes every range slider in the application. The sample is the
-    slider the brand draws (brand-htmlx-pages, Range slider), limiting a list of invented projects, RangeSamples.cs, by
-    the size of their teams.
+    value, its scale and its marks, and of two sliders that share a track, so changing them there changes every range
+    slider in the application. The sample is the slider the brand draws (brand-htmlx-pages, Range slider), limiting a
+    list of invented projects, RangeSamples.cs, by the size of their teams.
 
     The slider is in a GET form whose Apply button shows only without HTMX. With HTMX the slider itself asks for the
     page 250ms after it stops changing, with its value in the query string, and pushes the address; the answer swaps
     the list alone and, by an hx-partial, the count in the live region above it. The output beside the label is kept
     in step by the application's script as the thumb moves, as is the slider's aria-valuetext, from data-range-text.
+    Each example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -55,42 +57,104 @@
     <partial name="_Projects" model="Model" />
 </section>
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The range slider's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The range slider's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>range</code></td>
-                    <td>The <code>&lt;input type="range"&gt;</code></td>
-                    <td>The browser's own slider in the accent color, the full width of its field.</td>
+                    <td><span chip="neutral" chip-dot="false">Slider</span></td>
+                    <td>
+                    On the <code>&lt;input type="range"&gt;</code>: the browser's own slider in the accent color, the
+                    full width of its field.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>range="row"</code></td>
-                    <td>An element around the label and the value</td>
-                    <td>The label at the left and the value at the right.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>An element around the label, at the left, and the value, at the right.</td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>range="value"</code></td>
-                    <td>The <code>&lt;output&gt;</code> for the slider</td>
-                    <td>The value chosen, semibold, kept in step as the thumb moves.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    The value chosen, semibold, kept in step as the thumb moves: the <code>&lt;output&gt;</code> for
+                    the slider, or an element around two of them.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>range="scale"</code></td>
-                    <td>An element under the slider</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>The lowest and highest values, small and muted, under the slider's ends.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>range="marks"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    In place of the scale: a <code>&lt;span&gt;</code> for each value the slider can stop at, under a
+                    short line where the thumb stops.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>range="pair"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    For a range from one value to another: the element around the two sliders, which draws the track
+                    they share.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>range="span"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    First in a pair: an <code>&lt;svg&gt;</code> whose <code>&lt;line&gt;</code> runs in the accent
+                    color between the thumbs.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>range="thumb"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>Each slider of a pair, of which only the thumb shows and takes the pointer.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>data-range-text="{0} people"</code></td>
+                    <td><span chip="neutral" chip-dot="false">Setting</span></td>
+                    <td>On a slider: how its value is written, to the eye and to a screen reader.</td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="scale-heading" class="text-lg">With a scale</h3>
+    <p class="mt-1 mb-3">
+        One value, with the ends of the scale under it.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "scale", Folder = "RangeSlider", View = "_ScaleExample" }' />
+
+    <h3 id="marks-heading" class="mt-6 text-lg">With marked steps</h3>
+    <p class="mt-1 mb-3">
+        For a slider with few values: every place it can stop has a mark.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "marks", Folder = "RangeSlider", View = "_MarksExample" }' />
+
+    <h3 id="from-to-heading" class="mt-6 text-lg">From and to</h3>
+    <p class="mt-1 mb-3">
+        Two thumbs, for a filter with a lower and an upper limit. Neither passes the other. The answer says which of
+        the projects above are in the range, and the range is in the address.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "from-to", Folder = "RangeSlider", View = "_FromToExample", Data = Model }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -104,6 +168,11 @@
             <li>
                 The count above the list is a polite live region that stays in the page, so a screen reader hears how
                 many projects show once the slider stops, and the list's swap never moves the keyboard.
+            </li>
+            <li>
+                The two sliders of a range are named "Smallest team" and "Largest team" in a group named "Team size".
+                Tab reaches each, and the focus ring goes round the thumb that has the keyboard. A press on the track
+                between them does nothing, since either could be meant.
             </li>
             <li>The scale under the slider is hidden from assistive technology, which hears the slider's own range.</li>
         </ul>
@@ -122,5 +191,12 @@
             all of it; here the server filters it, and the address holds the view.
         </p>
         <p>Without HTMX the Apply button sends the slider's form, and the page loads with the size in its address.</p>
+        <p>
+            In the from-and-to example the form asks, since both values go together: <code>hx-trigger="input
+            delay:250ms, submit"</code>. The line that says what was found is taken out of the whole page by
+            <code>hx-select</code> and changed in place by <code>hx-swap="outerMorph"</code>, so it stays a live
+            region. The script keeps the thumbs in order as they move; without it the server puts two sizes sent the
+            wrong way round in order.
+        </p>
     </div>
 </section>

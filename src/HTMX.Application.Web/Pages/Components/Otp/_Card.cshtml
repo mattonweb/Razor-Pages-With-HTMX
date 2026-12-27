@@ -41,7 +41,7 @@ else
                         {
                             <span otp="box"></span>
                         }
-                        <input asp-for="Input.Code" otp="field" inputmode="numeric" autocomplete="one-time-code"
+                        <input asp-for="Input.Code" otp="field" autocomplete="one-time-code"
                                maxlength="@IndexModel.CodeLength" spellcheck="false" aria-describedby="otp-hint" />
                     </div>
                     <span field="hint" id="otp-hint">6 digits. The code sends itself once the last is in.</span>

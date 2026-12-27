@@ -7,7 +7,8 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <summary>
 /// Draws a segmented control as the brand gives it, a few views of the same content: <c>segmented</c> on the labelled
 /// navigation landmark, the track; <c>segmented="segment"</c> on each link, the current one saying
-/// <c>aria-current="page"</c>; and <c>segmented="count"</c> on an optional count after a segment's label.
+/// <c>aria-current="page"</c>; and <c>segmented="count"</c> on an optional count after a segment's label. An
+/// <c>&lt;icon&gt;</c> before the label is drawn 18px.
 /// </summary>
 /// <remarks>
 /// Tailwind finds the class names it generates by reading this file, so each is written out whole. It sits beside the
@@ -29,7 +30,8 @@ public sealed class SegmentedTagHelper : ComponentTagHelper
     // colors, which would bring its shadow back, so that goes.
     private const string Segment =
         "inline-flex h-7 grow items-center justify-center gap-2 rounded-[3px] px-3 font-semibold text-fg-muted "
-        + "hover:text-fg hover:no-underline aria-[current=page]:bg-surface aria-[current=page]:text-fg "
+        + "[&>svg]:size-[18px] hover:text-fg hover:no-underline aria-[current=page]:bg-surface "
+        + "aria-[current=page]:text-fg "
         + "aria-[current=page]:shadow-card forced-colors:aria-[current=page]:bg-[color:Highlight] "
         + "forced-colors:aria-[current=page]:text-[color:HighlightText] "
         + "forced-colors:aria-[current=page]:forced-color-adjust-none forced-colors:aria-[current=page]:shadow-none";

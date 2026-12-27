@@ -1,0 +1,12 @@
+@using HTMX.Application.Web.Pages.Components.Rating
+@{
+    const int score = 4;
+}
+<p>
+    <span rating="shown" role="img" aria-label="Rated @score out of 5">
+        @for (int star = 1; star <= IndexModel.MostStars; star++)
+        {
+            <span rating="@(star <= score ? "on" : "off")"><icon name="star" /></span>
+        }
+    </span>
+</p>

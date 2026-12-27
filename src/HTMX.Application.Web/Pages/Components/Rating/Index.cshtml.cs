@@ -1,5 +1,6 @@
 namespace HTMX.Application.Web.Pages.Components.Rating;
 
+using System;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -12,7 +13,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 /// </summary>
 /// <remarks>
 /// HTMX sends the form as a star is chosen and swaps the form in again, keeping the stars as chosen, with a toast that
-/// says what was recorded. Without HTMX the form's Apply button sends it, and the post redirects back here.
+/// says what was recorded. Clear rating sends the same form and takes the score back. Without HTMX the form's Apply
+/// button sends it, and the post redirects back here.
 /// </remarks>
 public sealed class IndexModel : PageModel
 {
@@ -47,13 +49,21 @@ public sealed class IndexModel : PageModel
     public RatingSampleInput Input { get; set; } = new RatingSampleInput();
 
     /// <summary>
+    /// Gets or sets a value indicating whether the form was sent by its Clear rating button, which takes the score
+    /// back.
+    /// </summary>
+    [BindProperty]
+    public bool Clear { get; set; }
+
+    /// <summary>
     /// Gets a value indicating whether the page's heading takes the focus: when HTMX loaded the page, as by a boosted
     /// link, since HTMX moves the keyboard nowhere itself.
     /// </summary>
     public bool HeadingFocused { get; private set; }
 
     /// <summary>
-    /// Gets a value indicating whether the first star takes the keyboard: when the form was sent with no star chosen.
+    /// Gets a value indicating whether the first star takes the keyboard: when the form was sent with no star chosen,
+    /// or the score was cleared, which takes away the button that had it.
     /// </summary>
     public bool ScoreFocused { get; private set; }
 
@@ -73,6 +83,23 @@ public sealed class IndexModel : PageModel
     }
 
     /// <summary>
+    /// Says how one star of a score shown is drawn. The score may be an average, so it is rounded to the nearest half.
+    /// </summary>
+    /// <param name="score">The score, such as 4.4.</param>
+    /// <param name="star">The star, from one.</param>
+    /// <returns>The star's part in the rating: <c>on</c>, <c>half</c> or <c>off</c>.</returns>
+    public static string PartOf(double score, int star)
+    {
+        int halves = (int)Math.Round(score * 2, MidpointRounding.AwayFromZero);
+        if (halves >= star * 2)
+        {
+            return "on";
+        }
+
+        return halves == (star * 2) - 1 ? "half" : "off";
+    }
+
+    /// <summary>
     /// Shows the form, with the score and the toast a form sent without HTMX left.
     /// </summary>
     public void OnGet()
@@ -86,12 +113,17 @@ public sealed class IndexModel : PageModel
     }
 
     /// <summary>
-    /// Records a score: refuses one that is missing or out of range with 422, and otherwise answers HTMX with the
-    /// form and a toast, or redirects back here without HTMX.
+    /// Records a score, or takes it back: refuses one that is missing or out of range with 422, and otherwise answers
+    /// HTMX with the form and a toast, or redirects back here without HTMX.
     /// </summary>
     /// <returns>The form, the form and a toast, or a redirect.</returns>
     public IActionResult OnPost()
     {
+        if (this.Clear)
+        {
+            return this.Cleared();
+        }
+
         // A form with no star chosen sends no score at all, so binding has nothing to check and says nothing.
         bool refused = this.ModelState.GetFieldValidationState(ScoreKey) == ModelValidationState.Invalid;
         if (this.Input.Score is null && !refused)
@@ -114,6 +146,27 @@ public sealed class IndexModel : PageModel
             return this.RedirectToPage();
         }
 
+        this.Toast = toast;
+        return this.Partial(ReceivedPartial, this);
+    }
+
+    /// <summary>
+    /// Answers a score taken back: the form with no star chosen, the keyboard on the first, and a toast.
+    /// </summary>
+    /// <returns>The form and a toast, or a redirect.</returns>
+    private IActionResult Cleared()
+    {
+        Toast toast = new Toast { Message = "Rating cleared. Nothing was saved." };
+        if (!HtmxHeaders.IsPartialRequest(this.Request))
+        {
+            TempDataToasts.Leave(this.TempData, toast);
+            return this.RedirectToPage();
+        }
+
+        // The star that was chosen came with the form, so it is forgotten, and anything said about it.
+        this.ModelState.Clear();
+        this.Input = new RatingSampleInput();
+        this.ScoreFocused = true;
         this.Toast = toast;
         return this.Partial(ReceivedPartial, this);
     }

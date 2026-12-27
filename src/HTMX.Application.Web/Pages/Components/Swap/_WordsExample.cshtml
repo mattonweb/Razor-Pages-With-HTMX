@@ -1,0 +1,13 @@
+@model HTMX.Application.Web.Pages.Components.Swap.IndexModel
+@using HTMX.Application.Web.Pages.Components.Swap
+@{
+    string? follow = Url.Page("/Components/Swap/Index", IndexModel.FollowHandler);
+    string next = Model.Following ? "false" : "true";
+}
+<form id="follow-form" method="post" action="@follow" asp-antiforgery="true" class="flex flex-wrap items-center gap-3"
+      hx-post="@follow" hx-target="this" hx-swap="outerMorph" hx-sync="this:replace">
+    <span id="follow-what">The Harbor Lane workshop</span>
+    <button button="secondary" type="submit" id="follow-workshop" name="following" value="@next" aria-describedby="follow-what">
+        <span swap="words" swap-on="Model.Following"><span swap="word-off">Follow</span><span swap="word-on">Unfollow</span></span>
+    </button>
+</form>

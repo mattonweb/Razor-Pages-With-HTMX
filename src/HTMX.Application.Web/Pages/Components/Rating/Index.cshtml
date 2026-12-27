@@ -1,16 +1,17 @@
 @page "/components/rating"
 @model HTMX.Application.Web.Pages.Components.Rating.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @using HTMX.Application.Web.Pages.Components.Rating
 @{
     ViewData["Title"] = "Rating";
     ViewData["Section"] = "Components";
-    const int shownScore = 4;
 }
 @*
     The Rating component is this folder: RatingTagHelper.cs holds the utilities of the row, its stars and a score
     shown, so changing them there changes every rating in the application. The samples are the ratings the brand draws
     (brand-htmlx-pages, Rating): a form whose stars are radio buttons, which _SampleForm draws and HTMX sends as they
-    change, and a score that cannot be changed, shown as an image named by the score.
+    change, and scores that cannot be changed, each shown as an image named by the score. Each example is a view of
+    its own beside this page, which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -32,57 +33,93 @@
     </div>
 </section>
 
-<section card aria-labelledby="shown-heading">
-    <header card="header"><h2 id="shown-heading">A score shown</h2></header>
-    <div card="body">
-        <p class="m-0 flex items-center gap-2">
-            <span rating="shown" role="img" aria-label="Rated @IndexModel.Words(shownScore)">
-                @for (int star = 1; star <= IndexModel.MostStars; star++)
-                {
-                    <span rating="@(star <= shownScore ? "on" : "off")"><icon name="star" /></span>
-                }
-            </span>
-            <span class="text-sm text-fg-muted">from 18 ratings</span>
-        </p>
-    </div>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The rating's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The rating's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>rating</code></td>
-                    <td>The row that holds the radios and their labels</td>
-                    <td>Five stars 4px apart, filled up to the one whose radio is checked.</td>
+                    <td><span chip="neutral" chip-dot="false">Rating</span></td>
+                    <td>
+                    The row that holds the radios and their labels: five stars 4px apart, filled up to the one whose
+                    radio is checked.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>rating="star"</code></td>
-                    <td>The <code>&lt;label&gt;</code> after each radio, which holds a <code>star</code> icon</td>
-                    <td>A 24px star, filled or an outline, with the focus ring when its radio has the keyboard.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    The <code>&lt;label&gt;</code> after each radio, which holds a <code>star</code> icon: a 24px
+                    star, filled or an outline, with the focus ring when its radio has the keyboard.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>rating="shown"</code></td>
-                    <td>A span with the image role, named by the score</td>
-                    <td>A score that cannot be changed, in 20px stars.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    A score that cannot be changed: a span with the image role, named by the score, in 20px stars.
+                    </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap"><code>rating="on"</code>, <code>rating="off"</code></td>
-                    <td>Each star of a score shown</td>
-                    <td>A filled star, or an outline.</td>
+                    <td class="whitespace-nowrap"><code>rating="on"</code></td>
+                    <td><span chip="success" chip-dot="false">State</span></td>
+                    <td>In a score shown: a filled star.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>rating="half"</code></td>
+                    <td><span chip="success" chip-dot="false">State</span></td>
+                    <td>In a score shown: a star whose left half is filled. It holds the icon twice.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>rating="off"</code></td>
+                    <td><span chip="success" chip-dot="false">State</span></td>
+                    <td>In a score shown: an outline.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>rating="line"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    A line around the stars and what stands 8px after them: a score and a count, or a button that
+                    clears the rating.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>rating="score"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>Optional: the score in figures.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>rating="count"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>Optional: how many gave one, muted.</td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="shown-heading" class="text-lg">A score shown</h3>
+    <p class="mt-1 mb-3">
+        A score that cannot be changed here.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "shown", Folder = "Rating", View = "_ShownExample" }' />
+
+    <h3 id="average-heading" class="mt-6 text-lg">An average</h3>
+    <p class="mt-1 mb-3">
+        To the nearest half star, with the score itself and how many gave one.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "average", Folder = "Rating", View = "_AverageExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -94,7 +131,14 @@
                 the arrow keys choose a score; each is named by its score in words.
             </li>
             <li>The keyboard stays on the star chosen when the form comes back, and a toast says what was recorded.</li>
-            <li>A score shown is one image, named by the score, so a screen reader reads it once.</li>
+            <li>
+                A score shown is one image, named by the score itself, "Rated 3.6 out of 5", so a screen reader reads
+                it once: the figures beside the stars are hidden from it.
+            </li>
+            <li>
+                Clear rating leaves the page with the score, so the keyboard goes to the first star, and the toast
+                says the rating is cleared.
+            </li>
             <li>In forced colors the stars keep their shapes, filled and outlined, so the score stays without color.</li>
         </ul>
     </div>
@@ -108,6 +152,10 @@
             it at once, and the server answers with the form again and a toast. A component framework would hold the
             score in the browser's state and post it as JSON; here the radios hold it, and the stylesheet fills the
             stars from them, with no script of the page's own.
+        </p>
+        <p>
+            Clear rating is a submit button of the same form with a name of its own, so it needs no address and no script:
+            the server sees the name, and answers with the form empty. Radio buttons cannot be unchecked by pressing them.
         </p>
         <p>
             Without HTMX nothing is sent as the score changes, so an Apply button, shown only then, sends the form, and

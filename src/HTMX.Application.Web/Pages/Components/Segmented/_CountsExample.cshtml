@@ -1,0 +1,9 @@
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Components.Segmented
+<nav segmented aria-label="Show, with counts">
+    <a segmented="segment" asp-page="/Components/Segmented/Index" asp-fragment="sample-list" aria-current="page">Active <span segmented="count">4</span></a>
+    <a segmented="segment" asp-page="/Components/Segmented/Index" asp-fragment="sample-list"
+       asp-all-route-data="IndexModel.StatusRouteValues(RecordStatus.Archived)">Archived <span segmented="count">2</span></a>
+    <a segmented="segment" asp-page="/Components/Segmented/Index" asp-fragment="sample-list"
+       asp-all-route-data="IndexModel.StatusRouteValues(RecordStatus.All)">All <span segmented="count">6</span></a>
+</nav>
