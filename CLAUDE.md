@@ -2,6 +2,12 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-26, later (attended session with Matt): appointments, the first step of a Calendar.**
+  `HTMX.Adapter.Customers` owns a fourth record, the appointment: a visit, a call or a meeting with an organization. No
+  page shows it yet; the month view and then the form come next. Matt chose how it differs from the other three: its
+  times are the office's wall-clock (`OfficeTime`), never UTC; it starts and ends on one day; it keeps a version number
+  and no history; and it is deleted in one step, with Undo, rather than archived first. While it is on the calendar, the
+  organization, the contact and the users it names cannot be deleted.
 - **2026-12-26 (attended session with Matt): each component's card has a drawing, and every component that was to gain
   options has them.** 56 of the 85 pages have the new layout, the one the entry below describes; the other 29 keep
   theirs. A skeleton's ready-made layouts are partial views in its folder (`_ListSkeleton`, `_CardSkeleton`,
@@ -217,7 +223,8 @@ one Application (`HTMX.Application.Web`), one Adapter (`HTMX.Adapter.Customers`)
 (`HTMX.Test.Unit` and `HTMX.Test.Integration`). **One Adapter per data store it owns:** a database, or a schema
 where the engine groups tables that way. `HTMX.Adapter.Customers` owns the in-memory `Customers` database and every
 entity in it (organizations,
-their contacts, and the internal users who manage them), with each entity's provider (its Entity Framework queries)
+their contacts, the appointments with them, and the internal users who manage them), with each entity's provider
+(its Entity Framework queries)
 and service (its rules) beside it; a new entity type joins this Adapter,
 never a new one. A data source or an external system that earns its own
 project is an `HTMX.Adapter.<Name>` exposing only `Configuration/`, `Contracts/` and
