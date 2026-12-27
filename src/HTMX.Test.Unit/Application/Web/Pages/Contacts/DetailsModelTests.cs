@@ -183,6 +183,10 @@ public sealed class DetailsModelTests
         DisplayName = "Organization archived")]
     [DataRow(DeleteOutcome.Active, "Ainsley Archetype is active again, so they can't be deleted.", DisplayName = "Active")]
     [DataRow(
+        DeleteOutcome.HasAppointments,
+        "Ainsley Archetype has appointments on the calendar, so they can't be deleted.",
+        DisplayName = "Has appointments")]
+    [DataRow(
         DeleteOutcome.Overtaken,
         "Ainsley Archetype has changed since the page was shown, so they weren't deleted. Check them, then try again.",
         DisplayName = "Overtaken")]

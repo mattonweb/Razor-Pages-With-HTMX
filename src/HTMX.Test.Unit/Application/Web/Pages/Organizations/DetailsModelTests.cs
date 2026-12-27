@@ -374,6 +374,10 @@ public sealed class DetailsModelTests
         "Contacts now belong to Placeholder Logistics, so it can't be deleted.",
         DisplayName = "In use")]
     [DataRow(
+        DeleteOutcome.HasAppointments,
+        "Placeholder Logistics has appointments on the calendar, so it can't be deleted.",
+        DisplayName = "Has appointments")]
+    [DataRow(
         DeleteOutcome.Overtaken,
         "Placeholder Logistics has changed since the page was shown, so it wasn't deleted. Check it, then try again.",
         DisplayName = "Overtaken")]
