@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
-description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite, illustrations and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, tree view, reorder list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, combo box, multi-select, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.51.0
+description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite, illustrations and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, event calendar, tree view, reorder list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, combo box, multi-select, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
+version: 3.52.0
 visibility: public
 ---
 
@@ -181,9 +181,9 @@ full ring (Inputs). Focus is never hidden without that replacement.
 - **The sprite's names:** `logo`, `menu`, `home`, `users`, `user`, `building`, `palette`, `list`, `external`,
   `chevron-left`, `chevron-right`, `chevron-down`, `arrow-up`, `arrow-down`, `sort`, `search`, `filter`, `plus`,
   `minus`, `more`, `eye`, `eye-off`, `edit`, `archive`, `restore`, `trash`, `copy`, `history`, `x`, `check`,
-  `calendar`, `upload`, `file`, `folder`, `grip`, `info`, `check-circle`, `alert`, `x-circle`, `inbox`, `bell`,
-  `star`, `monitor`, `sun`, `moon`. A missing icon is drawn into the sprite on the same grid as plain strokes, never
-  fetched from an icon set.
+  `calendar`, `upload`, `file`, `folder`, `grip`, `phone`, `info`, `check-circle`, `alert`, `x-circle`, `inbox`,
+  `bell`, `star`, `monitor`, `sun`, `moon`. A missing icon is drawn into the sprite on the same grid as plain strokes,
+  never fetched from an icon set.
 
 ### Illustrations
 
@@ -975,6 +975,53 @@ It is a `ul`, or an `ol` when the order means something, with no bullets or numb
   `--accent-subtle`, and its title link says `aria-current="true"`. In forced colors the row is outlined in the theme's
   highlight.
 - A list with no items shows an empty state in its place.
+
+#### Event calendar
+
+What happens on which day, such as a team's appointments: a month of whole weeks with a line for each event, or, where
+there is no room for seven columns, the same days as a list. A calendar that chooses a day is a Calendar.
+- **Head**: the month and year, an h2 at `--text-lg`, with a line in `--text-muted` after it that says how many events
+  the month holds; at the right end, Previous month (`chevron-left`) and Next month (`chevron-right`), icon-only ghost
+  buttons, with a secondary Today button between them; 8px apart, wrapping, with 12px by 16px of padding. Each is a
+  link to its month. The two arrows' names end with the month they lead to, such as "Next month, January 2027", so
+  that a screen reader still on the link hears where it now is. A month that cannot be shown has a disabled arrow.
+- **Filters** (optional), under the head: selects and combo boxes at the left and a segmented control at the right
+  end, 12px apart and wrapping, with 12px by 16px of padding and a top `--border`. The segmented control is for what
+  the tones show, such as the kind. While any filter is set, a ghost Clear filters button ends the row's left part.
+- **Weekdays**: the days' short names over the columns, `--text-xs` semibold `--text-muted`, 32px high, starting on
+  the day the user's culture starts its week. They are for the eye alone, since each day's own name has its weekday.
+- **Days**: an ordered list, named by the month's name, of whole weeks: the last days of the month before and the
+  first of the month after fill the first and the last week. On a card at least `xl` wide, seven equal columns with
+  1px `--border` lines between the days and above each week, each day at least 120px high with 4px of padding. Its
+  number is at the top left, 24px high, `--text-xs`; its lines are 2px apart under it.
+- **Today**: its number is `--on-accent` on a round `--accent-fill`, 24px, and its name ends ", today"; in forced
+  colors, the theme's highlight.
+- **Outside the month**: `--bg`, with the number in `--text-muted`. Its events show as on any day.
+- **A line**, one event: 24px high, `--radius-sm`, a 1px border, `--text-xs`, 6px of padding at each side, holding a
+  14px icon, the time it starts and its title, 4px apart, the title cut short with an ellipsis. It is a link when the
+  event can be opened, and then its border takes the line's text color under the pointer. On a card narrower than `3xl`
+  the time is out of sight, though still read out.
+- **Tones**, a soft chip's (Chip): `info`, `success`, `warning`, `danger` and `brand`, neutral by default, for what
+  kind of event it is. The icon tells the kinds apart without the color, and the line's name says the kind in words,
+  with the time it ends and who it is with.
+- **Marked**: an event that needs a second look, such as one with an archived record, ends with a 14px icon, `archive`
+  for that, and its name says why.
+- **Current**: the line whose side panel is open says `aria-current="true"`: its border is `--accent` and its text
+  semibold; in forced colors the border is the theme's highlight.
+- **At most three lines** a day. A day with more shows its first two, then "+3 more", a link in `--text-xs` semibold
+  `--text-muted`, 24px high, to the day's whole list, such as in a side panel. Its name says which day.
+- **As a list**, on a card narrower than `xl`: no weekdays, and only the month's own days that hold something, one
+  under another, each with a top `--border` and 12px by 16px of padding. The day is written out, such as "Monday 28
+  December", semibold, `--accent` when it is today, over all of its lines, 4px apart. A line is at least
+  `--control-height` high at `--text-sm`, with its time, and its title wraps. An empty month is the head alone, whose
+  line says so.
+- **An event over several days** shows on each of them. One that ends at midnight does not reach the next day.
+- **Kept by the address**: the month, the filters and what is open, so that Back steps through them.
+- **Accessibility**: one list of days, each with its events, in both layouts, so that a screen reader meets the same
+  thing in either. Each day is named in full. The lines past the third are there only as a list, and the link that
+  stands for them only in the month.
+- Use it for events the user plans around. For one record's past, use a timeline; for events compared by a figure or
+  sorted, a grid.
 
 #### Tree view
 
