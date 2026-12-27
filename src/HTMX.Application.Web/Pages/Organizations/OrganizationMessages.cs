@@ -45,6 +45,8 @@ public static class OrganizationMessages
                 $"{name.Value} is active again, so it can't be deleted.",
             DeleteOutcome.InUse =>
                 $"Contacts now belong to {name.Value}, so it can't be deleted.",
+            DeleteOutcome.HasAppointments =>
+                $"{name.Value} has appointments on the calendar, so it can't be deleted.",
             _ =>
                 $"{name.Value} has changed since the page was shown, so it wasn't deleted. Check it, then try again.",
         };

@@ -51,6 +51,8 @@ public static class ContactMessages
                 $"{organization.Value} is archived, so its contacts can't be changed until it is restored.",
             DeleteOutcome.Active =>
                 $"{name} is active again, so they can't be deleted.",
+            DeleteOutcome.HasAppointments =>
+                $"{name} has appointments on the calendar, so they can't be deleted.",
             DeleteOutcome.NotFound =>
                 $"That contact no longer belongs to {organization.Value}.",
             _ =>

@@ -13,7 +13,7 @@
     an organization's do: a native <dialog> opened with commandfor, holding its own form, which posts to the tab's
     Delete handler with the version it shows, with HTMX or without it. A deleted contact's page goes to their
     organization's Contacts tab; a refused delete answers like Archive, and the answer replaces #contact, the dialog
-    with it. Nothing but their own history names a contact, so there is no dialog for a delete that is not allowed.
+    with it. An appointment on the calendar keeps its contact from being deleted; the toast then says so.
 *@
 @{
     ContactSingleResponse contact = Model.Contact

@@ -14,7 +14,7 @@ using Microsoft.AspNetCore.Mvc;
 /// <remarks>
 /// A contact is changed only while their organization is active, as on the organization's Contacts tab; while it is
 /// archived the page shows the contact and says why nothing can be changed. An archived contact can be deleted
-/// permanently, after a confirm dialog; nothing but their own history names a contact, so nothing else stops it.
+/// permanently, after a confirm dialog, unless an appointment on the calendar is with them.
 /// </remarks>
 public abstract class ContactPageModel : RecordPageModel
 {
