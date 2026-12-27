@@ -1,18 +1,19 @@
 @page "/components/side-nav"
 @model HTMX.Application.Web.Pages.Components.SideNav.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Side nav";
     ViewData["Section"] = "Components";
 }
 @*
     The Side nav component is this folder: SideNavTagHelper.cs holds the utilities of the nav, its links, its group
-    labels and its foot, which the layout draws down the left of every page, so changing them there changes it on
-    every page. The samples draw the same links again, full and as a rail, each with the group labels that the
-    layout's short nav has no need of. Each is a navigation landmark named for what it is, so that only the layout's is
-    "Main".
+    labels, its branches and its foot, which the layout draws down the left of every page, so changing them there
+    changes it on every page. The layout's own nav is four links and needs no group, count or branch. Each example is
+    a navigation landmark named for what it is, so that only the layout's is "Main". Each example is a view of its own
+    beside this page, which _Example.cshtml draws as it looks and as its code.
 
-    The rail sample sits in a box that says data-nav="rail", which the rail: variant reads, as it reads the shell's.
-    Below lg every nav is a rail unless the menu button chose the full one, so in a narrow window both samples are.
+    A rail example sits in a box that says data-nav="rail", which the rail: variant reads, as it reads the shell's.
+    Below lg every nav is a rail unless the menu button chose the full one, so in a narrow window every example is.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -27,99 +28,131 @@
     </p>
 </header>
 
-<section card aria-labelledby="samples-heading">
-    <header card="header"><h2 id="samples-heading">Full and as a rail</h2></header>
-    <div card="body">
-        <div class="flex flex-wrap items-start gap-6">
-            <div class="w-nav overflow-hidden rounded-lg border border-line rail:w-rail">
-                <nav side-nav aria-label="Sample side nav, full">
-                    <p side-nav="group">Records</p>
-                    <a side-nav="link" asp-page="/Organizations/Index" title="Organizations">
-                        <icon name="building" /><span side-nav="label">Organizations</span>
-                    </a>
-                    <a side-nav="link" asp-page="/Users/Index" title="Users">
-                        <icon name="users" /><span side-nav="label">Users</span>
-                    </a>
-                    <p side-nav="group">Catalog</p>
-                    <a side-nav="link" asp-page="/Components/Index" title="Components" aria-current="page">
-                        <icon name="palette" /><span side-nav="label">Components</span>
-                    </a>
-                    <a side-nav="link" asp-page="/Comparison" title="Comparison">
-                        <icon name="list" /><span side-nav="label">Comparison</span>
-                    </a>
-                </nav>
-            </div>
-            <div class="w-rail overflow-hidden rounded-lg border border-line" data-nav="rail">
-                <nav side-nav aria-label="Sample side nav, rail">
-                    <p side-nav="group">Records</p>
-                    <a side-nav="link" asp-page="/Organizations/Index" title="Organizations">
-                        <icon name="building" /><span side-nav="label">Organizations</span>
-                    </a>
-                    <a side-nav="link" asp-page="/Users/Index" title="Users">
-                        <icon name="users" /><span side-nav="label">Users</span>
-                    </a>
-                    <p side-nav="group">Catalog</p>
-                    <a side-nav="link" asp-page="/Components/Index" title="Components" aria-current="page">
-                        <icon name="palette" /><span side-nav="label">Components</span>
-                    </a>
-                    <a side-nav="link" asp-page="/Comparison" title="Comparison">
-                        <icon name="list" /><span side-nav="label">Comparison</span>
-                    </a>
-                </nav>
-            </div>
-        </div>
-        <p class="mt-4 mb-0 text-sm text-fg-muted">
-            Components is the current section, as it is in the nav down the left. In a window narrower than 1024px both
-            samples are rails, as that nav is until the menu button opens it.
-        </p>
-    </div>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The side nav's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The side nav's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>side-nav</code></td>
-                    <td>A <code>&lt;nav&gt;</code> with a name</td>
-                    <td>The nav's surface with a right border, 8px above and below, its links 2px apart.</td>
+                    <td><span chip="neutral" chip-dot="false">Nav</span></td>
+                    <td>
+                    A <code>&lt;nav&gt;</code> with a name: a surface with a right border, 8px above and below, its
+                    links 2px apart.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>side-nav="link"</code></td>
-                    <td>An <code>&lt;a&gt;</code> holding an icon and a label, with a title</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A link 40px high, its icon centered in the rail and its label 12px after it, never wrapping. The
-                        current page's, which says <code>aria-current="page"</code>, is semibold in the accent, with a
-                        3px bar along its left edge.
+                    A link 40px high, with a title, holding an icon centered in the rail and a label 12px after it,
+                    never wrapping. The current page's, which says <code>aria-current="page"</code>, is semibold in
+                    the accent, with a 3px bar along its left edge.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>side-nav="label"</code></td>
-                    <td>A <code>&lt;span&gt;</code> in a link</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>The link's label, which leaves the screen in the rail.</td>
                 </tr>
                 <tr>
+                    <td class="whitespace-nowrap"><code>side-nav="count"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    Optional: what waits in that place, in a pill at the link's right end, with a word out of sight
+                    that says what it counts.
+                    </td>
+                </tr>
+                <tr>
                     <td class="whitespace-nowrap"><code>side-nav="group"</code></td>
-                    <td>A <code>&lt;p&gt;</code> over a group of links</td>
-                    <td>A group label in small muted capitals, which leaves the screen in the rail.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    A label in small muted capitals over a group of links, which leaves the screen in the rail.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-nav="branch"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    A <code>&lt;details&gt;</code> for a place with pages of its own. Its <code>&lt;summary&gt;</code>
+                    is a link part that ends with a chevron. It has <code>open</code> when it holds the current page.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-nav="sub-link"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    A link in a branch, 36px high, with no icon, its label in line with the branch's.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>side-nav="rail-link"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    Before a branch: a plain link to the place's first page, which shows in the rail, where the branch
+                    does not.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>side-nav="foot"</code></td>
-                    <td>A <code>&lt;div&gt;</code> around the links that leave the application</td>
-                    <td>The links pinned to the bottom of the nav, under a top border.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    The links that leave the application, pinned to the bottom of the nav, under a top border.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>data-nav="rail"</code></td>
+                    <td><span chip="info" chip-dot="false">Layout</span></td>
+                    <td>
+                    On an element around the nav: draws it as a rail 48px wide, whatever the window.
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="full-heading" class="text-lg">Full</h3>
+    <p class="mt-1 mb-3">
+        Two groups of links, with Components the current section, as it is in the nav down the left. In a window
+        narrower than 1024px it is a rail, as that nav is until the menu button opens it.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "full", Folder = "SideNav", View = "_FullExample" }' />
+
+    <h3 id="rail-heading" class="mt-6 text-lg">As a rail</h3>
+    <p class="mt-1 mb-3">
+        The same links in 48px. The labels leave the screen, and each link's title gives a tooltip.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "rail", Folder = "SideNav", View = "_RailExample" }' />
+
+    <h3 id="counts-heading" class="mt-6 text-lg">With counts</h3>
+    <p class="mt-1 mb-3">
+        For work that waits somewhere else in the application. The count is drawn with the page.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "counts", Folder = "SideNav", View = "_CountsExample" }' />
+
+    <h3 id="branches-heading" class="mt-6 text-lg">With branches</h3>
+    <p class="mt-1 mb-3">
+        A place with pages of its own opens in place. The one that holds the current page starts open; closed, it
+        takes the accent, so the user still sees where they are.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "branches", Folder = "SideNav", View = "_BranchesExample" }' />
+
+    <h3 id="branches-rail-heading" class="mt-6 text-lg">With branches, as a rail</h3>
+    <p class="mt-1 mb-3">
+        A rail has no room for a second level, so each branch is a plain link to its first page.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "branches-rail", Folder = "SideNav", View = "_BranchesRailExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -131,6 +164,10 @@
             <li>
                 In the rail the labels and group labels leave the screen but stay for a screen reader, and each link's
                 title gives a tooltip with its label.
+            </li>
+            <li>
+                A branch is the browser's own disclosure, so a screen reader says whether it is open, and Enter or
+                Space opens it. The links in a closed one are out of reach of Tab.
             </li>
             <li>A link that leaves the application opens a new tab and says so, in words a screen reader reads.</li>
             <li>
@@ -144,11 +181,12 @@
     <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
     <div card="body">
         <p class="m-0">
-            None of its own. Its links are boosted, as every link in the shell is: each loads its page over HTMX, and
-            the server draws the nav again with that page, its section's link marked current. An SPA's router works out
-            the current link in the browser and restyles it; here the page knows its section and says so in
-            <code>aria-current</code>, which both a screen reader and the stylesheet read. Without HTMX every link loads
-            its page as it always did, with the same nav.
+            None of its own. The browser opens and closes a branch, and the server draws the current page's open. Its
+            links are boosted, as every link in the shell is: each loads its page over HTMX, and the server draws the
+            nav again with that page, its section's link marked current. An SPA's router works out the current link in
+            the browser and restyles it; here the page knows its section and says so in <code>aria-current</code>,
+            which both a screen reader and the stylesheet read. Without HTMX every link loads its page as it always
+            did, with the same nav.
         </p>
     </div>
 </section>

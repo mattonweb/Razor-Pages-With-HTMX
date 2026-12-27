@@ -1,0 +1,15 @@
+<nav breadcrumbs aria-label="Sample trail, folded">
+    <ol>
+        <li><a asp-page="/Index">Home</a></li>
+        <li>
+            <button breadcrumbs="more" type="button" popovertarget="folded-trail" aria-label="Show 3 more pages"><icon name="more" size="sm" /></button>
+            <div menu id="folded-trail" popover>
+                <a menu="item" asp-page="/Components/Index">Components</a>
+                <a menu="item" asp-page="/Components/SideNav/Index">Side nav</a>
+                <a menu="item" asp-page="/Components/Menu/Index">Menu</a>
+            </div>
+        </li>
+        <li><a asp-page="/Components/Breadcrumbs/Index">Breadcrumbs</a></li>
+        <li><span aria-current="page">A long trail</span></li>
+    </ol>
+</nav>

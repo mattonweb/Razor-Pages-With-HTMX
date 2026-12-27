@@ -1,0 +1,24 @@
+<div class="w-nav overflow-hidden rounded-lg border border-line rail:w-rail">
+    <nav side-nav aria-label="Sample side nav, with branches">
+        <a side-nav="rail-link" asp-page="/Organizations/Index" title="Records">
+            <icon name="folder" /><span side-nav="label">Records</span>
+        </a>
+        <details side-nav="branch">
+            <summary side-nav="link"><icon name="folder" />Records<icon name="chevron-right" size="sm" /></summary>
+            <a side-nav="sub-link" asp-page="/Organizations/Index">Organizations</a>
+            <a side-nav="sub-link" asp-page="/Users/Index">Users</a>
+        </details>
+        <a side-nav="rail-link" asp-page="/Components/Index" title="Components" aria-current="page">
+            <icon name="palette" /><span side-nav="label">Components</span>
+        </a>
+        <details side-nav="branch" open>
+            <summary side-nav="link"><icon name="palette" />Components<icon name="chevron-right" size="sm" /></summary>
+            <a side-nav="sub-link" asp-page="/Components/Index">Every component</a>
+            <a side-nav="sub-link" asp-page="/Components/Menu/Index">Menu</a>
+            <a side-nav="sub-link" asp-page="/Components/SideNav/Index" aria-current="page">Side nav</a>
+        </details>
+        <a side-nav="link" asp-page="/Comparison" title="Comparison">
+            <icon name="list" /><span side-nav="label">Comparison</span>
+        </a>
+    </nav>
+</div>

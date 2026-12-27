@@ -1,0 +1,17 @@
+@model HTMX.Application.Web.Pages.Components.Tabs.IndexModel
+@using HTMX.Application.Web.Pages.Components.Tabs
+<div id="workspace-settings" tabs="beside" hx-boost:inherited="true" hx-target:inherited="this"
+     hx-select:inherited="#workspace-settings" hx-swap:inherited="outerHTML" hx-sync:inherited="this:replace">
+    <nav tabs tabs-layout="vertical" aria-label="Workspace settings">
+        @foreach (TabsSetting setting in Enum.GetValues<TabsSetting>())
+        {
+            <a tabs="tab" id="setting-@ListQuery.Name(setting)" asp-page="/Components/Tabs/Index"
+               asp-all-route-data="IndexModel.SettingRouteValues(setting)"
+               aria-current="@Model.AriaCurrent(setting)">@IndexModel.LabelOf(setting)</a>
+        }
+    </nav>
+    <div>
+        <h4 class="text-base">@IndexModel.LabelOf(Model.Setting)</h4>
+        <p class="mt-1">@IndexModel.AboutOf(Model.Setting)</p>
+    </div>
+</div>

@@ -68,6 +68,12 @@ public sealed class IndexModel : PageModel
     public string? Move { get; set; }
 
     /// <summary>
+    /// Gets or sets the finished step to go back to, which that step's own button posts; the other buttons post none.
+    /// </summary>
+    [BindProperty]
+    public int? ReturnTo { get; set; }
+
+    /// <summary>
     /// Gets a value indicating whether the page's heading takes the focus: when HTMX loaded the page, as by a boosted
     /// link, since HTMX moves the keyboard nowhere itself.
     /// </summary>
@@ -109,8 +115,8 @@ public sealed class IndexModel : PageModel
     }
 
     /// <summary>
-    /// Moves the form back a step, or checks the steps so far and moves it on: to the next step, back to the step to
-    /// fix with 422, or, from the last step, to the start again with a toast that says it passed.
+    /// Moves the form back a step or to a finished one, or checks the steps so far and moves it on: to the next step,
+    /// back to the step to fix with 422, or, from the last step, to the start again with a toast that says it passed.
     /// </summary>
     /// <returns>The form's card for HTMX; the whole page, or a redirect once it passed, otherwise.</returns>
     public IActionResult OnPost()
@@ -119,6 +125,12 @@ public sealed class IndexModel : PageModel
         if (this.Move == BackMove)
         {
             return this.ShowStep(Math.Max(step - 1, NameStep));
+        }
+
+        // Only a step already done has such a button, so a step to come is never reached by one.
+        if (this.ReturnTo is int finished)
+        {
+            return this.ShowStep(Math.Clamp(finished, NameStep, step));
         }
 
         // A step to come has not been asked for yet, so it is not checked.

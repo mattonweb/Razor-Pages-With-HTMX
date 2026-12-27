@@ -12,7 +12,8 @@
     invalid control takes it instead.
 
     The form starts with a hidden button, its default, so that Enter in a field moves on, as Next does, rather than
-    back. hx-disable turns off every submit button while the form is sent, the hidden one too.
+    back. A step already done is a button too, which posts the number of its step, so the values go back with it, as
+    they do with Back. hx-disable turns off every submit button while the form is sent, the hidden one too.
 *@
 @{
     string? action = Url.Page("/Components/Steps/Index");
@@ -33,8 +34,16 @@
                 @foreach ((string label, int number) in steps)
                 {
                     <li steps="@Model.StateOf(number)">
-                        <span>@if (number < step) { <icon name="check" size="sm" /> } else { @number }</span>
-                        @label
+                        @if (number < step)
+                        {
+                            <span><icon name="check" size="sm" /></span>
+                            <button type="submit" name="ReturnTo" value="@number">@label</button>
+                        }
+                        else
+                        {
+                            <span>@number</span>
+                            @label
+                        }
                     </li>
                 }
             </ol>

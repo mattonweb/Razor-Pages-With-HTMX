@@ -1,15 +1,17 @@
 @page "/components/tabs"
 @model HTMX.Application.Web.Pages.Components.Tabs.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Tabs";
     ViewData["Section"] = "Components";
 }
 @*
-    The Tabs component is this folder: TabsTagHelper.cs holds the utilities of the tabs' row, each tab and its count,
-    and a view names them in the tabs attribute on the elements it writes, so changing them there changes every set of
-    tabs in the application. The sample is the record the brand draws (brand-htmlx-pages, Tabs): an invented contact,
-    Pat Example, with Details, History and Notes, whose entries are in TabsSamples.cs. Its tabs switch its section for
-    real, each section with its own address, as a record page's tabs do.
+    The Tabs component is this folder: TabsTagHelper.cs holds the utilities of the tabs' row or column, each tab and
+    its count, and a view names them in the tabs attribute on the elements it writes, so changing them there changes
+    every set of tabs in the application. The sample is the record the brand draws (brand-htmlx-pages, Tabs): an
+    invented contact, Pat Example, with Details, History and Notes, whose entries are in TabsSamples.cs. Its tabs
+    switch its section for real, each section with its own address, as a record page's tabs do. Each example is a view
+    of its own beside this page, which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -28,47 +30,98 @@
 @* The sample record is a partial: the page draws it here, and a tab's answer draws it alone. *@
 <partial name="_SampleRecord" model="Model" />
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The tabs' parts, with what names each and what each is</caption>
+            <caption class="sr-only">The tabs' options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
-                    <th scope="col">Part</th>
                     <th scope="col">Attribute</th>
-                    <th scope="col">What it is</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td class="whitespace-nowrap">The tabs</td>
                     <td class="whitespace-nowrap"><code>tabs</code></td>
+                    <td><span chip="neutral" chip-dot="false">Tabs</span></td>
                     <td>
-                        A <code>&lt;nav&gt;</code> with a label, which holds the tabs 4px apart in a row that wraps,
-                        over a line, with 16px below it before the section.
+                    A <code>&lt;nav&gt;</code> with a label, which holds the tabs 4px apart in a row that wraps, over
+                    a line, with 16px below it before the section.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Tab</td>
                     <td class="whitespace-nowrap"><code>tabs="tab"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A link to one section, in semibold muted text that darkens under the pointer, over a bar that
-                        covers the row's line. The current section's tab says <code>aria-current="page"</code>, which
-                        gives its text and its bar the accent.
+                    A link to one section, in semibold muted text that darkens under the pointer, over a bar that
+                    covers the row's line. The current section's tab says <code>aria-current="page"</code>, which
+                    gives its text and its bar the accent.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">Count</td>
+                    <td class="whitespace-nowrap"><code>&lt;icon name="…" /&gt;</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>Optional: before the label, 18px. Give every tab one, or none.</td>
+                </tr>
+                <tr>
                     <td class="whitespace-nowrap"><code>tabs="count"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        Optional: how many the tab's section holds, 8px after its label, in a pill of small muted
-                        figures of equal width.
+                    Optional: how many the tab's section holds, 8px after its label, in a pill of small muted figures
+                    of equal width.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>aria-disabled="true"</code></td>
+                    <td><span chip="success" chip-dot="false">State</span></td>
+                    <td>
+                    A section that cannot be opened now: a tab with no address, in the disabled text color.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>tabs-layout="vertical"</code></td>
+                    <td><span chip="info" chip-dot="false">Layout</span></td>
+                    <td>
+                    The tabs in a column 200px wide, with the line on its right, in a card at least 576px wide; a row
+                    in a narrower one.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>tabs="beside"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    The element around vertical tabs and their section, which stands 24px beside them.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="icons-heading" class="text-lg">With icons</h3>
+    <p class="mt-1 mb-3">
+        An icon before each label, for sections people come back to often. The label is always there: an icon alone
+        would have to be guessed. The links open the sample record above.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "icons", Folder = "Tabs", View = "_IconsExample" }' />
+
+    <h3 id="unavailable-heading" class="mt-6 text-lg">A tab that cannot be opened</h3>
+    <p class="mt-1 mb-3">
+        A section that is there but has nothing to open yet. The line under the tabs says why, and the tab points to
+        it with <code>aria-describedby</code>.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "unavailable", Folder = "Tabs", View = "_UnavailableExample" }' />
+
+    <h3 id="vertical-heading" class="mt-6 text-lg">Vertical</h3>
+    <p class="mt-1 mb-3">
+        For more sections than fit in a row, or with long names. In a narrow space the column is a row again, with
+        nothing to set. HTMX swaps the example alone, and the section is in the address.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "vertical", Folder = "Tabs", View = "_VerticalExample", Data = Model }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -83,6 +136,11 @@
                 Each tab is a link, not an ARIA tab, and the current one says <code>aria-current="page"</code>, so a
                 screen reader reads it as the current one; its accent says the same to the eye. A tab's count is part
                 of its name, as in "Notes 4".
+            </li>
+            <li>
+                A tab that cannot be opened is a link with no address, so Tab passes it by. It says
+                <code>role="link"</code> and <code>aria-disabled="true"</code>, so a screen reader that reads the page
+                meets it, and says it is unavailable.
             </li>
             <li>
                 Each section has an address of its own, so Back and a bookmark both return to it. A tab pressed here
@@ -105,6 +163,11 @@
             <code>hx-target:inherited="this"</code> and <code>hx-swap:inherited="outerHTML"</code>, so HTMX asks for the
             card alone, swaps it in with the tab marked, and pushes the address. Only the section asked for is read and
             sent.
+        </p>
+        <p>
+            The vertical example is a part of the page with no partial of its own: <code>hx-select:inherited</code>
+            takes it out of the whole page the server answers with, which costs a larger answer and no code on the
+            server.
         </p>
         <p>
             An SPA would nest a route for each tab, and fetch each section's data when its component is first shown;

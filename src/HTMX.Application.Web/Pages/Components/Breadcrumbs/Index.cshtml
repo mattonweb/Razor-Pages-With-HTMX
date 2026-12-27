@@ -1,15 +1,17 @@
 @page "/components/breadcrumbs"
 @model HTMX.Application.Web.Pages.Components.Breadcrumbs.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Breadcrumbs";
     ViewData["Section"] = "Components";
 }
 @*
-    The Breadcrumbs component is this folder: BreadcrumbsTagHelper.cs holds the utilities of the trail, which reach its
-    list and its items, and a view names it in the breadcrumbs attribute on the nav it writes, so changing them there
-    changes every page's trail. The sample is this page's own trail, at the top of its header, where every page has one
-    (brand-htmlx-pages, Breadcrumbs): a second trail on the page would be a second landmark with the same label. The
-    first card lists the trail each kind of page in the application draws.
+    The Breadcrumbs component is this folder: BreadcrumbsTagHelper.cs holds the utilities of the trail, which reach
+    its list and its items, and a view names it in the breadcrumbs attribute on the nav it writes, so changing them
+    there changes every page's trail. This page's own trail, at the top of its header, is the one landmark here
+    labelled Breadcrumb (brand-htmlx-pages, Breadcrumbs); each example's label says that it is a sample. The first
+    card lists the trail each kind of page in the application draws. Each example is a view of its own beside this
+    page, which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -20,7 +22,7 @@
     </div>
     <p class="text-fg-muted">
         Where a page sits, from Home down to the page itself, drawn by one tag helper, which sits beside this page. The
-        trail above this page's heading is the sample: Home and Components are links, and Breadcrumbs, the page itself,
+        trail above this page's heading is a real one: Home and Components are links, and Breadcrumbs, the page itself,
         is not.
     </p>
 </header>
@@ -74,48 +76,84 @@
     </div>
 </section>
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The breadcrumbs' parts, with what names each and what each is</caption>
+            <caption class="sr-only">The breadcrumbs' options, with what names each and what it does</caption>
             <thead>
                 <tr>
-                    <th scope="col">Part</th>
                     <th scope="col">Attribute</th>
-                    <th scope="col">What it is</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td class="whitespace-nowrap">The trail</td>
                     <td class="whitespace-nowrap"><code>breadcrumbs</code></td>
+                    <td><span chip="neutral" chip-dot="false">Trail</span></td>
                     <td>
-                        A <code>&lt;nav&gt;</code> labelled "Breadcrumb", at the top of the page's header, which holds
-                        an ordered list in muted text, its items 8px apart. Where the list does not fit, it wraps
-                        onto more lines.
+                    A <code>&lt;nav&gt;</code> labelled "Breadcrumb", at the top of the page's header, which holds an
+                    ordered list in muted text, its items 8px apart. Where the list does not fit, it wraps onto more
+                    lines.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">An item</td>
-                    <td class="whitespace-nowrap">None</td>
+                    <td class="whitespace-nowrap"><code>&lt;li&gt;&lt;a&gt;</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A plain <code>&lt;li&gt;</code> that holds a link to a page above this one, in the accent
-                        color. Each item after the first has a "/" 8px before it, in the lightest text, which the
-                        trail draws and a screen reader does not read.
+                    A link to a page above this one, in the accent color. Each item after the first has a "/" 8px
+                    before it, in the lightest text, which the trail draws and a screen reader does not read.
                     </td>
                 </tr>
                 <tr>
-                    <td class="whitespace-nowrap">The current page</td>
-                    <td class="whitespace-nowrap">None</td>
+                    <td class="whitespace-nowrap"><code>aria-current="page"</code></td>
+                    <td><span chip="success" chip-dot="false">State</span></td>
                     <td>
-                        The last item, the page itself: text in the full text color rather than a link, in a
-                        <code>&lt;span&gt;</code> that says <code>aria-current="page"</code>.
+                    On the last item, the page itself: text in the full text color rather than a link.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>&lt;icon name="home" /&gt;</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    Optional: alone in the first link, small, in place of the word Home, which the link's name and
+                    tooltip give.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>breadcrumbs="more"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    Optional: the button, 24px high, that opens a menu of the items a long trail folds away.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="trail-heading" class="text-lg">A trail</h3>
+    <p class="mt-1 mb-3">
+        The links above the page, and the page itself.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "trail", Folder = "Breadcrumbs", View = "_TrailExample" }' />
+
+    <h3 id="home-heading" class="mt-6 text-lg">With a home icon</h3>
+    <p class="mt-1 mb-3">
+        The icon takes less room than the word. An application does this on every page or on none; this one keeps the
+        word.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "home", Folder = "Breadcrumbs", View = "_HomeExample" }' />
+
+    <h3 id="folded-heading" class="mt-6 text-lg">A long trail</h3>
+    <p class="mt-1 mb-3">
+        With more than four items, the ones between the first and the last two fold into a menu, which lists them from
+        the top down.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "folded", Folder = "Breadcrumbs", View = "_FoldedExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -139,6 +177,11 @@
                 heading takes the keyboard.
             </li>
             <li>
+                A home icon has a name, "Home", since a screen reader cannot read a picture. The button of a folded
+                trail says how many pages it holds, and the browser says whether its menu is open. The menu sits in
+                the list where the pages it holds would be, so Tab goes from the button into them.
+            </li>
+            <li>
                 On a narrow window the trail wraps onto more lines rather than running off the side, so every item
                 stays in sight.
             </li>
@@ -150,10 +193,11 @@
     <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
     <div card="body" class="grid gap-3">
         <p>
-            None of its own. The trail's links are boosted with every other link in the application, so HTMX loads the
-            page a link leads to in place, pushes its address, and brings that page's own trail with it. An SPA would
-            work the trail out from its router's current route, and would need the record's name in its state to end it
-            with; here the server writes the trail as it draws the page, so the trail cannot disagree with it.
+            None of its own, and a folded trail needs no script either: the browser opens the menu. The trail's links
+            are boosted with every other link in the application, so HTMX loads the page a link leads to in place,
+            pushes its address, and brings that page's own trail with it. An SPA would work the trail out from its
+            router's current route, and would need the record's name in its state to end it with; here the server
+            writes the trail as it draws the page, so the trail cannot disagree with it.
         </p>
         <p>
             Without HTMX each link loads its page, with the same trail.

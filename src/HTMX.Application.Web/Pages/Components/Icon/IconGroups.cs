@@ -36,7 +36,7 @@ public static class IconGroups
         new IconGroup
         {
             Title = "Status",
-            Names = ["info", "check-circle", "alert", "x-circle", "inbox"],
+            Names = ["info", "check-circle", "alert", "x-circle", "inbox", "bell"],
         },
         new IconGroup
         {

@@ -1,5 +1,6 @@
 @page "/components/steps"
 @model HTMX.Application.Web.Pages.Components.Steps.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Steps";
     ViewData["Section"] = "Components";
@@ -8,7 +9,8 @@
     The Steps component is this folder: StepsTagHelper.cs holds the utilities of the list and of each step's state, so
     changing them there changes every set of steps in the application. The sample is the steps the brand draws
     (brand-htmlx-pages, Steps), above a form split into three steps, which _SampleForm draws and posts with HTMX
-    (code-htmx-pages, section 7).
+    (code-htmx-pages, section 7). Each example is a view of its own beside this page, which _Example.cshtml draws as
+    it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -25,42 +27,113 @@
 
 <partial name="_SampleForm" model="Model" />
 
-<section card aria-labelledby="states-heading">
-    <header card="header"><h2 id="states-heading">States</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The states of a step: the attribute, how it looks and what it tells</caption>
+            <caption class="sr-only">The steps' options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">How it looks</th>
-                    <th scope="col">What it tells</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>steps</code></td>
-                    <td>An ordered list, its steps sharing its width</td>
-                    <td>Its own name, such as Steps, given by <code>aria-label</code>.</td>
+                    <td><span chip="neutral" chip-dot="false">Steps</span></td>
+                    <td>
+                    An ordered list with a name of its own, given by <code>aria-label</code>, its steps sharing its
+                    width.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>steps="done"</code></td>
-                    <td>A filled circle with a check, joined by a colored line</td>
-                    <td>That the step is done, out of sight after its label.</td>
+                    <td><span chip="success" chip-dot="false">State</span></td>
+                    <td>
+                    A filled circle with a check, joined by a colored line. Out of sight after its label it says that
+                    it is done.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>steps="current"</code></td>
-                    <td>A ring around its number, and a bold label</td>
-                    <td>That it is the step the user is on, by <code>aria-current="step"</code>.</td>
+                    <td><span chip="success" chip-dot="false">State</span></td>
+                    <td>
+                    A ring around its number, and a bold label. It says <code>aria-current="step"</code>.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>steps="next"</code></td>
-                    <td>A gray ring and label, joined by a gray line</td>
-                    <td>Nothing more than its number and label.</td>
+                    <td><span chip="success" chip-dot="false">State</span></td>
+                    <td>A gray ring and label, joined by a gray line.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>steps="error"</code></td>
+                    <td><span chip="success" chip-dot="false">State</span></td>
+                    <td>
+                    A step already left that has something to put right: a red ring with a cross, and a red label,
+                    which says out of sight that it needs attention.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>steps="detail"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>Optional: a small muted line under the label, such as what the step asks for.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>&lt;a&gt;, &lt;button&gt;</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    Optional, around the label of a finished step: a link back to it, or a button where a form carries
+                    the answers.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>steps-layout="vertical"</code></td>
+                    <td><span chip="info" chip-dot="false">Layout</span></td>
+                    <td>
+                    The steps in a column, each circle beside its label and detail, 24px between steps.
+                    </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="states-heading" class="text-lg">Done, current and to come</h3>
+    <p class="mt-1 mb-3">
+        The three states every task goes through, in order.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "states", Folder = "Steps", View = "_StatesExample" }' />
+
+    <h3 id="error-heading" class="mt-6 text-lg">With an error</h3>
+    <p class="mt-1 mb-3">
+        The user has moved on, and a step behind them has something to put right.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "error", Folder = "Steps", View = "_ErrorExample" }' />
+
+    <h3 id="detail-heading" class="mt-6 text-lg">With details</h3>
+    <p class="mt-1 mb-3">
+        A line under each label, for what the step asks for or the answer it was given.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "detail", Folder = "Steps", View = "_DetailExample" }' />
+
+    <h3 id="links-heading" class="mt-6 text-lg">With links back</h3>
+    <p class="mt-1 mb-3">
+        A finished step, or one with an error, leads back to itself. A step to come never does: the way on is the
+        task's own Next button. In the form above, the finished steps are buttons, since the form carries the answers.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "links", Folder = "Steps", View = "_LinksExample" }' />
+
+    <h3 id="vertical-heading" class="mt-6 text-lg">Vertical</h3>
+    <p class="mt-1 mb-3">
+        For steps with more to say, or a narrow space. The steps of a delivery are a good case, though nobody fills
+        anything in.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "vertical", Folder = "Steps", View = "_VerticalExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -68,8 +141,9 @@
     <div card="body">
         <ul class="m-0 grid list-disc gap-2 pl-5">
             <li>
-                The steps are an ordered list, so a screen reader says how many there are, and they are where the user
-                stands, not links: the form's own Back button goes back.
+                The steps are an ordered list, so a screen reader says how many there are. A finished step may be a
+                link or a button that leads back to it, and a step to come is only text. The form keeps its Back
+                button too.
             </li>
             <li>
                 When the form moves to another step, the step's heading takes the keyboard, and a screen reader says
@@ -77,6 +151,10 @@
             </li>
             <li>
                 Enter in a field moves on, as Next does, since the form's default button is a hidden one first in it.
+            </li>
+            <li>
+                An error is never told by color alone: the circle holds a cross, and the label says, out of sight,
+                that the step needs attention.
             </li>
             <li>In forced colors the circles and the lines between them are borders, so they stay.</li>
         </ul>
@@ -92,6 +170,10 @@
             HTMX swaps it in, so the steps above the form move on with it. A component framework would hold the
             values in the browser and check them twice, there and again on the server; here the server checks them
             once, with the rules on the form's model.
+        </p>
+        <p>
+            A finished step is a submit button with its number as its value, so pressing it sends the form as Back
+            does, and the answers given so far come back with the step.
         </p>
         <p>
             Without HTMX each answer is the whole page, and the last step redirects back here, so that refreshing it

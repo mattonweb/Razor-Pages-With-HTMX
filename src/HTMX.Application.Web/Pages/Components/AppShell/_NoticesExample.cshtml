@@ -1,0 +1,47 @@
+@model HTMX.Application.Web.Pages.Components.AppShell.IndexModel
+@{
+    string? mark = Url.Page("/Components/AppShell/Index", "Notices");
+    bool allSeen = Model.NewNotices == 0;
+}
+<div id="header-notices-example" class="flex h-header items-center border border-line bg-surface px-2">
+    <div app-shell="end">
+        <div indicator class="mr-3">
+            <button button="icon" type="button" id="header-notices-open" popovertarget="header-notices">
+                <icon name="bell" />
+                <span class="sr-only">Notices, @(allSeen ? "none new" : $"{Model.NewNotices} new")</span>
+            </button>
+            @if (!allSeen)
+            {
+                <span indicator="badge">@Model.NewNotices</span>
+            }
+        </div>
+        <div popover-panel id="header-notices" popover role="dialog" aria-labelledby="header-notices-title">
+            <div popover-panel="header">
+                <span id="header-notices-title">Notices</span>
+                <button button="icon" type="button" popovertarget="header-notices" popovertargetaction="hide" aria-label="Close"><icon name="x" /></button>
+            </div>
+            <ul popover-panel="body" class="m-0 grid list-none gap-3">
+                @foreach (Notice notice in Model.Notices)
+                {
+                    <li class="flex gap-2">
+                        <span class="flex h-5 w-2 flex-none items-center">
+                            @if (!notice.Seen)
+                            {
+                                <span status-dot="info"></span><span class="sr-only">New: </span>
+                            }
+                        </span>
+                        <span>@notice.Text</span>
+                    </li>
+                }
+            </ul>
+            <form popover-panel="footer" method="post" action="@mark" asp-antiforgery="true"
+                  hx-post="@mark" hx-target="#header-notices-example" hx-swap="outerMorph">
+                <a button="ghost" asp-page="/Components/Alert/Index" asp-fragment="notices">See every notice</a>
+                <button button="secondary" type="submit" id="header-notices-mark" name="seen" value="@(allSeen ? "false" : "true")">
+                    Mark all as @(allSeen ? "new" : "seen")
+                </button>
+            </form>
+        </div>
+        <span avatar role="img" aria-label="Signed in as Demo User">DU</span>
+    </div>
+</div>

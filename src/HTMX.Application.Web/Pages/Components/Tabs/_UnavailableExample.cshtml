@@ -1,0 +1,8 @@
+@using HTMX.Application.Web.Pages.Components.Tabs
+<nav tabs aria-label="Contact, with a tab that cannot be opened">
+    <a tabs="tab" asp-page="/Components/Tabs/Index" asp-fragment="sample-record" aria-current="page">Details</a>
+    <a tabs="tab" asp-page="/Components/Tabs/Index" asp-fragment="sample-record"
+       asp-all-route-data="IndexModel.SectionRouteValues(TabsSection.Notes)">Notes</a>
+    <a tabs="tab" role="link" aria-disabled="true" aria-describedby="invoices-why">Invoices</a>
+</nav>
+<p id="invoices-why" class="text-fg-muted">Invoices open once the contact has an order.</p>

@@ -1,5 +1,6 @@
 @page "/components/app-shell"
 @model HTMX.Application.Web.Pages.Components.AppShell.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @using HTMX.Application.Web.Pages.Components.AppShell
 @{
     ViewData["Title"] = "App shell";
@@ -12,10 +13,12 @@
     stick to the window and fill its height inside a card.
 
     The nav's look and its links are the side nav's, and the avatar at the header's end is the avatar's; the layout
-    draws both with their own components' tag helpers.
+    draws both with their own components' tag helpers. The examples are what a header may hold that this application's
+    does not, each in a bar as high as the header. Each example is a view of its own beside this page, which
+    _Example.cshtml draws as it looks and as its code.
 
-    The HTMX section ends with the visitor's clock, whose own page, Clock.cshtml, only a signed-in visitor may see, and
-    the Visitors' room, whose own page, Room.cshtml, only a visitor with a pass may see.
+    The HTMX section ends with the visitor's clock, whose own page, Clock.cshtml, only a signed-in visitor may see,
+    and the Visitors' room, whose own page, Room.cshtml, only a visitor with a pass may see.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -56,76 +59,136 @@
     </div>
 </section>
 
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The app shell's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The app shell's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>app-shell="root"</code></td>
-                    <td>The <code>&lt;html&gt;</code> element</td>
-                    <td>Stops the window scrolling while the full nav fills a narrow window.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    The <code>&lt;html&gt;</code> element: stops the window scrolling while the full nav fills a
+                    narrow window.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>app-shell="skip-link"</code></td>
-                    <td>The first link in the body, to <code>#main</code></td>
-                    <td>A link that waits above the window until the keyboard reaches it.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    The first link in the body, to <code>#main</code>, which waits above the window until the keyboard
+                    reaches it.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>app-shell</code></td>
-                    <td>A <code>&lt;div&gt;</code> around the header, the nav and the main content</td>
+                    <td><span chip="neutral" chip-dot="false">Shell</span></td>
                     <td>
-                        A grid at least the window's height: the header across the top, the nav's width beside the main
-                        content, the nav full or a rail.
+                    Around the header, the nav and the main content: a grid at least the window's height, the header
+                    across the top, the nav's width beside the main content, the nav full or a rail.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>app-shell="header"</code></td>
-                    <td>A <code>&lt;header&gt;</code></td>
-                    <td>The header, sticking to the top, with a bottom border and its items 8px apart.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    The <code>&lt;header&gt;</code>, sticking to the top, with a bottom border and its items 8px
+                    apart.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>app-shell="product"</code></td>
-                    <td>The link to the home page</td>
-                    <td>The logo and the product's name, semibold, 8px apart and never underlined.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    The link to the home page: the logo and the product's name, semibold, 8px apart and never
+                    underlined.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>app-shell="logo"</code></td>
-                    <td>The logo's <code>&lt;svg&gt;</code></td>
-                    <td>The logo, 28px square.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>The logo's <code>&lt;svg&gt;</code>, 28px square.</td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>app-shell="search"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    Optional: a <code>&lt;form&gt;</code> between the product and the end, its field in the middle and
+                    at most 360px wide. It leaves a window narrower than 768px.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>app-shell="search-link"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>Beside the search: the icon button that takes its place in a narrow window.</td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>app-shell="end"</code></td>
-                    <td>A <code>&lt;div&gt;</code> in the header</td>
-                    <td>The header's end, for what belongs to the whole application, ending with the avatar.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    The header's end, for what belongs to the whole application, ending with the avatar or the user
+                    menu.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>app-shell="user"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    Optional: a round <code>&lt;button&gt;</code> around the avatar, which opens the user's menu.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>app-shell="nav"</code></td>
-                    <td>A <code>&lt;nav&gt;</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        The side nav's place: below the header, filling the rest of the window's height and scrolling
-                        on its own, or filling the window's width when it is full in a narrow window.
+                    The side nav's place: below the header, filling the rest of the window's height and scrolling on
+                    its own, or filling the window's width when it is full in a narrow window.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>app-shell="main"</code></td>
-                    <td>A <code>&lt;main&gt;</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        The page's content, 24px from the header and 32px from the other sides, or 16px all round in a
-                        narrow window, hidden while the full nav covers it.
+                    The page's content, 24px from the header and 32px from the other sides, or 16px all round in a
+                    narrow window, hidden while the full nav covers it.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="search-heading" class="text-lg">A search in the header</h3>
+    <p class="mt-1 mb-3">
+        For an application whose records are looked up from anywhere. It is a form that opens the page that lists what
+        it finds, so Enter sends it and Back returns. In a narrow window a button leads to that page instead.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "search", Folder = "AppShell", View = "_SearchExample" }' />
+
+    <h3 id="notices-heading" class="mt-6 text-lg">Notices</h3>
+    <p class="mt-1 mb-3">
+        A button that counts what is new, over a popover with the newest few. Marking them seen takes the count away
+        and leaves the popover open. The notices are the ones on the <a asp-page="/Components/Alert/Index"
+        asp-fragment="notices">Alert page</a>.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "notices", Folder = "AppShell", View = "_NoticesExample", Data = Model }' />
+
+    <h3 id="user-menu-heading" class="mt-6 text-lg">A user menu</h3>
+    <p class="mt-1 mb-3">
+        The avatar as a button, for an application with a sign-in: whose menu it is, their own page and settings, and
+        Sign out last. The demo has no sign-in, so this one only says so.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "user-menu", Folder = "AppShell", View = "_UserMenuExample", Data = Model }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -151,6 +214,11 @@
                 The menu button needs script, so without it the button is not there, and the nav stays as the window's
                 width sets it.
             </li>
+            <li>
+                The search is a search landmark with a name. The notices' button says how many are new in words, and
+                the figures beside it are hidden from a screen reader. In the popover a new notice starts with the
+                word "New", out of sight. The user menu's button says who is signed in.
+            </li>
             <li>In forced colors the header and the nav keep their borders.</li>
         </ul>
     </div>
@@ -168,6 +236,12 @@
             in the shell is gone with the next page. That is why the menu button's choice is in a cookie: the server
             reads it and draws the nav a rail from the start, with no flash of the full one. Without HTMX every link
             loads its page as it always did, in the same shell.
+        </p>
+        <p>
+            The search is a GET form, boosted with every other, so the list it opens has an address. The notices'
+            button posts and swaps its header with <code>outerMorph</code>, which keeps every element that is still
+            there: the popover stays open, the keyboard stays on the button, and the count goes. An SPA would hold the
+            count in a store that the header and the list both watch; here one answer draws both.
         </p>
         <p>
             Who is signed in belongs to the whole application too, and a sign-in can expire while its page is open. The
@@ -205,3 +279,11 @@
         <partial name="_Room" model="null" />
     </div>
 </section>
+
+@* A Sign out pressed without HTMX is redirected back here, and the toast it left shows. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

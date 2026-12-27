@@ -8,7 +8,8 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// Draws the application shell as the brand gives it, the frame of every page: <c>app-shell</c> on the element that
 /// holds the header, the side nav and the main content, and <c>app-shell="part"</c> on each of its parts. The root
 /// element, the skip link, the header with the product and its end, the nav and the main content are parts, so the
-/// layout keeps its own markup, landmarks and ARIA.
+/// layout keeps its own markup, landmarks and ARIA. A header may also hold a search, with the link that stands for it
+/// in a narrow window, and the button that opens the user's menu.
 /// </summary>
 /// <remarks>
 /// The nav is full from <c>lg</c> and an icon rail below that; the menu button switches it, and the application's
@@ -42,6 +43,15 @@ public sealed class AppShellTagHelper : ComponentTagHelper
 
     private const string End = "ml-auto flex items-center gap-2";
 
+    // The search takes the room between the product and the end, its field in the middle of it. Below md there is no
+    // room for it, and the link to the page it searches shows instead.
+    private const string Search = "hidden flex-1 justify-center md:flex [&>*]:max-w-[360px]";
+
+    private const string SearchLink = "ml-auto md:hidden max-md:[&+*]:ml-0";
+
+    private const string User = "inline-flex cursor-pointer rounded-full hover:ring-2 hover:ring-line "
+        + "focus-visible:rounded-full";
+
     private const string Nav = "sticky top-header h-[calc(100vh-var(--header-height))] overflow-y-auto menu:fixed "
         + "menu:inset-x-0 menu:border-r-0";
 
@@ -69,14 +79,20 @@ public sealed class AppShellTagHelper : ComponentTagHelper
                 Logo,
             "end" =>
                 End,
+            "search" =>
+                Search,
+            "search-link" =>
+                SearchLink,
+            "user" =>
+                User,
             "nav" =>
                 Nav,
             "main" =>
                 Main,
             _ =>
                 throw new InvalidOperationException(
-                    "An app shell's part is root, skip-link, header, product, logo, end, nav or main, or none for "
-                    + $"the shell itself, not \"{part}\"."),
+                    "An app shell's part is root, skip-link, header, product, logo, search, search-link, end, user, "
+                    + $"nav or main, or none for the shell itself, not \"{part}\"."),
         };
     }
 }

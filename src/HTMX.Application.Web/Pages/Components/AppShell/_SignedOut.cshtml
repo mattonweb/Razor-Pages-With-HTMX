@@ -1,0 +1,10 @@
+@model HTMX.Application.Web.Pages.Components.AppShell.IndexModel
+@*
+    What the sample user menu's Sign out answers HTMX with: the header it is in, whose menu is closed since it is a new
+    one, and, for the layout's toast region, the toast that says the sample signs nobody out.
+*@
+<partial name="_UserMenuExample" model="Model" />
+@if (Model.Toast is Toast toast)
+{
+    <partial name="_ToastUpdate" model="toast" />
+}

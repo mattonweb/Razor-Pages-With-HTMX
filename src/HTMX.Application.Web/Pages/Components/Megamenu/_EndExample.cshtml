@@ -1,0 +1,25 @@
+<nav megamenu aria-label="Sample places">
+    <button megamenu="button" type="button" id="sample-records-button" popovertarget="sample-records">Records<icon name="chevron-down" /></button>
+    <div megamenu="panel" id="sample-records" popover>
+        <ul megamenu="links" aria-labelledby="sample-records-button">
+            <li><a megamenu="link" asp-page="/Organizations/Index"><span>Organizations</span><span>Who the contacts work for</span></a></li>
+            <li><a megamenu="link" asp-page="/Users/Index"><span>Users</span><span>Who keeps the records</span></a></li>
+        </ul>
+    </div>
+    <button megamenu="button" type="button" id="sample-catalog-button" popovertarget="sample-catalog">Catalog<icon name="chevron-down" /></button>
+    <div megamenu="panel" id="sample-catalog" popover>
+        <ul megamenu="links" aria-labelledby="sample-catalog-button">
+            <li><a megamenu="link" asp-page="/Components/Index"><span>Components</span><span>Every component, on a card</span></a></li>
+            <li><a megamenu="link" asp-page="/Comparison"><span>Comparison</span><span>What an SPA does for each need</span></a></li>
+        </ul>
+    </div>
+    <div megamenu="end">
+        <a button="icon" asp-page="/Organizations/Index" aria-label="Search organizations"><icon name="search" /></a>
+        <button app-shell="user" type="button" popovertarget="sample-user" aria-label="Account menu, signed in as Demo User"><span avatar aria-hidden="true">DU</span></button>
+        <div menu id="sample-user" popover>
+            <div menu="header"><strong>Demo User</strong><span>demo@@example.com</span></div>
+            <a menu="item" asp-page="/Users/Details" asp-route-id="10001"><icon name="user" />Your page</a>
+            <a menu="item" asp-page="/Components/ThemeController/Index"><icon name="palette" />Theme</a>
+        </div>
+    </div>
+</nav>

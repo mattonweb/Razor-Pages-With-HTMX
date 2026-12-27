@@ -1,0 +1,19 @@
+@{
+    string? organizations = Url.Page("/Organizations/Index");
+}
+<div class="flex h-header items-center gap-2 border border-line bg-surface px-2">
+    <a app-shell="product" asp-page="/Index">
+        <svg app-shell="logo" aria-hidden="true"><use href="/icons.svg#logo"></use></svg>
+        <span class="max-md:sr-only">HTMLX Pages</span>
+    </a>
+    <form app-shell="search" role="search" method="get" action="@organizations">
+        <div input-group>
+            <icon name="search" />
+            <input type="search" name="@ListQuery.FilterKey" aria-label="Search organizations" placeholder="Search organizations" />
+        </div>
+    </form>
+    <a app-shell="search-link" button="icon" href="@organizations" aria-label="Search organizations"><icon name="search" /></a>
+    <div app-shell="end">
+        <span avatar role="img" aria-label="Signed in as Demo User">DU</span>
+    </div>
+</div>

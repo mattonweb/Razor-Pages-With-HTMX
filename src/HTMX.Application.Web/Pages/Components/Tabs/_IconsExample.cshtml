@@ -1,0 +1,9 @@
+@using HTMX.Application.Web.Pages.Components.Tabs
+<nav tabs aria-label="Contact, with icons">
+    <a tabs="tab" asp-page="/Components/Tabs/Index" asp-fragment="sample-record" aria-current="page"><icon name="user" />Details</a>
+    <a tabs="tab" asp-page="/Components/Tabs/Index" asp-fragment="sample-record"
+       asp-all-route-data="IndexModel.SectionRouteValues(TabsSection.History)"><icon name="history" />History <span tabs="count">3</span></a>
+    <a tabs="tab" asp-page="/Components/Tabs/Index" asp-fragment="sample-record"
+       asp-all-route-data="IndexModel.SectionRouteValues(TabsSection.Notes)"><icon name="edit" />Notes <span tabs="count">4</span></a>
+</nav>
+<p>Pat Example's email address, phone number and group.</p>

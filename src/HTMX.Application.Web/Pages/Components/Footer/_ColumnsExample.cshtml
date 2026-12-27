@@ -1,0 +1,39 @@
+<footer footer>
+    <div footer="columns">
+        <div footer="product">
+            <p footer="name"><icon name="logo" />HTMLX Pages</p>
+            <p class="text-fg-muted">Records kept with Razor Pages, made interactive with HTMX.</p>
+        </div>
+        <nav footer="group" aria-labelledby="footer-records">
+            <h3 footer="title" id="footer-records">Records</h3>
+            <ul footer="links">
+                <li><a asp-page="/Organizations/Index">Organizations</a></li>
+                <li><a asp-page="/Users/Index">Users</a></li>
+            </ul>
+        </nav>
+        <nav footer="group" aria-labelledby="footer-components">
+            <h3 footer="title" id="footer-components">Components</h3>
+            <ul footer="links">
+                <li><a asp-page="/Components/Card/Index">Card</a></li>
+                <li><a asp-page="/Components/Grid/Index">Grid</a></li>
+                <li><a asp-page="/Components/Calendar/Index">Calendar</a></li>
+                <li><a asp-page="/Components/Index">Every component</a></li>
+            </ul>
+        </nav>
+        <nav footer="group" aria-labelledby="footer-project">
+            <h3 footer="title" id="footer-project">Project</h3>
+            <ul footer="links">
+                <li>
+                    <a href="https://github.com/mattonweb/Razor-Pages-With-HTMX" target="_blank" rel="noopener"
+                       title="Source on GitHub (opens in a new tab)">
+                        Source on GitHub<span class="sr-only"> (opens in a new tab)</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <div footer="bottom">
+        <p>Every organization, contact and user here is invented.</p>
+        <p>Built with ASP.NET Core Razor Pages and HTMX.</p>
+    </div>
+</footer>

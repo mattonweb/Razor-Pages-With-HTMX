@@ -1,0 +1,17 @@
+@using HTMX.Application.Web.Pages.Components.Megamenu
+<nav megamenu aria-label="Components">
+    @foreach (var group in IndexModel.Groups)
+    {
+        <button megamenu="button" type="button" id="megamenu-@group.Key-button" popovertarget="megamenu-@group.Key">@group.Name<icon name="chevron-down" /></button>
+        <div megamenu="panel" id="megamenu-@group.Key" popover>
+            <ul megamenu="links" aria-labelledby="megamenu-@group.Key-button">
+                @foreach (var link in group.Links)
+                {
+                    <li>
+                        <a megamenu="link" asp-page="@link.Page" aria-current="@(link.Page == IndexModel.Here ? "page" : null)"><span>@link.Name</span><span>@link.About</span></a>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+</nav>

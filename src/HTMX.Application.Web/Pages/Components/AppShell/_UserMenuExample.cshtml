@@ -1,0 +1,18 @@
+@model HTMX.Application.Web.Pages.Components.AppShell.IndexModel
+@{
+    string? signOut = Url.Page("/Components/AppShell/Index", "SignOut");
+}
+<div id="header-user-example" class="flex h-header items-center border border-line bg-surface px-2">
+    <div app-shell="end">
+        <button app-shell="user" type="button" id="header-user-open" popovertarget="header-user"
+                aria-label="Account menu, signed in as Demo User" autofocus="@Model.UserFocused"><span avatar aria-hidden="true">DU</span></button>
+        <form menu id="header-user" popover method="post" action="@signOut" asp-antiforgery="true"
+              hx-post="@signOut" hx-target="#header-user-example" hx-swap="outerHTML">
+            <div menu="header"><strong>Demo User</strong><span>demo@@example.com</span></div>
+            <a menu="item" asp-page="/Users/Details" asp-route-id="10001"><icon name="user" />Your page</a>
+            <a menu="item" asp-page="/Components/ThemeController/Index"><icon name="palette" />Theme</a>
+            <hr />
+            <button menu="item" type="submit"><icon name="external" />Sign out</button>
+        </form>
+    </div>
+</div>

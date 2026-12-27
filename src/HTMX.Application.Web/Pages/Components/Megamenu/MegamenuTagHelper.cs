@@ -8,7 +8,8 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// Draws a megamenu as the brand gives it, a bar of places whose buttons each open a panel of links:
 /// <c>megamenu</c> on the <c>nav</c>; <c>megamenu="button"</c> on each button, which opens its panel with
 /// <c>popovertarget</c>; <c>megamenu="panel"</c> on the popover that follows the button; <c>megamenu="links"</c> on the
-/// list in it; and <c>megamenu="link"</c> on each link, which holds the place's name and a line about it.
+/// list in it; <c>megamenu="link"</c> on each link, which holds the place's name and a line about it; and
+/// <c>megamenu="end"</c> on what stands at the bar's right end, such as the user menu.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -17,10 +18,10 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// TagHelpers.
 /// </para>
 /// <para>
-/// The bar names itself <c>--megamenu</c> as an anchor, and each panel is placed below it and made as wide as it, so a
-/// page holds one megamenu. A browser that cannot place a panel by the bar shows it in the middle of the window. The
-/// browser opens and closes the panels, one at a time, with no script; a button knows its panel is open by the
-/// <c>:popover-open</c> panel that follows it.
+/// The bar names itself <c>--megamenu</c> as an anchor, a name that only what is inside the bar sees, and each panel is
+/// placed below it and made as wide as it. A browser that cannot place a panel by the bar shows it in the middle of the
+/// window. The browser opens and closes the panels, one at a time, with no script; a button knows its panel is open by
+/// the <c>:popover-open</c> panel that follows it.
 /// </para>
 /// </remarks>
 [HtmlTargetElement("*", Attributes = Name)]
@@ -29,7 +30,8 @@ public sealed class MegamenuTagHelper : ComponentTagHelper
     private const string Name = "megamenu";
 
     private const string Bar =
-        "flex flex-wrap gap-1 rounded-lg border border-line bg-surface p-1 [anchor-name:--megamenu]";
+        "flex flex-wrap gap-1 rounded-lg border border-line bg-surface p-1 [anchor-name:--megamenu] "
+        + "[anchor-scope:--megamenu]";
 
     // A button's open state is the 2px line along its bottom edge, as a current tab's, which forced colors draw in
     // Highlight; the top padding moves its label up by the line's height less, so that it stays where it was.
@@ -59,6 +61,8 @@ public sealed class MegamenuTagHelper : ComponentTagHelper
         + "[&>:last-child]:text-sm [&>:last-child]:text-fg-muted aria-[current=page]:bg-accent-subtle "
         + "aria-[current=page]:[&>:first-child]:text-accent";
 
+    private const string End = "ml-auto flex items-center gap-2 pr-1";
+
     /// <inheritdoc/>
     protected override string AttributeName => Name;
 
@@ -77,9 +81,11 @@ public sealed class MegamenuTagHelper : ComponentTagHelper
                 Links,
             "link" =>
                 Link,
+            "end" =>
+                End,
             _ =>
                 throw new InvalidOperationException(
-                    "A megamenu's parts are button, panel, links and link, or none for the bar itself, not "
+                    "A megamenu's parts are button, panel, links, link and end, or none for the bar itself, not "
                     + $"\"{part}\"."),
         };
     }

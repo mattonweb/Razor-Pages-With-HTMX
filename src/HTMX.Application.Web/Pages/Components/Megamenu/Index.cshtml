@@ -1,13 +1,15 @@
 @page "/components/megamenu"
 @model HTMX.Application.Web.Pages.Components.Megamenu.IndexModel
+@using HTMX.Application.Web.Pages.Components
 @{
     ViewData["Title"] = "Megamenu";
     ViewData["Section"] = "Components";
 }
 @*
     The Megamenu component is this folder: MegamenuTagHelper.cs holds the utilities of the bar, its buttons, their
-    panels and the links in them, and MegamenuGroups.cs the places the sample lists. Each button opens the popover that
-    follows it with popovertarget, and the browser closes it again, so the bar needs no script.
+    panels and the links in them, and MegamenuGroups.cs the places the first example lists. Each button opens the
+    popover that follows it with popovertarget, and the browser closes it again, so the bar needs no script. Each
+    example is a view of its own beside this page, which _Example.cshtml draws as it looks and as its code.
 *@
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -22,85 +24,88 @@
     </p>
 </header>
 
-<section card aria-labelledby="samples-heading">
-    <header card="header"><h2 id="samples-heading">Sample</h2></header>
-    <div card="body" class="grid gap-4">
-        <p>
-            Every component page, in the brand's five sections, as an application whose main places run across the top
-            would show them. Open a section and choose a page; another section, Escape or a click outside closes it.
-        </p>
-        <nav megamenu aria-label="Components">
-            @foreach (var group in IndexModel.Groups)
-            {
-                <button megamenu="button" type="button" id="megamenu-@group.Key-button" popovertarget="megamenu-@group.Key">@group.Name<icon name="chevron-down" /></button>
-                <div megamenu="panel" id="megamenu-@group.Key" popover>
-                    <ul megamenu="links" aria-labelledby="megamenu-@group.Key-button">
-                        @foreach (var link in group.Links)
-                        {
-                            <li>
-                                <a megamenu="link" asp-page="@link.Page" aria-current="@(link.Page == IndexModel.Here ? "page" : null)"><span>@link.Name</span><span>@link.About</span></a>
-                            </li>
-                        }
-                    </ul>
-                </div>
-            }
-        </nav>
-    </div>
-</section>
-
-<section card aria-labelledby="parts-heading">
-    <header card="header"><h2 id="parts-heading">Parts</h2></header>
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
     <div grid="scroll">
         <table grid="stack">
-            <caption class="sr-only">The megamenu's parts: the attribute, its element and what it draws</caption>
+            <caption class="sr-only">The megamenu's options, with the attribute that names each and what it does</caption>
             <thead>
                 <tr>
                     <th scope="col">Attribute</th>
-                    <th scope="col">On</th>
-                    <th scope="col">What it draws</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="whitespace-nowrap"><code>megamenu</code></td>
-                    <td>The <code>nav</code>, named by <code>aria-label</code></td>
+                    <td><span chip="neutral" chip-dot="false">Bar</span></td>
                     <td>
-                        The bar: its buttons in a row 4px apart, wrapping when the window is narrow, in a frame the
-                        panels are placed by.
+                    On the <code>nav</code>, named by <code>aria-label</code>: its buttons in a row 4px apart,
+                    wrapping when the window is narrow, in a frame the panels are placed by.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>megamenu="button"</code></td>
-                    <td>A <code>button</code> with <code>popovertarget</code>, then a chevron icon</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        A section's name; while its panel is open, in the accent color over a 2px line, its chevron
-                        turned half round.
+                    A <code>button</code> with <code>popovertarget</code>, holding a section's name and a chevron.
+                    While its panel is open, it is in the accent color over a 2px line, its chevron turned half round.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>megamenu="panel"</code></td>
-                    <td>The <code>div</code> with <code>popover</code> that follows the button</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        The panel, 4px below the bar and as wide as it, scrolling when taller than the room below; in
-                        the middle of the window where the browser cannot place it by the bar.
+                    The <code>div</code> with <code>popover</code> that follows the button, 4px below the bar and as
+                    wide as it, scrolling when taller than the room below; in the middle of the window where the
+                    browser cannot place it by the bar.
                     </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>megamenu="links"</code></td>
-                    <td>The <code>ul</code> in the panel, named by its button</td>
-                    <td>Columns at least 192px wide, as many as fit, one in a narrow window.</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    The <code>ul</code> in the panel, named by its button: columns at least 192px wide, as many as
+                    fit, one in a narrow window.
+                    </td>
                 </tr>
                 <tr>
                     <td class="whitespace-nowrap"><code>megamenu="link"</code></td>
-                    <td>Each <code>a</code>, holding two <code>span</code> elements</td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
                     <td>
-                        The place's name, semibold, and a line about it, muted; the page the user is on, which says
-                        <code>aria-current="page"</code>, in the accent's wash.
+                    Each <code>a</code>, holding two <code>span</code> elements: the place's name, semibold, and a
+                    line about it, muted. The page the user is on, which says <code>aria-current="page"</code>, is in
+                    the accent's wash.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>megamenu="end"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                    Optional, last in the bar: what belongs to the whole application, at the bar's right end.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="sections-heading" class="text-lg">A bar of sections</h3>
+    <p class="mt-1 mb-3">
+        Every component page, in the brand's five sections, as an application whose main places run across the top
+        would show them. Open a section and choose a page; another section, Escape or a click outside closes it.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "sections", Folder = "Megamenu", View = "_SectionsExample" }' />
+
+    <h3 id="end-heading" class="mt-6 text-lg">With a search and a user menu</h3>
+    <p class="mt-1 mb-3">
+        What belongs to the whole application stands at the bar's end, as it does in the App shell's header, whose
+        page shows each part on its own.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "end", Folder = "Megamenu", View = "_EndExample" }' />
 </section>
 
 <section card aria-labelledby="accessibility-heading">
@@ -117,7 +122,7 @@
                 moves through it.
             </li>
             <li>Nothing opens under the pointer alone, and under reduced motion the chevron does not turn.</li>
-            <li>Every place in the panels is also in the components' index, a table that needs no button.</li>
+            <li>Every place in the panels is also in the components' index, a page of cards that needs no button.</li>
             <li>In forced colors the open button's line is the system's highlight, and the panel keeps its border.</li>
         </ul>
     </div>
