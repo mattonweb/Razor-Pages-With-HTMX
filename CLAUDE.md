@@ -2,9 +2,15 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-26, night (attended session with Matt): the Calendar's month view.** `/calendar` shows the appointments a
+  month at a time and is in the side nav after Users; `/calendar/{id}` is an appointment's own page. Both only read:
+  adding, changing, moving and deleting an appointment are the next step. The month is drawn by a component of its own,
+  Event calendar, at `/components/event-calendar`; Calendar stays the component that chooses a day. Of the 86 component
+  pages, 57 have the new layout. The delete dialogs of an organization and a contact now say when appointments keep
+  them, and lead to the calendar.
 - **2026-12-26, later (attended session with Matt): appointments, the first step of a Calendar.**
-  `HTMX.Adapter.Customers` owns a fourth record, the appointment: a visit, a call or a meeting with an organization. No
-  page shows it yet; the month view and then the form come next. Matt chose how it differs from the other three: its
+  `HTMX.Adapter.Customers` owns a fourth record, the appointment: a visit, a call or a meeting with an organization. The
+  month view and then the form come next. Matt chose how it differs from the other three: its
   times are the office's wall-clock (`OfficeTime`), never UTC; it starts and ends on one day; it keeps a version number
   and no history; and it is deleted in one step, with Undo, rather than archived first. While it is on the calendar, the
   organization, the contact and the users it names cannot be deleted.
