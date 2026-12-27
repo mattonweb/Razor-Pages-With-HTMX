@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite, illustrations and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, tree view, reorder list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, combo box, multi-select, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.49.0
+version: 3.50.0
 visibility: public
 ---
 
@@ -98,7 +98,7 @@ The page lets it, and keeps what a fill or a shadow showed with the theme's own 
 - **Busy and progress**: the busy bar's segment and the part of a progress bar or a radial progress that is done
   are `Highlight`, a progress bar's track has a 1px border, and a radial progress's track is `GrayText`. A busy
   button hides its label in `ButtonFace` and turns a `GrayText` ring with a `Highlight` top.
-- **Disabled**: a disabled button's text and border are `GrayText`.
+- **Disabled**: a disabled button's text and border are `GrayText`, and so are a disabled switch's border and knob.
 - **Edges**: what is drawn by its fill alone (the avatar, a version badge, a tab's count, a toast) has a 1px border in
   the theme's text color, and a chip's dot and a status dot take that color too.
 - **Icons** take the color of the text around them.
@@ -717,7 +717,8 @@ A few mutually exclusive views of the same content, such as a status filter: lin
 label.
 - **The track**: `--neutral-subtle`, `--radius-sm`, 2px of padding and 2px between segments.
 - **A segment**: 28px high, 12px of padding at each side, rounded 3px, `--text-muted` semibold; `--text` under the
-  pointer. An optional count follows 8px after the label, in `--text-xs` regular figures of equal width.
+  pointer. An optional 18px icon stands 8px before the label, on every segment or on none, and never without the label.
+  An optional count follows 8px after the label, in `--text-xs` regular figures of equal width.
 - **Current**, `aria-current="page"`: a `--surface` face, `--text` and `--shadow-card`.
 - **Narrow**: on a space too narrow for the track, as a list's card is on a phone, the segments wrap onto more lines,
   2px apart, and those on each line share its width, their label and count centered. Every view stays in sight.
@@ -1343,6 +1344,9 @@ message, 4px apart.
   changes while the user is still in the field. Nothing else changes: the control and the message look as in any
   other state.
 - **Disabled and read-only**: the control's own states (Form controls).
+- **Options in groups**: a select whose options fall into kinds, such as depots by region, puts each kind in a group
+  with a name, drawn by the browser and read by a screen reader with the options in it. A group that cannot be chosen
+  now is disabled as a whole. Without kinds the user already knows, the options are one list in order.
 - **A group of controls**, such as a switch, choices, rows or a relation field, is a fieldset with no frame of its
   own, whose legend names it and looks like a label, 4px above what it names.
 
@@ -1371,6 +1375,12 @@ A yes-or-no value: a checkbox with the switch role, drawn as a track 36px by 20p
 when off and `--accent-fill` when on, with a 16px knob in `--on-accent` 2px inside it that slides 16px. Its label text
 follows 8px after, and the label, at least `--control-height` high, is the click target. The focus ring goes round
 the track. It sits in a fieldset that names the setting.
+- **Hint** (optional): `--text-sm` `--text-muted` under the label's text, in line with it. It is outside the label, and
+  the switch names it in its description.
+- **Disabled**: the track is `--neutral-line` when off and `--text-disabled` when on, so that the knob still says which,
+  the label is `--text-disabled`, and the cursor is not-allowed. A hint says why it cannot be changed.
+- **A list of settings**: a list (List) with a setting to a row, its name and hint at the left and its switch at the
+  right end, for settings that each need a line of explanation. A few plain ones are switches one under the other.
 
 #### Choices
 
@@ -1421,6 +1431,10 @@ starred: an icon-only button (Buttons), ghost, whose name stays the same ("Star 
 state in `aria-pressed`.
 - **Off**: the first icon, in `--icon`. **On**: the second, differing in shape and not only color, such as the star
   filled, in `--warning`.
+- **Words** (optional) in place of the icons, on a secondary or ghost button, such as "Follow" and "Unfollow": they say
+  what a press does, so the button's name changes with them and it says nothing in `aria-pressed`, which would say the
+  state a second time and the other way round. The button is as wide as the longer words, so that nothing beside it
+  moves, and the words change at once.
 - **Changing**: the icon leaving turns a quarter turn and shrinks to half as it fades, and the one arriving turns in
   from a quarter turn back, both in 0.15s; with reduced motion they change at once.
 - **Saved by the server**: pressing it sends the new state, and the button changes when the server answers with the
@@ -1442,6 +1456,10 @@ Which mode every page is drawn in, the operating system's, light or dark, chosen
   The page changes mode when the server answers, as a swap does, and without script the press loads the page again.
 - **Narrow**: below `md` the product's name leaves the header, the logo staying as the link home, so that the
   control fits beside the avatar at 320px.
+- **As a menu**, where a narrow header has no room for the track: one icon-only button with the icon of the choice,
+  named "Theme: Dark" with that name as its tooltip, which opens a menu (Menu) of three choices, "System", "Light" and
+  "Dark", each with its icon after its radio button. The menu stays open as the page changes mode behind it. A header
+  shows the track or the menu, never both at one width.
 - Use it once, in the header. A setting of one record, or one page, is a switch.
 
 #### Rating
@@ -1456,6 +1474,15 @@ five 24px `star` icons, 4px apart, each the label of a radio button out of sight
   The answer keeps the stars as chosen and says what was recorded in a polite live region.
 - **Shown, not asked**: a score that cannot be changed is the same row of stars in a 20px span with the image role,
   named by the score ("Rated 4 out of 5"), its stars hidden from assistive technology.
+- **Half stars**, only in a score shown, which may be an average: the score is rounded to the nearest half, and a half
+  star is an outline whose left half is filled. Its name gives the score itself ("Rated 4.4 out of 5"). A score the user
+  gives is always whole.
+- **Score and count** (optional), beside the stars shown, 8px apart: the score in semibold `--text-sm` figures, hidden
+  from assistive technology, which has it from the stars, and how many gave one in `--text-sm` `--text-muted` ("18
+  ratings").
+- **Clear** (optional), where a rating may be taken back: a small ghost button named "Clear rating", 8px after the
+  stars, there only once a star is chosen. It empties the stars, says so in the live region and leaves the keyboard on
+  the first star.
 - In forced colors the stars keep their shapes, filled and outlined, so the score stays without the color.
 
 #### Range slider
@@ -1466,6 +1493,14 @@ and forced colors draw it.
 - **Label row**: the label at the left and, at the right, the value chosen, semibold in figures of equal width, kept in
   step as the thumb moves. Without script it shows the value the page was drawn with.
 - **Scale**: the lowest and highest values under the slider's ends, in `--text-xs` `--text-muted`.
+- **Marked steps** (optional), in place of the scale, for a slider with few values, about seven at most: under each
+  place the thumb can stop, a 4px line in `--border-input` and its value, both centered on the thumb. The slider stops
+  nowhere else.
+- **From and to** (optional): two thumbs on one track, for a range such as teams of 3 to 12 people. The track is 4px
+  high in `--border-input`, `--accent-fill` between the thumbs, each a 16px `--accent-fill` circle with its own focus
+  ring. Each is a slider with a name of its own ("Smallest team", "Largest team") in a group the label names, and the
+  label row gives both values. One thumb stops at the other and never passes it; where both stand at one end, the one
+  that can move is on top. In forced colors the thumbs and the part between them are `Highlight`.
 - **Keyboard**: the browser's own, the arrow keys moving a step; the focus ring goes round the slider.
 - **Applies as it changes**, a moment after the thumb stops, with an Apply button shown only when the page's script
   cannot apply it (Conventions). What it changes says how much it now shows in a polite live region; the slider
@@ -1499,6 +1534,11 @@ a row of boxes, a digit to each, in a field (Field) with its label and a hint th
   `--border-input` border at `--radius-sm`; the row is as wide as its boxes, not the field's full width. The digits
   are `--font-mono` `--text-2xl` in `--text`, one centered in each box as it is typed. The boxes are decoration;
   their borders keep them in forced colors.
+- **Letters** (optional), for a code that has them: the field asks for the ordinary keyboard, shows what is typed in
+  capitals, and takes either case. The hint says that the code has letters and digits.
+- **A gap in the middle** (optional), for a code sent in two halves, such as "246 810": the boxes of each half stand
+  edge to edge, sharing a border, with rounded corners at the half's ends alone, and the halves stand three quarters of
+  a digit apart. It is still one input, which holds no space, and a paste with one in it is taken without it.
 - **Focus**: every box takes an `--accent` border, and the focus ring goes round the row. **Invalid**: every box
   takes a `--danger` border, and the ring turns `--danger`.
 - **Sends itself** once the last digit is in, where the page's script can, with a primary Verify button for when it
