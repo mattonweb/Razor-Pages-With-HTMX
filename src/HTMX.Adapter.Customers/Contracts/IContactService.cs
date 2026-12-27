@@ -88,14 +88,14 @@ public interface IContactService
     Task<UpdateOutcome> RestoreAsync(ContactStatusRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Deletes a contact permanently, with their history, when their organization is active, they are archived, and
-    /// they are still at the version the request names. It cannot be undone.
+    /// Deletes a contact permanently, with their history, when their organization is active, they are archived and
+    /// still at the version the request names, and no appointment on the calendar is with them. It cannot be undone.
     /// </summary>
     /// <param name="request">Which contact, the version the page showed them at, and the organization the request was
     /// made among, if any.</param>
     /// <param name="cancellationToken">Signals that the caller no longer needs the answer.</param>
-    /// <returns>Deleted when they were; otherwise NotFound, OrganizationArchived, Active or Overtaken, the first that
-    /// applies, in that order. NotFound also when the request names an organization the contact does not belong
-    /// to.</returns>
+    /// <returns>Deleted when they were; otherwise NotFound, OrganizationArchived, Active, Overtaken or
+    /// HasAppointments, the first that applies, in that order. NotFound also when the request names an organization the
+    /// contact does not belong to.</returns>
     Task<DeleteOutcome> DeleteAsync(ContactDeleteRequest request, CancellationToken cancellationToken = default);
 }

@@ -24,7 +24,11 @@ using HTMX.Adapter.Customers.Entities;
 /// </remarks>
 internal static class GeneratedContactSeed
 {
-    private const long FirstIdentifier = 10009;
+    /// <summary>
+    /// The identifier of the first generated contact; the 8 written out come before them.
+    /// </summary>
+    internal const long FirstIdentifier = 10009;
+
     private const int PlaceholderLogisticsContacts = 16;
     private const int MostContactsPerOrganization = 3;
     private const int NoEmailEvery = 9;

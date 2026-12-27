@@ -15,6 +15,7 @@ internal sealed class OrganizationService : IOrganizationService
 {
     private readonly OrganizationProvider _provider;
     private readonly OrganizationVersionProvider _versions;
+    private readonly AppointmentReferenceProvider _appointments;
     private readonly TimeProvider _clock;
 
     /// <summary>
@@ -22,17 +23,21 @@ internal sealed class OrganizationService : IOrganizationService
     /// </summary>
     /// <param name="provider">Runs the queries over organizations.</param>
     /// <param name="versions">Runs the queries over their versions.</param>
+    /// <param name="appointments">Says which appointments name an organization.</param>
     /// <param name="clock">Says when a change is made.</param>
     public OrganizationService(
         OrganizationProvider provider,
         OrganizationVersionProvider versions,
+        AppointmentReferenceProvider appointments,
         TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(versions);
+        ArgumentNullException.ThrowIfNull(appointments);
         ArgumentNullException.ThrowIfNull(clock);
         this._provider = provider;
         this._versions = versions;
+        this._appointments = appointments;
         this._clock = clock;
     }
 
@@ -187,8 +192,9 @@ internal sealed class OrganizationService : IOrganizationService
     /// <inheritdoc/>
     /// <remarks>
     /// Only an archived organization can be deleted, so that nothing is deleted in one step, and only one that no
-    /// contact belongs to. A contact's history that names it keeps its identifier: it records where the contact was,
-    /// and is not a foreign key, so it never stops a delete.
+    /// contact belongs to and no appointment on the calendar is with. A deleted appointment, kept only for Undo, goes
+    /// when it does. A contact's history that names it keeps its identifier: it records where the contact was, and is
+    /// not a foreign key, so it never stops a delete.
     /// </remarks>
     public async Task<DeleteOutcome> DeleteAsync(
         OrganizationDeleteRequest request,
@@ -219,6 +225,13 @@ internal sealed class OrganizationService : IOrganizationService
             return DeleteOutcome.InUse;
         }
 
+        bool booked = await this._appointments.IsNamedAsync(request.Id, cancellationToken).ConfigureAwait(false);
+        if (booked)
+        {
+            return DeleteOutcome.HasAppointments;
+        }
+
+        await this._appointments.PurgeDeletedAsync(request.Id, cancellationToken).ConfigureAwait(false);
         bool deleted = await this._provider.DeleteAsync(current, cancellationToken).ConfigureAwait(false);
         return deleted ? DeleteOutcome.Deleted : DeleteOutcome.Overtaken;
     }

@@ -88,11 +88,12 @@ public interface IUserService
 
     /// <summary>
     /// Says whether any record's history names the user as who made a change or archived it, their own history
-    /// included. A user who is named cannot be deleted, because those records would be left naming nothing.
+    /// included, or an appointment on the calendar names them, as its owner among others. A user who is named cannot
+    /// be deleted, because those records would be left naming nothing.
     /// </summary>
     /// <param name="id">The user's identifier.</param>
     /// <param name="cancellationToken">Signals that the caller no longer needs the answer.</param>
-    /// <returns><see langword="true"/> when some version names them.</returns>
+    /// <returns><see langword="true"/> when some record names them.</returns>
     Task<bool> IsInUseAsync(UserId id, CancellationToken cancellationToken = default);
 
     /// <summary>

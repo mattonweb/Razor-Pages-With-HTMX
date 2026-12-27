@@ -5,8 +5,8 @@ namespace HTMX.Adapter.Customers.Contracts;
 /// from their row on their organization's Contacts tab.
 /// </summary>
 /// <remarks>
-/// It names no one as who asked: nothing is left to record it on. Nothing else names a contact, so nothing is left
-/// naming them.
+/// It names no one as who asked: nothing is left to record it on. A contact whom an appointment on
+/// the calendar names is not deleted, so nothing is left naming them.
 /// </remarks>
 public sealed record ContactDeleteRequest
 {

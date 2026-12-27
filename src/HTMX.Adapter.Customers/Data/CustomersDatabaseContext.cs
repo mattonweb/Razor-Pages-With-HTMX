@@ -45,12 +45,16 @@ internal sealed class CustomersDatabaseContext : DbContext
         configurationBuilder.Properties<PhoneNumbers>().HaveConversion<PhoneNumbersConverter>();
         configurationBuilder.Properties<JobTitle>().HaveConversion<JobTitleConverter>();
         configurationBuilder.Properties<Notes>().HaveConversion<NotesConverter>();
+        configurationBuilder.Properties<AppointmentId>().HaveConversion<AppointmentIdConverter>();
+        configurationBuilder.Properties<AppointmentTitle>().HaveConversion<AppointmentTitleConverter>();
+        configurationBuilder.Properties<OfficeTime>().HaveConversion<OfficeTimeConverter>();
         configurationBuilder.Properties<VersionNumber>().HaveConversion<VersionNumberConverter>();
         configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
 
         // Choices from a list are stored by name, so the SQL log reads Edited and Shipping rather than 1 and 4.
         configurationBuilder.Properties<ChangeKind>().HaveConversion<string>();
         configurationBuilder.Properties<Industry>().HaveConversion<string>();
+        configurationBuilder.Properties<AppointmentKind>().HaveConversion<string>();
 
         // A value that a query hands to one of ComparisonTranslations' comparisons is a parameter, not a column, so it
         // needs its own mapping, the same as its column's.
@@ -61,6 +65,7 @@ internal sealed class CustomersDatabaseContext : DbContext
         configurationBuilder.DefaultTypeMapping<OrganizationId>().HasConversion<OrganizationIdConverter>();
         configurationBuilder.DefaultTypeMapping<OrganizationName>().HasConversion<OrganizationNameConverter>();
         configurationBuilder.DefaultTypeMapping<ContactId>().HasConversion<ContactIdConverter>();
+        configurationBuilder.DefaultTypeMapping<OfficeTime>().HasConversion<OfficeTimeConverter>();
     }
 
     /// <summary>
@@ -76,8 +81,9 @@ internal sealed class CustomersDatabaseContext : DbContext
         modelBuilder.ApplyConfiguration(new OrganizationVersionMapper());
         modelBuilder.ApplyConfiguration(new ContactMapper());
         modelBuilder.ApplyConfiguration(new ContactVersionMapper());
+        modelBuilder.ApplyConfiguration(new AppointmentMapper());
 
-        // The comparisons key-based paging seeks with, each turned into SQL on the bare column.
+        // The comparisons key-based paging and the calendar seek with, each turned into SQL on the bare column.
         ComparisonTranslations.Map(modelBuilder, typeof(UserIdExtensions));
         ComparisonTranslations.Map(modelBuilder, typeof(UsernameExtensions));
         ComparisonTranslations.Map(modelBuilder, typeof(EmailAddressExtensions));
@@ -85,5 +91,6 @@ internal sealed class CustomersDatabaseContext : DbContext
         ComparisonTranslations.Map(modelBuilder, typeof(OrganizationIdExtensions));
         ComparisonTranslations.Map(modelBuilder, typeof(OrganizationNameExtensions));
         ComparisonTranslations.Map(modelBuilder, typeof(ContactIdExtensions));
+        ComparisonTranslations.Map(modelBuilder, typeof(OfficeTimeExtensions));
     }
 }

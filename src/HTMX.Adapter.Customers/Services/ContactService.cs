@@ -14,6 +14,7 @@ internal sealed class ContactService : IContactService
 {
     private readonly ContactProvider _provider;
     private readonly ContactVersionProvider _versions;
+    private readonly AppointmentReferenceProvider _appointments;
     private readonly TimeProvider _clock;
 
     /// <summary>
@@ -21,14 +22,21 @@ internal sealed class ContactService : IContactService
     /// </summary>
     /// <param name="provider">Runs the queries over contacts.</param>
     /// <param name="versions">Runs the queries over their versions.</param>
+    /// <param name="appointments">Says which appointments name a contact.</param>
     /// <param name="clock">Says when a change is made.</param>
-    public ContactService(ContactProvider provider, ContactVersionProvider versions, TimeProvider clock)
+    public ContactService(
+        ContactProvider provider,
+        ContactVersionProvider versions,
+        AppointmentReferenceProvider appointments,
+        TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(versions);
+        ArgumentNullException.ThrowIfNull(appointments);
         ArgumentNullException.ThrowIfNull(clock);
         this._provider = provider;
         this._versions = versions;
+        this._appointments = appointments;
         this._clock = clock;
     }
 
@@ -167,7 +175,8 @@ internal sealed class ContactService : IContactService
     /// <remarks>
     /// Only an archived contact can be deleted, so that nothing is deleted in one step, and only while their
     /// organization is active: an archived organization's contacts are closed to changes until it is restored, and a
-    /// delete is one. Nothing but their own history names a contact, so nothing else keeps one from being deleted.
+    /// delete is one. An appointment on the calendar keeps the contact it is with; one that was deleted, and is kept
+    /// only for Undo, goes when they do.
     /// </remarks>
     public async Task<DeleteOutcome> DeleteAsync(
         ContactDeleteRequest request,
@@ -199,6 +208,13 @@ internal sealed class ContactService : IContactService
             return DeleteOutcome.Overtaken;
         }
 
+        bool booked = await this._appointments.IsNamedAsync(request.Id, cancellationToken).ConfigureAwait(false);
+        if (booked)
+        {
+            return DeleteOutcome.HasAppointments;
+        }
+
+        await this._appointments.PurgeDeletedAsync(request.Id, cancellationToken).ConfigureAwait(false);
         bool deleted = await this._provider.DeleteAsync(current, cancellationToken).ConfigureAwait(false);
         return deleted ? DeleteOutcome.Deleted : DeleteOutcome.Overtaken;
     }

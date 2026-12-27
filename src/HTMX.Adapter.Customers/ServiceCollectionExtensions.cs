@@ -48,6 +48,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<UserProvider>();
         services.AddScoped<UserVersionProvider>();
         services.AddScoped<IUserService, UserService>();
+        services.AddScoped<AppointmentProvider>();
+        services.AddScoped<AppointmentReferenceProvider>();
+        services.AddScoped<IAppointmentService, AppointmentService>();
         return services;
     }
 

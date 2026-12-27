@@ -9,7 +9,8 @@ using HTMX.Adapter.Customers.Entities;
 
 /// <summary>
 /// Writes the seed into a new database: every version, dated back from now, and each user's, organization's and
-/// contact's current row built from its latest version.
+/// contact's current row built from its latest version; then the appointments, which keep no versions, around the day
+/// the application started.
 /// </summary>
 internal sealed class SeedWriter
 {
@@ -26,7 +27,7 @@ internal sealed class SeedWriter
     }
 
     /// <summary>
-    /// Writes every seed user, organization and contact, with their versions, in one save.
+    /// Writes every seed user, organization and contact, with their versions, and every seed appointment, in one save.
     /// </summary>
     /// <param name="context">A context on the new, empty database.</param>
     /// <param name="cancellationToken">Signals that the application is stopping before it has started.</param>
@@ -39,7 +40,12 @@ internal sealed class SeedWriter
 
         AddUsers(context, startedOn);
         Organization[] organizations = AddOrganizations(context, startedOn);
-        AddContacts(context, startedOn, organizations);
+        Contact[] contacts = AddContacts(context, startedOn, organizations);
+
+        // The office's day, not UTC's: late in the evening they can differ.
+        DateTimeOffset officeNow = this._timeProvider.GetLocalNow();
+        DateOnly today = DateOnly.FromDateTime(officeNow.DateTime);
+        AddAppointments(context, startedOn, today, organizations, contacts);
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -88,7 +94,11 @@ internal sealed class SeedWriter
     /// <param name="context">The context the seed is written through.</param>
     /// <param name="startedOn">When the application started.</param>
     /// <param name="organizations">The organizations' rows, which the generated contacts are placed in.</param>
-    private static void AddContacts(CustomersDatabaseContext context, DateTime startedOn, Organization[] organizations)
+    /// <returns>The contacts' rows, which the generated appointments are with.</returns>
+    private static Contact[] AddContacts(
+        CustomersDatabaseContext context,
+        DateTime startedOn,
+        Organization[] organizations)
     {
         ContactVersion[] versions =
         [
@@ -98,6 +108,30 @@ internal sealed class SeedWriter
         Contact[] contacts = [.. versions.GroupBy(static version => version.ContactId).Select(BuildContact)];
         context.Set<Contact>().AddRange(contacts);
         context.Set<ContactVersion>().AddRange(versions);
+        return contacts;
+    }
+
+    /// <summary>
+    /// Adds the seed appointments to the context.
+    /// </summary>
+    /// <param name="context">The context the seed is written through.</param>
+    /// <param name="startedOn">When the application started.</param>
+    /// <param name="today">The day it started, by the office's clock.</param>
+    /// <param name="organizations">The organizations' rows.</param>
+    /// <param name="contacts">The contacts' rows, which the generated appointments are with.</param>
+    private static void AddAppointments(
+        CustomersDatabaseContext context,
+        DateTime startedOn,
+        DateOnly today,
+        Organization[] organizations,
+        Contact[] contacts)
+    {
+        Appointment[] appointments =
+        [
+            .. AppointmentSeed.Create(startedOn, today),
+            .. GeneratedAppointmentSeed.Create(startedOn, today, organizations, contacts),
+        ];
+        context.Set<Appointment>().AddRange(appointments);
     }
 
     /// <summary>

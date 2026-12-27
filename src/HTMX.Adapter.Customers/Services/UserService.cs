@@ -14,6 +14,7 @@ internal sealed class UserService : IUserService
 {
     private readonly UserProvider _provider;
     private readonly UserVersionProvider _versions;
+    private readonly AppointmentReferenceProvider _appointments;
     private readonly TimeProvider _clock;
 
     /// <summary>
@@ -21,14 +22,21 @@ internal sealed class UserService : IUserService
     /// </summary>
     /// <param name="provider">Runs the queries over users.</param>
     /// <param name="versions">Runs the queries over their versions.</param>
+    /// <param name="appointments">Says which appointments name a user.</param>
     /// <param name="clock">Says when a change is made.</param>
-    public UserService(UserProvider provider, UserVersionProvider versions, TimeProvider clock)
+    public UserService(
+        UserProvider provider,
+        UserVersionProvider versions,
+        AppointmentReferenceProvider appointments,
+        TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(versions);
+        ArgumentNullException.ThrowIfNull(appointments);
         ArgumentNullException.ThrowIfNull(clock);
         this._provider = provider;
         this._versions = versions;
+        this._appointments = appointments;
         this._clock = clock;
     }
 
@@ -162,9 +170,10 @@ internal sealed class UserService : IUserService
     }
 
     /// <inheritdoc/>
-    public Task<bool> IsInUseAsync(UserId id, CancellationToken cancellationToken = default)
+    public async Task<bool> IsInUseAsync(UserId id, CancellationToken cancellationToken = default)
     {
-        return this._versions.IsNamedAsync(id, cancellationToken);
+        return await this._versions.IsNamedAsync(id, cancellationToken).ConfigureAwait(false)
+            || await this._appointments.IsNamedAsync(id, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -193,12 +202,13 @@ internal sealed class UserService : IUserService
             return DeleteOutcome.Overtaken;
         }
 
-        bool named = await this._versions.IsNamedAsync(request.Id, cancellationToken).ConfigureAwait(false);
+        bool named = await this.IsInUseAsync(request.Id, cancellationToken).ConfigureAwait(false);
         if (named)
         {
             return DeleteOutcome.InUse;
         }
 
+        await this._appointments.PurgeDeletedAsync(request.Id, cancellationToken).ConfigureAwait(false);
         bool deleted = await this._provider.DeleteAsync(current, cancellationToken).ConfigureAwait(false);
         return deleted ? DeleteOutcome.Deleted : DeleteOutcome.Overtaken;
     }
