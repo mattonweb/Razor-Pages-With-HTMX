@@ -1,6 +1,7 @@
 namespace HTMX.Test.Integration.Application.Web.Pages.Components.RadialProgress;
 
 using System;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
@@ -32,6 +33,13 @@ public sealed class IndexTests : IDisposable
         "<div(?=[^>]*\\srole=\"progressbar\")(?=[^>]*\\saria-valuenow=\"(?<now>\\d+)\")"
         + "(?=[^>]*\\saria-valuetext=\"(?<words>[^\"]+)\")[^>]*>\\s*<svg(?<ring>(?:(?!</svg>)[\\s\\S])*)</svg>"
         + "(?<figure>[^<]*)</div>",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
+    // A ring in an example: the label that names it, its size, and the color of the part done, when any is.
+    private static readonly Regex ExampleRing = new Regex(
+        "<div(?=[^>]*\\srole=\"progressbar\")(?=[^>]*\\saria-labelledby=\"(?<label>[^\"]+)\")"
+        + "[^>]*\\bsize-(?<size>\\d+)\\b[^>]*>\\s*<svg[^>]*><circle[^>]*>(?:<circle class=\"stroke-(?<tone>[a-z]+) )?",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -128,6 +136,34 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, "/components/radial-progress", "Mark not done"),
             (page.Status, first.Groups["href"].Value, first.Groups["says"].Value),
             "The only task done should link back to the page with nothing done.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that the examples draw a ring in each size and tone, each a progressbar named by the
+    /// label beside it.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_LoadedByTheBrowser_DrawsTheExamples()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
+        string examples = Html.Card(page.Body, "examples-heading");
+        Match[] rings = [.. ExampleRing.Matches(examples).Cast<Match>()];
+        int named = rings
+            .Select(static ring => $"id=\"{ring.Groups["label"].Value}\"")
+            .Count(label => examples.Contains(label, StringComparison.Ordinal));
+        string sizes = string.Join(",", rings.Take(3).Select(static ring => ring.Groups["size"].Value));
+        string tones = string.Join(",", rings.Skip(3).Take(4).Select(static ring => ring.Groups["tone"].Value));
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (11, 11, "12,20,32", "accent,success,warning,danger"),
+            (rings.Length, named, sizes, tones),
+            "The examples should draw three sizes, four tones and four rooms, each ring named by its label.");
     }
 
     /// <summary>

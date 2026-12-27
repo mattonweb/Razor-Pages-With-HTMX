@@ -10,8 +10,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains unit tests for verifying the behavior of the <see cref="RadialProgressTagHelper"/> class: the utilities
-/// each kind gets, the progressbar role and its range, the ring drawn as far as the percentage, how a percentage is
-/// worked out, and that a kind it does not have, or no percentage, is refused.
+/// each size gets, the progressbar role and its range, the ring drawn as far as the percentage and in its tone, how a
+/// percentage is worked out, and that a size or a tone it does not have, or no percentage, is refused.
 /// </summary>
 [TestClass]
 public sealed class RadialProgressTagHelperTests
@@ -30,6 +30,8 @@ public sealed class RadialProgressTagHelperTests
     [DataRow("", "isolate", DisplayName = "Its ring, kept behind its figure")]
     [DataRow("small", "size-12", DisplayName = "Small, 48px across")]
     [DataRow("small", "text-xs", DisplayName = "Small, its figure smaller")]
+    [DataRow("large", "size-32", DisplayName = "Large, 128px across")]
+    [DataRow("large", "text-2xl", DisplayName = "Large, its figure larger")]
     public void Process_AKind_AddsItsUtilities(string kind, string utility)
     {
         // Arrange (Given)
@@ -163,7 +165,7 @@ public sealed class RadialProgressTagHelperTests
     public void Process_AnUnknownKind_ThrowsInvalidOperationException()
     {
         // Arrange (Given)
-        TagHelperAttribute attribute = Attribute("large");
+        TagHelperAttribute attribute = Attribute("huge");
         bool exceptionThrown = false;
 
         // Act (When)
@@ -179,7 +181,66 @@ public sealed class RadialProgressTagHelperTests
         // Assert (Then)
         Assert.IsTrue(
             exceptionThrown,
-            "A radial progress's kind is small or none, so large should be refused.");
+            "A radial progress's size is small, large or none, so huge should be refused.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the part done is drawn in its tone alone, over a track that has none.
+    /// </summary>
+    /// <param name="tone">The tone, as the view names it, or <see langword="null"/> for none.</param>
+    /// <param name="utility">The utility that colors the part done.</param>
+    [TestMethod]
+    [DataRow(null, "stroke-accent", DisplayName = "No tone, the accent")]
+    [DataRow("success", "stroke-success", DisplayName = "Success")]
+    [DataRow("warning", "stroke-warning", DisplayName = "Warning")]
+    [DataRow("danger", "stroke-danger", DisplayName = "Danger")]
+    public void Process_ATone_ColorsThePartDone(string? tone, string utility)
+    {
+        // Arrange (Given)
+        RadialProgressTagHelper helper = new RadialProgressTagHelper { Tone = tone };
+        TagHelperAttribute value = new TagHelperAttribute("aria-valuenow", 40);
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(helper, Attribute(string.Empty), value);
+        string[] circles = output.PreContent.GetContent().Split("<circle class=\"");
+        string track = circles[1].Split(' ')[0];
+        string done = circles[2].Split(' ')[0];
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("stroke-neutral-line", utility),
+            (track, done),
+            "The part done should be drawn in its tone, and the track stay neutral.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a tone the radial progress does not have is refused rather than drawn, at 0 too, where
+    /// nothing of the part done shows.
+    /// </summary>
+    [TestMethod]
+    public void Process_AnUnknownTone_ThrowsInvalidOperationException()
+    {
+        // Arrange (Given)
+        TagHelperAttribute attribute = Attribute(string.Empty);
+        bool exceptionThrown = false;
+
+        // Act (When)
+        try
+        {
+            ComponentRuns.Process(
+                new RadialProgressTagHelper { Tone = "info" },
+                attribute,
+                new TagHelperAttribute("aria-valuenow", 0));
+        }
+        catch (InvalidOperationException)
+        {
+            exceptionThrown = true;
+        }
+
+        // Assert (Then)
+        Assert.IsTrue(
+            exceptionThrown,
+            "A radial progress's tone is success, warning or danger, so info should be refused.");
     }
 
     /// <summary>

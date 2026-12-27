@@ -43,6 +43,24 @@ public sealed class IndexTests : IDisposable
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
+    // A badge, a word or a dot, drawn and hidden from assistive technology: its utilities, and what it holds.
+    private static readonly Regex Mark = new Regex(
+        "<span class=\"(?<classes>pointer-events-none absolute [^\"]+)\" aria-hidden=\"true\">(?<says>[^<]*)</span>",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
+    // The utilities that say which corner a mark is at, and those that fill a badge in each tone.
+    private static readonly string[] Corners =
+    [
+        "top-(--mark-inset) right-(--mark-inset)", "top-(--mark-inset) left-(--mark-inset)",
+        "bottom-(--mark-inset) right-(--mark-inset)", "bottom-(--mark-inset) left-(--mark-inset)",
+    ];
+
+    private static readonly string[] Fills =
+    [
+        "bg-accent-fill", "bg-danger-fill", "bg-success-fill", "bg-warning-fill", "bg-info-fill", "bg-neutral-fill",
+    ];
+
     // The application, started on the first request with a database of its own and stopped when the test ends.
     private readonly ApplicationFactory _application = new ApplicationFactory();
 
@@ -133,6 +151,34 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, false, true, true, true),
             (page.Status, InboxBadge.IsMatch(page.Body), said, empty, showAll),
             "The card should draw no badge, say there are no notices, and offer Show all.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that the examples draw a word, a mark at each corner and one in each tone, every one
+    /// hidden from a screen reader.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Get_LoadedByTheBrowser_DrawsTheExamples()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
+        string examples = Html.Card(page.Body, "examples-heading");
+        string[] marks = [.. Mark.Matches(examples).Select(static mark => mark.Groups["classes"].Value)];
+        string words = string.Join(",", Mark.Matches(examples)
+            .Select(static mark => mark.Groups["says"].Value)
+            .Where(static says => says.Any(char.IsLetter)));
+        int corners = Corners.Count(corner => marks.Any(mark => mark.Contains(corner, StringComparison.Ordinal)));
+        int tones = Fills.Count(fill => marks.Any(mark => mark.Contains(fill, StringComparison.Ordinal)));
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("New,Beta", 4, 6),
+            (words, corners, tones),
+            "The examples should draw two words, a mark at each of four corners, and a badge in each of six tones.");
     }
 
     /// <summary>

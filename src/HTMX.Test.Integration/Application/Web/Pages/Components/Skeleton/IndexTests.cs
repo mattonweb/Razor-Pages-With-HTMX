@@ -40,6 +40,12 @@ public sealed class IndexTests : IDisposable
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
+    // An element that says it is busy.
+    private static readonly Regex Busy = new Regex(
+        "<div[^>]*\\saria-busy=\"true\"",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
     // The skeleton's element: what it asks for, when, how the answer takes its place, and that it says it is busy.
     private static readonly Regex Waiting = new Regex(
         "<div id=\"figures\" hx-get=\"(?<get>[^\"]+)\" hx-trigger=\"load\" hx-swap=\"outerHTML\" aria-busy=\"true\">",
@@ -80,7 +86,7 @@ public sealed class IndexTests : IDisposable
         // Act (When)
         Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
         int undrawn = UndrawnShape.Count(page.Body);
-        int shapes = DrawnShape.Count(page.Body);
+        int shapes = DrawnShape.Count(Html.Card(page.Body, "figures"));
         string asks = Waiting.Match(page.Body).Groups["get"].Value;
         string shows = ShowLink.Match(page.Body).Groups["href"].Value;
         int figures = Figure.Count(page.Body);
@@ -91,9 +97,9 @@ public sealed class IndexTests : IDisposable
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn),
             "The page should arrive whole, its heading unfocused, with nothing left undrawn.");
         Assert.AreEqual(
-            (12, FiguresAddress, FiguresAddress, 0),
+            (9, FiguresAddress, FiguresAddress, 0),
             (shapes, asks, shows, figures),
-            "Twelve shapes should be drawn, and the element and its link should both ask the Figures handler.");
+            "Nine shapes should be drawn, and the element and its link should both ask the Figures handler.");
     }
 
     /// <summary>
@@ -168,6 +174,37 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, true, true, true),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), Waiting.IsMatch(page.Body)),
             "A boosted link should get the whole page, its heading focused and the skeleton waiting.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that each ready-made layout draws the rows, columns and lines its example asks for,
+    /// hidden from a screen reader, in an element that says it is busy.
+    /// </summary>
+    /// <param name="example">The example's id.</param>
+    /// <param name="busy">How many elements in it say they are busy.</param>
+    /// <param name="shapes">How many shapes it draws.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [DataRow("list", 1, 6, DisplayName = "A list: two rows of a circle and two lines")]
+    [DataRow("card", 2, 8, DisplayName = "Two cards: four lines, and a picture and three lines")]
+    [DataRow("grid", 1, 20, DisplayName = "A grid: a header and four rows of four")]
+    public async Task Get_LoadedByTheBrowser_DrawsTheLayout(string example, int busy, int shapes)
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
+        string examples = Html.Card(page.Body, "examples-heading");
+        int start = examples.IndexOf($"aria-labelledby=\"{example}-heading\"", StringComparison.Ordinal);
+        int end = examples.IndexOf("<pre", start, StringComparison.Ordinal);
+        string preview = examples[start..end];
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (busy, shapes),
+            (Busy.Count(preview), DrawnShape.Count(preview)),
+            "The layout should draw the shapes its example asks for, in an element that says it is busy.");
     }
 
     /// <summary>
