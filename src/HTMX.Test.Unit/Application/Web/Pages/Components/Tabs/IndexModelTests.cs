@@ -64,6 +64,56 @@ public sealed class IndexModelTests
     }
 
     /// <summary>
+    /// Unit test to verify that the vertical example shows the section its own key names, the first when the key is
+    /// missing or names none, and marks that section's tab alone.
+    /// </summary>
+    /// <param name="setting">The section, as sent.</param>
+    /// <param name="shown">The section the example should show, by its name in <see cref="TabsSetting"/>.</param>
+    [TestMethod]
+    [DataRow(null, nameof(TabsSetting.General), DisplayName = "None sent")]
+    [DataRow("members", nameof(TabsSetting.Members), DisplayName = "One it has")]
+    [DataRow("billing", nameof(TabsSetting.General), DisplayName = "One it does not have")]
+    public void OnGet_ASetting_ShowsItInTheVerticalExample(string? setting, string shown)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.None);
+
+        // Act (When)
+        page.OnGet(null, setting);
+        string marked = string.Join(
+            ",",
+            Enum.GetValues<TabsSetting>().Where(tab => page.AriaCurrent(tab) == "page"));
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (shown, shown, TabsSection.Details),
+            (page.Setting.ToString(), marked, page.Section),
+            "The example should show the section asked for, its tab marked, and leave the sample record alone.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that each section of the vertical example has a name and a sentence of its own, and an
+    /// address of its own but for the first, which is the page's.
+    /// </summary>
+    [TestMethod]
+    public void LabelOf_EachSetting_IsItsOwn()
+    {
+        // Arrange (Given)
+        TabsSetting[] settings = Enum.GetValues<TabsSetting>();
+
+        // Act (When)
+        int labels = settings.Select(IndexModel.LabelOf).Distinct().Count();
+        int sentences = settings.Select(IndexModel.AboutOf).Distinct().Count();
+        int addressed = settings.Count(static setting => IndexModel.SettingRouteValues(setting).Count == 1);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (settings.Length, settings.Length, settings.Length - 1),
+            (labels, sentences, addressed),
+            "Each section should have its own name and sentence, and all but the first a value in the address.");
+    }
+
+    /// <summary>
     /// Unit test to verify that the sample record shows the section the query string names, and the details when the
     /// section is missing or one the record does not have.
     /// </summary>

@@ -69,10 +69,30 @@ public sealed class BreadcrumbsTagHelperTests
     }
 
     /// <summary>
-    /// Unit test to verify that a part is refused, since the trail has none, rather than drawn as the trail.
+    /// Unit test to verify that the button of a folded trail gets its own utilities and not the trail's.
     /// </summary>
     [TestMethod]
-    public void Process_AnyPart_ThrowsInvalidOperationException()
+    public void Process_More_DrawsTheButton()
+    {
+        // Arrange (Given)
+        TagHelperAttribute attribute = new TagHelperAttribute("breadcrumbs", new HtmlString("more"));
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(new BreadcrumbsTagHelper(), attribute);
+        string[] classes = ComponentRuns.ClassesOf(output);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, false),
+            (classes.Contains("h-6"), classes.Contains("[&>ol]:flex")),
+            "The button should be 24px high, and not be drawn as a trail.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a part the trail does not have is refused rather than drawn as the trail.
+    /// </summary>
+    [TestMethod]
+    public void Process_AnUnknownPart_ThrowsInvalidOperationException()
     {
         // Arrange (Given)
         TagHelperAttribute attribute = new TagHelperAttribute("breadcrumbs", new HtmlString("item"));
@@ -91,7 +111,7 @@ public sealed class BreadcrumbsTagHelperTests
         // Assert (Then)
         Assert.IsTrue(
             exceptionThrown,
-            "The trail has no parts, so a part should be refused.");
+            "The trail has no part named item, so it should be refused.");
     }
 
     #endregion Public Methods

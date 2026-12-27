@@ -76,6 +76,57 @@ public sealed class FooterTagHelperTests
             "A footer has no part named copyright, so it should be refused.");
     }
 
+    /// <summary>
+    /// Unit test to verify that a layout adds its utilities, and that the usual one, named or not, does not.
+    /// </summary>
+    /// <param name="layout">The layout, as the view names it, or <see langword="null"/> when it names none.</param>
+    /// <param name="expected">Whether the line layout's utility should be there.</param>
+    [TestMethod]
+    [DataRow(null, false, DisplayName = "No layout named")]
+    [DataRow("columns", false, DisplayName = "The usual layout")]
+    [DataRow("line", true, DisplayName = "The other layout")]
+    public void Process_ALayout_AddsItsUtilities(string? layout, bool expected)
+    {
+        // Arrange (Given)
+        FooterTagHelper helper = new FooterTagHelper { Layout = layout };
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(helper, new TagHelperAttribute("footer"));
+        bool added = ComponentRuns.ClassesOf(output).Contains("justify-center");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            expected,
+            added,
+            "Only the line layout should have its utility.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a layout a footer does not have is refused rather than drawn as the usual one.
+    /// </summary>
+    [TestMethod]
+    public void Process_AnUnknownLayout_ThrowsInvalidOperationException()
+    {
+        // Arrange (Given)
+        FooterTagHelper helper = new FooterTagHelper { Layout = "diagonal" };
+        bool exceptionThrown = false;
+
+        // Act (When)
+        try
+        {
+            ComponentRuns.Process(helper, new TagHelperAttribute("footer"));
+        }
+        catch (InvalidOperationException)
+        {
+            exceptionThrown = true;
+        }
+
+        // Assert (Then)
+        Assert.IsTrue(
+            exceptionThrown,
+            "An unknown layout should be refused.");
+    }
+
     #endregion Public Methods
 
     #region Private Methods

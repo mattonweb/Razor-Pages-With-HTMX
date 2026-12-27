@@ -31,6 +31,9 @@ public sealed class StepsTagHelperTests
     [DataRow("done", "before:border-accent-fill", DisplayName = "A done step, its line colored")]
     [DataRow("current", "font-semibold", DisplayName = "The current step, its label bold")]
     [DataRow("current", "[&>span:first-child]:text-accent", DisplayName = "The current step, its number colored")]
+    [DataRow("error", "text-danger", DisplayName = "A step with an error, red")]
+    [DataRow("error", "[&>span:first-child]:border-danger", DisplayName = "A step with an error, its ring red")]
+    [DataRow("detail", "text-xs", DisplayName = "A detail, small")]
     [DataRow("next", "text-fg-muted", DisplayName = "A step to come, gray")]
     [DataRow("next", "before:border-line", DisplayName = "A step to come, its line gray")]
     [DataRow("next", "first:before:hidden", DisplayName = "A first step, with no line before it")]
@@ -60,6 +63,7 @@ public sealed class StepsTagHelperTests
     [DataRow("done", "<span class=\"sr-only\"> (done)</span>", "", DisplayName = "A done step")]
     [DataRow("current", "", "step", DisplayName = "The current step")]
     [DataRow("next", "", "", DisplayName = "A step to come")]
+    [DataRow("error", "<span class=\"sr-only\"> (needs attention)</span>", "", DisplayName = "A step with an error")]
     public void Process_AState_SaysWhatItIs(string part, string after, string current)
     {
         // Arrange (Given)
@@ -101,7 +105,58 @@ public sealed class StepsTagHelperTests
         // Assert (Then)
         Assert.IsTrue(
             exceptionThrown,
-            "A step is done, current or next, so skipped should be refused.");
+            "A step is done, current, next or error, so skipped should be refused.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a layout adds its utilities, and that the usual one, named or not, does not.
+    /// </summary>
+    /// <param name="layout">The layout, as the view names it, or <see langword="null"/> when it names none.</param>
+    /// <param name="expected">Whether the vertical layout's utility should be there.</param>
+    [TestMethod]
+    [DataRow(null, false, DisplayName = "No layout named")]
+    [DataRow("horizontal", false, DisplayName = "The usual layout")]
+    [DataRow("vertical", true, DisplayName = "The other layout")]
+    public void Process_ALayout_AddsItsUtilities(string? layout, bool expected)
+    {
+        // Arrange (Given)
+        StepsTagHelper helper = new StepsTagHelper { Layout = layout };
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(helper, new TagHelperAttribute("steps"));
+        bool added = ComponentRuns.ClassesOf(output).Contains("flex-col");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            expected,
+            added,
+            "Only the vertical layout should have its utility.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a layout the steps do not have is refused rather than drawn as the usual one.
+    /// </summary>
+    [TestMethod]
+    public void Process_AnUnknownLayout_ThrowsInvalidOperationException()
+    {
+        // Arrange (Given)
+        StepsTagHelper helper = new StepsTagHelper { Layout = "diagonal" };
+        bool exceptionThrown = false;
+
+        // Act (When)
+        try
+        {
+            ComponentRuns.Process(helper, new TagHelperAttribute("steps"));
+        }
+        catch (InvalidOperationException)
+        {
+            exceptionThrown = true;
+        }
+
+        // Assert (Then)
+        Assert.IsTrue(
+            exceptionThrown,
+            "An unknown layout should be refused.");
     }
 
     #endregion Public Methods

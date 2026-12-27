@@ -1,10 +1,12 @@
 namespace HTMX.Test.Integration.Application.Web.Pages.Components.AppShell;
 
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -102,6 +104,80 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, true, true),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body)),
             "A boosted link should get the whole page, its heading focused.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that marking the sample header's notices answers HTMX with that header alone, its
+    /// button's name saying none is new, with no count beside it.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task PostNotices_ByHtmx_AnswersTheHeaderWithNoCount()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        string token = await Requests.ReadAntiforgeryTokenAsync(browser, Address).ConfigureAwait(false);
+        Dictionary<string, string> fields = new Dictionary<string, string> { ["seen"] = "true" };
+
+        // Act (When)
+        Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
+        Answer header = await Requests.PostAsync(
+            browser,
+            Address + "?handler=Notices",
+            HtmxRequest.Partial,
+            Html.Form(token, fields)).ConfigureAwait(false);
+        bool before = page.Body.Contains("Notices, 16 new", StringComparison.Ordinal);
+        bool after = header.Body.Contains("Notices, none new", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, HttpStatusCode.OK, false, true),
+            (before, header.Status, Html.IsWholePage(header.Body), after),
+            "The sixteen new notices should be none once they are marked, in the header alone.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that marking the notices seen from their popover leaves it open, with the
+    /// keyboard on its button, and takes the count off the button that opened it, and that the user menu's Sign out
+    /// closes the menu, says what it did in a toast and gives the keyboard back.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Press_InTheSampleHeaders_KeepsTheKeyboardAndThePopover()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await page.ClickAsync("#header-notices-open").ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync("#header-notices-mark").ConfigureAwait(false);
+            await page.Locator("#header-notices-open:has-text('none new')").WaitForAsync().ConfigureAwait(false);
+            bool open = await page.Locator("#header-notices:popover-open").IsVisibleAsync().ConfigureAwait(false);
+            await PageWaits.ForFocusAsync(page, "header-notices-mark").ConfigureAwait(false);
+            await page.Keyboard.PressAsync("Escape").ConfigureAwait(false);
+            await PageWaits.ForFocusAsync(page, "header-notices-open").ConfigureAwait(false);
+            await page.ClickAsync("#header-user-open").ConfigureAwait(false);
+            await page.ClickAsync("#header-user button").ConfigureAwait(false);
+            await page.Locator("#toasts :text('stays signed in')").WaitForAsync().ConfigureAwait(false);
+            await PageWaits.ForFocusAsync(page, "header-user-open").ConfigureAwait(false);
+            int popovers = await page.Locator(":popover-open").CountAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (true, 0),
+                (open, popovers),
+                "The notices should stay open as they are marked, and the user menu close as it signs out.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
     }
 
     /// <summary>

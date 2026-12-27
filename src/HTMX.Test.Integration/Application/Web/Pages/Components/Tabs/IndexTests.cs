@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -76,9 +77,10 @@ public sealed class IndexTests : IDisposable
         // Act (When)
         Answer page = await Requests.GetAsync(browser, Address, HtmxRequest.None).ConfigureAwait(false);
         int undrawn = UndrawnTabs.Count(page.Body);
-        string tabs = Joined(DrawnTab, "id", page.Body);
-        string current = Joined(CurrentTab, "id", page.Body);
-        string counts = Joined(DrawnCount, "count", page.Body);
+        string sample = Html.Card(page.Body, "sample-record");
+        string tabs = Joined(DrawnTab, "id", sample);
+        string current = Joined(CurrentTab, "id", sample);
+        string counts = Joined(DrawnCount, "count", sample);
         bool details = page.Body.Contains("<dd>pat@example.com</dd>", StringComparison.Ordinal);
 
         // Assert (Then)
@@ -115,6 +117,51 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, "HX-Request-Type", false, true, "tab-notes", 4),
             (card.Status, card.Headers["Vary"], Html.IsWholePage(card.Body), sampleRecord, current, entries),
             "HTMX should get the record's card alone, Notes current with its four notes, varying by its header.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that a tab of the vertical example swaps the example alone, puts its section in
+    /// the address and keeps the keyboard, and that the tabs are a column in a wide window and a row in a narrow one.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Press_AVerticalTab_SwapsTheExampleAndKeepsTheKeyboard()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            const string InAColumn =
+                "() => { const [first, second] = document.querySelectorAll('#workspace-settings a');"
+                + " return second.offsetTop > first.offsetTop && second.offsetLeft === first.offsetLeft; }";
+            await page.SetViewportSizeAsync(1280, 800).ConfigureAwait(false);
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            await page.EvaluateAsync("() => { document.querySelector('h1').dataset.kept = 'yes'; }")
+                .ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync("#setting-members").ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, Address + "?setting=members").ConfigureAwait(false);
+            await page.Locator("#setting-members[aria-current='page']").WaitForAsync().ConfigureAwait(false);
+            await PageWaits.ForFocusAsync(page, "setting-members").ConfigureAwait(false);
+            int kept = await page.Locator("h1[data-kept]").CountAsync().ConfigureAwait(false);
+            bool column = await page.EvaluateAsync<bool>(InAColumn).ConfigureAwait(false);
+            await page.SetViewportSizeAsync(560, 800).ConfigureAwait(false);
+            bool narrowColumn = await page.EvaluateAsync<bool>(InAColumn).ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (1, true, false),
+                (kept, column, narrowColumn),
+                "Only the example should be swapped, and its tabs be a column where there is room for one.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
     }
 
     /// <summary>

@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -112,6 +113,46 @@ public sealed class IndexTests : IDisposable
             (HttpStatusCode.OK, true, true),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body)),
             "A boosted link should get the whole page, its heading focused.");
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that a folded trail's button opens a menu of the pages it holds, which Tab
+    /// enters, and that Escape gives the keyboard back.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Open_AFoldedTrail_ShowsThePagesItHolds()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            ILocator more = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Show 3 more pages" });
+            await page.GotoAsync(Address).ConfigureAwait(false);
+
+            // Act (When)
+            await more.ClickAsync().ConfigureAwait(false);
+            string pages = await page.InnerTextAsync("#folded-trail").ConfigureAwait(false);
+            await page.Keyboard.PressAsync("Tab").ConfigureAwait(false);
+            string first = await page.EvaluateAsync<string>("() => document.activeElement.textContent")
+                .ConfigureAwait(false);
+            await page.Keyboard.PressAsync("Escape").ConfigureAwait(false);
+            bool back = await more.EvaluateAsync<bool>("button => document.activeElement === button")
+                .ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                ("Components|Side nav|Menu", "Components", true),
+                (pages.ReplaceLineEndings("|"), first, back),
+                "The menu should list the three pages, take Tab, and give the keyboard back.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
     }
 
     /// <summary>

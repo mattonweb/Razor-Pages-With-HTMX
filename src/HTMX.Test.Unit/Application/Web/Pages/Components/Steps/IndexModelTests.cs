@@ -115,6 +115,35 @@ public sealed class IndexModelTests
     }
 
     /// <summary>
+    /// Unit test to verify that a finished step's button moves the form back to it, keeping no message, and that no
+    /// button moves the form past where it was.
+    /// </summary>
+    /// <param name="returnTo">The step the button names.</param>
+    /// <param name="shown">The step the form should show.</param>
+    [TestMethod]
+    [DataRow(1, 1, DisplayName = "To the first step")]
+    [DataRow(2, 2, DisplayName = "To the second step")]
+    [DataRow(9, 3, DisplayName = "To a step the form has not reached")]
+    [DataRow(0, 1, DisplayName = "To a step before the first")]
+    public void OnPost_AFinishedStep_MovesBackToIt(int returnTo, int shown)
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(HtmxRequest.Partial);
+        page.Input.Step = IndexModel.ReviewStep;
+        page.ReturnTo = returnTo;
+        page.ModelState.AddModelError("Input.Region", "Choose a region.");
+
+        // Act (When)
+        IActionResult result = page.OnPost();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (IndexModel.FormPartial, shown, true, true),
+            ((result as PartialViewResult)?.ViewName, page.Input.Step, page.StepFocused, page.ModelState.IsValid),
+            "The form should show the finished step, its heading focused, with no message.");
+    }
+
+    /// <summary>
     /// Unit test to verify that Back moves the form back a step, keeping no message, and never before the first.
     /// </summary>
     /// <param name="from">The step Back was pressed at.</param>

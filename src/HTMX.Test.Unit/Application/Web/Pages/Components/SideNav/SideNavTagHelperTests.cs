@@ -47,6 +47,17 @@ public sealed class SideNavTagHelperTests
     [DataRow("group", "uppercase", DisplayName = "A group label, in capitals")]
     [DataRow("group", "tracking-[0.04em]", DisplayName = "A group label, spaced")]
     [DataRow("group", "rail:sr-only", DisplayName = "A group label, off the screen in the rail")]
+    [DataRow("count", "ml-auto", DisplayName = "A count, at the link's right end")]
+    [DataRow("count", "rail:sr-only", DisplayName = "A count, off the screen in the rail")]
+    [DataRow("branch", "rail:hidden", DisplayName = "A branch, not in the rail")]
+    [DataRow(
+        "branch",
+        "[&[open]>summary>svg:last-child]:rotate-90",
+        DisplayName = "A branch, its chevron down while open")]
+    [DataRow("sub-link", "h-9", DisplayName = "A branch's link, 36px high")]
+    [DataRow("sub-link", "pl-[46px]", DisplayName = "A branch's link, in line with its label")]
+    [DataRow("rail-link", "rail:flex", DisplayName = "A branch's link for the rail, shown there")]
+    [DataRow("rail-link", "hidden", DisplayName = "A branch's link for the rail, hidden elsewhere")]
     [DataRow("foot", "mt-auto", DisplayName = "The foot, pinned to the bottom")]
     [DataRow("foot", "border-t", DisplayName = "The foot, its top border")]
     public void Process_APart_AddsItsUtilities(string part, string utility)

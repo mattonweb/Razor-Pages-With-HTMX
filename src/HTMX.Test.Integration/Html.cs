@@ -60,6 +60,24 @@ internal static class Html
         TimeSpan.FromSeconds(1));
 
     /// <summary>
+    /// Reads one card of a page, or another section element, by its id, up to the first section that ends after it.
+    /// </summary>
+    /// <param name="html">The HTML.</param>
+    /// <param name="id">The section's id.</param>
+    /// <returns>The section's HTML, from its id on.</returns>
+    internal static string Card(string html, string id)
+    {
+        int start = html.IndexOf($"id=\"{id}\"", StringComparison.Ordinal);
+        if (start < 0)
+        {
+            throw new InvalidOperationException($"The HTML has no element with the id {id}.");
+        }
+
+        int end = html.IndexOf("</section>", start, StringComparison.Ordinal);
+        return end < 0 ? html[start..] : html[start..end];
+    }
+
+    /// <summary>
     /// Says whether HTML is a whole page, in the application's layout, rather than a partial.
     /// </summary>
     /// <param name="html">The HTML.</param>

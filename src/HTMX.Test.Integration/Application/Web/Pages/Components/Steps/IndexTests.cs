@@ -214,6 +214,32 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Integration test to verify that a finished step's button takes the form back to it with the answers so far, the
+    /// steps after it to come again.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    public async Task Post_AFinishedStepByHtmx_AnswersThatStepWithItsAnswer()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        List<KeyValuePair<string, string>> form = [.. await FormAsync(browser, "3", "Harbor Lane", "4")
+            .ConfigureAwait(false)];
+        form.Add(new KeyValuePair<string, string>("ReturnTo", "1"));
+
+        // Act (When)
+        Answer card = await Requests.PostAsync(browser, Address, HtmxRequest.Partial, form).ConfigureAwait(false);
+        string title = StepTitle.Match(card.Body).Groups["title"].Value;
+        bool kept = card.Body.Contains("value=\"Harbor Lane\"", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, "Step 1 of 3: Name", "current|next|next", true),
+            (card.Status, title, StatesIn(card.Body), kept),
+            "The form should be back at the name, which it still holds.");
+    }
+
+    /// <summary>
     /// Stops the application and deletes its database.
     /// </summary>
     public void Dispose()
@@ -257,7 +283,9 @@ public sealed class IndexTests : IDisposable
     /// <returns>The states, joined by bars.</returns>
     private static string StatesIn(string html)
     {
-        return string.Join("|", DrawnStep.Matches(html).Select(static step => StateOf(step)));
+        int start = html.IndexOf("id=\"sample-form\"", StringComparison.Ordinal);
+        int end = html.IndexOf("</ol>", start, StringComparison.Ordinal);
+        return string.Join("|", DrawnStep.Matches(html[start..end]).Select(static step => StateOf(step)));
     }
 
     /// <summary>

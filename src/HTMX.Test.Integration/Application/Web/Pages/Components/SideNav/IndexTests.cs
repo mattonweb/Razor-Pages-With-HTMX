@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Playwright;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -20,6 +21,11 @@ public sealed class IndexTests : IDisposable
 
     // The page's address.
     private const string Address = "/components/side-nav";
+
+    // The names of the page's side navs, the layout's own first.
+    private const string SideNavs =
+        "Main | Sample side nav, full | Sample side nav, rail | Sample side nav, with counts | "
+        + "Sample side nav, with branches | Sample side nav, branches as a rail";
 
     // An element that still carries the side-nav attribute, which the tag helper takes away when it draws a part.
     // Each attribute before it is read whole, its value too, so that no value that names it counts.
@@ -52,7 +58,8 @@ public sealed class IndexTests : IDisposable
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
-    // A link drawn as the current section's: the Components link, in the Main nav and in each sample.
+    // A link drawn as the current section's: one in the Main nav and in each example, and in each of the
+    // two with branches both the page's own link and the branch's link for the rail, of which one shows.
     private static readonly Regex CurrentLink = new Regex(
         "<a [^>]*aria-current=\"page\"[^>]*\\bshadow-\\[inset_3px_0_0_var\\(--accent\\)\\][^>]*>",
         RegexOptions.CultureInvariant,
@@ -90,9 +97,9 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (HttpStatusCode.OK, true, false, 0, "Main | Sample side nav, full | Sample side nav, rail", true, 3),
+            (HttpStatusCode.OK, true, false, 0, SideNavs, true, 8),
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn, navs, rail, current),
-            "The page should arrive whole, its heading unfocused, its three side navs drawn, Components current.");
+            "The page should arrive whole, its heading unfocused, its six navs drawn, each with its place current.");
     }
 
     /// <summary>
@@ -116,6 +123,47 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Browser test to verify, in Edge, that a branch opens from the keyboard onto its links, and that in a narrow
+    /// window, where every nav is a rail, the branch gives way to its plain link.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Branch_OpenedAndInARail_ShowsItsLinksOrOneLink()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            ILocator nav = page.Locator("nav[aria-label='Sample side nav, with branches']");
+            ILocator branch = nav.Locator("summary").First;
+            ILocator inside = nav.Locator("details").First.Locator("a").First;
+            ILocator railLink = nav.Locator("a[title='Records']");
+            await page.SetViewportSizeAsync(1280, 800).ConfigureAwait(false);
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            bool closed = await inside.IsVisibleAsync().ConfigureAwait(false);
+
+            // Act (When)
+            await branch.PressAsync("Enter").ConfigureAwait(false);
+            string wide = await ShownAsync(inside, railLink).ConfigureAwait(false);
+            await page.SetViewportSizeAsync(800, 800).ConfigureAwait(false);
+            string rail = await ShownAsync(inside, railLink).ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (false, "the branch's links", "the one link"),
+                (closed, wide, rail),
+                "The branch should open onto its links, and be one link in the rail.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
     /// Stops the application and deletes its database.
     /// </summary>
     public void Dispose()
@@ -124,4 +172,26 @@ public sealed class IndexTests : IDisposable
     }
 
     #endregion Public Methods
+
+    #region Private Methods
+
+    /// <summary>
+    /// Says which of a branch's two forms shows.
+    /// </summary>
+    /// <param name="inside">A link inside the open branch.</param>
+    /// <param name="railLink">The plain link that takes its place in the rail.</param>
+    /// <returns>The form, or that both or neither show.</returns>
+    private static async Task<string> ShownAsync(ILocator inside, ILocator railLink)
+    {
+        bool links = await inside.IsVisibleAsync().ConfigureAwait(false);
+        bool one = await railLink.IsVisibleAsync().ConfigureAwait(false);
+        if (links == one)
+        {
+            return links ? "both" : "neither";
+        }
+
+        return links ? "the branch's links" : "the one link";
+    }
+
+    #endregion Private Methods
 }

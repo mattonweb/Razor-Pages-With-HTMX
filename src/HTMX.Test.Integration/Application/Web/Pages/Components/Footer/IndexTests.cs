@@ -65,6 +65,7 @@ public sealed class IndexTests : IDisposable
         int undrawn = UndrawnPart.Count(page.Body);
         string groups = string.Join(",", Group.Matches(page.Body).Select(static group => group.Groups["title"].Value));
         bool leaving = LeavingLink.IsMatch(page.Body);
+        bool line = page.Body.Contains("<nav aria-label=\"Sample footer\">", StringComparison.Ordinal);
 
         // Assert (Then)
         Assert.AreEqual(
@@ -72,9 +73,9 @@ public sealed class IndexTests : IDisposable
             (page.Status, Html.IsWholePage(page.Body), Html.HeadingFocused(page.Body), undrawn),
             "The page should arrive whole, its heading unfocused, with nothing left undrawn.");
         Assert.AreEqual(
-            ("Records,Components,Project", true),
-            (groups, leaving),
-            "Each group should be named by its heading, and the source link say it opens a new tab.");
+            ("Records,Components,Project", true, true),
+            (groups, leaving, line),
+            "The groups should be named by headings, the line by a label, and the source link say it opens a new tab.");
     }
 
     /// <summary>

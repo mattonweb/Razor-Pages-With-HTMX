@@ -123,7 +123,7 @@ public sealed class IndexTests : IDisposable
         Assert.AreEqual(
             (85, string.Empty),
             (links.Length, string.Join(", ", failed)),
-            "The panels should hold seventy links, each to a page that answers.");
+            "The panels should hold every component's link, each to a page that answers.");
     }
 
     /// <summary>
@@ -168,6 +168,43 @@ public sealed class IndexTests : IDisposable
             Assert.IsEmpty(
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that each of the page's two bars places its own panel, 4px below it and as wide
+    /// as it, though both name the same anchor.
+    /// </summary>
+    /// <param name="bar">The bar's name.</param>
+    /// <param name="section">The id its button and panel share.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow("Components", "megamenu-layout", DisplayName = "The first bar")]
+    [DataRow("Sample places", "sample-records", DisplayName = "The bar with an end")]
+    public async Task Open_APanel_StandsUnderItsOwnBar(string bar, string section)
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(Address).ConfigureAwait(false);
+
+            // Act (When)
+            await page.ClickAsync($"#{section}-button").ConfigureAwait(false);
+            LocatorBoundingBoxResult? above = await page.Locator($"nav[aria-label='{bar}']").BoundingBoxAsync()
+                .ConfigureAwait(false);
+            LocatorBoundingBoxResult? panel = await page.Locator($"#{section}").BoundingBoxAsync()
+                .ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (above?.X, above?.Width, above?.Y + above?.Height + 4),
+                (panel?.X, panel?.Width, panel?.Y),
+                "The panel should be 4px below its own bar and as wide as it.");
         }
     }
 

@@ -25,6 +25,8 @@ public sealed class MegamenuTagHelperTests
     [TestMethod]
     [DataRow("", "flex-wrap", DisplayName = "The bar, wrapping its buttons")]
     [DataRow("", "[anchor-name:--megamenu]", DisplayName = "The bar, the panels' anchor")]
+    [DataRow("", "[anchor-scope:--megamenu]", DisplayName = "The bar, its anchor its own panels' alone")]
+    [DataRow("end", "ml-auto", DisplayName = "The end, at the bar's right")]
     [DataRow("button", "h-control", DisplayName = "A button, a control's height")]
     [DataRow("button", "[&:has(+:popover-open)]:border-accent", DisplayName = "A button, its line while open")]
     [DataRow("button", "[&:has(+:popover-open)>svg]:rotate-180", DisplayName = "A button, its chevron turned")]

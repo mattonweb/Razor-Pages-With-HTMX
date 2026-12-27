@@ -32,7 +32,7 @@ public sealed class TabsTagHelperTests
     [DataRow("tab", "-mb-px", DisplayName = "Tab, its bar over the row's line")]
     [DataRow("tab", "aria-[current=page]:text-accent", DisplayName = "Tab, current")]
     [DataRow("tab", "aria-[current=page]:border-accent", DisplayName = "Tab, current, its bar")]
-    [DataRow("tab", "not-aria-[current=page]:hover:text-fg", DisplayName = "Tab, under the pointer")]
+    [DataRow("tab", "not-aria-[current=page]:not-aria-disabled:hover:text-fg", DisplayName = "Tab, under the pointer")]
     [DataRow(
         "tab",
         "forced-colors:aria-[current=page]:border-[color:Highlight]",
@@ -41,6 +41,9 @@ public sealed class TabsTagHelperTests
         "tab",
         "forced-colors:not-aria-[current=page]:border-b-0",
         DisplayName = "Tab, not current in forced colors")]
+    [DataRow("tab", "[&>svg]:size-[18px]", DisplayName = "Tab, its icon 18px")]
+    [DataRow("tab", "aria-disabled:text-fg-disabled", DisplayName = "Tab, unavailable")]
+    [DataRow("beside", "@xl:flex", DisplayName = "Beside, the tabs and their section in a row")]
     [DataRow("count", "tabular-nums", DisplayName = "Count, in figures of equal width")]
     [DataRow("count", "forced-colors:border", DisplayName = "Count, in forced colors")]
     public void Process_PartNamed_AddsThePartsUtilities(string? part, string utility)
@@ -110,6 +113,57 @@ public sealed class TabsTagHelperTests
         Assert.IsTrue(
             exceptionThrown,
             "A part the tabs do not have should be refused.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a layout adds its utilities, and that the usual one, named or not, does not.
+    /// </summary>
+    /// <param name="layout">The layout, as the view names it, or <see langword="null"/> when it names none.</param>
+    /// <param name="expected">Whether the vertical layout's utility should be there.</param>
+    [TestMethod]
+    [DataRow(null, false, DisplayName = "No layout named")]
+    [DataRow("horizontal", false, DisplayName = "The usual layout")]
+    [DataRow("vertical", true, DisplayName = "The other layout")]
+    public void Process_ALayout_AddsItsUtilities(string? layout, bool expected)
+    {
+        // Arrange (Given)
+        TabsTagHelper helper = new TabsTagHelper { Layout = layout };
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(helper, new TagHelperAttribute("tabs"));
+        bool added = ComponentRuns.ClassesOf(output).Contains("@xl:flex-col");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            expected,
+            added,
+            "Only the vertical layout should have its utility.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a layout the tabs do not have is refused rather than drawn as the usual one.
+    /// </summary>
+    [TestMethod]
+    public void Process_AnUnknownLayout_ThrowsInvalidOperationException()
+    {
+        // Arrange (Given)
+        TabsTagHelper helper = new TabsTagHelper { Layout = "diagonal" };
+        bool exceptionThrown = false;
+
+        // Act (When)
+        try
+        {
+            ComponentRuns.Process(helper, new TagHelperAttribute("tabs"));
+        }
+        catch (InvalidOperationException)
+        {
+            exceptionThrown = true;
+        }
+
+        // Assert (Then)
+        Assert.IsTrue(
+            exceptionThrown,
+            "An unknown layout should be refused.");
     }
 
     #endregion Public Methods
