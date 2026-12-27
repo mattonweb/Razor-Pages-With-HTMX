@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite, illustrations and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, tree view, reorder list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, combo box, multi-select, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.50.0
+version: 3.51.0
 visibility: public
 ---
 
@@ -890,16 +890,25 @@ A label for a state or a kind, never a button: 24px high, 10px of padding at eac
 
 #### Indicator
 
-A count or a dot pinned to the top right corner of an icon, an avatar or a button, such as the number of notices not
+A count, a word or a dot pinned to a corner of an icon, an avatar, a button or a card, such as the number of notices not
 yet read: the element it marks, inside a holder the size of that element, with the indicator over its corner, its
 center 2px inside the corner.
 - **Badge**: a count, at least 20px wide and 20px high, 4px of padding at each side, `--radius-full`, `--accent-fill`
   with `--on-accent` `--text-xs` semibold figures of equal width; above 99 it says 99+. A 2px `--surface` border parts
   it from what it marks, and keeps its shape in forced colors. With nothing to count it is not drawn at all.
-- **Dot**: 10px, `--radius-full`, `--danger-fill`, with the same 2px `--surface` border, for a state with no number,
+- **Word**: the badge with 8px of padding at each side, for one short word, such as "New", on something wide enough to
+  carry it: a button or a card, never an icon.
+- **Dot**: 10px, `--radius-full`, `--danger`, with the same 2px `--surface` border, for a state with no number,
   such as something new.
+- **Corner**: the top right, unless something is there already or the corner has a meaning of its own, such as the
+  bottom right of an avatar for whether its person is online. The top left, bottom right and bottom left are the others.
+  One element carries one indicator. On something round, such as an avatar, the indicator's center is on the circle's
+  edge instead, 14.6% of its width inside the corner, so that it touches what it marks.
+- **Tones** `accent`, `danger`, `success`, `warning`, `info` and `neutral`: a badge or a word is `accent` unless it says
+  otherwise, in the tone's strong fill with `--on-accent`, or `--on-warning` on the warning's; a dot is `danger`, in the
+  tone's text color, as a status dot is. In forced colors every tone is the same.
 - What the indicator says is in words for a screen reader, beside or inside the element it marks, such as
-  "3 notices"; the badge's figures alone are hidden from it.
+  "3 notices" or "New", and says what a tone or a dot means; the badge, the word and the dot are hidden from it.
 - A count that changes as the page is used is redrawn with the element it marks, never apart from it.
 - The indicator hangs past the corner by half its width, so whatever stands beside the element it marks keeps
   20px from it.
@@ -1851,6 +1860,13 @@ rows where a list's rows will be, lines where its words will be.
   `--radius-sm`, the size of the image or chart it stands for.
 - **Layout**: the shapes sit in the same rows, padding and widths as the content that replaces them, so that nothing
   moves when it arrives.
+- **Ready-made layouts** for the three that come up most, each drawn with the component it stands for, so that its rows,
+  lines and padding are that component's own:
+  - **List**: three rows unless the page expects another number, each a 20px circle and two lines, 160px and 128px.
+  - **Card**: a header with a 160px line, and a body of three lines, the last three fifths as wide; optionally a
+    picture's block across the top.
+  - **Grid**: a header row and three rows, a 96px line in the header's cells and an 80px one in the others, the first
+    column's 128px. The rows keep their full strength, though a busy grid's fade to half.
 - **Busy**: the element that holds them says `aria-busy="true"` and names what is loading out of sight; the shapes are
   hidden from assistive technology.
 - **Without script** nothing will replace the shapes, so the element also holds a link that loads the page with the
@@ -1911,6 +1927,11 @@ such as above a checklist it measures: "40%" inside a ring that is two fifths fu
   `--accent` from the top, clockwise, its ends rounded. At 0 nothing of the part done shows.
 - **Figure**: the percentage, centered in the ring, `--text-base` semibold in figures of equal width.
 - **Small**: 48px across, its track a tenth of that too, its figure `--text-xs`, which leaves room for "100%".
+- **Large**: 128px across, its track a tenth of that too, its figure `--text-2xl`, for the one figure a card is about.
+- **Tones**, as the progress bar's: the part done is `--accent` while what it measures moves, `--success` once it is
+  finished, `--warning` while it is held up or nearly full, and `--danger` once it has stopped short or has no room
+  left. The figure keeps the color of the text, and the words beside the ring say what the tone means. In forced colors
+  every tone is the same.
 - **It moves only as what it measures does**, with no motion of its own, as the progress bar does.
 - **Accessibility**: it has the progressbar role from 0 to 100, with its value, named by the label beside it, and
   says in words what the figure stands for ("2 of 5 tasks done"). It is not a live region. In forced colors the track
