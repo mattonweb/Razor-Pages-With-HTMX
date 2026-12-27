@@ -1,0 +1,253 @@
+@page "/components/event-calendar"
+@model HTMX.Application.Web.Pages.Components.EventCalendar.IndexModel
+@using HTMX.Application.Web.Pages.Components
+@{
+    ViewData["Title"] = "Event calendar";
+    ViewData["Section"] = "Components";
+}
+@*
+    The Event calendar component is this folder: EventCalendarTagHelper.cs holds the utilities of its parts, so changing
+    them there changes every event calendar in the application, EventCalendarMonth.cs lays a month out, and
+    EventCalendarAddress.cs reads and writes the month in the address. Each example is a view of its own beside this
+    page, which _Example.cshtml draws as it looks and as its code. The village hall is invented, and its program is in
+    EventCalendarSamples.cs.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="/Components/Index">Components</a></li><li><span aria-current="page">Event calendar</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Event calendar</h1>
+    </div>
+    <p class="text-fg-muted">
+        What happens on which day: a month with a line for each event, or a list by day where there is no room for one,
+        drawn by one tag helper, which sits beside this page. To choose a day, use a
+        <a asp-page="/Components/Calendar/Index">calendar</a>.
+    </p>
+</header>
+
+<section card aria-labelledby="options-heading">
+    <header card="header"><h2 id="options-heading">Options</h2></header>
+    <div grid="scroll">
+        <table grid="stack">
+            <caption class="sr-only">The event calendar's parts and tones, with the attribute that names each and what it does</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Attribute</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">What it does</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar</code></td>
+                    <td><span chip="neutral" chip-dot="false">Group</span></td>
+                    <td>
+                        On the element that holds the calendar. Its own width, not the
+                        window's, decides between the month and the list.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar="head"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The row at the top: the month's name, a line about it and the links to
+                        other months.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar="month"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        In the head, the month and year, on a heading that also names the list
+                        of days.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar="note"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        In the head, a muted line, such as how many events there are.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar="moves"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        In the head, at the right: Previous month, Today and Next month.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar="filters"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        An optional row under the head for what narrows the calendar, as on
+                        the <a asp-page="/Calendar/Index">Calendar</a>.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar="weekdays"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The days' short names over the columns, hidden from a screen reader
+                        and from the list.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar="days"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        On an <code>&lt;ol&gt;</code>: seven columns of days, or a list.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar="day"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A day of the month with events. <code>empty</code> is one with none,
+                        and <code>outside</code> one of the months beside it; the list leaves
+                        both out.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar="date"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        On a day's <code>&lt;time&gt;</code>, or <code>today</code>. It holds
+                        a <code>number</code> for the month, or <code>today-number</code>, and
+                        a <code>name</code> for the list.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar="lines"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        A day's events, on a <code>&lt;ul&gt;</code>, each an <code>item</code>. One the month has
+                        no room for is <code>extra</code>, and only the list shows it.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar="line"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        One event: an icon, its <code>time</code> and its <code>title</code>,
+                        cut short in the month. It is a link when the event can be opened.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar="more"</code></td>
+                    <td><span chip="brand" chip-dot="false">Part</span></td>
+                    <td>
+                        The link that stands for the lines the month has no room for.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>event-calendar-tone</code></td>
+                    <td><span chip="info" chip-dot="false">Tone</span></td>
+                    <td>
+                        On a line, what kind of event it is: <code>info</code>,
+                        <code>success</code>, <code>warning</code>, <code>danger</code> or
+                        <code>brand</code>, and neutral without it.
+                    </td>
+                </tr>
+                <tr>
+                    <td class="whitespace-nowrap"><code>aria-current="true"</code></td>
+                    <td><span chip="neutral" chip-dot="false">State</span></td>
+                    <td>
+                        On the line whose side panel is open: the accent's border, and
+                        semibold.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="my-8" aria-labelledby="examples-heading">
+    <h2 id="examples-heading" class="text-sm text-fg-muted">Examples</h2>
+    <h3 id="month-heading" class="text-lg">A month</h3>
+    <p class="mt-1 mb-3">
+        What is on at an invented village hall. Its open day, on the second Saturday, has more events than a day has
+        lines.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "month", Folder = "EventCalendar", View = IndexModel.MonthPartial, Data = Model }' />
+
+    <h3 id="list-heading" class="mt-6 text-lg">A list by day</h3>
+    <p class="mt-1 mb-3">
+        The same days in a narrow card, where they are a list and a day with no events is left out.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "list", Folder = "EventCalendar", View = "_ListExample", Data = Model }' />
+
+    <h3 id="lines-heading" class="mt-6 text-lg">Lines</h3>
+    <p class="mt-1 mb-3">
+        A tone and an icon for each kind of event. The second is the one whose panel is open, and the third is marked,
+        since the contact it names has been archived.
+    </p>
+    <partial name="_Example" model='new ComponentExample { Id = "lines", Folder = "EventCalendar", View = "_LinesExample" }' />
+</section>
+
+<section card aria-labelledby="accessibility-heading">
+    <header card="header"><h2 id="accessibility-heading">Accessibility</h2></header>
+    <div card="body">
+        <ul class="m-0 grid list-disc gap-2 pl-5">
+            <li>
+                The days are one ordered list, each with a list of its events, whether they look like
+                a month or like a list, so a screen reader meets the same thing in both. Each day is
+                named in full, today's name ends ", today", and the short weekday names over the
+                columns are for the eye alone.
+            </li>
+            <li>
+                A line is read as its time, its title, its kind in words and when it ends. The kind
+                also has an icon, so it never depends on the color.
+            </li>
+            <li>
+                The month's third line gives way to "+3 more" when there are more than three, a link
+                that says which day it is for. The lines it stands for are out of a screen reader's
+                way too, until its list opens.
+            </li>
+            <li>
+                Previous month and Next month keep the keyboard when the month changes, and their
+                names end with the month they lead to, so a screen reader reads where the calendar has
+                got to.
+            </li>
+            <li>
+                The side panel takes the keyboard as it opens, and gives it back to the link that
+                opened it.
+            </li>
+            <li>
+                In forced colors the lines keep their borders, and today's number and the open line
+                take the theme's highlight.
+            </li>
+        </ul>
+    </div>
+</section>
+
+<section card aria-labelledby="htmx-heading">
+    <header card="header"><h2 id="htmx-heading">HTMX</h2></header>
+    <div card="body" class="grid gap-4">
+        <p>
+            The sample's card declares <code>hx-boost:inherited</code> with itself as the target. Previous
+            month, Today, Next month and "+3 more" are links, each to an address that names the month, and
+            the day if one is open. HTMX asks for the card alone at that address, puts it in place of this
+            one and pushes the address, so Back closes the panel or goes back a month, and a bookmark
+            opens either again.
+        </p>
+        <p>
+            The server lays out the month, in whole weeks of the culture's own, decides which lines fit,
+            and draws the panel. An SPA would add a calendar component, load the events as JSON for the
+            days in view, and lay them out in the browser, which shows an empty page until the script has
+            run. Here the browser gets a finished list of days, and a container query turns it into a
+            month or a list. No script measures anything.
+        </p>
+        <p>
+            <a asp-page="/Calendar/Index">Calendar</a>, in the main navigation, is the component at work
+            on records. A line there is a link to its appointment's own page, whose <code>hx-get</code>
+            asks instead for the calendar with that appointment in the side panel, and filters narrow the
+            days without leaving the month.
+        </p>
+        <p>
+            Without HTMX every link loads the page at the same address, with the panel drawn open when the
+            address names a day.
+        </p>
+    </div>
+</section>

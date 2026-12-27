@@ -65,6 +65,7 @@ public static class MegamenuGroups
                 Link("Aura", "Aura", "A light around the card to start with"),
                 Link("Empty state", "EmptyState", "What a list says when it has nothing"),
                 Link("List", "ItemList", "Items each read on their own"),
+                Link("Event calendar", "EventCalendar", "What happens on which day, a month at a time"),
                 Link("Tree view", "Tree", "Things inside things, opened where they stand"),
                 Link("Reorder list", "Reorder", "A list whose order the user sets"),
                 Link("Fields", "Fields", "Label-over-value pairs in columns"),

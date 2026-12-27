@@ -373,6 +373,35 @@
     <path d="M88.64 86h14.72" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>
   </symbol>
 
+  <!-- A month with a line for each event, one day in the accent -->
+  <symbol id="EventCalendar" viewBox="0 0 192 112">
+    <rect x="24.5" y="8.5" width="143" height="95" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>
+    <path d="M38 20h40" stroke="var(--border-input)" stroke-width="6" stroke-linecap="round"/>
+    <path d="m138 17-4 4 4 4" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m152 17 4 4-4 4" fill="none" stroke="var(--border-input)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 32.5h142M25 55.5h142M25 79.5h142M52.5 33v70M81.5 33v70M110.5 33v70M139.5 33v70" stroke="var(--neutral-line)"/>
+    <rect x="57" y="36" width="20" height="5" rx="2" fill="var(--accent-subtle)"/>
+    <path d="M60 38.5h12" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+    <rect x="57" y="44" width="20" height="5" rx="2" fill="var(--success-subtle)"/>
+    <path d="M60 46.5h10" stroke="var(--success)" stroke-width="2" stroke-linecap="round"/>
+    <rect x="115" y="36" width="20" height="5" rx="2" fill="var(--brand-subtle)"/>
+    <path d="M118 38.5h11" stroke="var(--brand-text)" stroke-width="2" stroke-linecap="round"/>
+    <rect x="29" y="60" width="19" height="5" rx="2" fill="var(--success-subtle)"/>
+    <path d="M32 62.5h9" stroke="var(--success)" stroke-width="2" stroke-linecap="round"/>
+    <rect x="86" y="60" width="20" height="5" rx="2" fill="var(--accent-fill)"/>
+    <path d="M89 62.5h12" stroke="var(--on-accent)" stroke-width="2" stroke-linecap="round"/>
+    <rect x="86" y="68" width="20" height="5" rx="2" fill="var(--accent-subtle)"/>
+    <path d="M89 70.5h9" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+    <rect x="144" y="60" width="19" height="5" rx="2" fill="var(--accent-subtle)"/>
+    <path d="M147 62.5h10" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+    <rect x="57" y="84" width="20" height="5" rx="2" fill="var(--brand-subtle)"/>
+    <path d="M60 86.5h12" stroke="var(--brand-text)" stroke-width="2" stroke-linecap="round"/>
+    <rect x="115" y="84" width="20" height="5" rx="2" fill="var(--success-subtle)"/>
+    <path d="M118 86.5h9" stroke="var(--success)" stroke-width="2" stroke-linecap="round"/>
+    <rect x="115" y="92" width="20" height="5" rx="2" fill="var(--accent-subtle)"/>
+    <path d="M118 94.5h12" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+
   <!-- The round button at the corner, its actions open above it -->
   <symbol id="Fab" viewBox="0 0 192 112">
     <rect x="24.5" y="12.5" width="143" height="87" rx="6" fill="var(--surface)" stroke="var(--neutral-line)"/>

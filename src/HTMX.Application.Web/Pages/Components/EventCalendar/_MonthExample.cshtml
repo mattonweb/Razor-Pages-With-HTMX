@@ -1,0 +1,92 @@
+@model HTMX.Application.Web.Pages.Components.EventCalendar.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.EventCalendar
+@{
+    DateOnly previous = Model.Month.AddMonths(-1);
+    DateOnly next = Model.Month.AddMonths(1);
+}
+<section card id="hall" aria-labelledby="hall-month"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#hall" hx-sync:inherited="this:replace">
+    <div event-calendar>
+        <header event-calendar="head">
+            <h4 event-calendar="month" id="hall-month">@EventCalendarMonth.MonthName(Model.Month)</h4>
+            <p event-calendar="note">@Model.Count events</p>
+            <nav event-calendar="moves" aria-label="Months at the hall">
+                @if (previous >= EventCalendarAddress.FirstMonth)
+                {
+                    <a button="icon" id="hall-previous" rel="prev" asp-page="./Index" asp-all-route-data="IndexModel.MonthRouteValues(previous)" aria-label="Previous month, @EventCalendarMonth.MonthName(previous)"><icon name="chevron-left" /></a>
+                }
+                else
+                {
+                    <button button="icon" type="button" disabled aria-label="Previous month"><icon name="chevron-left" /></button>
+                }
+                <a button="secondary" id="hall-today" asp-page="./Index">Today</a>
+                @if (next <= EventCalendarAddress.LastMonth)
+                {
+                    <a button="icon" id="hall-next" rel="next" asp-page="./Index" asp-all-route-data="IndexModel.MonthRouteValues(next)" aria-label="Next month, @EventCalendarMonth.MonthName(next)"><icon name="chevron-right" /></a>
+                }
+                else
+                {
+                    <button button="icon" type="button" disabled aria-label="Next month"><icon name="chevron-right" /></button>
+                }
+            </nav>
+        </header>
+        <div busy-bar></div>
+        <div event-calendar="weekdays" aria-hidden="true">
+            @foreach (DayOfWeek weekday in Model.Weekdays)
+            {
+                <span>@EventCalendarMonth.WeekdayName(weekday)</span>
+            }
+        </div>
+        <ol event-calendar="days" aria-labelledby="hall-month">
+            @foreach (EventCalendarSampleDay day in Model.Days)
+            {
+                int lines = EventCalendarMonth.LinesFor(day.Events.Count);
+                <li event-calendar="@EventCalendarMonth.PartFor(day.IsInMonth, day.Events.Count)">
+                    <time event-calendar="@(day.IsToday ? "today" : "date")" datetime="@EventCalendarAddress.DayValue(day.Date)">
+                        <span class="sr-only">@EventCalendarMonth.DayName(day.Date)@(day.IsToday ? ", today" : string.Empty)</span>
+                        <span event-calendar="@(day.IsToday ? "today-number" : "number")" aria-hidden="true">@day.Date.Day</span>
+                        <span event-calendar="name" aria-hidden="true">@EventCalendarMonth.ShortDayName(day.Date)</span>
+                    </time>
+                    @if (day.Events.Count > 0)
+                    {
+                        <ul event-calendar="lines">
+                            @foreach ((int place, EventCalendarSample item) in day.Events.Index())
+                            {
+                                <li event-calendar="@(place < lines ? "item" : "extra")">
+                                    <span event-calendar="line" event-calendar-tone="@item.Tone"><icon name="@item.Icon" /><span event-calendar="time">@item.StartsAt.ToString("HH:mm", CultureInfo.InvariantCulture)</span><span event-calendar="title">@item.Title</span><span class="sr-only">, @item.Kind until @item.EndsAt.ToString("HH:mm", CultureInfo.InvariantCulture)</span></span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    @if (lines < day.Events.Count)
+                    {
+                        <a event-calendar="more" id="@IndexModel.MoreId(day.Date)" asp-page="./Index" asp-all-route-data="Model.DayRouteValues(day.Date)">+@(day.Events.Count - lines) more<span class="sr-only"> on @EventCalendarMonth.DayName(day.Date)</span></a>
+                    }
+                </li>
+            }
+        </ol>
+    </div>
+    @if (Model.Opened is EventCalendarSampleDay opened)
+    {
+        <dialog side-panel open aria-labelledby="hall-day" data-side-panel data-opened-by="@IndexModel.MoreId(opened.Date)">
+            <header side-panel="header">
+                <div side-panel="title">
+                    <h2 id="hall-day">@EventCalendarMonth.DayName(opened.Date)</h2>
+                </div>
+                <a button="icon" id="hall-close" asp-page="./Index" asp-all-route-data="IndexModel.MonthRouteValues(Model.Month)" hx-swap="outerHTML swap:200ms" data-side-panel-close aria-label="Close" autofocus><icon name="x" /></a>
+            </header>
+            <div side-panel="body" event-calendar>
+                <ul event-calendar="lines">
+                    @foreach (EventCalendarSample item in opened.Events)
+                    {
+                        <li event-calendar="item">
+                            <span event-calendar="line" event-calendar-tone="@item.Tone"><icon name="@item.Icon" /><span event-calendar="time">@item.StartsAt.ToString("HH:mm", CultureInfo.InvariantCulture)</span><span event-calendar="title">@item.Title</span><span class="sr-only">, @item.Kind until @item.EndsAt.ToString("HH:mm", CultureInfo.InvariantCulture)</span></span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </dialog>
+    }
+</section>

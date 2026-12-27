@@ -1,0 +1,27 @@
+@model HTMX.Application.Web.Pages.Components.EventCalendar.IndexModel
+@using System.Globalization
+@using HTMX.Application.Web.Pages.Components.EventCalendar
+<div card class="max-w-[320px]">
+    <div event-calendar>
+        <header event-calendar="head">
+            <h4 event-calendar="month" id="hall-list">@EventCalendarMonth.MonthName(Model.Month)</h4>
+            <p event-calendar="note">First days</p>
+        </header>
+        <ol event-calendar="days" aria-labelledby="hall-list">
+            @foreach (EventCalendarSampleDay day in Model.Days.Where(day => day.IsInMonth && day.Date.Day <= 10))
+            {
+                <li event-calendar="@(day.Events.Count == 0 ? "empty" : "day")">
+                    <time event-calendar="@(day.IsToday ? "today" : "date")" datetime="@EventCalendarAddress.DayValue(day.Date)">@EventCalendarMonth.ShortDayName(day.Date)</time>
+                    <ul event-calendar="lines">
+                        @foreach (EventCalendarSample item in day.Events)
+                        {
+                            <li event-calendar="item">
+                                <span event-calendar="line" event-calendar-tone="@item.Tone"><icon name="@item.Icon" /><span event-calendar="time">@item.StartsAt.ToString("HH:mm", CultureInfo.InvariantCulture)</span><span event-calendar="title">@item.Title</span><span class="sr-only">, @item.Kind until @item.EndsAt.ToString("HH:mm", CultureInfo.InvariantCulture)</span></span>
+                            </li>
+                        }
+                    </ul>
+                </li>
+            }
+        </ol>
+    </div>
+</div>
