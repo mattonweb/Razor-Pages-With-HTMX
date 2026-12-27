@@ -510,13 +510,15 @@ out any class no page uses.
   collapse with the same `name`, so the browser closes the open one as another opens, with no script; then the same with
   an icon before each title, and with the chevrons at the right end. Its folder, `Pages/Components/Accordion/`, also
   holds `AccordionTagHelper.cs`, which frames the collapses and stands them together.
-- **`/components/skeleton`** — the skeleton and its shapes: this month's figures, which the server holds back for a
-  second and a half on purpose, so the page arrives at once with three rows of gray shapes in their place. The shapes'
-  element says `hx-get` with the Figures handler's address and `hx-trigger="load"`, so HTMX asks for the figures as
-  soon as it sees the page and the answer, a partial, takes its place with `hx-swap="outerHTML"`; it says
-  `aria-busy="true"` until then. Without HTMX the shapes hold a link to the same handler, which loads the whole page
-  with the figures drawn. Its folder, `Pages/Components/Skeleton/`, also holds `SkeletonTagHelper.cs`, which draws
-  every skeleton in the application, and `Styles/app.css` gains the shapes' fade, `animate-pulse`.
+- **`/components/skeleton`** — the skeleton, its shapes and its ready-made layouts: this month's figures, which the
+  server holds back for a second and a half on purpose, so the page arrives at once with three rows of gray shapes in
+  their place. The shapes' element says `hx-get` with the Figures handler's address and `hx-trigger="load"`, so HTMX
+  asks for the figures as soon as it sees the page and the answer, a partial, takes its place with
+  `hx-swap="outerHTML"`; it says `aria-busy="true"` until then. Without HTMX the shapes hold a link to the same handler,
+  which loads the whole page with the figures drawn. Three partial views, `_ListSkeleton`, `_CardSkeleton` and
+  `_GridSkeleton`, draw a whole layout from a `SkeletonLayout`, each with the list, card or grid it stands for, so its
+  rows and padding are the same. Its folder, `Pages/Components/Skeleton/`, also holds `SkeletonTagHelper.cs`, which
+  draws every skeleton in the application, and `Styles/app.css` gains the shapes' fade, `animate-pulse`.
 - **`/components/steps`** — the steps and their options, below a form that sets up a workspace in three steps: a name, a
   region and a review. Each step posts the whole form to the page, the earlier steps' values in hidden fields, and the
   server checks the steps so far and answers with the form's card at the next step, or at the step to fix with 422; HTMX
@@ -565,13 +567,14 @@ out any class no page uses.
   as a keycap, a combination such as Shift + Tab a `kbd` around the keys' own, as HTML nests them, and an arrow key
   shown as its arrow and named in words to a screen reader. It needs no HTMX, and its page says so. Its folder,
   `Pages/Components/Kbd/`, also holds `KbdTagHelper.cs`, which draws every key in the application.
-- **`/components/indicator`** — the indicator: a badge pinned to the corner of an inbox's icon, counting the
-  invented notices shown, and a dot for a state with no number. Each notice has a Hide link that adds it to
-  `?hidden=` in the address; the card declares `hx-boost:inherited` with itself as the target, so HTMX asks for the
-  card alone and the badge is redrawn with the list it counts. The answer marks the next Hide link `autofocus`,
-  since the one pressed has gone, and Show all brings every notice back. The badge's figures are hidden from a
-  screen reader, which hears "Inbox, 3 notices" in the heading. Its folder, `Pages/Components/Indicator/`, also
-  holds `IndicatorTagHelper.cs`, which draws every indicator in the application.
+- **`/components/indicator`** — the indicator and its options: a badge pinned to the corner of an inbox's icon, counting
+  the invented notices shown. Each notice has a Hide link that adds it to `?hidden=` in the address; the card declares
+  `hx-boost:inherited` with itself as the target, so HTMX asks for the card alone and the badge is redrawn with the list
+  it counts. The answer marks the next Hide link `autofocus`, since the one pressed has gone, and Show all brings every
+  notice back. The badge's figures are hidden from a screen reader, which hears "Inbox, 3 notices" in the heading.
+  Examples show a dot for a state with no number, a word such as "New" on a card or a button, the four corners, a dot on
+  the edge of a round avatar, and six tones. Its folder, `Pages/Components/Indicator/`, also holds
+  `IndicatorTagHelper.cs`, which draws every indicator in the application.
 - **`/components/status-dot`** — the status dot: a dot in one of five tones, beside the words that say what it means, in
   three sizes, and alone in a narrow column, where it is there or not and has a name. A screen reader skips a dot with
   words beside it. It has no HTMX of its own: the server draws the dot and its words together. Its folder,
@@ -583,14 +586,15 @@ out any class no page uses.
   with the hold ended and a toast, or with the time really left. The countdown is a timer, which a screen reader does
   not announce every second. Without HTMX the post redirects to the hold's address. Its folder,
   `Pages/Components/Countdown/`, also holds `CountdownTagHelper.cs`, which draws every countdown in the application.
-- **`/components/radial-progress`** — the radial progress: a checklist of invented tasks before a workshop, with a
-  ring above it showing the share done, and four small rings at fixed values. Each task's link marks it done or not
-  done in `?done=` in the address; the card declares `hx-boost:inherited` with itself as the target, so HTMX asks for
-  the card alone and the ring is redrawn with the list it measures, the server working out the percentage. The link
-  pressed keeps its id, so HTMX puts the keyboard back on it. The ring is an SVG behind the figure, since the page's
-  security policy allows no inline style, and the element is a progressbar that says "2 of 5 tasks done" in words.
-  Its folder, `Pages/Components/RadialProgress/`, also holds `RadialProgressTagHelper.cs`, which draws every radial
-  progress in the application.
+- **`/components/radial-progress`** — the radial progress and its options: a checklist of invented tasks before a
+  workshop, with a ring above it showing the share done. Each task's link marks it done or not done in `?done=` in the
+  address; the card declares `hx-boost:inherited` with itself as the target, so HTMX asks for the card alone and the
+  ring is redrawn with the list it measures, the server working out the percentage. The link pressed keeps its id, so
+  HTMX puts the keyboard back on it. The ring is an SVG behind the figure, since the page's security policy allows no
+  inline style, and the element is a progressbar that says "2 of 5 tasks done" in words. Examples show three sizes, a
+  tone for what is finished, held up or stopped short, and small rings in a row. Its folder,
+  `Pages/Components/RadialProgress/`, also holds `RadialProgressTagHelper.cs`, which draws every radial progress in the
+  application.
 - **`/components/swap`** — the swap: invented workshop sessions, each with a star button that says whether it is starred
   in `aria-pressed` and shows it by which of two icons it holds, an outline or a filled star. The button posts the state
   it turns its session to, kept on one list for everyone who opens the page, and the server answers with the button's
