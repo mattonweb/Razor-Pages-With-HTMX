@@ -21,6 +21,8 @@ Run the application, then open these pages. Try each one again with script turne
   row, then press **Undo**.
 - **`/contacts/10017/edit`** — a form with a picker that searches as you type and rows you can add and remove. Save it
   from two tabs to see how a conflict is shown.
+- **`/calendar`** — a month of appointments that filters in place and opens each one in a side panel, with the month,
+  the filters and the panel kept in its address. Make the window narrow, and it is a list by day.
 - **`/components/grid`** — rows edited in place, each saved on its own.
 - **`/components/list`** — a list that loads more as it scrolls.
 - **`/components/progress-bar`** — a long job that reports its progress.
@@ -83,29 +85,30 @@ out any class no page uses.
   the save goes to its page. A name another organization has, however it is capitalized, is refused with 422.
 - **`/organizations/{id}`** — one organization: its name, status and version, who changed it last, and every value it
   holds. It is read in one query that joins the users who created, last changed and archived it. An identifier that
-  names no organization gets the same page saying so, with the status 404 Not Found. **Archive** and **Restore** post
-  to the page's named handlers (`?handler=Archive`, `?handler=Restore`), run at once, and say so in a toast whose
-  **Undo** posts the opposite; each is a version in the organization's history. With HTMX one answer carries both the
-  page's content and the toast, in an `<hx-partial>`. Without HTMX the post is redirected back to the page, and the
-  toast waits in TempData for it. **Delete permanently**, beside Restore on an archived organization's page, works as a
-  user's does: a confirm dialog with its own form, the version it shows, and the list afterwards with a toast. Only an
-  archived organization that no contact belongs to can be deleted, so Mockup Media's button opens a dialog that says how
-  many contacts keep it, with a link to its Contacts tab. A contact's history that names a deleted organization keeps
-  its identifier and shows it as a deleted organization.
+  names no organization gets the same page saying so, with the status 404 Not Found. **Archive** and **Restore** post to
+  the page's named handlers (`?handler=Archive`, `?handler=Restore`), run at once, and say so in a toast whose **Undo**
+  posts the opposite; each is a version in the organization's history. With HTMX one answer carries both the page's
+  content and the toast, in an `<hx-partial>`. Without HTMX the post is redirected back to the page, and the toast waits
+  in TempData for it. **Delete permanently**, beside Restore on an archived organization's page, works as a user's does:
+  a confirm dialog with its own form, the version it shows, and the list afterwards with a toast. Only an archived
+  organization that no contact belongs to and no appointment is with can be deleted, so Mockup Media's button opens a
+  dialog that says how many contacts keep it, and that appointments do, with a link to its Contacts tab and one to the
+  calendar at the latest of the appointments. A contact's history that names a deleted organization keeps its identifier
+  and shows it as a deleted organization.
 - **`/organizations/{id}/contacts`** — the Contacts tab: the people who belong to the organization, in name order,
   archived ones muted among the rest, ten to a page, paged by key as the list is (`?after=10017`). Each row's menu
   archives or restores its contact at once, with a toast whose Undo does the opposite. The row's form posts to the
   list's own address with the handler and the contact added (`?after=10017&contact=10018&handler=ArchiveContact`), so
-  the answer is the same page of the list: with HTMX the tab's whole content, header included, with the keyboard back
-  on that row's menu button; without it, a redirect to the same page. The answer names that page's address in
+  the answer is the same page of the list: with HTMX the tab's whole content, header included, with the keyboard back on
+  that row's menu button; without it, a redirect to the same page. The answer names that page's address in
   `HX-Replace-Url`, so an Undo pressed after **Next** shows the page the contact came back on, with the address to
   match. An archived contact's menu ends with **Delete permanently**, which asks first in a confirm dialog that posts
-  the version the row shows. The list is read again from the same cursor, so the rows after the deleted one move up,
-  the keyboard goes to the row now in its place, and the toast has no Undo; a delete that leaves no row on the page
-  shows the first page. Previous and Next redraw the whole tab too: the header's Archive and Restore post to the
-  page's address, and a delete changes the count on the Contacts tab's label. An archived organization's
-  contacts can be seen but not changed until it is restored, and offers no **New contact**. Each name links to the
-  contact's own page.
+  the version the row shows, or, while an appointment is with the contact, says why not. The list is read again from the
+  same cursor, so the rows after the deleted one move up, the keyboard goes to the row now in its place, and the toast
+  has no Undo; a delete that leaves no row on the page shows the first page. Previous and Next redraw the whole tab too:
+  the header's Archive and Restore post to the page's address, and a delete changes the count on the Contacts tab's
+  label. An archived organization's contacts can be seen but not changed until it is restored, and offers no **New
+  contact**. Each name links to the contact's own page.
 - **`/organizations/{id}/history`** — the History tab: every version, newest first, in a timeline, each with the fields
   it changed. An earlier version whose values differ from now offers **Roll back**, previewed in a dialog with the
   change from now; rolling back saves those values as a new version, under the same rules as an edit, and its toast's
@@ -120,10 +123,11 @@ out any class no page uses.
   belong to, as a link to it, and every value they hold, read in one query that joins the organization and the users.
   The breadcrumbs lead back through the organization's Contacts tab. **Archive** and **Restore** work as an
   organization's do, with Undo, and **Edit** goes to the edit form. While the organization is archived the contact can
-  be seen but not changed, and the page says why. An identifier that names no contact gets the page saying so, with
-  404. **Delete permanently**, beside Restore on an archived contact's page, works as a user's does, with the same
-  confirm dialog, and goes to the organization's Contacts tab, which shows the toast. Nothing but their own history
-  names a contact, so any archived contact can be deleted while their organization is active, as Darcy Dataset can.
+  be seen but not changed, and the page says why. An identifier that names no contact gets the page saying so, with 404.
+  **Delete permanently**, beside Restore on an archived contact's page, works as a user's does, with the same confirm
+  dialog, and goes to the organization's Contacts tab, which shows the toast. An archived contact can be deleted while
+  their organization is active and no appointment on the calendar is with them, as Darcy Dataset can. For one with an
+  appointment, the same button opens a dialog that says so and leads to the calendar.
 - **`/contacts/{id}/edit`** — the contact's edit form: name, organization, job title, email, phone numbers and notes,
   saved as the next version, with the same answers as an organization's edit form (422, 409 with the saved values beside
   the edited ones, and a 204 with `HX-Location` after a save). The organization starts as a select of every active
@@ -149,6 +153,21 @@ out any class no page uses.
   save that succeeds goes to the organization's page: a redirect without HTMX, and with HTMX a 204 with `HX-Location`,
   because `fetch` would follow a redirect itself and HTMX would swap the whole of the next page into the form. An
   archived organization can't be edited, so its page offers no Edit and its edit page says why.
+- **`/calendar`** — the appointments with organizations, a month at a time, in whole weeks, so the days of the months
+  beside it are shown too. The month, the filters and what the side panel shows are in the address
+  (`?month=2027-01&kind=visit&owner=10001&organization=Fictional%20Freight`). **Previous month**, **Today** and **Next
+  month** are links, and so are the kinds; the person is a select and the organization a combo box, in a GET form whose
+  **Apply** shows only without HTMX. Both offer only those with appointments. The card declares `hx-boost:inherited`
+  with itself as the target, so HTMX asks for the card alone, and the keyboard stays on the control used. A day shows
+  three appointments, or two and a **+4 more** link that opens the whole day in the side panel. An appointment's line is
+  a link to its own page, which works without script; its `hx-get` asks instead for the calendar with that appointment
+  in the panel. Closing the panel puts the keyboard back on the line, or on its day's link when the month has no room
+  for the line. One list of days draws both layouts: in a card narrower than 576px a container query makes the month a
+  list by day, which leaves out the days with nothing on them. An appointment that names a record archived since is
+  marked. A month is one query, however many appointments it has. The page shows appointments and does not change them.
+- **`/calendar/{id}`** — one appointment: when it is, whom it is with, whose it is, and who made and last changed it,
+  each a link to its own page. **Show on the calendar** opens it there, in its month. An identifier that names no
+  appointment gets the page saying so, with 404.
 - **`/users`** — the people who use the application, in the side nav under Organizations: the same list as
   `/organizations`, filtered by name, username or email address, with Active, Archived and All, headers that sort by
   name, username, email or last change, key-based paging and Rows per page. Both lists read and write their query
@@ -650,6 +669,15 @@ out any class no page uses.
   buttons, and those inside a range are marked as between its ends. Its folder,
   `Pages/Components/Calendar/`, also holds `CalendarTagHelper.cs`, which draws every calendar in the application, and
   `CalendarWeeks.cs`, which lays a month out.
+- **`/components/event-calendar`** — the event calendar, which shows what happens on which day, where the calendar
+  chooses one: a month of an invented village hall, the same days as a list in a narrow card, and a line in each tone.
+  The month and the day opened are in the address (`?month=2026-12&day=2026-12-12`), and the card declares
+  `hx-boost:inherited` with itself as the target, as the Calendar page's does. A day has three lines at most, and the
+  third gives way to a link to the rest, whose lines stay in the page for the list. The days are one ordered list in
+  both layouts, each with a list of its events, so a screen reader meets the same thing in either; the holder is a CSS
+  container, so its own width decides, and no script measures anything. Its folder, `Pages/Components/EventCalendar/`,
+  also holds `EventCalendarTagHelper.cs`, which draws every event calendar in the application, `EventCalendarMonth.cs`,
+  which lays a month out, and `EventCalendarAddress.cs`, which reads a month and a day from an address.
 - **`/components/footer`** — the footer: two examples: the foot a front page for this application would have, with the
   product and its links grouped under Records, Components and Project, each group a `nav` named by its heading. Its
   columns are at least 160px wide and as many to a row as fit, so they stack on a phone with no breakpoint. The other is
@@ -736,7 +764,7 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 85 in all, each with a line about it. A second bar ends with a search and a user menu.
+  links to its component pages, 86 in all, each with a line about it. A second bar ends with a search and a user menu.
   Each button opens the popover after it with `popovertarget`, so the browser keeps one panel open at a time and closes
   it on Escape or a click outside, and CSS anchor positioning places it under the bar, as wide as it. It needs no script
   and no HTMX: the server draws every panel with the page, so they are there without HTMX too. Its folder,
@@ -879,13 +907,14 @@ appointments keep a version number and no history:
 - **About 265 appointments**, visits, calls and meetings, from 60 days before the day the application starts to 60 days
   after it; the exact number depends on the day of the week. Eight are written out, four of them today, so the calendar
   is never empty; the rest fill the weekdays, one to six a day. An appointment is by the office's clock, with no time
-  zone, and starts and ends on one day. No page shows them yet.
+  zone, and starts and ends on one day. `/calendar` shows them.
 
 The seed is written without logging its SQL, so the console shows only the SQL each request runs.
 
 - **Identifiers run from 10001** for every kind of record. Every identifier is five digits wide, a comfortable target
-  when it is a link. New records carry on from the seed's highest (users from 10050, organizations from 11001,
-  contacts from 11501, appointments from the one after the seed's last), and a deleted record's identifier is never given out again.
+  when it is a link. New records carry on from the seed's highest (users from 10050, organizations from 11001, contacts
+  from 11501, appointments from the one after the seed's last), and a deleted record's identifier is never given out
+  again.
 - **Dates are always recent.** Every date is written as a time before the application starts, such as
   `startedOn.AddDays(-236)`, so the demo looks the same whenever it runs: Pat Example was edited 13 minutes ago, and
   the oldest user was created about eight months ago.

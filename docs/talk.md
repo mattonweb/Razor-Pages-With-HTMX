@@ -52,9 +52,9 @@ dotnet HTMX.Application.Web.dll --urls http://localhost:5049
 
 Open `/`.
 
-**Say:** This is an ordinary application: organizations, their contacts, and the users who manage them. A thousand
-organizations, all invented. It is Razor Pages, and the server draws all of it. There is no API behind it that returns
-JSON.
+**Say:** This is an ordinary application: organizations, their contacts, a calendar of appointments with them, and the
+users who manage them. A thousand organizations, all invented. It is Razor Pages, and the server draws all of it. There
+is no API behind it that returns JSON.
 
 **Do:** Press **Organizations** in the card. The Network panel shows one request, for the whole page, about 7 KB.
 
@@ -171,7 +171,7 @@ address in a header.
 Open `/comparison` and go to **What this application sends**.
 
 **Say, from the table:**
-- The first visit is 63.4 KB in 10 requests, 26 KB of it script. With script off it is 34.1 KB.
+- The first visit is 63.8 KB in 10 requests, 26 KB of it script. With script off it is 34.3 KB.
 - A filter or a sort sends 4.6 KB, against about 7 KB for the whole page. Moving to another page saves nothing.
 - So HTMX is here for how the page behaves, not to send less. No SPA was measured, so do not claim that one sends more.
 
@@ -213,7 +213,7 @@ cannot show, such as where the keyboard goes, is tested in Edge with Playwright.
 **Where does component state go, such as an open menu?** To the browser where it has an element for it (`popover`,
 `dialog`, `details`), to the address when it should survive a reload, and to a cookie for a choice such as the theme.
 
-**Do I need all these components?** No. `/components` has 85 so that nobody can say a starter kit has something this
+**Do I need all these components?** No. `/components` has 86 so that nobody can say a starter kit has something this
 approach cannot do. Each page ends with how it uses HTMX, and many say that it needs none.
 
 **HTMX 2 or 4?** This is 4.0.2, pinned. Some habits from version 2 break: attributes reach an element's children only
