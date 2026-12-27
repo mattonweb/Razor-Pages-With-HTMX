@@ -1,0 +1,164 @@
+@model HTMX.Application.Web.Pages.Calendar.IndexModel
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Calendar
+@using HTMX.Application.Web.Pages.Components.EventCalendar
+@*
+    The calendar's card, which HTMX replaces whole (#calendar, outerHTML) for another month, another filter, and as the
+    side panel opens and closes. Every link and form in it loads over HTMX and the URL follows, as on the lists, and
+    the newest request replaces the one running. Without HTMX they are plain links and a GET form.
+
+    One list of days draws both layouts: a month on a wide card and a list by day on a narrow one, which a container
+    query decides. The lines a month has no room for are in the page for the list, and its "more" link stands for them.
+
+    Where the keyboard goes: the links and fields keep their ids, so it stays on the one pressed. Previous month and
+    Next month end their names with the month they lead to, so a screen reader reads where the calendar has got to.
+    The panel's close link takes it as the panel opens, and gives it back to the line that opened it. After Clear
+    filters, which is gone from the answer, it goes to the first filter.
+*@
+@{
+    CalendarView view = Model.Shown;
+    DateOnly previous = view.Month.AddMonths(-1);
+    DateOnly next = view.Month.AddMonths(1);
+    string? refusal = Model.OrganizationMatch.Refusal;
+    string typed = view.Organization?.Name.Value ?? Model.Input.Organization ?? string.Empty;
+    string count = Model.Count switch
+    {
+        0 => "No appointments",
+        1 => "1 appointment",
+        _ => $"{Model.Count:N0} appointments",
+    };
+}
+<section card id="calendar" aria-labelledby="calendar-month"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-indicator:inherited="#calendar" hx-sync:inherited="this:replace">
+    <div event-calendar>
+        <header event-calendar="head">
+            <h2 event-calendar="month" id="calendar-month">@EventCalendarMonth.MonthName(view.Month)</h2>
+            <p event-calendar="note">@count</p>
+            <nav event-calendar="moves" aria-label="Month">
+                @if (previous >= EventCalendarAddress.FirstMonth)
+                {
+                    <a button="icon" id="calendar-previous" rel="prev" asp-page="./Index" asp-all-route-data="Model.MonthRouteValues(previous)" aria-label="Previous month, @EventCalendarMonth.MonthName(previous)"><icon name="chevron-left" /></a>
+                }
+                else
+                {
+                    <button button="icon" type="button" disabled aria-label="Previous month"><icon name="chevron-left" /></button>
+                }
+                <a button="secondary" id="calendar-today" asp-page="./Index" asp-all-route-data="Model.MonthRouteValues(null)">Today</a>
+                @if (next <= EventCalendarAddress.LastMonth)
+                {
+                    <a button="icon" id="calendar-next" rel="next" asp-page="./Index" asp-all-route-data="Model.MonthRouteValues(next)" aria-label="Next month, @EventCalendarMonth.MonthName(next)"><icon name="chevron-right" /></a>
+                }
+                else
+                {
+                    <button button="icon" type="button" disabled aria-label="Next month"><icon name="chevron-right" /></button>
+                }
+            </nav>
+        </header>
+
+        <div event-calendar="filters">
+            @* A GET form: choosing a person sends it, and so does choosing an organization or pressing Enter. The month
+               and the kind go with it. Apply sends it too; htmx:hidden hides it while HTMX runs, so it shows only
+               without HTMX. *@
+            <form method="get" action="@Url.Page("./Index", new { month = (string?)null })" class="flex min-w-0 flex-wrap items-center gap-3" aria-label="Filter the calendar">
+                <input type="hidden" name="@EventCalendarAddress.MonthKey" value="@EventCalendarAddress.MonthValue(view.Month)">
+                @if (view.Kind is AppointmentKind kept)
+                {
+                    <input type="hidden" name="@CalendarQuery.KindKey" value="@ListQuery.Name(kept)">
+                }
+                <select id="calendar-owner" name="@CalendarQuery.OwnerKey" aria-label="Whose appointments" class="w-auto! max-w-full"
+                        hx-get="@Url.Page("./Index")" hx-trigger="change" hx-include="closest form" hx-push-url="true"
+                        autofocus="@Model.FilterFocused">
+                    <option value="">Everyone</option>
+                    @foreach (UserReference owner in Model.Owners)
+                    {
+                        <option value="@owner.Id.Value" selected="@(owner.Id == view.Owner?.Id)">@owner.Name.Value@(owner.ArchivedOn is null ? string.Empty : " (archived)")</option>
+                    }
+                </select>
+                @* The Combo box component: the text is what counts, so without script it is a text input. Its own
+                   request for suggestions fills its panel, and marks nothing on the calendar as waiting. *@
+                <div combo-box data-combo-adds class="w-60 max-w-full">
+                    <input type="text" id="calendar-organization" name="@CalendarQuery.OrganizationKey" value="@typed"
+                           placeholder="Filter by organization" aria-label="Organization" autocomplete="off"
+                           aria-invalid="@(refusal is null ? null : "true")"
+                           aria-describedby="@(refusal is null ? null : "calendar-organization-refusal")"
+                           hx-get="@Url.Page("./Index", "Suggest")" hx-trigger="input changed delay:200ms, suggest"
+                           hx-target="#calendar-organizations" hx-swap="innerHTML" hx-sync="this:replace"
+                           hx-indicator="this" />
+                    <input type="hidden" value="@view.Organization?.Id.Value" data-combo-id />
+                    <button button="icon" button-size="small" type="button" hidden tabindex="-1" data-action="show-suggestions"
+                            aria-label="Show the organizations"><icon name="chevron-down" /></button>
+                    <div combo-box="suggestions" id="calendar-organizations" hidden></div>
+                </div>
+                <span class="sr-only" role="status" id="organization-status"></span>
+                <button button="secondary" class="htmx:hidden" type="submit">Apply</button>
+                @if (Model.IsFiltered)
+                {
+                    <a button="ghost" id="@IndexModel.ClearFiltersId" asp-page="./Index" asp-all-route-data="Model.UnfilteredRouteValues()">Clear filters</a>
+                }
+            </form>
+            <nav segmented aria-label="Kind">
+                <a segmented="segment" id="calendar-kind-all" asp-page="./Index" asp-all-route-data="Model.KindRouteValues(null)"
+                   aria-current="@(view.Kind is null ? "page" : null)">All</a>
+                @foreach (AppointmentKind kind in AppointmentKinds.All)
+                {
+                    <a segmented="segment" id="calendar-kind-@ListQuery.Name(kind)" asp-page="./Index" asp-all-route-data="Model.KindRouteValues(kind)"
+                       aria-current="@(view.Kind == kind ? "page" : null)">@(AppointmentKinds.Name(kind))s</a>
+                }
+            </nav>
+            @if (refusal is not null)
+            {
+                <div class="flex basis-full flex-wrap items-center gap-2">
+                    <span field="message" id="calendar-organization-refusal">@refusal The calendar shows every organization.</span>
+                    @foreach (string name in Model.OrganizationMatch.Candidates.Select(match => match.Name))
+                    {
+                        <a button="secondary" button-size="small" asp-page="./Index" asp-all-route-data="Model.OrganizationRouteValues(name)">@name</a>
+                    }
+                </div>
+            }
+        </div>
+        <div busy-bar></div>
+
+        <div event-calendar="weekdays" aria-hidden="true">
+            @foreach (DayOfWeek weekday in Model.Weekdays)
+            {
+                <span>@EventCalendarMonth.WeekdayName(weekday)</span>
+            }
+        </div>
+        <ol event-calendar="days" aria-labelledby="calendar-month">
+            @foreach (AppointmentDay day in Model.Days)
+            {
+                int lines = EventCalendarMonth.LinesFor(day.Appointments.Count);
+                <li event-calendar="@EventCalendarMonth.PartFor(day.IsInMonth, day.Appointments.Count)">
+                    <time event-calendar="@(day.IsToday ? "today" : "date")" datetime="@EventCalendarAddress.DayValue(day.Date)">
+                        <span class="sr-only">@EventCalendarMonth.DayName(day.Date)@(day.IsToday ? ", today" : string.Empty)</span>
+                        <span event-calendar="@(day.IsToday ? "today-number" : "number")" aria-hidden="true">@day.Date.Day</span>
+                        <span event-calendar="name" aria-hidden="true">@EventCalendarMonth.ShortDayName(day.Date)</span>
+                    </time>
+                    @if (day.Appointments.Count > 0)
+                    {
+                        <ul event-calendar="lines">
+                            @foreach ((int place, AppointmentSummary appointment) in day.Appointments.Index())
+                            {
+                                <li event-calendar="@(place < lines ? "item" : "extra")"><partial name="_AppointmentLine" model="Model.LineFor(appointment)" /></li>
+                            }
+                        </ul>
+                    }
+                    @if (lines < day.Appointments.Count)
+                    {
+                        <a event-calendar="more" id="@IndexModel.MoreId(day.Date)" asp-page="./Index" asp-all-route-data="Model.DayRouteValues(day.Date)">+@(day.Appointments.Count - lines) more<span class="sr-only"> on @EventCalendarMonth.DayName(day.Date)</span></a>
+                    }
+                </li>
+            }
+        </ol>
+    </div>
+
+    @if (Model.Opened is not null)
+    {
+        <partial name="_AppointmentPanel" model="Model" />
+    }
+    else if (Model.OpenedDay is not null)
+    {
+        <partial name="_DayPanel" model="Model" />
+    }
+</section>

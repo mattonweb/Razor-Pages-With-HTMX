@@ -1,0 +1,50 @@
+@model HTMX.Adapter.Customers.Contracts.AppointmentSingleResponse
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Calendar
+@*
+    An appointment's fields, which its side panel shows in one column and its own page in as many as fit. The records it
+    names are related-record links, muted and followed by a chip once they are archived.
+*@
+@{
+    OrganizationReference organization = Model.Organization;
+    RecordChange created = Model.Created;
+    RecordChange changed = Model.LastModified;
+}
+<dl fields>
+    <div><dt>When</dt><dd><time datetime="@AppointmentTimes.MachineTime(Model.Period.Start)">@AppointmentTimes.InWords(Model.Period)</time></dd></div>
+    <div>
+        <dt>Organization</dt>
+        <dd>
+            <span class="inline-flex items-center gap-2">
+                <a related="@(organization.ArchivedOn is null ? string.Empty : "archived")" asp-page="/Organizations/Details" asp-route-id="@organization.Id.Value"><icon name="building" size="sm" />@organization.Name.Value</a>
+                @if (organization.ArchivedOn is not null)
+                {
+                    <span chip="neutral">Archived</span>
+                }
+            </span>
+        </dd>
+    </div>
+    <div>
+        <dt>Contact</dt>
+        @if (Model.Contact is ContactReference contact)
+        {
+            <dd>
+                <span class="inline-flex items-center gap-2">
+                    <a related="@(contact.ArchivedOn is null ? string.Empty : "archived")" asp-page="/Contacts/Details" asp-route-id="@contact.Id.Value"><icon name="user" size="sm" />@contact.Name.Value</a>
+                    @if (contact.ArchivedOn is not null)
+                    {
+                        <span chip="neutral">Archived</span>
+                    }
+                </span>
+            </dd>
+        }
+        else
+        {
+            <dd><span class="text-fg-muted">Not set</span></dd>
+        }
+    </div>
+    <div><dt>Owner</dt><dd><partial name="_UserLink" model="Model.Owner" /></dd></div>
+    <div><dt>Identifier</dt><dd class="font-mono text-[0.93em]">@Model.Id.Value</dd></div>
+    <div><dt>Created</dt><dd><partial name="_Moment" model="created.On" /> by <partial name="_UserLink" model="created.By" /></dd></div>
+    <div><dt>Updated</dt><dd><partial name="_Moment" model="changed.On" /> by <partial name="_UserLink" model="changed.By" /></dd></div>
+</dl>

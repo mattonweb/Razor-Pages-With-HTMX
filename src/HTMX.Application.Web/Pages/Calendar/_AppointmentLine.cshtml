@@ -1,0 +1,21 @@
+@model HTMX.Application.Web.Pages.Calendar.AppointmentLine
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Calendar
+@*
+    An appointment's line, on the calendar and in a day's whole list. It is a link to the appointment's own page, which
+    works without script; HTMX asks instead for the calendar with the appointment in the side panel, and pushes that
+    address. A screen reader reads the time, the title, the kind in words, when it ends and who it is with. The archive
+    icon marks one that names a record archived since, and the name says so.
+*@
+@{
+    AppointmentSummary appointment = Model.Appointment;
+    OfficePeriod period = appointment.Period;
+    string kind = AppointmentKinds.Name(appointment.Kind).ToLowerInvariant();
+    bool namesArchived = appointment.Organization.ArchivedOn is not null
+        || appointment.Contact?.ArchivedOn is not null
+        || appointment.Owner.ArchivedOn is not null;
+}
+<a event-calendar="line" event-calendar-tone="@AppointmentKinds.Tone(appointment.Kind)" id="@Model.Id"
+   asp-page="/Calendar/Details" asp-route-id="@appointment.Id.Value"
+   hx-get="@Model.PanelAddress" hx-push-url="true" aria-current="@(Model.IsCurrent ? "true" : null)"><icon name="@AppointmentKinds.Icon(appointment.Kind)" /><time event-calendar="time" datetime="@AppointmentTimes.MachineTime(period.Start)">@AppointmentTimes.TimeOf(period.Start)</time><span event-calendar="title">@appointment.Title.Value</span>@if (namesArchived)
+{<icon name="archive" />}<span class="sr-only">, @kind until @AppointmentTimes.TimeOf(period.End) with @appointment.Organization.Name.Value@(namesArchived ? ", names an archived record" : string.Empty)</span></a>

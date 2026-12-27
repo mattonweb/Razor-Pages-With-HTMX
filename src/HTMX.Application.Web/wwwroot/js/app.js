@@ -345,13 +345,18 @@
   // A side panel, a dialog marked data-side-panel, is not modal: the page beside it stays usable, and the server draws
   // it open. Its close link, marked data-side-panel-close, leads to the page without it. Escape, or a click outside
   // the panel on nothing that acts by itself, presses that link, unless a modal dialog or a popover is open, which
-  // Escape and the click close first. Whichever closes it, the keyboard goes first to the link that opened it, named
-  // by the panel's data-opened-by, so that HTMX puts it back there in the content it swaps in. Without script the
-  // close link alone closes it, loading the page.
+  // Escape and the click close first. Whichever closes it, the keyboard goes first to the link that opened it, so that
+  // HTMX puts it back there in the content it swaps in. The panel's data-opened-by holds that link's id, or several with
+  // a space between, of which the first on the screen takes the keyboard. Without script the close link alone closes
+  // the panel, loading the page.
   const sidePanel = () => document.querySelector("[data-side-panel]");
   const somethingOnTop = () => document.querySelector("dialog:modal, :popover-open") !== null;
   const giveBackKeyboard = (panel) =>
-    document.getElementById(panel.dataset.openedBy)?.focus({ preventScroll: true });
+    panel.dataset.openedBy
+      .split(" ")
+      .map((id) => document.getElementById(id))
+      .find((link) => link?.checkVisibility())
+      ?.focus({ preventScroll: true });
   const closeSidePanel = (panel) => {
     giveBackKeyboard(panel);
     panel.querySelector("[data-side-panel-close]")?.click();

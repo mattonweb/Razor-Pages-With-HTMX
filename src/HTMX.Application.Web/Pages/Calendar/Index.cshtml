@@ -1,0 +1,18 @@
+@page "/calendar"
+@model HTMX.Application.Web.Pages.Calendar.IndexModel
+@{
+    ViewData["Title"] = "Calendar";
+    ViewData["Section"] = "Calendar";
+}
+
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><span aria-current="page">Calendar</span></li></ol>
+    </nav>
+    <div page-header="title-row">
+        <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Calendar</h1>
+    </div>
+</header>
+
+@* The calendar is a partial: the page renders it here, and the handler sends it alone to an HTMX request. *@
+<partial name="@IndexModel.CalendarPartial" model="Model" />

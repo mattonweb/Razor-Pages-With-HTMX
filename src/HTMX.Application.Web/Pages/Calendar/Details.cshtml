@@ -1,0 +1,37 @@
+@page "/calendar/{id:long}"
+@model HTMX.Application.Web.Pages.Calendar.DetailsModel
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Calendar
+@{
+    ViewData["Title"] = Model.Appointment?.Title.Value ?? "Appointment not found";
+    ViewData["Section"] = "Calendar";
+}
+
+@if (Model.Appointment is AppointmentSingleResponse appointment)
+{
+    <header page-header>
+        <nav breadcrumbs aria-label="Breadcrumb">
+            <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="./Index">Calendar</a></li><li><span aria-current="page">@appointment.Title.Value</span></li></ol>
+        </nav>
+        <div page-header="title-row">
+            <div page-header="title">
+                <h1 tabindex="-1" autofocus="@Model.HeadingFocused">@appointment.Title.Value</h1>
+                <span chip="@AppointmentKinds.Tone(appointment.Kind)"><icon name="@AppointmentKinds.Icon(appointment.Kind)" />@AppointmentKinds.Name(appointment.Kind)</span>
+            </div>
+            <div page-header="actions">
+                <a button="secondary" asp-page="./Index" asp-all-route-data="DetailsModel.CalendarRouteValues(appointment)"><icon name="calendar" />Show on the calendar</a>
+            </div>
+        </div>
+    </header>
+
+    <section card aria-labelledby="details-heading">
+        <header card="header"><h2 id="details-heading">Details</h2></header>
+        <div card="body">
+            <partial name="_AppointmentFields" model="appointment" />
+        </div>
+    </section>
+}
+else
+{
+    <partial name="_AppointmentNotFound" model="Model.Missing" />
+}

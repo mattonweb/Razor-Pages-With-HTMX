@@ -99,6 +99,10 @@
                aria-current="@(ViewData["Section"] as string == "Users" ? "page" : null)">
                 <icon name="users" /><span side-nav="label">Users</span>
             </a>
+            <a side-nav="link" asp-page="/Calendar/Index" title="Calendar"
+               aria-current="@(ViewData["Section"] as string == "Calendar" ? "page" : null)">
+                <icon name="calendar" /><span side-nav="label">Calendar</span>
+            </a>
             <a side-nav="link" asp-page="/Components/Index" title="Components"
                aria-current="@(ViewData["Section"] as string == "Components" ? "page" : null)">
                 <icon name="palette" /><span side-nav="label">Components</span>

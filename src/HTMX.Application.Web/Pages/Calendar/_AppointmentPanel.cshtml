@@ -1,0 +1,30 @@
+@model HTMX.Application.Web.Pages.Calendar.IndexModel
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Calendar
+@*
+    The Side panel component on one appointment, drawn open by the server when the address names it, so no script has to
+    show it. The close link leads to the same view without it and takes the keyboard as the panel opens; HTMX waits 200ms
+    before swapping, so that the panel slides out.
+*@
+@{
+    AppointmentSingleResponse opened = Model.Opened
+        ?? throw new InvalidOperationException("The panel needs the appointment.");
+}
+<dialog side-panel open aria-labelledby="calendar-panel-heading" data-side-panel data-opened-by="@IndexModel.OpenersOf(opened)">
+    <header side-panel="header">
+        <div side-panel="title">
+            <h2 id="calendar-panel-heading">@opened.Title.Value</h2>
+            <span chip="@AppointmentKinds.Tone(opened.Kind)"><icon name="@AppointmentKinds.Icon(opened.Kind)" />@AppointmentKinds.Name(opened.Kind)</span>
+        </div>
+        <a button="icon" id="calendar-panel-close" asp-page="./Index" asp-all-route-data="Model.RouteValues()"
+           hx-swap="outerHTML swap:200ms" data-side-panel-close aria-label="Close" autofocus><icon name="x" /></a>
+    </header>
+    @* The links in the fields and Open full record leave the calendar, so they load the whole page, as the layout's
+       links do, rather than being swapped into the card. *@
+    <div side-panel="body" hx-target:inherited="body" hx-swap:inherited="innerHTML">
+        <partial name="_AppointmentFields" model="opened" />
+    </div>
+    <footer side-panel="footer">
+        <a button="secondary" asp-page="./Details" asp-route-id="@opened.Id.Value" hx-target="body" hx-swap="innerHTML">Open full record</a>
+    </footer>
+</dialog>

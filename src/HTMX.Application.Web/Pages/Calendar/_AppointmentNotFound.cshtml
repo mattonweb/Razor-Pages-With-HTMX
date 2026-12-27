@@ -1,0 +1,20 @@
+@model MissingRecord
+@*
+    What an appointment's page shows for an identifier that names none, inside the application's frame. The page that
+    renders it also sets the status 404 Not Found.
+*@
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="./Index">Calendar</a></li><li><span aria-current="page">Not found</span></li></ol>
+    </nav>
+    <div page-header="title-row"><h1 tabindex="-1" autofocus="@Model.HeadingFocused">Appointment not found</h1></div>
+</header>
+
+<div card>
+    <div empty-state>
+        <icon name="calendar" />
+        <h2>No appointment has the identifier @Model.Id</h2>
+        <p>It may have been deleted, or the link may be mistyped.</p>
+        <a button="secondary" asp-page="./Index">Back to the calendar</a>
+    </div>
+</div>
