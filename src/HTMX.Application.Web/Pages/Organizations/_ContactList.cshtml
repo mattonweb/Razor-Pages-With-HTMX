@@ -1,6 +1,7 @@
 @model HTMX.Application.Web.Pages.Organizations.ContactsModel
 @using System.Globalization
 @using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Calendar
 @*
     The Contacts tab's list: one card, which the tab renders and an action on a row draws again. Every link and form in
     the card loads over HTMX; in HTMX 4 an attribute reaches the card's descendants only when it says :inherited.
@@ -17,9 +18,10 @@
     which takes no one in, does not offer it.
 
     An archived contact's menu ends with Delete permanently, which cannot be undone, so it opens a confirm dialog whose
-    own form posts to the list's address with the version the row shows. A delete changes the count on the Contacts
+    own form posts to the list's address with the version the row shows. While an appointment on the calendar is with the
+    contact, the same menu item opens a dialog that says so instead, links to the calendar, and posts nothing. A delete changes the count on the Contacts
     tab's label, which the tab's whole content, #organization, holds. The dialogs come after the table: after a swap
-    HTMX focuses only the first element that says autofocus, and each dialog's Cancel says it, so the row's menu
+    HTMX focuses only the first element that says autofocus, and each dialog's Cancel or OK says it, so the row's menu
     button, or the heading once a delete leaves no row, must come first.
 *@
 @{
@@ -146,22 +148,44 @@
             {
                 string dialog = $"contact-{contact.Id.Value}-delete";
                 string deleteAction = Model.DeleteAction(contact);
-                <dialog dialog="confirm" id="@dialog" aria-labelledby="@(dialog)-title" aria-describedby="@(dialog)-text">
-                    <form method="post" action="@deleteAction" asp-antiforgery="true"
-                          hx-post="@deleteAction" hx-target="#organization"
-                          hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
-                        <input type="hidden" name="version" value="@contact.Version.Value" />
-                        <header dialog="header"><h2 id="@(dialog)-title">Delete @contact.Name.Value permanently?</h2></header>
-                        <div dialog="confirm-body">
-                            <span dialog="icon"><icon name="trash" /></span>
-                            <div dialog="message" id="@(dialog)-text"><p>This removes @contact.Name.Value and their history, and takes them off this list. It cannot be undone.</p></div>
-                        </div>
-                        <footer dialog="footer">
-                            <button button="secondary" type="button" commandfor="@dialog" command="close" autofocus>Cancel</button>
-                            <button button="danger" type="submit">Delete permanently</button>
-                        </footer>
-                    </form>
-                </dialog>
+                if (contact.LatestAppointment is AppointmentReference latest)
+                {
+                    <dialog dialog="confirm" id="@dialog" aria-labelledby="@(dialog)-title" aria-describedby="@(dialog)-text">
+                        <form method="dialog">
+                            <header dialog="header"><h2 id="@(dialog)-title">@contact.Name.Value can't be deleted</h2></header>
+                            <div dialog="confirm-body">
+                                <span dialog="icon-warning"><icon name="alert" /></span>
+                                <div dialog="message" id="@(dialog)-text">
+                                    <p>Appointments on the calendar are with @contact.Name.Value, and would be left with no one.</p>
+                                    <p>Leave them archived: they stay on this list, muted.</p>
+                                </div>
+                            </div>
+                            <footer dialog="footer">
+                                <a button="secondary" asp-page="/Calendar/Index" asp-all-route-data="CalendarQuery.Showing(latest)" hx-target="body" hx-swap="innerHTML">Show their appointments</a>
+                                <button button="primary" type="button" commandfor="@dialog" command="close" autofocus>OK</button>
+                            </footer>
+                        </form>
+                    </dialog>
+                }
+                else
+                {
+                    <dialog dialog="confirm" id="@dialog" aria-labelledby="@(dialog)-title" aria-describedby="@(dialog)-text">
+                        <form method="post" action="@deleteAction" asp-antiforgery="true"
+                              hx-post="@deleteAction" hx-target="#organization"
+                              hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+                            <input type="hidden" name="version" value="@contact.Version.Value" />
+                            <header dialog="header"><h2 id="@(dialog)-title">Delete @contact.Name.Value permanently?</h2></header>
+                            <div dialog="confirm-body">
+                                <span dialog="icon"><icon name="trash" /></span>
+                                <div dialog="message" id="@(dialog)-text"><p>This removes @contact.Name.Value and their history, and takes them off this list. It cannot be undone.</p></div>
+                            </div>
+                            <footer dialog="footer">
+                                <button button="secondary" type="button" commandfor="@dialog" command="close" autofocus>Cancel</button>
+                                <button button="danger" type="submit">Delete permanently</button>
+                            </footer>
+                        </form>
+                    </dialog>
+                }
             }
         }
 

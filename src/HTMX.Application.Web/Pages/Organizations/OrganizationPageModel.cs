@@ -12,8 +12,8 @@ using Microsoft.AspNetCore.Mvc;
 /// Restore. The identifier, the toast and the answers an action gives are <see cref="RecordPageModel"/>'s.
 /// </summary>
 /// <remarks>
-/// An archived organization can be deleted permanently, after a confirm dialog, unless contacts still belong to it;
-/// then the dialog says why not.
+/// An archived organization can be deleted permanently, after a confirm dialog, unless contacts still belong to it
+/// or appointments on the calendar are with it; then the dialog says why not.
 /// </remarks>
 public abstract class OrganizationPageModel : RecordPageModel
 {
@@ -39,10 +39,13 @@ public abstract class OrganizationPageModel : RecordPageModel
     public OrganizationSingleResponse? Organization { get; private set; }
 
     /// <summary>
-    /// Gets a value indicating whether contacts belong to the organization, archived ones included, which keeps it
-    /// from being deleted. The organization already counts them, so this asks nothing more.
+    /// Gets a value indicating whether contacts belong to the organization, archived ones included, or appointments on
+    /// the calendar are with it, either of which keeps it from being deleted. The organization already names both, so
+    /// this asks nothing more.
     /// </summary>
-    public bool InUse => this.Organization is OrganizationSingleResponse organization && organization.Contacts.Value > 0;
+    public bool InUse =>
+        this.Organization is OrganizationSingleResponse organization
+        && (organization.Contacts.Value > 0 || organization.LatestAppointment is not null);
 
     /// <summary>
     /// Gets the service the tab reads and changes the organization through.
