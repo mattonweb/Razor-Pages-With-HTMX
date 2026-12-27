@@ -296,11 +296,13 @@ out any class no page uses.
   replaces the list's card alone, keeping the keyboard on the segment pressed by its id; without HTMX each segment
   loads the page. Its folder, `Pages/Components/Segmented/`, also holds `SegmentedTagHelper.cs`, which draws every
   segmented control in the application, and the projects it shows, `SegmentedSamples.cs`.
-- **`/components/tabs`** — the tabs and their parts: an invented contact, Pat Example, with Details, History and
+- **`/components/tabs`** — the tabs and their options: an invented contact, Pat Example, with Details, History and
   Notes, the last two each with a count of its entries. Each tab shows one section, at an address of its own in the
   query string, and HTMX replaces the record's card alone, keeping the keyboard on the tab pressed by its id; without
-  HTMX each tab loads the page. Its folder, `Pages/Components/Tabs/`, also holds `TabsTagHelper.cs`, which draws
-  every set of tabs in the application, and the entries it shows, `TabsSamples.cs`.
+  HTMX each tab loads the page. The options are examples: icons, a tab that cannot be opened yet, and a column of tabs,
+  a row again where there is no room, whose section HTMX takes out of the whole page with `hx-select`. Its folder,
+  `Pages/Components/Tabs/`, also holds `TabsTagHelper.cs`, which draws every set of tabs in the application, and the
+  entries it shows, `TabsSamples.cs`.
 - **`/components/pager`** — the pager and its parts: the foot of a list of 128 invented orders, with how many rows
   show and of how many, Previous and Next, and Rows per page. It pages by key, as the record lists do, with the cursor
   and the page size in the query string under their keys, and Previous, Next and Rows per page take the page's main
@@ -316,11 +318,11 @@ out any class no page uses.
   second press while the first is on its way. Two examples show its other forms: page numbers (`?at=5`), seven places
   at most, chosen by `PagerNumbers.cs`, whose card HTMX replaces alone, keeping the keyboard on the control pressed; and
   a compact pager on one line, for a small card.
-- **`/components/breadcrumbs`** — the breadcrumbs and their parts: the page's own trail is the sample, since a
-  second trail would be a second landmark with the same label, and a table gives the trail each kind of page in the
-  application draws, from a list to a contact's edit form. The "/" between items has empty alternative text, so a
-  screen reader does not read it. Its folder, `Pages/Components/Breadcrumbs/`, also holds
-  `BreadcrumbsTagHelper.cs`, which draws every trail in the application.
+- **`/components/breadcrumbs`** — the breadcrumbs and their options: a table gives the trail each kind of page in the
+  application draws, from a list to a contact's edit form. The "/" between items has empty alternative text, so a screen
+  reader does not read it. The examples are a trail, one that starts with a home icon, and a long one, whose middle
+  folds into a menu; each names its landmark as a sample, since a page has one Breadcrumb. Its folder,
+  `Pages/Components/Breadcrumbs/`, also holds `BreadcrumbsTagHelper.cs`, which draws every trail in the application.
 - **`/components/page-header`** — the page header and its parts: the page's own header, with its trail, its title
   and a muted line, and a sample of the header a record's page draws, an invented contact with its status chip, its
   version badge, and Archive and Edit, whose buttons do nothing. The sample sits in a card, so its heading is an `h2`
@@ -514,14 +516,15 @@ out any class no page uses.
   `aria-busy="true"` until then. Without HTMX the shapes hold a link to the same handler, which loads the whole page
   with the figures drawn. Its folder, `Pages/Components/Skeleton/`, also holds `SkeletonTagHelper.cs`, which draws
   every skeleton in the application, and `Styles/app.css` gains the shapes' fade, `animate-pulse`.
-- **`/components/steps`** — the steps and their states, above a form that sets up a workspace in three steps: a
-  name, a region and a review. Each step posts the whole form to the page, the earlier steps' values in hidden
-  fields, and the server checks the steps so far and answers with the form's card at the next step, or at the step to
-  fix with 422; HTMX swaps the card, so the steps move on with it, and the step's heading takes the keyboard. Back
-  is a submit button of its own, and a hidden default button first in the form makes Enter move on. Without HTMX
-  each answer is the whole page, and the last step redirects back with a toast. The sample keeps nothing. Its
-  folder, `Pages/Components/Steps/`, also holds `StepsTagHelper.cs`, which draws every set of steps in the
-  application.
+- **`/components/steps`** — the steps and their options, below a form that sets up a workspace in three steps: a name, a
+  region and a review. Each step posts the whole form to the page, the earlier steps' values in hidden fields, and the
+  server checks the steps so far and answers with the form's card at the next step, or at the step to fix with 422; HTMX
+  swaps the card, so the steps move on with it, and the step's heading takes the keyboard. Back is a submit button of
+  its own, and so is each finished step, which posts its number to go back to it, and a hidden default button first in
+  the form makes Enter move on. Without HTMX each answer is the whole page, and the last step redirects back with a
+  toast. The sample keeps nothing. The options are examples: the states, one with an error, a line of detail, links back
+  to finished steps, and a column. Its folder, `Pages/Components/Steps/`, also holds `StepsTagHelper.cs`, which draws
+  every set of steps in the application.
 - **`/components/tooltip`** — the tooltip and its four sides: a toolbar of icon-only buttons, each named by its
   tooltip through `aria-labelledby`, and buttons whose tooltips describe them through `aria-describedby`. The
   stylesheet shows a tooltip while the pointer or the keyboard is on its control, and lets the pointer move onto it;
@@ -636,12 +639,12 @@ out any class no page uses.
   buttons, and those inside a range are marked as between its ends. Its folder,
   `Pages/Components/Calendar/`, also holds `CalendarTagHelper.cs`, which draws every calendar in the application, and
   `CalendarWeeks.cs`, which lays a month out.
-- **`/components/footer`** — the footer: the foot a front page for this application would have, shown at the end of
-  a card, with the product and its links grouped under Records, Components and Project, each group a `nav` named by
-  its heading. Its columns are at least 160px wide and as many to a row as fit, so they stack on a phone with no
-  breakpoint. It needs no HTMX of its own: its links are boosted with every other link on the page. The application's
-  own pages have no footer, since the side nav holds every way on. Its folder, `Pages/Components/Footer/`, also holds
-  `FooterTagHelper.cs`, which draws every footer in the application.
+- **`/components/footer`** — the footer: two examples: the foot a front page for this application would have, with the
+  product and its links grouped under Records, Components and Project, each group a `nav` named by its heading. Its
+  columns are at least 160px wide and as many to a row as fit, so they stack on a phone with no breakpoint. The other is
+  one centered line, for a page such as a sign-in. It needs no HTMX of its own: its links are boosted with every other
+  link on the page. The application's own pages have no footer, since the side nav holds every way on. Its folder,
+  `Pages/Components/Footer/`, also holds `FooterTagHelper.cs`, which draws every footer in the application.
 - **`/components/carousel`** — the carousel: a tour of this application, five slides shown one at a time, each a picture
   drawn from an icon over its caption. Previous and Next go round in a loop and a dot goes to each slide; the slide is
   in the address (`?slide=2`). The controls declare `hx-boost:inherited` with the carousel as the target and
@@ -722,11 +725,12 @@ out any class no page uses.
   too. It needs no script and no HTMX. Its folder, `Pages/Components/Aura/`, also holds `AuraTagHelper.cs`, which
   draws every aura in the application.
 - **`/components/megamenu`** — the megamenu: a bar of the brand's five sections, each a button that opens a panel of
-  links to its component pages, 85 in all, each with a line about it. Each button opens the popover after it with
-  `popovertarget`, so the browser keeps one panel open at a time and closes it on Escape or a click outside, and CSS
-  anchor positioning places it under the bar, as wide as it. It needs no script and no HTMX: the server draws all five
-  panels with the page, so they are there without HTMX too. Its folder, `Pages/Components/Megamenu/`, also holds
-  `MegamenuTagHelper.cs`, which draws every megamenu in the application, and `MegamenuGroups.cs`, the places it lists.
+  links to its component pages, 85 in all, each with a line about it. A second bar ends with a search and a user menu.
+  Each button opens the popover after it with `popovertarget`, so the browser keeps one panel open at a time and closes
+  it on Escape or a click outside, and CSS anchor positioning places it under the bar, as wide as it. It needs no script
+  and no HTMX: the server draws every panel with the page, so they are there without HTMX too. Its folder,
+  `Pages/Components/Megamenu/`, also holds `MegamenuTagHelper.cs`, which draws every megamenu in the application, and
+  `MegamenuGroups.cs`, the places it lists.
 - **`/components/progress-bar`** — the progress bar: invented tasks held still at three points on their way, each a
   field whose label says how far it has got in words or figures, so the bar is never the only way to tell, and three no
   longer moving, in the tones for finished, held up and stopped short. The bar is
@@ -738,38 +742,41 @@ out any class no page uses.
   without the trigger, which stops the polling, and comes with a toast. Without HTMX its **Check again** link loads the
   page at the job. Its folder, `Pages/Components/ProgressBar/`, also holds `ProgressBarTagHelper.cs`, which draws every
   progress bar in the application, the File input page's among them.
-- **`/components/app-shell`** — the app shell: the frame around every page, which is the page's own sample, so it
-  points at the parts around it rather than drawing a second frame. The header sticks to the top with the menu button,
-  the product and, at its end, the theme controller and the avatar; the side nav is full in a wide window and an icon
-  rail in a narrower one, and fills a narrow window when the menu button opens it, until Escape or a link closes it.
-  In a window at least 1024px wide the menu button's choice lasts from page to page: the script keeps a rail in a
-  cookie named `nav` for a year, and `NavCookie.cs`, beside the page, reads it as the layout draws the shell.
-  Its one HTMX attribute is `hx-boost:inherited` on the body: the server draws the shell with every page, its current
-  link marked, and HTMX swaps it in whole. Its folder, `Pages/Components/AppShell/`, also holds
-  `AppShellTagHelper.cs`, which the layout draws the shell with. Its HTMX section ends with a clock, the server's time,
-  which only a signed-in visitor may see, and which has a page of its own at `/components/app-shell/clock`. The visitor
-  signs in at `/components/visitor-sign-in` for thirty seconds that do not slide, through a cookie scheme of its own
-  beside the Demo sign-in. With no sign-in, or once it has expired, **Check the time** gets 204 and `HX-Redirect`, so
-  that HTMX loads the sign-in page in the window rather than drawing it, shell and all, inside the clock, and the
-  sign-in comes back to the App shell page, which `HX-Current-URL` named. Without HTMX the link loads the clock's page,
-  and the browser is redirected to the sign-in and back there. Below the clock is the Visitors' room, which only a
-  visitor signed in with a pass may enter, by a policy that names the visitor's cookie sign-in, and which has a page of
-  its own at `/components/app-shell/room`. A visitor without a pass is refused before that page's handler runs:
-  **Enter the room** gets 204 and `HX-Redirect`, so that HTMX loads `/components/visitor-access-denied` in the window,
-  whose **Sign in again** comes back to the App shell page. Without HTMX the browser is redirected to the same page,
-  and comes back to the room's own.
+- **`/components/app-shell`** — the app shell: the frame around every page, which is the page's own sample, so it points
+  at the parts around it rather than drawing a second frame. The header sticks to the top with the menu button, the
+  product and, at its end, the theme controller and the avatar; the side nav is full in a wide window and an icon rail
+  in a narrower one, and fills a narrow window when the menu button opens it, until Escape or a link closes it. Three
+  examples show what a header may also hold: a search, which is a GET form to the organizations; the notices, a button
+  that counts the new ones over a popover, where marking them seen morphs the header (`outerMorph`), so that the popover
+  stays open; and a user menu, whose Sign out only says that the demo has no sign-in. In a window at least 1024px wide
+  the menu button's choice lasts from page to page: the script keeps a rail in a cookie named `nav` for a year, and
+  `NavCookie.cs`, beside the page, reads it as the layout draws the shell. Its one HTMX attribute is
+  `hx-boost:inherited` on the body: the server draws the shell with every page, its current link marked, and HTMX swaps
+  it in whole. Its folder, `Pages/Components/AppShell/`, also holds `AppShellTagHelper.cs`, which the layout draws the
+  shell with. Its HTMX section ends with a clock, the server's time, which only a signed-in visitor may see, and which
+  has a page of its own at `/components/app-shell/clock`. The visitor signs in at `/components/visitor-sign-in` for
+  thirty seconds that do not slide, through a cookie scheme of its own beside the Demo sign-in. With no sign-in, or once
+  it has expired, **Check the time** gets 204 and `HX-Redirect`, so that HTMX loads the sign-in page in the window
+  rather than drawing it, shell and all, inside the clock, and the sign-in comes back to the App shell page, which
+  `HX-Current-URL` named. Without HTMX the link loads the clock's page, and the browser is redirected to the sign-in and
+  back there. Below the clock is the Visitors' room, which only a visitor signed in with a pass may enter, by a policy
+  that names the visitor's cookie sign-in, and which has a page of its own at `/components/app-shell/room`. A visitor
+  without a pass is refused before that page's handler runs: **Enter the room** gets 204 and `HX-Redirect`, so that HTMX
+  loads `/components/visitor-access-denied` in the window, whose **Sign in again** comes back to the App shell page.
+  Without HTMX the browser is redirected to the same page, and comes back to the room's own.
 - **`/components/avatar`** — the avatar's options, each an example: initials beside a name, a picture, three sizes, and
   a group that ends in "+3". The signed-in user's is in every page's header, an image to a screen reader named "Signed
   in as" and the user's name; an avatar beside a written name is hidden from a screen reader, which would read the name
   twice. Grids and histories show names alone. It needs no script and no HTMX. Its folder, `Pages/Components/Avatar/`,
   also holds `AvatarTagHelper.cs`, which draws every avatar in the application. The people are invented and their
   pictures drawn for this application.
-- **`/components/side-nav`** — the side nav: the application's pages drawn again full and as an icon rail, with the
-  group labels that the layout's short nav has no need of. The current section's link says `aria-current="page"`,
-  which both a screen reader and the stylesheet read; in the rail the labels leave the screen but stay for a screen
-  reader, and each link's title gives a tooltip. It has no HTMX of its own: its links are boosted, and the server draws
-  the nav again with each page, its section marked. Its folder, `Pages/Components/SideNav/`, also holds
-  `SideNavTagHelper.cs`, which the layout draws the nav with.
+- **`/components/side-nav`** — the side nav: the application's pages drawn again full and as an icon rail, with what the
+  layout's short nav has no need of: group labels, counts, and branches, each a `<details>` the browser opens and
+  closes. In the rail, which has no room for a second level, a plain link takes a branch's place. The current section's
+  link says `aria-current="page"`, which both a screen reader and the stylesheet read; in the rail the labels leave the
+  screen but stay for a screen reader, and each link's title gives a tooltip. It has no HTMX of its own: its links are
+  boosted, and the server draws the nav again with each page, its section marked. Its folder,
+  `Pages/Components/SideNav/`, also holds `SideNavTagHelper.cs`, which the layout draws the nav with.
 - **`/components/toast`** — the toast: an invented reminder, sent and withdrawn, each answered with a toast, the first
   with Undo. One answer updates two places: the card that replaces the reminder's, and an `<hx-partial>` that HTMX swaps
   into the layout's toast region, a polite status region in every page. Undo is a form that posts the withdrawal, so it
@@ -909,7 +916,8 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   and its label show part of it gone, the List page's organizations growing as the last item comes into view, up to a
   hundred, and the Dialog page's Delete asking in its dialog with invoker commands, and on its own page without them
   or with script off, the menu button switching the side nav, for the pages after too, and in a window 320px wide
-  filling the window with it until Escape or a link, a toast leaving on Dismiss and once it has faded, Edge drawing
+  filling the window with it until Escape or a link, the notices in the App shell page's header marked with their popover
+  open, a vertical tab, a folded trail, a branch of a side nav, open and in a rail, and a panel under each megamenu, a toast leaving on Dismiss and once it has faded, Edge drawing
   the favicon from its SVG, the
   keyboard's focus drawn as an outline on each kind of control, in the page's own colors and in the forced colors of a
   Windows contrast theme, a link in a paragraph underlined and a grid's title not, the Grid page's Options table
