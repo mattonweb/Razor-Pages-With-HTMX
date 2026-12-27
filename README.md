@@ -290,12 +290,12 @@ out any class no page uses.
   in the second is a GET form whose answer HTMX takes the list from, so the popover stays open; without HTMX it has an
   Apply button. Its folder, `Pages/Components/Popover/`, also holds `PopoverTagHelper.cs`, which draws every popover
   in the application.
-- **`/components/segmented`** — the segmented control and its parts: a status filter at the right end of a list's
-  toolbar, over six invented projects, whose segments (Active, Archived and All, each with its count) show the active
-  ones, the archived ones or all of them. The view is in the query string under the record lists' key, and HTMX
-  replaces the list's card alone, keeping the keyboard on the segment pressed by its id; without HTMX each segment
-  loads the page. Its folder, `Pages/Components/Segmented/`, also holds `SegmentedTagHelper.cs`, which draws every
-  segmented control in the application, and the projects it shows, `SegmentedSamples.cs`.
+- **`/components/segmented`** — the segmented control and its options, with icons and with counts: a status filter at
+  the right end of a list's toolbar, over six invented projects, whose segments (Active, Archived and All, each with its
+  count) show the active ones, the archived ones or all of them. The view is in the query string under the record lists'
+  key, and HTMX replaces the list's card alone, keeping the keyboard on the segment pressed by its id; without HTMX each
+  segment loads the page. Its folder, `Pages/Components/Segmented/`, also holds `SegmentedTagHelper.cs`, which draws
+  every segmented control in the application, and the projects it shows, `SegmentedSamples.cs`.
 - **`/components/tabs`** — the tabs and their options: an invented contact, Pat Example, with Details, History and
   Notes, the last two each with a count of its entries. Each tab shows one section, at an address of its own in the
   query string, and HTMX replaces the record's card alone, keeping the keyboard on the tab pressed by its id; without
@@ -405,7 +405,8 @@ out any class no page uses.
   redirects back to the page, which shows it. Its folder, `Pages/Components/Field/`, also holds `FieldTagHelper.cs`,
   which draws every field in the application, and the two tag helpers that tie each invalid control to its message,
   `InvalidControlTagHelper.cs` and `ValidationMessageIdTagHelper.cs`, and the one that has a required control say so,
-  `RequiredControlTagHelper.cs`. `ControlSizeTagHelper.cs` gives a control a small or a large size.
+  `RequiredControlTagHelper.cs`. `ControlSizeTagHelper.cs` gives a control a small or a large size. An example shows a
+  select whose options are in groups.
 - **`/components/input-group`** — the input group: an input joined to words, an icon, a select or a button, in three
   sizes. **Check** says whether an invented site's address is free: a GET form, so the address holds the name, whose
   field HTMX takes out of the whole page with `hx-select` and morphs in place, so the keyboard stays in the input.
@@ -538,21 +539,23 @@ out any class no page uses.
   two or four to a row by the card's width, for which `Styles/app.css` gains Tailwind's `3xl` container size. Examples
   add an icon to each tile, a progress bar for a figure on its way to a total, and a link or a small button. Its folder,
   `Pages/Components/Stat/`, also holds `StatTagHelper.cs`, which draws every stat in the application.
-- **`/components/rating`** — the rating: five radio buttons out of sight, each followed by a `star` icon as its
-  label, which the stylesheet fills up to the one chosen, with no script of the page's own. The form says
-  `hx-trigger="change, submit"`, so HTMX sends it as a star is chosen and swaps it in again with a toast, the
-  keyboard staying on the star; with no star chosen it answers 422. Without HTMX an Apply button sends it, and the
-  post redirects back with the score and the toast. A score that cannot be changed is shown as one image named by
-  the score. The sprite gains `star`. Its folder, `Pages/Components/Rating/`, also holds `RatingTagHelper.cs`,
-  which draws every rating in the application.
-- **`/components/range-slider`** — the range slider: the browser's own slider in the accent color, with its value
-  beside its label and its scale under it, limiting a list of invented projects by the size of their teams. The
-  slider says `hx-trigger="input changed delay:250ms"` and `hx-target="#projects"`, so HTMX asks for the list a
-  moment after the thumb stops and swaps the list alone, never the slider under the pointer; an `hx-partial` updates
-  the count in the live region above it, and the size goes in the address, so Back returns to the last one. The
-  application's script keeps the value and `aria-valuetext` in step as the thumb moves. Without HTMX an Apply button
-  sends the slider's form. Its folder, `Pages/Components/RangeSlider/`, also holds `RangeTagHelper.cs`, which draws
-  every range slider in the application.
+- **`/components/rating`** — the rating: five radio buttons out of sight, each followed by a `star` icon as its label,
+  which the stylesheet fills up to the one chosen, with no script of the page's own. The form says `hx-trigger="change,
+  submit"`, so HTMX sends it as a star is chosen and swaps it in again with a toast, the keyboard staying on the star;
+  with no star chosen it answers 422. Without HTMX an Apply button sends it, and the post redirects back with the score
+  and the toast. **Clear rating**, a submit button with a name of its own, takes the score back and puts the keyboard on
+  the first star. A score that cannot be changed is shown as one image named by the score, and an average to the nearest
+  half star, with its figures and how many gave one. The sprite gains `star`. Its folder, `Pages/Components/Rating/`,
+  also holds `RatingTagHelper.cs`, which draws every rating in the application.
+- **`/components/range-slider`** — the range slider: the browser's own slider in the accent color, with its value beside
+  its label and its scale under it, limiting a list of invented projects by the size of their teams. The slider says
+  `hx-trigger="input changed delay:250ms"` and `hx-target="#projects"`, so HTMX asks for the list a moment after the
+  thumb stops and swaps the list alone, never the slider under the pointer; an `hx-partial` updates the count in the
+  live region above it, and the size goes in the address, so Back returns to the last one. The application's script
+  keeps the value and `aria-valuetext` in step as the thumb moves. Without HTMX an Apply button sends the slider's form.
+  Examples show a mark under every step, and a range from one value to another: two sliders over one track, which
+  `form-fields.js` keeps in order, whose answer is taken from the whole page with `hx-select`. Its folder,
+  `Pages/Components/RangeSlider/`, also holds `RangeTagHelper.cs`, which draws every range slider in the application.
 - **`/components/divider`** — the divider's kinds, each an example: an `hr` across a card, a word such as "or" centered
   on a line, a date at the start of one, an `hr` between the items of a row that says `aria-orientation="vertical"`, and
   a vertical line with a word in the middle. Every line is a border, so forced colors draw it. It needs no HTMX, and its
@@ -588,14 +591,15 @@ out any class no page uses.
   security policy allows no inline style, and the element is a progressbar that says "2 of 5 tasks done" in words.
   Its folder, `Pages/Components/RadialProgress/`, also holds `RadialProgressTagHelper.cs`, which draws every radial
   progress in the application.
-- **`/components/swap`** — the swap: invented workshop sessions, each with a star button that says whether it is
-  starred in `aria-pressed` and shows it by which of two icons it holds, an outline or a filled star. The button
-  posts the state it turns its session to, kept on one list for everyone who opens the page, and the server answers
-  with the button's form in that state; `hx-swap="outerMorph"` copies its attributes onto the form and button already
-  in the page, so the keyboard stays on the button and its icons turn as `aria-pressed` changes. The session's number
-  is sent as `session`, not `id`, which would hide the form's own id from the morph. Without HTMX the post redirects
-  to the page at the session. Its folder, `Pages/Components/Swap/`, also holds `SwapTagHelper.cs`, which draws every
-  swap in the application.
+- **`/components/swap`** — the swap: invented workshop sessions, each with a star button that says whether it is starred
+  in `aria-pressed` and shows it by which of two icons it holds, an outline or a filled star. The button posts the state
+  it turns its session to, kept on one list for everyone who opens the page, and the server answers with the button's
+  form in that state; `hx-swap="outerMorph"` copies its attributes onto the form and button already in the page, so the
+  keyboard stays on the button and its icons turn as `aria-pressed` changes. The session's number is sent as `session`,
+  not `id`, which would hide the form's own id from the morph. An example swaps words, "Follow" and "Unfollow", which
+  are the button's name and so take the place of `aria-pressed`. Without HTMX the post redirects to the page at the
+  session. Its folder, `Pages/Components/Swap/`, also holds `SwapTagHelper.cs`, which draws every swap in the
+  application.
 - **`/components/stack`** — the stack: tips about this application read one at a time, the tip shown in a card on
   top of the edges of the next two, so that more are seen to be coming. Previous and Next go to `?tip=` in the
   address; the stack declares `hx-boost:inherited` with itself as the target, so HTMX asks for the stack alone and the
@@ -618,17 +622,20 @@ out any class no page uses.
   script sends the form once the field holds six digits, since an HTMX trigger filter is compiled from its attribute
   and the security policy refuses it; Verify sends it too. The form posts with `hx-post` and replaces its card: a
   wrong code answers 422 with the field emptied and focused, and the right one with the card verified, its heading
-  focused. Without HTMX the post answers with the page itself, since checking a code changes nothing. Its folder,
+  focused. Without HTMX the post answers with the page itself, since checking a code changes nothing. A field may take
+  letters too, or draw its boxes in two halves, and a code pasted with a space between them loses it. Its folder,
   `Pages/Components/Otp/`, also holds `OtpTagHelper.cs`, which draws every one-time code field in the application.
-- **`/components/theme-controller`** — the theme controller, which lives in every page's header: System, Light and
-  Dark as three icon buttons, each saying in `aria-pressed` whether it is the choice. A press posts the mode to this
-  page's handler, which keeps it in a cookie only the server reads, and the layout writes it on every page's `<html>`
-  as `data-theme`, so each page is drawn in that mode from the first byte, with no flash of the other. With HTMX the
+- **`/components/theme-controller`** — the theme controller, which lives in every page's header: System, Light and Dark
+  as three icon buttons, each saying in `aria-pressed` whether it is the choice. A press posts the mode to this page's
+  handler, which keeps it in a cookie only the server reads, and the layout writes it on every page's `<html>` as
+  `data-theme`, so each page is drawn in that mode from the first byte, with no flash of the other. With HTMX the
   control is answered alone and morphed into the header (`hx-swap="outerMorph"`), keeping the keyboard on the button,
   and `app.js` copies its `data-theme-choice` onto the root, since HTMX swaps elements and not the root's attributes.
-  Without HTMX the post redirects to the page it was pressed on. Below 768px the product's name in the header is for
-  screen readers alone, so that the control fits. Its folder, `Pages/Components/ThemeController/`, also holds
-  `ThemeControllerTagHelper.cs`, the header's `_ThemeControl.cshtml` and `ThemeCookie.cs`.
+  Without HTMX the post redirects to the page it was pressed on. An example draws the control as a menu, for a narrow
+  header; each answer raises `theme-changed` (`HX-Trigger`), by which the example follows the header. Below 768px the
+  product's name in the header is for screen readers alone, so that the control fits. Its folder,
+  `Pages/Components/ThemeController/`, also holds `ThemeControllerTagHelper.cs`, the header's `_ThemeControl.cshtml` and
+  `ThemeCookie.cs`.
 - **`/components/calendar`** — the calendar: the day of an invented call back, chosen from a month laid out in
   weeks that start on the culture's first day, from today to the end of the eleventh month after this one. The month
   and the day are in the address (`?month=2027-01&day=2027-01-05`); the card declares `hx-boost:inherited` with itself
@@ -790,8 +797,9 @@ out any class no page uses.
   switch role, drawn as a track with a sliding knob, inside the label that is its click target. The form says
   `hx-trigger="change, submit"`, so turning a switch saves it, and the answer is the form again with a toast that says
   how many are on; the switch keeps the keyboard by its id. Without HTMX an Apply button, shown only then, sends the
-  form. A switch is always answered, so its tag helper takes away the required mark ASP.NET gives a `bool`. Its
-  folder, `Pages/Components/Switch/`, also holds `SwitchTagHelper.cs`, which draws every switch in the application.
+  form. A switch is always answered, so its tag helper takes away the required mark ASP.NET gives a `bool`. Examples
+  show a disabled switch, one with a hint and a list of settings. Its folder, `Pages/Components/Switch/`, also holds
+  `SwitchTagHelper.cs`, which draws every switch in the application.
 - **`/components/choices`** — choices: invented meeting rooms narrowed by what each has, chosen in a fieldset of
   checkboxes drawn as pills, each accented while checked and ringed by the focus rather than its box. The choices are a
   GET form, so the address holds them, one `has` value each; the form says `hx-trigger="change, submit"`, so checking
@@ -894,37 +902,37 @@ The seed is written without logging its SQL, so the console shows only the SQL e
 - **Tests:** MSTest 4.5.3. The integration tests start the whole application in memory with `WebApplicationFactory`
   (Microsoft.AspNetCore.Mvc.Testing 10.0.13, the version of the ASP.NET Core it runs on) and send requests as the
   browser and HTMX would: each kind of request's answer, the antiforgery check, the Content Security Policy, the HTML's
-  compression, and what an archive and a create answer. Each test's application has a database of its own, named through the
-  `Customers:DatabaseName` setting that `Program` reads; nothing sets it when the application runs, so its database
-  is `Customers`. The browser tests (category `Browser`) start the application on Kestrel at a port of its own and
-  drive the installed Microsoft Edge, headless, with Playwright (Microsoft.Playwright 1.65.1), so no browser is
-  downloaded. Each checks the console for errors and runs on its own, and some run again without HTMX's script or
-  with script off: an example on the Alert page switched to its code by an arrow key and its announcement dismissed,
-  the keyboard after Remove on the Rows page's order, Enter in a row of the Grid page's stock grid,
-  a column chosen and exported there, its report's header and first column staying as it scrolls, the keyboard after a
-  page number and after Next on the Pager page, a switch and a current row on the List page,
-  the tabs in a card's header, older events added to the Timeline page's activity log, a thumbnail and the swiped strip on
-  the Carousel page, Read more on the Collapse page, a link copied on the Code sample page,
-  a venue chosen with the arrow keys on the Combo box page, people added and removed on the Multi-select page,
-  folders loaded as they open on the Tree view page, a row dragged, and put back, on the Reorder list page,
-  Enter in the contact forms and in that order, notices marked seen as they scroll into view, a boosted link and Back,
-  a filter typed again while the first answer is held back, a second Enter while a save is held back, which sends
-  nothing, Publish refused once the permission was withdrawn, the Visitors' room entered without a pass, and an answer
-  that holds a script, swapped in without running it, a boosted link whose answer holds a script from a file, as
+  compression, and what an archive and a create answer. Each test's application has a database of its own, named through
+  the `Customers:DatabaseName` setting that `Program` reads; nothing sets it when the application runs, so its database
+  is `Customers`. The browser tests (category `Browser`) start the application on Kestrel at a port of its own and drive
+  the installed Microsoft Edge, headless, with Playwright (Microsoft.Playwright 1.65.1), so no browser is downloaded.
+  Each checks the console for errors and runs on its own, and some run again without HTMX's script or with script off:
+  an example on the Alert page switched to its code by an arrow key and its announcement dismissed, the keyboard after
+  Remove on the Rows page's order, Enter in a row of the Grid page's stock grid, a column chosen and exported there, its
+  report's header and first column staying as it scrolls, the keyboard after a page number and after Next on the Pager
+  page, a switch and a current row on the List page, the tabs in a card's header, older events added to the Timeline
+  page's activity log, a thumbnail and the swiped strip on the Carousel page, Read more on the Collapse page, a link
+  copied on the Code sample page, a venue chosen with the arrow keys on the Combo box page, people added and removed on
+  the Multi-select page, folders loaded as they open on the Tree view page, a row dragged, and put back, on the Reorder
+  list page, Enter in the contact forms and in that order, notices marked seen as they scroll into view, a boosted link
+  and Back, a filter typed again while the first answer is held back, a second Enter while a save is held back, which
+  sends nothing, Publish refused once the permission was withdrawn, the Visitors' room entered without a pass, and an
+  answer that holds a script, swapped in without running it, a boosted link whose answer holds a script from a file, as
   Visual Studio writes, loading its page without the file, a link from the Comparison page starting the keyboard at the
-  section it names, a file sent over a slowed connection, whose progress bar
-  and its label show part of it gone, the List page's organizations growing as the last item comes into view, up to a
-  hundred, and the Dialog page's Delete asking in its dialog with invoker commands, and on its own page without them
-  or with script off, the menu button switching the side nav, for the pages after too, and in a window 320px wide
-  filling the window with it until Escape or a link, the notices in the App shell page's header marked with their popover
-  open, a vertical tab, a folded trail, a branch of a side nav, open and in a rail, and a panel under each megamenu, a toast leaving on Dismiss and once it has faded, Edge drawing
-  the favicon from its SVG, the
+  section it names, a file sent over a slowed connection, whose progress bar and its label show part of it gone, the
+  List page's organizations growing as the last item comes into view, up to a hundred, and the Dialog page's Delete
+  asking in its dialog with invoker commands, and on its own page without them or with script off, the menu button
+  switching the side nav, for the pages after too, and in a window 320px wide filling the window with it until Escape or
+  a link, the notices in the App shell page's header marked with their popover open, a vertical tab, a folded trail, a
+  branch of a side nav, open and in a rail, and a panel under each megamenu, two thumbs of one range kept in order, a
+  rating cleared, a code pasted with a space in it, a button whose words change, the theme's menu and the header's
+  control in step, a toast leaving on Dismiss and once it has faded, Edge drawing the favicon from its SVG, the
   keyboard's focus drawn as an outline on each kind of control, in the page's own colors and in the forced colors of a
   Windows contrast theme, a link in a paragraph underlined and a grid's title not, the Grid page's Options table
   stacking its rows in a window 320px wide and keeping its table, rows, headers and cells for a screen reader, a
-  required field named without its asterisk and said to be required, and pages that grew too wide fitting a window
-  320px wide without scrolling sideways. They find what they check by role, text, id or a `data-` attribute, never by
-  a class, so restyling a page cannot break one; the application's script finds what it works on the same way.
+  required field named without its asterisk and said to be required, and pages that grew too wide fitting a window 320px
+  wide without scrolling sideways. They find what they check by role, text, id or a `data-` attribute, never by a class,
+  so restyling a page cannot break one; the application's script finds what it works on the same way.
 - **Look:** the HTMLX Pages brand, `.claude/skills/brand-htmlx-pages`. Its icon sprite was copied from the skill's
   `assets/` into `wwwroot`, and its tokens into `Styles/tokens.css`. Tailwind's theme in `Styles/app.css` is those
   tokens and nothing else, so `bg-accent` is the brand's accent and there is no `bg-red-500`, and each utility reads
