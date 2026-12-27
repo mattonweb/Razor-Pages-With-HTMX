@@ -78,9 +78,9 @@ public sealed class IndexModelTests
 
         // Assert (Then)
         Assert.AreEqual(
-            (85, 85, 0, true),
+            (86, 86, 0, true),
             (pages.Length, pages.Distinct(StringComparer.Ordinal).Count(), misplaced, pages.Contains(IndexModel.Here)),
-            "The groups should link 85 component pages once each, this page among them.");
+            "The groups should link 86 component pages once each, this page among them.");
     }
 
     #endregion Public Methods

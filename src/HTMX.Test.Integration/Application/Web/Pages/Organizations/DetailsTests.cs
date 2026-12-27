@@ -29,6 +29,12 @@ public sealed class DetailsTests : IDisposable
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
+    // The link to the calendar at an organization's appointments, narrowed to Mockup Media.
+    private static readonly Regex CalendarLink = new Regex(
+        "<a href=\"/calendar\\?month=[0-9]{4}-[0-9]{2}&amp;organization=Mockup%20Media\"[^>]*>(?<text>[^<]+)</a>",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
     // The application, started on the first request with a database of its own and stopped when the test ends.
     private readonly ApplicationFactory _application = new ApplicationFactory();
 
@@ -152,6 +158,31 @@ public sealed class DetailsTests : IDisposable
             (HttpStatusCode.NoContent, "/organizations/99999/contacts"),
             (answer.Status, answer.Headers["HX-Location"]),
             "HTMX should get nothing to swap and the tab's whole page to load.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that an archived organization contacts belong to and appointments are with, Mockup
+    /// Media, 10009, opens a dialog that says both keep it, links to each, and has no form that deletes.
+    /// </summary>
+    [TestMethod]
+    public async Task Get_ArchivedWithContactsAndAppointments_SaysWhyItCannotBeDeleted()
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer answer = await Requests.GetAsync(browser, "/organizations/10009", HtmxRequest.None)
+            .ConfigureAwait(false);
+        string calendar = CalendarLink.Match(answer.Body).Groups["text"].Value;
+        bool contacts = answer.Body.Contains("2 contacts still belong to it", StringComparison.Ordinal);
+        bool appointments = answer.Body.Contains("Appointments on the calendar are with it", StringComparison.Ordinal);
+        bool deletes = answer.Body.Contains("handler=Delete", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (true, true, "Show its appointments", false),
+            (contacts, appointments, calendar, deletes),
+            "The dialog should give both reasons, lead to the calendar, and offer no delete.");
     }
 
     /// <summary>

@@ -347,6 +347,12 @@ public sealed class LayoutTests : IDisposable
         "/components/button",
         nameof(Scripting.On),
         DisplayName = "Button, whose articles' buttons have hidden labels")]
+    [DataRow("/calendar", nameof(Scripting.On), DisplayName = "Calendar, a list by day")]
+    [DataRow(
+        "/calendar",
+        nameof(Scripting.WithoutHtmx),
+        DisplayName = "Calendar without HTMX, whose filters show Apply")]
+    [DataRow("/components/event-calendar", nameof(Scripting.On), DisplayName = "Event calendar, a list by day")]
     public async Task Load_InAWindow320PixelsWide_DoesNotScrollSideways(string path, string scripting)
     {
         // Arrange (Given)

@@ -284,17 +284,20 @@ public sealed class DetailsModelTests
 
     /// <summary>
     /// Unit test to verify that an organization is in use, and so cannot be deleted, exactly while contacts belong to
-    /// it.
+    /// it or an appointment on the calendar is with it.
     /// </summary>
     /// <param name="contacts">How many contacts belong to it.</param>
+    /// <param name="appointment">Whether an appointment is with it.</param>
     /// <param name="expected">Whether it should be in use.</param>
     [TestMethod]
-    [DataRow(2, true, DisplayName = "Two contacts")]
-    [DataRow(0, false, DisplayName = "No contacts")]
-    public async Task InUse_ArchivedOrganization_FollowsItsContacts(int contacts, bool expected)
+    [DataRow(2, false, true, DisplayName = "Two contacts")]
+    [DataRow(0, true, true, DisplayName = "Only an appointment")]
+    [DataRow(0, false, false, DisplayName = "Neither")]
+    public async Task InUse_ArchivedOrganization_FollowsWhatNamesIt(int contacts, bool appointment, bool expected)
     {
         // Arrange (Given)
-        DetailsModel page = CreatePage(new StubOrganizationService(CreateOrganization(10013, true, contacts)), 10013);
+        OrganizationSingleResponse organization = CreateOrganization(10013, true, contacts, appointment);
+        DetailsModel page = CreatePage(new StubOrganizationService(organization), 10013);
 
         // Act (When)
         await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
@@ -303,7 +306,7 @@ public sealed class DetailsModelTests
         Assert.AreEqual(
             expected,
             page.InUse,
-            "Only an organization that contacts belong to should be in use.");
+            "Only an organization that a contact or an appointment names should be in use.");
     }
 
     /// <summary>
@@ -433,9 +436,20 @@ public sealed class DetailsModelTests
     /// <param name="id">The organization's identifier.</param>
     /// <param name="archived">Whether it is archived.</param>
     /// <param name="contacts">How many contacts belong to it.</param>
+    /// <param name="appointment">Whether an appointment on the calendar is with it.</param>
     /// <returns>The organization.</returns>
-    private static OrganizationSingleResponse CreateOrganization(long id, bool archived = false, int contacts = 18)
+    private static OrganizationSingleResponse CreateOrganization(
+        long id,
+        bool archived = false,
+        int contacts = 18,
+        bool appointment = false)
     {
+        AppointmentReference latest = new AppointmentReference
+        {
+            Id = new AppointmentId(10001),
+            StartsAt = new OfficeTime(new DateTime(2026, 12, 16, 9, 0, 0, DateTimeKind.Unspecified)),
+            Organization = new OrganizationName("Placeholder Logistics"),
+        };
         UserReference demo = new UserReference
         {
             Id = new UserId(10001),
@@ -452,6 +466,7 @@ public sealed class DetailsModelTests
             Created = new RecordChange { On = createdOn, By = demo },
             LastModified = new RecordChange { On = createdOn, By = demo },
             Archived = archived ? new RecordChange { On = createdOn, By = demo } : null,
+            LatestAppointment = appointment ? latest : null,
         };
     }
 
