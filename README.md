@@ -93,8 +93,8 @@ out any class no page uses.
   in TempData for it. **Delete permanently**, beside Restore on an archived organization's page, works as a user's does:
   a confirm dialog with its own form, the version it shows, and the list afterwards with a toast. Only an archived
   organization that no contact belongs to and no appointment is with can be deleted, so Mockup Media's button opens a
-  dialog that says how many contacts keep it, and that appointments do, with a link to its Contacts tab and one to the
-  calendar at the latest of the appointments. A contact's history that names a deleted organization keeps its identifier
+  dialog that says how many contacts keep it, and that appointments do, with a link to its Contacts tab and one to its
+  Calendar tab at the latest of the appointments. A contact's history that names a deleted organization keeps its identifier
   and shows it as a deleted organization.
 - **`/organizations/{id}/contacts`** — the Contacts tab: the people who belong to the organization, in name order,
   archived ones muted among the rest, ten to a page, paged by key as the list is (`?after=10017`). Each row's menu
@@ -110,6 +110,13 @@ out any class no page uses.
   the header's Archive and Restore post to the page's address, and a delete changes the count on the Contacts tab's
   label. An archived organization's contacts can be seen but not changed until it is restored, and offers no **New
   contact**. Each name links to the contact's own page.
+- **`/organizations/{id}/calendar`** — the Calendar tab: the appointments with the organization, in the same card as
+  `/calendar`, with its months, its person and kind filters, its side panel and its dialogs, and no organization filter.
+  Another view redraws the whole tab, as on the Contacts tab, since the header's forms post to the page's address, and
+  the keyboard stays on the control used. **New appointment** starts with the organization chosen. Each form and action
+  opened here carries the tab in its address (`?organizationTab=10003`), so a save, a delete and its Undo come back to
+  the tab in the same view. An appointment given to another organization leaves the tab, and the toast's **Show it**
+  leads to `/calendar`. An archived organization's tab adds no appointments, and those it has can still be changed.
 - **`/organizations/{id}/history`** — the History tab: every version, newest first, in a timeline, each with the fields
   it changed. An earlier version whose values differ from now offers **Roll back**, previewed in a dialog with the
   change from now; rolling back saves those values as a new version, under the same rules as an edit, and its toast's
