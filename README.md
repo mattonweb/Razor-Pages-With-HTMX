@@ -22,7 +22,8 @@ Run the application, then open these pages. Try each one again with script turne
 - **`/contacts/10017/edit`** — a form with a picker that searches as you type and rows you can add and remove. Save it
   from two tabs to see how a conflict is shown.
 - **`/calendar`** — a month of appointments that filters in place and opens each one in a side panel, with the month,
-  the filters and the panel kept in its address. Make the window narrow, and it is a list by day.
+  the filters and the panel kept in its address. Add an appointment, or edit one, in a dialog over it. Make the window
+  narrow, and it is a list by day.
 - **`/components/grid`** — rows edited in place, each saved on its own.
 - **`/components/list`** — a list that loads more as it scrolls.
 - **`/components/progress-bar`** — a long job that reports its progress.
@@ -164,9 +165,18 @@ out any class no page uses.
   in the panel. Closing the panel puts the keyboard back on the line, or on its day's link when the month has no room
   for the line. One list of days draws both layouts: in a card narrower than 576px a container query makes the month a
   list by day, which leaves out the days with nothing on them. An appointment that names a record archived since is
-  marked. A month is one query, however many appointments it has. The page shows appointments and does not change them.
+  marked. A month is one query, however many appointments it has. **New appointment**, and the plus on each day, open the
+  form for a new one, in a dialog with HTMX; it starts from the day and from what the calendar is narrowed to.
+- **`/calendar/create`** and **`/calendar/{id}/edit`** — the form that adds an appointment and the one that edits it: a
+  page of its own, or, for the same address asked for by HTMX, a dialog over the calendar or the appointment's page. The
+  organization is a combo box, and choosing one loads its contacts; the day is a date field, whose calendar is submit
+  buttons, so another month keeps what was typed. A refused save answers 422, or 409 when someone else saved first, with
+  the fields alone, so the dialog stays open. A save goes back to the calendar as it was, filters and all, with a toast
+  whose **Show it** leads to the appointment, since the calendar may not be showing it. An appointment at the time of
+  another of its owner's is saved, and the toast warns of the other. A record archived since the appointment was made
+  may stay on it, but cannot be chosen for another. Moving one by its day alone, and deleting one, are not built yet.
 - **`/calendar/{id}`** — one appointment: when it is, whom it is with, whose it is, and who made and last changed it,
-  each a link to its own page. **Show on the calendar** opens it there, in its month. An identifier that names no
+  each a link to its own page. **Show on the calendar** opens it there, in its month, and **Edit** opens its form. An identifier that names no
   appointment gets the page saying so, with 404.
 - **`/users`** — the people who use the application, in the side nav under Organizations: the same list as
   `/organizations`, filtered by name, username or email address, with Active, Archived and All, headers that sort by
