@@ -47,15 +47,15 @@ public sealed class EditModel : AppointmentFormModel
     protected override string PageName => "./Edit";
 
     /// <inheritdoc/>
-    protected override string NextPageName => this.IsFromCalendar ? CalendarPage : "./Details";
-
-    /// <inheritdoc/>
-    protected override Dictionary<string, string> NextPageValues => this.IsFromCalendar
-        ? CalendarQuery.Keep(this.View)
-        : new Dictionary<string, string> { ["id"] = ListQuery.Number(this.Missing.Id) };
-
-    // The calendar's view in the address has the appointment open in the side panel only when it was opened from there.
-    private bool IsFromCalendar => this.View.Appointment is not null;
+    /// <remarks>The calendar's view in the address has the appointment open in the side panel only when the form was
+    /// opened from there.</remarks>
+    protected override PageAddress NextPage => this.View.Appointment is not null
+        ? CalendarPlaces.Back(this.View)
+        : new PageAddress
+        {
+            Page = DetailsPage,
+            Values = new Dictionary<string, string> { ["id"] = ListQuery.Number(this.Missing.Id) },
+        };
 
     /// <summary>
     /// Fills the form from the appointment the route names.

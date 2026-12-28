@@ -31,7 +31,6 @@ public sealed class MoveModel : PageModel
     private const string DayKey = InputName + "." + nameof(MoveInput.Day);
     private const string StartsKey = InputName + "." + nameof(MoveInput.StartsAt);
     private const string VersionKey = InputName + "." + nameof(MoveInput.Version);
-    private const string CalendarPage = "./Index";
     private const string DetailsPage = "./Details";
 
     private readonly IAppointmentService _appointments;
@@ -82,10 +81,9 @@ public sealed class MoveModel : PageModel
     // The view names the appointment only when the form was opened from the calendar's side panel.
     private bool IsFromCalendar => this.View.Appointment is not null;
 
-    private string NextPageName => this.IsFromCalendar ? CalendarPage : DetailsPage;
-
-    private Dictionary<string, string> NextPageValues =>
-        this.IsFromCalendar ? CalendarQuery.Keep(this.View) : this.WithId([]);
+    private PageAddress NextPage => this.IsFromCalendar
+        ? CalendarPlaces.Back(this.View)
+        : new PageAddress { Page = DetailsPage, Values = this.WithId([]) };
 
     /// <summary>
     /// Fills the form with when the appointment is now.
@@ -230,9 +228,9 @@ public sealed class MoveModel : PageModel
         {
             case AppointmentOutcome.Saved:
                 await this.LeaveToastAsync(appointment, period, cancellationToken).ConfigureAwait(false);
-                return HtmxAnswers.NextPage(this, this.NextPageName, this.NextPageValues);
+                return HtmxAnswers.NextPage(this, this.NextPage.Page, this.NextPage.Values);
             case AppointmentOutcome.Unchanged:
-                return HtmxAnswers.NextPage(this, this.NextPageName, this.NextPageValues);
+                return HtmxAnswers.NextPage(this, this.NextPage.Page, this.NextPage.Values);
             case AppointmentOutcome.NotFound:
                 return this.ShowGone();
             case AppointmentOutcome.Overtaken:
@@ -257,9 +255,9 @@ public sealed class MoveModel : PageModel
         string? overlap = await AppointmentToasts
             .FindOverlapAsync(this._appointments, appointment.Id, period, appointment.Owner, cancellationToken)
             .ConfigureAwait(false);
-        string? address = this.IsFromCalendar
-            ? this.AddressOf(CalendarPage, CalendarQuery.Opening(appointment.Id, period))
-            : null;
+        PageAddress shown =
+            CalendarPlaces.Showing(this.View, appointment.Id, period, appointment.Organization.Id);
+        string? address = this.IsFromCalendar ? this.AddressOf(shown.Page, shown.Values) : null;
         string message = AppointmentMessages.Moved(appointment.Title, period);
         TempDataToasts.Leave(this.TempData, AppointmentToasts.Create(message, overlap, address));
     }
@@ -365,7 +363,7 @@ public sealed class MoveModel : PageModel
             CardHeading = "When",
             SaveLabel = "Move",
             FormAction = this.AddressOf("./Move", this.WithId(CalendarQuery.Keep(this.View))),
-            CancelAction = this.AddressOf(this.NextPageName, this.NextPageValues),
+            CancelAction = this.AddressOf(this.NextPage.Page, this.NextPage.Values),
             FieldsPartial = FieldsPartial,
             Fields = new MoveForm
             {

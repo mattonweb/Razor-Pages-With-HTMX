@@ -1,7 +1,6 @@
 @model HTMX.Application.Web.Pages.Organizations.OrganizationPageModel
 @using System.Globalization
 @using HTMX.Adapter.Customers.Contracts
-@using HTMX.Application.Web.Pages.Calendar
 @*
     The top of every tab of an organization's page: its header, the alert that says it is archived, and the tabs.
     Archive and Restore post to the current tab's own handlers, with HTMX or without it, so the answer is that tab again,
@@ -10,22 +9,16 @@
     Neither says hx-disable: a disabled button loses the focus, and HTMX would have none to put back. The busy style
     that hx-indicator turns on already stops a second click.
 
-    Delete permanently, last in an archived organization's alert, asks first in the brand's confirm dialog, as a user's
-    does: a native <dialog> opened with commandfor, holding its own form, which posts to the tab's Delete handler with
-    the version it shows, with HTMX or without it. When contacts still belong to the organization, or appointments are
-    with it, the same button opens the dialog for an action that is not allowed instead: it says why, links to the
-    Contacts tab or to the calendar at the latest of the appointments, and posts nothing.
+    Delete permanently, last in an archived organization's alert, opens the dialog that _OrganizationDeleteDialog draws at
+    the end of the tab's content.
 *@
 @{
     OrganizationSingleResponse organization = Model.Organization
         ?? throw new InvalidOperationException("The organization's header needs the organization.");
     RecordChange lastChange = organization.LastModified;
     long id = organization.Id.Value;
-    string name = organization.Name.Value;
-    int contacts = organization.Contacts.Value;
     string? archiveAction = Url.Page(Model.PageName, "Archive", Model.TabValues());
     string? restoreAction = Url.Page(Model.PageName, "Restore", Model.TabValues());
-    string? deleteAction = Url.Page(Model.PageName, "Delete", Model.TabValues());
 }
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -74,72 +67,14 @@
             <button button="danger" type="button" commandfor="delete-organization" command="show-modal"><icon name="trash" />Delete permanently</button>
         </div>
     </div>
-
-    @if (Model.InUse)
-    {
-        <dialog dialog="confirm" id="delete-organization" aria-labelledby="delete-organization-title" aria-describedby="delete-organization-text">
-            <form method="dialog">
-                <header dialog="header"><h2 id="delete-organization-title">@name can't be deleted</h2></header>
-                <div dialog="confirm-body">
-                    <span dialog="icon-warning"><icon name="alert" /></span>
-                    <div dialog="message" id="delete-organization-text">
-                        @if (contacts > 0)
-                        {
-                            <p>@(contacts == 1 ? "1 contact still belongs" : $"{contacts:N0} contacts still belong") to it, archived ones included, and would be left without an organization.</p>
-                        }
-                        @if (organization.LatestAppointment is not null)
-                        {
-                            <p>Appointments on the calendar are with it, and would be left with no one.</p>
-                        }
-                        @if (organization.LatestAppointment is null)
-                        {
-                            <p>Leave it archived, or restore it and move them to another organization first.</p>
-                        }
-                        else
-                        {
-                            <p>Leave it archived: it stays hidden from the active list.</p>
-                        }
-                    </div>
-                </div>
-                <footer dialog="footer">
-                    @if (contacts > 0)
-                    {
-                        <a button="secondary" asp-page="./Contacts" asp-route-id="@id">Show its contacts</a>
-                    }
-                    @if (organization.LatestAppointment is AppointmentReference latest)
-                    {
-                        <a button="secondary" asp-page="/Calendar/Index" asp-all-route-data="CalendarQuery.Showing(latest)">Show its appointments</a>
-                    }
-                    <button button="primary" type="button" commandfor="delete-organization" command="close" autofocus>OK</button>
-                </footer>
-            </form>
-        </dialog>
-    }
-    else
-    {
-        <dialog dialog="confirm" id="delete-organization" aria-labelledby="delete-organization-title" aria-describedby="delete-organization-text">
-            <form method="post" action="@deleteAction" asp-antiforgery="true"
-                  hx-post="@deleteAction" hx-target="#organization" hx-swap="outerHTML"
-                  hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
-                <input type="hidden" name="version" value="@organization.Version.Value" />
-                <header dialog="header"><h2 id="delete-organization-title">Delete @name permanently?</h2></header>
-                <div dialog="confirm-body">
-                    <span dialog="icon"><icon name="trash" /></span>
-                    <div dialog="message" id="delete-organization-text"><p>This removes @name and its history. A contact's history that names it will show it as a deleted organization, by its identifier. It cannot be undone.</p></div>
-                </div>
-                <footer dialog="footer">
-                    <button button="secondary" type="button" commandfor="delete-organization" command="close" autofocus>Cancel</button>
-                    <button button="danger" type="submit">Delete permanently</button>
-                </footer>
-            </form>
-        </dialog>
-    }
 }
 
 @* Each tab is a page with its own URL. The count after Contacts is how many people belong to the organization,
-   archived ones included, and the count after History is how many versions it has. *@
+   archived ones included, and the count after History is how many versions it has. Calendar has none: its card counts
+   the appointments of the month it shows. *@
 <nav tabs aria-label="Organization">
     <a tabs="tab" asp-page="./Details" asp-route-id="@id" aria-current="@(Model.PageName == "./Details" ? "page" : null)">Details</a>
     <a tabs="tab" asp-page="./Contacts" asp-route-id="@id" aria-current="@(Model.PageName == "./Contacts" ? "page" : null)">Contacts <span tabs="count">@organization.Contacts.Value.ToString("N0", CultureInfo.CurrentCulture)</span></a>
+    <a tabs="tab" asp-page="./Calendar" asp-route-id="@id" aria-current="@(Model.PageName == "./Calendar" ? "page" : null)">Calendar</a>
     <a tabs="tab" asp-page="./History" asp-route-id="@id" aria-current="@(Model.PageName == "./History" ? "page" : null)">History <span tabs="count">@organization.Version.Value</span></a>
 </nav>

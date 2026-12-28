@@ -1,7 +1,6 @@
 namespace HTMX.Application.Web.Pages.Calendar;
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -13,8 +12,9 @@ using Microsoft.AspNetCore.Mvc;
 
 /// <summary>
 /// The form that adds an appointment, at /calendar/create: a dialog over the calendar with HTMX, and a page without it.
-/// Opened from the calendar it starts with the day pressed and with what the calendar is narrowed to, and a save goes
-/// back to the same view. What it shares with the edit form is <see cref="AppointmentFormModel"/>'s.
+/// Opened from the calendar, or from an organization's Calendar tab, it starts with the day pressed and with what the
+/// calendar is narrowed to, and a save goes back to the same view. What it shares with the edit form is
+/// <see cref="AppointmentFormModel"/>'s.
 /// </summary>
 public sealed class CreateModel : AppointmentFormModel
 {
@@ -42,10 +42,7 @@ public sealed class CreateModel : AppointmentFormModel
     protected override string PageName => "./Create";
 
     /// <inheritdoc/>
-    protected override string NextPageName => CalendarPage;
-
-    /// <inheritdoc/>
-    protected override Dictionary<string, string> NextPageValues => CalendarQuery.Keep(this.View);
+    protected override PageAddress NextPage => CalendarPlaces.Back(this.View);
 
     /// <summary>
     /// Starts a form for an hour on the day the calendar named, owned by the signed-in user unless the calendar is
@@ -86,8 +83,9 @@ public sealed class CreateModel : AppointmentFormModel
     }
 
     /// <summary>
-    /// Fills the form from the calendar's view: its filters, where they name records that can still be chosen, and the
-    /// day pressed, else today when the month shown holds it, else the month's first day.
+    /// Fills the form from the calendar's view: its filters, or the organization whose tab it is on, where they name
+    /// records that can still be chosen, and the day pressed, else today when the month shown holds it, else the month's
+    /// first day.
     /// </summary>
     /// <param name="choices">Whom an appointment can name.</param>
     /// <returns>The form's values.</returns>
@@ -99,7 +97,9 @@ public sealed class CreateModel : AppointmentFormModel
         bool isKind = Enum.TryParse(view.Kind, ignoreCase: true, out AppointmentKind kind) && Enum.IsDefined(kind);
         bool isOwner = choices.Owners.Any(user => user.Id.Value == view.Owner);
         ComboList organizations = AppointmentChoices.Organizations(choices.Organizations, current: null);
-        ComboOption? organization = ComboSearch.Match(organizations, view.Organization, chosenId: null).Chosen;
+        ComboOption? organization = view.OrganizationTab is long tab
+            ? organizations.All.FirstOrDefault(option => option.Id == tab)
+            : ComboSearch.Match(organizations, view.Organization, chosenId: null).Chosen;
         return new AppointmentInput
         {
             Kind = isKind ? kind : AppointmentKind.Visit,

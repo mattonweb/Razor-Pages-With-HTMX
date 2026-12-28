@@ -11,12 +11,12 @@
     </nav>
     <div page-header="title-row">
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Calendar</h1>
-        <partial name="_CalendarActions" model="Model" />
+        <partial name="_CalendarActions" model="Model.Card" />
     </div>
 </header>
 
 @* The calendar is a partial: the page renders it here, and the handler sends it alone to an HTMX request. *@
-<partial name="@IndexModel.CalendarPartial" model="Model" />
+<partial name="_Calendar" model="Model.Card" />
 
 @* Where HTMX puts the form that adds, edits or moves an appointment, as a dialog. *@
 <div id="appointment-dialog"></div>

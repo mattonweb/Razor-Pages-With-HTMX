@@ -1,4 +1,4 @@
-@model HTMX.Application.Web.Pages.Calendar.IndexModel
+@model HTMX.Application.Web.Pages.Calendar.CalendarCard
 @using HTMX.Adapter.Customers.Contracts
 @using HTMX.Application.Web.Pages.Calendar
 @*
@@ -11,24 +11,22 @@
         ?? throw new InvalidOperationException("The panel needs the appointment.");
 
     // Each action keeps the view with the appointment open in it, which is how it knows to come back here.
-    Dictionary<string, string> action = Model.RouteValues();
-    action[CalendarQuery.AppointmentKey] = ListQuery.Number(opened.Id.Value);
-    action["id"] = ListQuery.Number(opened.Id.Value);
-    string? deleteAction = Url.Page("./Details", "Delete", action);
+    Dictionary<string, string> action = Model.ActionRouteValues(opened);
+    string? deleteAction = Url.Page("/Calendar/Details", "Delete", action);
 }
-<dialog side-panel open aria-labelledby="calendar-panel-heading" data-side-panel data-opened-by="@IndexModel.OpenersOf(opened)">
+<dialog side-panel open aria-labelledby="calendar-panel-heading" data-side-panel data-opened-by="@CalendarCard.OpenersOf(opened)">
     <header side-panel="header">
         <div side-panel="title">
             <h2 id="calendar-panel-heading">@opened.Title.Value</h2>
             <span chip="@AppointmentKinds.Tone(opened.Kind)"><icon name="@AppointmentKinds.Icon(opened.Kind)" />@AppointmentKinds.Name(opened.Kind)</span>
         </div>
-        <a button="icon" id="calendar-panel-close" asp-page="./Index" asp-all-route-data="Model.RouteValues()"
+        <a button="icon" id="calendar-panel-close" asp-page="@Model.PageName" asp-all-route-data="Model.RouteValues()"
            hx-swap="outerHTML swap:200ms" data-side-panel-close aria-label="Close" autofocus><icon name="x" /></a>
     </header>
     @* The links in the fields and Open full record leave the calendar, so they load the whole page, as the layout's
        links do, rather than being swapped into the card. *@
     <div side-panel="body" hx-target:inherited="body" hx-swap:inherited="innerHTML">
-        <partial name="_AppointmentFields" model="opened" />
+        <partial name="_AppointmentFields.cshtml" model="opened" />
     </div>
     <footer side-panel="footer">
         @* It can be undone, so it runs at once. The answer loads the calendar, so nothing is swapped here. *@
@@ -37,10 +35,10 @@
             <input type="hidden" name="version" value="@opened.Version.Value" />
             <button button="icon" id="calendar-panel-delete" type="submit" aria-label="Delete"><icon name="trash" /></button>
         </form>
-        <a button="secondary" asp-page="./Details" asp-route-id="@opened.Id.Value" hx-target="body" hx-swap="innerHTML">Open full record</a>
-        <a button="secondary" id="calendar-panel-move" asp-page="./Move" asp-all-route-data="action"
-           hx-get="@Url.Page("./Move", action)" hx-target="#appointment-dialog" hx-swap="innerHTML">Move</a>
-        <a button="primary" id="calendar-panel-edit" asp-page="./Edit" asp-all-route-data="action"
-           hx-get="@Url.Page("./Edit", action)" hx-target="#appointment-dialog" hx-swap="innerHTML"><icon name="edit" />Edit</a>
+        <a button="secondary" asp-page="/Calendar/Details" asp-route-id="@opened.Id.Value" hx-target="body" hx-swap="innerHTML">Open full record</a>
+        <a button="secondary" id="calendar-panel-move" asp-page="/Calendar/Move" asp-all-route-data="action"
+           hx-get="@Url.Page("/Calendar/Move", action)" hx-target="#appointment-dialog" hx-swap="innerHTML">Move</a>
+        <a button="primary" id="calendar-panel-edit" asp-page="/Calendar/Edit" asp-all-route-data="action"
+           hx-get="@Url.Page("/Calendar/Edit", action)" hx-target="#appointment-dialog" hx-swap="innerHTML"><icon name="edit" />Edit</a>
     </footer>
 </dialog>

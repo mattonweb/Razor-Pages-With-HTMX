@@ -1,4 +1,4 @@
-@model HTMX.Application.Web.Pages.Calendar.IndexModel
+@model HTMX.Application.Web.Pages.Calendar.CalendarCard
 @using HTMX.Adapter.Customers.Contracts
 @using HTMX.Application.Web.Pages.Calendar
 @using HTMX.Application.Web.Pages.Components.EventCalendar
@@ -10,12 +10,12 @@
     AppointmentDay day = Model.OpenedDay
         ?? throw new InvalidOperationException("The panel needs the day.");
 }
-<dialog side-panel open aria-labelledby="calendar-panel-heading" data-side-panel data-opened-by="@IndexModel.MoreId(day.Date)">
+<dialog side-panel open aria-labelledby="calendar-panel-heading" data-side-panel data-opened-by="@CalendarCard.MoreId(day.Date)">
     <header side-panel="header">
         <div side-panel="title">
             <h2 id="calendar-panel-heading">@EventCalendarMonth.DayName(day.Date)</h2>
         </div>
-        <a button="icon" id="calendar-panel-close" asp-page="./Index" asp-all-route-data="Model.RouteValues()"
+        <a button="icon" id="calendar-panel-close" asp-page="@Model.PageName" asp-all-route-data="Model.RouteValues()"
            hx-swap="outerHTML swap:200ms" data-side-panel-close aria-label="Close" autofocus><icon name="x" /></a>
     </header>
     @* The panel is a calendar's holder of its own, so that its lines take the narrow layout, whatever the card's. *@
@@ -27,7 +27,7 @@
         <ul event-calendar="lines">
             @foreach (AppointmentSummary appointment in day.Appointments)
             {
-                <li event-calendar="item"><partial name="_AppointmentLine" model='Model.LineFor(appointment, "day-")' /></li>
+                <li event-calendar="item"><partial name="_AppointmentLine.cshtml" model='Model.LineFor(appointment, "day-")' /></li>
             }
         </ul>
     </div>

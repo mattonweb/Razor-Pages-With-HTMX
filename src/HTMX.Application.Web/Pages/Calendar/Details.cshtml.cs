@@ -17,11 +17,10 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 /// <remarks>
 /// Its address also deletes the appointment, for this page and for the side panel, and brings it back for the toast's
 /// Undo. Either goes on to the calendar, since a deleted appointment has no page: to the view the request's address
-/// keeps, or from this page to the appointment's month.
+/// keeps, which may be an organization's Calendar tab, or from this page to the appointment's month.
 /// </remarks>
 public sealed class DetailsModel : PageModel
 {
-    private const string CalendarPage = "./Index";
     private const string DetailsPage = "./Details";
 
     private readonly IAppointmentService _appointments;
@@ -122,7 +121,7 @@ public sealed class DetailsModel : PageModel
         if (appointment is null)
         {
             TempDataToasts.Leave(this.TempData, new Toast { Message = AppointmentMessages.AlreadyDeleted });
-            return HtmxAnswers.NextPage(this, CalendarPage, CalendarQuery.KeepClosed(this.View));
+            return this.GoTo(CalendarPlaces.BackClosed(this.View));
         }
 
         AppointmentDeleteRequest request = new AppointmentDeleteRequest
@@ -140,7 +139,7 @@ public sealed class DetailsModel : PageModel
         {
             TempDataToasts.Leave(this.TempData, new Toast { Message = message, Tone = ToastTone.Danger });
             return isFromCalendar
-                ? HtmxAnswers.NextPage(this, CalendarPage, CalendarQuery.Keep(this.View))
+                ? this.GoTo(CalendarPlaces.Back(this.View))
                 : HtmxAnswers.NextPage(this, DetailsPage, new { id });
         }
 
@@ -154,7 +153,9 @@ public sealed class DetailsModel : PageModel
             UndoTarget = IndexModel.CalendarTarget,
         };
         TempDataToasts.Leave(this.TempData, toast);
-        return HtmxAnswers.NextPage(this, CalendarPage, view);
+        return isFromCalendar
+            ? this.GoTo(CalendarPlaces.BackClosed(this.View))
+            : this.GoTo(CalendarPlaces.At(tab: null, view));
     }
 
     /// <summary>
@@ -177,15 +178,28 @@ public sealed class DetailsModel : PageModel
         AppointmentSingleResponse? appointment = await this._appointments
             .FindAsync(request.Id, cancellationToken)
             .ConfigureAwait(false);
+        PageAddress? shown = appointment is null
+            ? null
+            : CalendarPlaces.Showing(this.View, appointment.Id, appointment.Period, appointment.Organization.Id);
         Toast toast = new Toast
         {
             Message = AppointmentMessages.Restored(outcome, appointment),
             Tone = appointment is null ? ToastTone.Danger : ToastTone.Neutral,
-            LinkText = appointment is null ? null : "Show it",
-            LinkAddress = appointment is null ? null : this.Url.Page(CalendarPage, CalendarRouteValues(appointment)),
+            LinkText = shown is null ? null : "Show it",
+            LinkAddress = shown is null ? null : this.Url.Page(shown.Page, shown.Values),
         };
         TempDataToasts.Leave(this.TempData, toast);
-        return HtmxAnswers.NextPage(this, CalendarPage, CalendarQuery.KeepClosed(this.View));
+        return this.GoTo(CalendarPlaces.BackClosed(this.View));
+    }
+
+    /// <summary>
+    /// Goes on to a page.
+    /// </summary>
+    /// <param name="next">The page.</param>
+    /// <returns>A redirect, or 204 with the request to load the page.</returns>
+    private IActionResult GoTo(PageAddress next)
+    {
+        return HtmxAnswers.NextPage(this, next.Page, next.Values);
     }
 
     /// <summary>

@@ -1,0 +1,83 @@
+@model HTMX.Application.Web.Pages.Organizations.OrganizationPageModel
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Calendar
+@*
+    The dialog that Delete permanently, in an archived organization's alert, opens with commandfor. It asks first in the
+    brand's confirm dialog, as a user's does: a native <dialog> holding its own form, which posts to the tab's Delete
+    handler with the version it shows, with HTMX or without it. When contacts still belong to the organization, or
+    appointments are with it, it is the dialog for an action that is not allowed instead: it says why, links to the
+    Contacts tab or to the Calendar tab at the latest of the appointments, and posts nothing.
+
+    It is the last thing on every tab. After a swap HTMX focuses only the first element that says autofocus, and the
+    dialog's Cancel or OK says it, closed or not, so whatever else on the tab is to take the keyboard must come first.
+*@
+@{
+    OrganizationSingleResponse organization = Model.Organization
+        ?? throw new InvalidOperationException("The dialog needs the organization.");
+    long id = organization.Id.Value;
+    string name = organization.Name.Value;
+    int contacts = organization.Contacts.Value;
+    string? deleteAction = Url.Page(Model.PageName, "Delete", Model.TabValues());
+}
+@if (organization.Archived is not null)
+{
+    @if (Model.InUse)
+    {
+        <dialog dialog="confirm" id="delete-organization" aria-labelledby="delete-organization-title" aria-describedby="delete-organization-text">
+            <form method="dialog">
+                <header dialog="header"><h2 id="delete-organization-title">@name can't be deleted</h2></header>
+                <div dialog="confirm-body">
+                    <span dialog="icon-warning"><icon name="alert" /></span>
+                    <div dialog="message" id="delete-organization-text">
+                        @if (contacts > 0)
+                        {
+                            <p>@(contacts == 1 ? "1 contact still belongs" : $"{contacts:N0} contacts still belong") to it, archived ones included, and would be left without an organization.</p>
+                        }
+                        @if (organization.LatestAppointment is not null)
+                        {
+                            <p>Appointments on the calendar are with it, and would be left with no one.</p>
+                        }
+                        @if (organization.LatestAppointment is null)
+                        {
+                            <p>Leave it archived, or restore it and move them to another organization first.</p>
+                        }
+                        else
+                        {
+                            <p>Leave it archived: it stays hidden from the active list.</p>
+                        }
+                    </div>
+                </div>
+                <footer dialog="footer">
+                    @if (contacts > 0)
+                    {
+                        <a button="secondary" asp-page="./Contacts" asp-route-id="@id">Show its contacts</a>
+                    }
+                    @if (organization.LatestAppointment is AppointmentReference latest)
+                    {
+                        <a button="secondary" asp-page="./Calendar" asp-all-route-data="CalendarPlaces.At(organization.Id, CalendarQuery.Showing(latest)).Values">Show its appointments</a>
+                    }
+                    <button button="primary" type="button" commandfor="delete-organization" command="close" autofocus>OK</button>
+                </footer>
+            </form>
+        </dialog>
+    }
+    else
+    {
+        <dialog dialog="confirm" id="delete-organization" aria-labelledby="delete-organization-title" aria-describedby="delete-organization-text">
+            <form method="post" action="@deleteAction" asp-antiforgery="true"
+                  hx-post="@deleteAction" hx-target="#organization" hx-swap="outerHTML"
+                  hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+                <input type="hidden" name="version" value="@organization.Version.Value" />
+                <header dialog="header"><h2 id="delete-organization-title">Delete @name permanently?</h2></header>
+                <div dialog="confirm-body">
+                    <span dialog="icon"><icon name="trash" /></span>
+                    <div dialog="message" id="delete-organization-text"><p>This removes @name and its history. A contact's history that names it will show it as a deleted organization, by its identifier. It cannot be undone.</p></div>
+                </div>
+                <footer dialog="footer">
+                    <button button="secondary" type="button" commandfor="delete-organization" command="close" autofocus>Cancel</button>
+                    <button button="danger" type="submit">Delete permanently</button>
+                </footer>
+            </form>
+        </dialog>
+    }
+}

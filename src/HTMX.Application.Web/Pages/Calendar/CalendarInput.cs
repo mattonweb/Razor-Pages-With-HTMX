@@ -35,4 +35,10 @@ public sealed class CalendarInput
     /// Gets or sets the day whose whole list is open, such as <c>2026-12-28</c>.
     /// </summary>
     public string? Day { get; set; }
+
+    /// <summary>
+    /// Gets or sets the identifier of the organization whose Calendar tab a form or an action was opened from, which is
+    /// where it goes back to. Only the forms' and the actions' addresses have it.
+    /// </summary>
+    public long? OrganizationTab { get; set; }
 }

@@ -36,6 +36,11 @@ public static class CalendarQuery
     public const string AppointmentKey = "appointment";
 
     /// <summary>
+    /// The query string name of the organization whose Calendar tab a form or an action was opened from.
+    /// </summary>
+    public const string OrganizationTabKey = "organizationTab";
+
+    /// <summary>
     /// Writes a view.
     /// </summary>
     /// <param name="view">The view.</param>
@@ -80,6 +85,7 @@ public static class CalendarQuery
         ListQuery.AddUnlessDefault(values, OwnerKey, NumberOrNone(sent.Owner), null);
         ListQuery.AddUnlessDefault(values, OrganizationKey, sent.Organization, null);
         ListQuery.AddUnlessDefault(values, AppointmentKey, NumberOrNone(sent.Appointment), null);
+        ListQuery.AddUnlessDefault(values, OrganizationTabKey, NumberOrNone(sent.OrganizationTab), null);
         return values;
     }
 

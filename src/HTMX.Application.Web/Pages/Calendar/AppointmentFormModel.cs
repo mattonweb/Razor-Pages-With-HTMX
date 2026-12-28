@@ -21,7 +21,10 @@ using Microsoft.AspNetCore.Mvc;
 /// </remarks>
 public abstract class AppointmentFormModel : AppointmentFieldsModel
 {
-    private const string DetailsPage = "./Details";
+    /// <summary>
+    /// An appointment's own page.
+    /// </summary>
+    protected const string DetailsPage = "./Details";
 
     // The form's names for its fields, as ModelState keys them.
     private const string OwnerKey = InputName + "." + nameof(AppointmentInput.OwnerId);
@@ -178,9 +181,9 @@ public abstract class AppointmentFormModel : AppointmentFieldsModel
         {
             case AppointmentOutcome.Saved:
                 await this.LeaveToastAsync(choices, values, response.Id, cancellationToken).ConfigureAwait(false);
-                return HtmxAnswers.NextPage(this, this.NextPageName, this.NextPageValues);
+                return HtmxAnswers.NextPage(this, this.NextPage.Page, this.NextPage.Values);
             case AppointmentOutcome.Unchanged:
-                return HtmxAnswers.NextPage(this, this.NextPageName, this.NextPageValues);
+                return HtmxAnswers.NextPage(this, this.NextPage.Page, this.NextPage.Values);
             case AppointmentOutcome.NotFound:
                 return this.ShowGone(this.Current?.Id.Value ?? 0);
             case AppointmentOutcome.Overtaken:
@@ -236,9 +239,8 @@ public abstract class AppointmentFormModel : AppointmentFieldsModel
             : await AppointmentToasts
                 .FindOverlapAsync(this.Appointments, id, values.Period, owner, cancellationToken)
                 .ConfigureAwait(false);
-        string? address = this.NextPageName == CalendarPage
-            ? this.AddressOf(CalendarPage, CalendarQuery.Opening(id, values.Period))
-            : null;
+        PageAddress shown = CalendarPlaces.Showing(this.View, id, values.Period, values.Organization);
+        string? address = this.NextPage.Page == DetailsPage ? null : this.AddressOf(shown.Page, shown.Values);
         string message = AppointmentMessages.Saved(this.Current is null, values);
         TempDataToasts.Leave(this.TempData, AppointmentToasts.Create(message, overlap, address));
     }

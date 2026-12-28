@@ -1,0 +1,11 @@
+@model HTMX.Application.Web.Pages.Organizations.CalendarModel
+@*
+    The Calendar tab's content: the organization's header and the calendar's card, which is the calendar page's own. HTMX
+    replaces #organization whole (outerHTML) with it for another month or filter and as the side panel opens and closes,
+    and, as part of _RecordChanged, after an action on the organization and its Undo.
+*@
+<div id="organization">
+    <partial name="_OrganizationHeader" model="Model" />
+    <partial name="~/Pages/Calendar/_Calendar.cshtml" model="Model.Card" />
+    <partial name="_OrganizationDeleteDialog" model="Model" />
+</div>

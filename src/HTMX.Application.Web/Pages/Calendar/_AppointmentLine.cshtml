@@ -17,5 +17,5 @@
 }
 <a event-calendar="line" event-calendar-tone="@AppointmentKinds.Tone(appointment.Kind)" id="@Model.Id"
    asp-page="/Calendar/Details" asp-route-id="@appointment.Id.Value"
-   hx-get="@Model.PanelAddress" hx-push-url="true" aria-current="@(Model.IsCurrent ? "true" : null)"><icon name="@AppointmentKinds.Icon(appointment.Kind)" /><time event-calendar="time" datetime="@AppointmentTimes.MachineTime(period.Start)">@AppointmentTimes.TimeOf(period.Start)</time><span event-calendar="title">@appointment.Title.Value</span>@if (namesArchived)
+   hx-get="@Url.Page(Model.Panel.Page, Model.Panel.Values)" hx-push-url="true" aria-current="@(Model.IsCurrent ? "true" : null)"><icon name="@AppointmentKinds.Icon(appointment.Kind)" /><time event-calendar="time" datetime="@AppointmentTimes.MachineTime(period.Start)">@AppointmentTimes.TimeOf(period.Start)</time><span event-calendar="title">@appointment.Title.Value</span>@if (namesArchived)
 {<icon name="archive" />}<span class="sr-only">, @kind until @AppointmentTimes.TimeOf(period.End) with @appointment.Organization.Name.Value@(namesArchived ? ", names an archived record" : string.Empty)</span></a>

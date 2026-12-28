@@ -48,11 +48,6 @@ public abstract class AppointmentFieldsModel : PageModel
     public const string ContactPartial = "_AppointmentContactField";
 
     /// <summary>
-    /// The calendar, where a saved appointment goes unless a page says otherwise.
-    /// </summary>
-    protected const string CalendarPage = "./Index";
-
-    /// <summary>
     /// The form's name for its values, which begins the name of each field.
     /// </summary>
     protected const string InputName = "Input";
@@ -161,7 +156,7 @@ public abstract class AppointmentFieldsModel : PageModel
     /// <summary>
     /// Gets the address Cancel leads to on a page, the one a save goes on to.
     /// </summary>
-    public string CancelAction => this.AddressOf(this.NextPageName, this.NextPageValues);
+    public string CancelAction => this.AddressOf(this.NextPage.Page, this.NextPage.Values);
 
     /// <summary>
     /// Gets or sets the appointment being edited, as it is saved now, or <see langword="null"/> for a new one.
@@ -181,12 +176,7 @@ public abstract class AppointmentFieldsModel : PageModel
     /// <summary>
     /// Gets the page a save goes on to.
     /// </summary>
-    protected abstract string NextPageName { get; }
-
-    /// <summary>
-    /// Gets that page's route and query string values.
-    /// </summary>
-    protected abstract Dictionary<string, string> NextPageValues { get; }
+    protected abstract PageAddress NextPage { get; }
 
     /// <summary>
     /// Gets today, by the office's clock.

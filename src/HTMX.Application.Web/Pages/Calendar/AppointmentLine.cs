@@ -18,9 +18,9 @@ public sealed record AppointmentLine
     required public string Id { get; init; }
 
     /// <summary>
-    /// Gets the address of the calendar with the appointment's side panel open, which HTMX asks for.
+    /// Gets the calendar with the appointment's side panel open, which HTMX asks for.
     /// </summary>
-    required public string PanelAddress { get; init; }
+    required public PageAddress Panel { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether the appointment's side panel is the one open.

@@ -1,10 +1,9 @@
-@model HTMX.Application.Web.Pages.Calendar.IndexModel
-@using HTMX.Application.Web.Pages.Calendar
+@model HTMX.Application.Web.Pages.Calendar.CalendarCard
 @*
     What HTMX gets for another view of the calendar: the card, which replaces #calendar, and the action in the page's
     header, whose link keeps the view.
 *@
-<partial name="@IndexModel.CalendarPartial" model="Model" />
+<partial name="_Calendar" model="Model" />
 <hx-partial hx-target="#calendar-actions" hx-swap="outerHTML">
     <partial name="_CalendarActions" model="Model" />
 </hx-partial>
