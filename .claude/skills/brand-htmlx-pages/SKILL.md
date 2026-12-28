@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite, illustrations and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, event calendar, tree view, reorder list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, combo box, multi-select, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.54.0
+version: 3.55.0
 visibility: public
 ---
 
@@ -1015,6 +1015,10 @@ there is no room for seven columns, the same days as a list. A calendar that cho
   month is not full of buttons; it always shows on a touch screen, and once the keyboard is on it. In the list it always
   shows. Its name says the day, such as "New appointment on Monday 28 December". The page's own action, for no day in
   particular, is in the page header.
+- **On a record's tab**, where it shows that record's events alone: no filter for the record, and the action that adds
+  an event is a ghost button at the right end of the head, after Next month, since the page header holds the record's
+  own actions. A record that takes no new events, such as an archived one, has neither that button nor the days' plus;
+  its events still open.
 - **As a list**, on a card narrower than `xl`: no weekdays, and only the month's own days that hold something, one
   under another, each with a top `--border` and 12px by 16px of padding. The day is written out, such as "Monday 28
   December", semibold, `--accent` when it is today, over all of its lines, 4px apart. A line is at least
