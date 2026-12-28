@@ -17,7 +17,7 @@ code, tests and README.
 The evidence differs by part. The patterns in sections 2 to 28 have been built and tried in a browser; where a
 section also covers a case that was not built, its citation is the only evidence, unless the section says it was
 tried, as output caching was, in a change made for the purpose and taken out again.
-Section 1's rows were read in the source and the reference, not all built, and nothing in section 29 is built.
+Section 1's rows were read in the source and the reference, not all built, and nothing in section 30 is built.
 Every HTMX fact cites the reference page or the 4.0.2 source method it came from, and the two kinds of citation
 carry different weight. A reference page is what HTMX documents. A method in the 4.0.2 source is what that release
 happens to do: the method is private, a later release may change it, and section 2 checks each one again before
@@ -1634,7 +1634,42 @@ only since December 2025, where a repository must reach such browsers too.
   check the handlers and the confirmation page, and integration tests check the markup and run the page's form
   through the whole application.
 
-## 29. Still open
+## 29. A form in a dialog, at the form's own address
+
+A form short enough for a dialog over the page it is opened from, such as one more record on a calendar, which is a page
+of its own without HTMX.
+
+- **The link leads to the form's page, and HTMX asks for the same address.** `href` and `hx-get` name one address, and
+  the handler answers by `HX-Request-Type` (section 3): the whole page, or a partial that is the `<dialog>` around the
+  same fields. The link swaps the `innerHTML` of an empty element kept for it on the page, and pushes no address, since
+  the page behind the dialog is still the page. Opened in a new tab, or without script, the link gives the form's page.
+- **The application's script opens the dialog**, as it arrives with an answer, which no markup can do as a modal: on
+  `htmx:after:swap` it calls `showModal()` on each dialog that carries a mark, a `data-` attribute, and takes the mark
+  away. Without that, a dialog the user has closed, still in the page, would open again at the next swap. `showModal()`
+  gives the keyboard to the field with `autofocus`, and closing gives it back to the link.
+- **A refused save replaces the fields alone.** The form posts with the fields' element as its target, and 422 or 409
+  answers with that element (section 7). The dialog, its title and its buttons are outside it, so the dialog stays open,
+  and the handler need not know whether a dialog or the page sent the form: the same answer fits both.
+- **A save that succeeds loads the next page** by `HX-Location`, with the toast waiting in `TempData` (sections 7
+  and 8). The new body has no dialog in it, so nothing has to close it. The page to go back to is in the form's own
+  address: the link that opened it carried the view, so the list or calendar comes back as it was.
+- **One press may change one field.** A button in the form that only redraws a part of it, such as another month in a
+  date's calendar, posts the form as every button does, and the answer names its own target with `HX-Retarget` and its
+  own swap with `HX-Reswap`. Without HTMX the same press redraws the whole page's form with what was typed. It checks
+  nothing, so its answer carries no messages.
+- **The view's values and the form's fields share one request.** A post's address has the view in its query string, and
+  model binding falls back from a missing form field to the query string. Give each bound property of the form a `Name`,
+  so that its values are read only under that prefix; otherwise the view's `month` fills a form's `Month`.
+- **Enter saves**, by the hidden first submit button of section 17, when any button in the fields comes before Save.
+- **A link in a toast** leads to what was saved when the view that comes back may not show it, as another month or a
+  filter does. It is better than changing the view the user had chosen.
+- **Tried in a browser**, headless Edge, through browser tests (section 6): the dialog opened with the keyboard in the
+  title; another month left the calendar's popover open inside the dialog; a refused save left the dialog open with the
+  keyboard on the first field to correct; Escape gave the keyboard back to the link, and the dialog stayed closed when
+  the page behind was swapped next; a save closed it, and its toast's link showed the record. With script off, the same
+  links and forms worked as pages.
+
+## 30. Still open
 
 Nothing is open now. A pattern not yet built and tried goes here, with what is known about it, and none of it is a
 rule until it is built.
