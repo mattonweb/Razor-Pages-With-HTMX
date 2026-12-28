@@ -2,6 +2,10 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-27, night (attended session with Matt): an organization has a Calendar tab.** `/organizations/{id}/calendar`
+  draws the calendar's own card, `CalendarCard`, with that organization's appointments alone, and what is opened from it
+  comes back to it (`CalendarPlaces`). The delete dialog of an organization leads there now, and is a partial of its own
+  at the end of every tab.
 - **2026-12-27, later (attended session with Matt): an appointment is moved and deleted.** Move, at
   `/calendar/{id}/move`, asks for a day and a start and keeps the length; Delete runs at once, with Undo. Both are on the
   side panel and the appointment's page, and leave the calendar on the month it was showing. This ends the Calendar's
