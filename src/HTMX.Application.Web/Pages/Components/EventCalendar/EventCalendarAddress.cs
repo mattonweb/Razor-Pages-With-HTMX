@@ -54,6 +54,16 @@ public static class EventCalendarAddress
     }
 
     /// <summary>
+    /// Says whether a day is in a month a calendar shows.
+    /// </summary>
+    /// <param name="day">The day.</param>
+    /// <returns><see langword="true"/> when it is.</returns>
+    public static bool HasDay(DateOnly day)
+    {
+        return day >= FirstMonth && day < LastMonth.AddMonths(1);
+    }
+
+    /// <summary>
     /// Reads a month from the query string.
     /// </summary>
     /// <param name="value">The value as sent, if any.</param>
@@ -83,6 +93,6 @@ public static class EventCalendarAddress
     {
         bool isDate = DateOnly.TryParseExact(
             value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date);
-        return isDate && date >= FirstMonth && date < LastMonth.AddMonths(1) ? date : null;
+        return isDate && HasDay(date) ? date : null;
     }
 }

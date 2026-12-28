@@ -33,6 +33,11 @@ public sealed record AppointmentDayField
     public bool IsFocused { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the date itself takes the keyboard.
+    /// </summary>
+    public bool IsInputFocused { get; init; }
+
+    /// <summary>
     /// Gets the day another save left, in words, or <see langword="null"/> when there is nothing to compare.
     /// </summary>
     public string? Saved { get; init; }

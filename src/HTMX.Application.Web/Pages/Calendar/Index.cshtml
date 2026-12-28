@@ -18,10 +18,10 @@
 @* The calendar is a partial: the page renders it here, and the handler sends it alone to an HTMX request. *@
 <partial name="@IndexModel.CalendarPartial" model="Model" />
 
-@* Where HTMX puts the form that adds or edits an appointment, as a dialog. *@
+@* Where HTMX puts the form that adds, edits or moves an appointment, as a dialog. *@
 <div id="appointment-dialog"></div>
 
-@* The toast a saved appointment left, which the calendar shows as it comes back. *@
+@* The toast a saved, moved or deleted appointment left, which the calendar shows as it comes back. *@
 @section Toasts {
     @if (Model.Toast is Toast toast)
     {

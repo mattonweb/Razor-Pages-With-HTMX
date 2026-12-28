@@ -80,6 +80,17 @@ public sealed class SidePanelTagHelper : ComponentTagHelper
         };
     }
 
+    /// <inheritdoc/>
+    protected override void AddAttributesFor(string? part, TagHelperOutput output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        if (part == "footer")
+        {
+            // By which the application's script keeps a toast from covering the panel's actions.
+            output.Attributes.SetAttribute(new TagHelperAttribute("data-bottom-bar"));
+        }
+    }
+
     /// <summary>
     /// Gives the utility of the panel's width.
     /// </summary>

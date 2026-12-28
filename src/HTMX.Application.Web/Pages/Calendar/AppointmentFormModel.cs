@@ -42,11 +42,6 @@ public abstract class AppointmentFormModel : AppointmentFieldsModel
     }
 
     /// <summary>
-    /// Gets what the button that saves says.
-    /// </summary>
-    public abstract string SaveLabel { get; }
-
-    /// <summary>
     /// Saves the values the form sent, once they have passed the page's own rules.
     /// </summary>
     /// <param name="values">The values.</param>
@@ -138,9 +133,9 @@ public abstract class AppointmentFormModel : AppointmentFieldsModel
             this.ModelState.AddModelError(EndsKey, EndRefused);
         }
 
-        if (input.Day is DateOnly typed && EventCalendarAddress.ReadDay(EventCalendarAddress.DayValue(typed)) is null)
+        if (input.Day is DateOnly typed && !EventCalendarAddress.HasDay(typed))
         {
-            this.ModelState.AddModelError(DayKey, "Choose a day from 2000 to 2099.");
+            this.ModelState.AddModelError(DayKey, AppointmentMessages.DayRefused);
         }
 
         bool isComplete = this.ModelState.IsValid;
@@ -235,31 +230,17 @@ public abstract class AppointmentFormModel : AppointmentFieldsModel
         CancellationToken cancellationToken)
     {
         AppointmentId id = saved ?? throw new InvalidOperationException("A saved appointment has an identifier.");
-        AppointmentCollectionRequest sameTime = new AppointmentCollectionRequest
-        {
-            Period = values.Period,
-            Owner = values.Owner,
-        };
-        AppointmentSummary[] found = await this.Appointments
-            .ListAsync(sameTime, cancellationToken)
-            .ConfigureAwait(false);
-        AppointmentSummary[] others = Array.FindAll(found, other => other.Id != id);
         UserReference? owner = Array.Find(choices.Owners, user => user.Id == values.Owner) ?? this.Current?.Owner;
-        string message = AppointmentMessages.Saved(this.Current is null, values);
-        string? overlap = others.Length > 0 && owner is not null
-            ? AppointmentMessages.Overlap(owner.Name.Value, others)
+        string? overlap = owner is null
+            ? null
+            : await AppointmentToasts
+                .FindOverlapAsync(this.Appointments, id, values.Period, owner, cancellationToken)
+                .ConfigureAwait(false);
+        string? address = this.NextPageName == CalendarPage
+            ? this.AddressOf(CalendarPage, CalendarQuery.Opening(id, values.Period))
             : null;
-        bool onCalendar = this.NextPageName == CalendarPage;
-        Toast toast = new Toast
-        {
-            Message = overlap is null ? message : $"{message} {overlap}",
-            Tone = overlap is null ? ToastTone.Neutral : ToastTone.Warning,
-            LinkText = onCalendar ? "Show it" : null,
-            LinkAddress = onCalendar
-                ? this.AddressOf(CalendarPage, CalendarQuery.Opening(id, values.Period))
-                : null,
-        };
-        TempDataToasts.Leave(this.TempData, toast);
+        string message = AppointmentMessages.Saved(this.Current is null, values);
+        TempDataToasts.Leave(this.TempData, AppointmentToasts.Create(message, overlap, address));
     }
 
     /// <summary>

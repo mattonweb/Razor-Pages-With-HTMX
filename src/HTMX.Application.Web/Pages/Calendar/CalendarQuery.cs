@@ -84,6 +84,32 @@ public static class CalendarQuery
     }
 
     /// <summary>
+    /// Writes a view again as <see cref="Keep"/> does, with nothing open in the side panel, for after the appointment
+    /// that was open there is deleted.
+    /// </summary>
+    /// <param name="sent">The query string's values, as sent.</param>
+    /// <returns>The values.</returns>
+    public static Dictionary<string, string> KeepClosed(CalendarInput sent)
+    {
+        Dictionary<string, string> values = Keep(sent);
+        values.Remove(AppointmentKey);
+        return values;
+    }
+
+    /// <summary>
+    /// Writes the view of the month a period starts in, narrowed to nothing.
+    /// </summary>
+    /// <param name="period">The period.</param>
+    /// <returns>The query string's values.</returns>
+    public static Dictionary<string, string> InMonthOf(OfficePeriod period)
+    {
+        return new Dictionary<string, string>
+        {
+            [EventCalendarAddress.MonthKey] = EventCalendarAddress.MonthValue(AppointmentTimes.DayOf(period)),
+        };
+    }
+
+    /// <summary>
     /// Writes the view with an appointment open in the side panel, in its own month, whatever the calendar was narrowed
     /// to.
     /// </summary>

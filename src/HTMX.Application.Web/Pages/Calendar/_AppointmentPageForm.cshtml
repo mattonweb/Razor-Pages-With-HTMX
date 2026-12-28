@@ -1,5 +1,4 @@
-@model HTMX.Application.Web.Pages.Calendar.AppointmentFormModel
-@using HTMX.Application.Web.Pages.Calendar
+@model HTMX.Application.Web.Pages.Calendar.AppointmentFormShell
 @*
     An appointment's form on a page of its own: what the browser gets without HTMX, or for the address typed in. HTMX
     sends the save when it is there, and a refused one replaces #appointment-fields alone.
@@ -9,18 +8,14 @@
     while a request runs, so a second Enter sends nothing; the calendar's own buttons stay on, since one turned off
     would lose the keyboard.
 *@
-@{
-    AppointmentForm form = Model.Form
-        ?? throw new InvalidOperationException("The form needs its fields.");
-}
 <form method="post" action="@Model.FormAction" asp-antiforgery="true" novalidate
       hx-post="@Model.FormAction" hx-target="#appointment-fields" hx-swap="outerHTML"
       hx-indicator="#appointment-save" hx-disable="findAll [data-save]">
     <button type="submit" hidden data-save></button>
     <section card aria-labelledby="details-heading">
-        <header card="header"><h2 id="details-heading">Details</h2></header>
+        <header card="header"><h2 id="details-heading">@Model.CardHeading</h2></header>
         <div card="body">
-            <partial name="@AppointmentFieldsModel.FieldsPartial" model="form" />
+            <partial name="@Model.FieldsPartial" model="Model.Fields" />
         </div>
     </section>
     <div form-actions>

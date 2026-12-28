@@ -51,4 +51,33 @@ public static class AppointmentTimes
         string day = EventCalendarMonth.DayName(DayOf(period));
         return $"{day}, {TimeOf(period.Start)} to {TimeOf(period.End)}";
     }
+
+    /// <summary>
+    /// Writes how long a period is.
+    /// </summary>
+    /// <param name="period">The period.</param>
+    /// <returns>The words, such as <c>1 hour 30 minutes</c>.</returns>
+    public static string LengthOf(OfficePeriod period)
+    {
+        TimeSpan length = period.End.Value - period.Start.Value;
+        string hours = length.Hours switch
+        {
+            0 =>
+                string.Empty,
+            1 =>
+                "1 hour",
+            _ =>
+                $"{length.Hours} hours",
+        };
+        string minutes = length.Minutes switch
+        {
+            0 =>
+                string.Empty,
+            1 =>
+                "1 minute",
+            _ =>
+                $"{length.Minutes} minutes",
+        };
+        return $"{hours} {minutes}".Trim();
+    }
 }

@@ -9,6 +9,7 @@
 
 @if (Model.Appointment is AppointmentSingleResponse appointment)
 {
+    string? deleteAction = Url.Page("./Details", "Delete", new { id = appointment.Id.Value });
     <header page-header>
         <nav breadcrumbs aria-label="Breadcrumb">
             <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="./Index">Calendar</a></li><li><span aria-current="page">@appointment.Title.Value</span></li></ol>
@@ -20,6 +21,14 @@
             </div>
             <div page-header="actions">
                 <a button="secondary" asp-page="./Index" asp-all-route-data="DetailsModel.CalendarRouteValues(appointment)"><icon name="calendar" />Show on the calendar</a>
+                <a button="secondary" id="appointment-move" asp-page="./Move" asp-route-id="@appointment.Id.Value"
+                   hx-get="@Url.Page("./Move", new { id = appointment.Id.Value })" hx-target="#appointment-dialog" hx-swap="innerHTML">Move</a>
+                @* It can be undone, so it runs at once. The answer loads the calendar, so nothing is swapped here. *@
+                <form method="post" action="@deleteAction" asp-antiforgery="true" hx-post="@deleteAction" hx-swap="none"
+                      hx-indicator="find button" hx-disable="find button">
+                    <input type="hidden" name="version" value="@appointment.Version.Value" />
+                    <button button="secondary" id="appointment-delete" type="submit"><icon name="trash" />Delete</button>
+                </form>
                 <a button="primary" id="appointment-edit" asp-page="./Edit" asp-route-id="@appointment.Id.Value"
                    hx-get="@Url.Page("./Edit", new { id = appointment.Id.Value })" hx-target="#appointment-dialog" hx-swap="innerHTML"><icon name="edit" />Edit</a>
             </div>
@@ -33,7 +42,7 @@
         </div>
     </section>
 
-    @* Where HTMX puts the edit form, as a dialog; the link leads to the form's own page. *@
+    @* Where HTMX puts the form that edits or moves it, as a dialog; each link leads to the form's own page. *@
     <div id="appointment-dialog"></div>
 }
 else
@@ -41,7 +50,7 @@ else
     <partial name="_AppointmentNotFound" model="Model.Missing" />
 }
 
-@* The toast an edit left, which this page shows once the save comes back here. *@
+@* The toast an edit or a move left, or a delete that was refused. *@
 @section Toasts {
     @if (Model.Toast is Toast toast)
     {

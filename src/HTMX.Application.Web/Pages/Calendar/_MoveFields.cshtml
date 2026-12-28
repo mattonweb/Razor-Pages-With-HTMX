@@ -1,0 +1,21 @@
+@model HTMX.Application.Web.Pages.Calendar.MoveForm
+@using HTMX.Application.Web.Pages.Calendar
+@*
+    The fields of the form that moves an appointment, the same in the dialog as on a page, which a refused move replaces
+    (#appointment-fields). They start with when the appointment is now, read again for every answer, so that a move
+    another save overtook shows what it would replace.
+*@
+<div id="appointment-fields">
+    <div asp-validation-summary="ModelOnly" field="summary" role="alert" tabindex="-1" autofocus="@Model.IsOvertaken"></div>
+    <input type="hidden" asp-for="Input.Version" />
+    <p class="mb-4"><strong>@Model.Appointment.Title.Value</strong> is on @AppointmentTimes.InWords(Model.Appointment.Period).</p>
+    <div fields>
+        <partial name="_AppointmentDayField" model="Model.Day" />
+        <div field>
+            <label asp-for="Input.StartsAt"></label>
+            <input type="time" asp-for="Input.StartsAt" asp-format="{0:HH:mm}" aria-describedby="move-length" />
+            <p field="hint" id="move-length">It keeps its length, @AppointmentTimes.LengthOf(Model.Appointment.Period).</p>
+            <span asp-validation-for="Input.StartsAt" field="message"></span>
+        </div>
+    </div>
+</div>

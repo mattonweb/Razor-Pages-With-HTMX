@@ -261,9 +261,16 @@
   // rises to sit above the bar, as far from it as its toasts are from each other, and comes back down once it would
   // not. It is placed as a toast arrives, which starts the toast's rise, and as the page scrolls or the window
   // changes size. Without script the toasts stay where they are.
+  const unplaceToasts = (region) => {
+    // Asked for first, since Chromium writes a style set from script to the attribute only when the attribute is read,
+    // and removing one it has not written leaves an empty one behind.
+    if (region.hasAttribute("style")) {
+      region.removeAttribute("style");
+    }
+  };
   const placeToasts = () => {
     const region = document.getElementById("toasts");
-    region.style.removeProperty("bottom");
+    unplaceToasts(region);
     if (!region.querySelector("[data-toast]")) {
       return;
     }
@@ -287,7 +294,25 @@
     }
   });
   document.addEventListener("scroll", placeToasts, { passive: true });
+
+  // A side panel's actions are such a bar too, and it slides in from the window's edge, so its place is known once it
+  // has.
+  document.addEventListener("transitionend", (event) => {
+    if (event.target.matches("dialog")) {
+      placeToasts();
+    }
+  });
   window.addEventListener("resize", placeToasts);
+
+  // HTMX writes the style attribute of an element it replaces onto the one with the same id that takes its place, for
+  // transitions, and the Content Security Policy refuses a style written as an attribute. So the region's place goes
+  // before a swap that replaces the region, whose new toast is placed as it arrives.
+  document.addEventListener("htmx:before:swap", (event) => {
+    const region = document.getElementById("toasts");
+    if (event.detail.tasks.some((task) => task.target?.contains?.(region))) {
+      unplaceToasts(region);
+    }
+  });
 
   // A dialog gives the keyboard back, when it closes, to whatever had it when it opened. A button in a row's menu that
   // opens a dialog would leave it nowhere: the menu closes as the dialog opens, and takes that button out of reach. So

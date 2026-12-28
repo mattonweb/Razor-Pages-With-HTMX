@@ -136,6 +136,24 @@ public abstract class AppointmentFieldsModel : PageModel
     public abstract string Heading { get; }
 
     /// <summary>
+    /// Gets what the button that saves says.
+    /// </summary>
+    public abstract string SaveLabel { get; }
+
+    /// <summary>
+    /// Gets what surrounds the form's fields, once they are drawn.
+    /// </summary>
+    public AppointmentFormShell Shell => new AppointmentFormShell
+    {
+        Heading = this.Heading,
+        SaveLabel = this.SaveLabel,
+        FormAction = this.FormAction,
+        CancelAction = this.CancelAction,
+        FieldsPartial = FieldsPartial,
+        Fields = this.Form ?? throw new InvalidOperationException("The form needs its fields."),
+    };
+
+    /// <summary>
     /// Gets the address the form posts to, which keeps the calendar's view.
     /// </summary>
     public string FormAction => this.AddressOf(this.PageName, this.WithId(CalendarQuery.Keep(this.View)));
@@ -174,6 +192,22 @@ public abstract class AppointmentFieldsModel : PageModel
     /// Gets today, by the office's clock.
     /// </summary>
     protected DateOnly Today => DateOnly.FromDateTime(this._clock.GetLocalNow().DateTime);
+
+    /// <summary>
+    /// Answers a press in the day's calendar that HTMX sent with the day's field alone, wherever the form asked for its
+    /// answer to go: morphed for another month, which keeps the calendar open, and replaced once a day is chosen.
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <param name="day">The day's field.</param>
+    /// <param name="isChosen">Whether a day was chosen.</param>
+    /// <returns>The field.</returns>
+    public static IActionResult SwapDay(PageModel page, AppointmentDayField day, bool isChosen)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        HtmxHeaders.SwapInto(page.Response, DayTarget);
+        HtmxHeaders.SwapAs(page.Response, isChosen ? "outerHTML" : "outerMorph");
+        return page.Partial(DayPartial, day);
+    }
 
     /// <summary>
     /// Suggests organizations for what is typed: the active ones, by name or industry, and the one the appointment is
@@ -257,7 +291,7 @@ public abstract class AppointmentFieldsModel : PageModel
         this.HeadingFocused = !isDialog && HtmxHeaders.IsHtmxRequest(this.Request);
         string? focused = isDialog ? nameof(AppointmentInput.Title) : null;
         await this.DrawAsync(choices, focused, overtaken: false, cancellationToken).ConfigureAwait(false);
-        return isDialog ? this.Partial(DialogPartial, this) : this.Page();
+        return isDialog ? this.Partial(DialogPartial, this.Shell) : this.Page();
     }
 
     /// <summary>
@@ -304,9 +338,7 @@ public abstract class AppointmentFieldsModel : PageModel
         if (HtmxHeaders.IsPartialRequest(this.Request))
         {
             this.ModelState.Clear();
-            HtmxHeaders.SwapInto(this.Response, DayTarget);
-            HtmxHeaders.SwapAs(this.Response, isChosen ? "outerHTML" : "outerMorph");
-            return this.Partial(DayPartial, this.CreateDayField(saved: null, isFocused: isChosen));
+            return SwapDay(this, this.CreateDayField(saved: null, isFocused: isChosen), isChosen);
         }
 
         AppointmentPartyChoicesResponse choices = await this.Appointments

@@ -10,6 +10,77 @@ using HTMX.Adapter.Customers.Contracts;
 public static class AppointmentMessages
 {
     /// <summary>
+    /// What a day the calendar never shows is refused with.
+    /// </summary>
+    public const string DayRefused = "Choose a day from 2000 to 2099.";
+
+    /// <summary>
+    /// What a delete of an appointment that is not there answers.
+    /// </summary>
+    public const string AlreadyDeleted = "That appointment was already deleted.";
+
+    /// <summary>
+    /// Says that an appointment was moved, and to when.
+    /// </summary>
+    /// <param name="title">The appointment's title.</param>
+    /// <param name="period">When it is now.</param>
+    /// <returns>The words.</returns>
+    public static string Moved(AppointmentTitle title, OfficePeriod period)
+    {
+        return $"\u201c{title.Value}\u201d moved to {AppointmentTimes.InWords(period)}.";
+    }
+
+    /// <summary>
+    /// Says that another save reached an appointment while it was being moved.
+    /// </summary>
+    /// <param name="editor">Who saved it.</param>
+    /// <returns>The words.</returns>
+    public static string MoveOvertaken(UserReference editor)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
+        return $"{editor.Name.Value} saved this appointment while you were moving it. Check when it is now, then press "
+            + "Move again if it should still move.";
+    }
+
+    /// <summary>
+    /// Says what became of a delete.
+    /// </summary>
+    /// <param name="outcome">What the delete answered.</param>
+    /// <param name="title">The appointment's title.</param>
+    /// <returns>The words.</returns>
+    public static string Deleted(AppointmentOutcome outcome, AppointmentTitle title)
+    {
+        return outcome switch
+        {
+            AppointmentOutcome.Saved =>
+                $"\u201c{title.Value}\u201d deleted.",
+            AppointmentOutcome.NotFound =>
+                AlreadyDeleted,
+            _ =>
+                $"\u201c{title.Value}\u201d has changed since the page was shown, so it wasn't deleted. Check it, then "
+                    + "try again.",
+        };
+    }
+
+    /// <summary>
+    /// Says what became of a delete's Undo.
+    /// </summary>
+    /// <param name="outcome">What the restore answered.</param>
+    /// <param name="appointment">The appointment, or <see langword="null"/> when it could not come back.</param>
+    /// <returns>The words.</returns>
+    public static string Restored(AppointmentOutcome outcome, AppointmentSingleResponse? appointment)
+    {
+        if (appointment is null)
+        {
+            return "That appointment can't be brought back.";
+        }
+
+        string back = outcome == AppointmentOutcome.Saved ? "is back" : "is already";
+        string when = AppointmentTimes.InWords(appointment.Period);
+        return $"\u201c{appointment.Title.Value}\u201d {back} on the calendar, on {when}.";
+    }
+
+    /// <summary>
     /// Writes the toast's message for an appointment that was saved. It says when the appointment is, since the calendar
     /// may be showing another month or leave it out.
     /// </summary>

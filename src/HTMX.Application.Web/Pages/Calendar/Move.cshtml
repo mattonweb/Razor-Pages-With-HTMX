@@ -1,0 +1,24 @@
+@page "/calendar/{id:long}/move"
+@model HTMX.Application.Web.Pages.Calendar.MoveModel
+@using HTMX.Application.Web.Pages.Calendar
+@{
+    ViewData["Title"] = Model.Shell?.Heading ?? "Appointment not found";
+    ViewData["Section"] = "Calendar";
+}
+
+@if (Model.Shell is AppointmentFormShell shell)
+{
+    <header page-header>
+        <nav breadcrumbs aria-label="Breadcrumb">
+            <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="./Index">Calendar</a></li><li><a asp-page="./Details" asp-route-id="@Model.Missing.Id">Appointment @Model.Missing.Id</a></li><li><span aria-current="page">Move</span></li></ol>
+        </nav>
+        <div page-header="title-row"><h1 tabindex="-1" autofocus="@Model.Missing.HeadingFocused">@shell.Heading</h1></div>
+    </header>
+
+    @* The same fields as the dialog's, which this address answers HTMX with. *@
+    <partial name="_AppointmentPageForm" model="shell" />
+}
+else
+{
+    <partial name="_AppointmentNotFound" model="Model.Missing" />
+}

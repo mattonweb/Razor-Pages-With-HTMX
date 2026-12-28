@@ -10,10 +10,11 @@
     AppointmentSingleResponse opened = Model.Opened
         ?? throw new InvalidOperationException("The panel needs the appointment.");
 
-    // The edit form keeps the view with the appointment open in it, which is how it knows to come back here.
-    Dictionary<string, string> edit = Model.RouteValues();
-    edit[CalendarQuery.AppointmentKey] = ListQuery.Number(opened.Id.Value);
-    edit["id"] = ListQuery.Number(opened.Id.Value);
+    // Each action keeps the view with the appointment open in it, which is how it knows to come back here.
+    Dictionary<string, string> action = Model.RouteValues();
+    action[CalendarQuery.AppointmentKey] = ListQuery.Number(opened.Id.Value);
+    action["id"] = ListQuery.Number(opened.Id.Value);
+    string? deleteAction = Url.Page("./Details", "Delete", action);
 }
 <dialog side-panel open aria-labelledby="calendar-panel-heading" data-side-panel data-opened-by="@IndexModel.OpenersOf(opened)">
     <header side-panel="header">
@@ -30,8 +31,16 @@
         <partial name="_AppointmentFields" model="opened" />
     </div>
     <footer side-panel="footer">
+        @* It can be undone, so it runs at once. The answer loads the calendar, so nothing is swapped here. *@
+        <form class="mr-auto" method="post" action="@deleteAction" asp-antiforgery="true" hx-post="@deleteAction" hx-swap="none"
+              hx-indicator="find button" hx-disable="find button">
+            <input type="hidden" name="version" value="@opened.Version.Value" />
+            <button button="icon" id="calendar-panel-delete" type="submit" aria-label="Delete"><icon name="trash" /></button>
+        </form>
         <a button="secondary" asp-page="./Details" asp-route-id="@opened.Id.Value" hx-target="body" hx-swap="innerHTML">Open full record</a>
-        <a button="primary" id="calendar-panel-edit" asp-page="./Edit" asp-all-route-data="edit"
-           hx-get="@Url.Page("./Edit", edit)" hx-target="#appointment-dialog" hx-swap="innerHTML"><icon name="edit" />Edit</a>
+        <a button="secondary" id="calendar-panel-move" asp-page="./Move" asp-all-route-data="action"
+           hx-get="@Url.Page("./Move", action)" hx-target="#appointment-dialog" hx-swap="innerHTML">Move</a>
+        <a button="primary" id="calendar-panel-edit" asp-page="./Edit" asp-all-route-data="action"
+           hx-get="@Url.Page("./Edit", action)" hx-target="#appointment-dialog" hx-swap="innerHTML"><icon name="edit" />Edit</a>
     </footer>
 </dialog>
