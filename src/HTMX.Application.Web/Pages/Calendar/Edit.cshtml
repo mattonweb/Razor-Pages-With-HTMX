@@ -1,0 +1,26 @@
+@page "/calendar/{id:long}/edit"
+@model HTMX.Application.Web.Pages.Calendar.EditModel
+@using HTMX.Adapter.Customers.Contracts
+@{
+    ViewData["Title"] = Model.Appointment is null ? "Appointment not found" : Model.Heading;
+    ViewData["Section"] = "Calendar";
+}
+
+@if (Model.Appointment is AppointmentSingleResponse appointment)
+{
+    @* The header names the appointment by its identifier, and says no title or version, since a refused save that HTMX sent
+       replaces the fields alone and would leave them out of date. *@
+    <header page-header>
+        <nav breadcrumbs aria-label="Breadcrumb">
+            <ol><li><a asp-page="/Index">Home</a></li><li><a asp-page="./Index">Calendar</a></li><li><a asp-page="./Details" asp-route-id="@appointment.Id.Value">Appointment @appointment.Id.Value</a></li><li><span aria-current="page">Edit</span></li></ol>
+        </nav>
+        <div page-header="title-row"><h1 tabindex="-1" autofocus="@Model.HeadingFocused">@Model.Heading</h1></div>
+    </header>
+
+    @* The same fields as the dialog's, which this address answers HTMX with. *@
+    <partial name="_AppointmentPageForm" model="Model" />
+}
+else
+{
+    <partial name="_AppointmentNotFound" model="Model.Missing" />
+}

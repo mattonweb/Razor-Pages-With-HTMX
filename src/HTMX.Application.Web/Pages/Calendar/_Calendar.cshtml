@@ -10,6 +10,9 @@
     One list of days draws both layouts: a month on a wide card and a list by day on a narrow one, which a container
     query decides. The lines a month has no room for are in the page for the list, and its "more" link stands for them.
 
+    Each day has a link to the form for a new appointment that day. It leads to the form's page; HTMX asks for the same
+    address and gets the form as a dialog, which goes in #appointment-dialog, beside the card.
+
     Where the keyboard goes: the links and fields keep their ids, so it stays on the one pressed. Previous month and
     Next month end their names with the month they lead to, so a screen reader reads where the calendar has got to.
     The panel's close link takes it as the panel opens, and gives it back to the line that opened it. After Clear
@@ -135,6 +138,9 @@
                         <span event-calendar="@(day.IsToday ? "today-number" : "number")" aria-hidden="true">@day.Date.Day</span>
                         <span event-calendar="name" aria-hidden="true">@EventCalendarMonth.ShortDayName(day.Date)</span>
                     </time>
+                    <a event-calendar="add" id="@IndexModel.AddId(day.Date)" asp-page="./Create" asp-all-route-data="Model.DayRouteValues(day.Date)"
+                       hx-get="@Url.Page("./Create", Model.DayRouteValues(day.Date))" hx-target="#appointment-dialog" hx-swap="innerHTML"
+                       aria-label="New appointment on @EventCalendarMonth.DayName(day.Date)"><icon name="plus" /></a>
                     @if (day.Appointments.Count > 0)
                     {
                         <ul event-calendar="lines">

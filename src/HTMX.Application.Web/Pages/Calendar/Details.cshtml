@@ -20,6 +20,8 @@
             </div>
             <div page-header="actions">
                 <a button="secondary" asp-page="./Index" asp-all-route-data="DetailsModel.CalendarRouteValues(appointment)"><icon name="calendar" />Show on the calendar</a>
+                <a button="primary" id="appointment-edit" asp-page="./Edit" asp-route-id="@appointment.Id.Value"
+                   hx-get="@Url.Page("./Edit", new { id = appointment.Id.Value })" hx-target="#appointment-dialog" hx-swap="innerHTML"><icon name="edit" />Edit</a>
             </div>
         </div>
     </header>
@@ -30,8 +32,19 @@
             <partial name="_AppointmentFields" model="appointment" />
         </div>
     </section>
+
+    @* Where HTMX puts the edit form, as a dialog; the link leads to the form's own page. *@
+    <div id="appointment-dialog"></div>
 }
 else
 {
     <partial name="_AppointmentNotFound" model="Model.Missing" />
+}
+
+@* The toast an edit left, which this page shows once the save comes back here. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
 }

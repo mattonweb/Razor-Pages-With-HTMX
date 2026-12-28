@@ -1,0 +1,32 @@
+@model HTMX.Application.Web.Pages.Calendar.AppointmentContactField
+@using HTMX.Application.Web.Pages.Calendar
+@*
+    Whom at the organization an appointment is with, which may be no one in particular. HTMX replaces the field once
+    another organization is chosen; without HTMX a button that shows only then does the same for the whole form.
+*@
+@{
+    string hint = Model switch
+    {
+        { Organization: null } => "Choose an organization to see its contacts.",
+        { Contacts.Count: 0 } => $"{Model.Organization} has no active contacts.",
+        _ => string.Empty,
+    };
+    string describedBy = string.Join(' ', new[] { hint.Length > 0 ? "contact-hint" : null, Model.Saved is null ? null : "contact-saved" }.OfType<string>());
+}
+<div field id="appointment-contact-field">
+    <label asp-for="Input.ContactId"></label>
+    <select asp-for="Input.ContactId" asp-items="Model.Contacts" autofocus="@Model.IsFocused"
+            aria-describedby="@(describedBy.Length == 0 ? null : describedBy)">
+        <option value="">No one in particular</option>
+    </select>
+    @if (hint.Length > 0)
+    {
+        <p field="hint" id="contact-hint">@hint</p>
+    }
+    @if (Model.Saved is string saved)
+    {
+        <p field="hint" id="contact-saved">Saved as @saved</p>
+    }
+    <span asp-validation-for="Input.ContactId" field="message"></span>
+    <div class="htmx:hidden"><button button="secondary" button-size="small" type="submit" name="@nameof(AppointmentFieldsModel.ShowContacts)" value="true">Show the organization's contacts</button></div>
+</div>

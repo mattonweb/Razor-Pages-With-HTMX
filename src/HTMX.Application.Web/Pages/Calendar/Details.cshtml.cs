@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using HTMX.Adapter.Customers.Contracts;
-using HTMX.Application.Web.Pages.Components.EventCalendar;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -46,6 +45,11 @@ public sealed class DetailsModel : PageModel
     public bool HeadingFocused { get; private set; }
 
     /// <summary>
+    /// Gets the toast an edit left, or <see langword="null"/>.
+    /// </summary>
+    public Toast? Toast { get; private set; }
+
+    /// <summary>
     /// Builds the query string of the calendar with an appointment open in its side panel, in its own month.
     /// </summary>
     /// <param name="appointment">The appointment.</param>
@@ -53,12 +57,7 @@ public sealed class DetailsModel : PageModel
     public static Dictionary<string, string> CalendarRouteValues(AppointmentSingleResponse appointment)
     {
         ArgumentNullException.ThrowIfNull(appointment);
-        return new Dictionary<string, string>
-        {
-            [EventCalendarAddress.MonthKey] =
-                EventCalendarAddress.MonthValue(AppointmentTimes.DayOf(appointment.Period)),
-            [CalendarQuery.AppointmentKey] = ListQuery.Number(appointment.Id.Value),
-        };
+        return CalendarQuery.Opening(appointment.Id, appointment.Period);
     }
 
     /// <summary>
@@ -70,6 +69,7 @@ public sealed class DetailsModel : PageModel
     public async Task<IActionResult> OnGetAsync([FromRoute] long id, CancellationToken cancellationToken)
     {
         this.HeadingFocused = HtmxHeaders.IsHtmxRequest(this.Request);
+        this.Toast = TempDataToasts.Take(this.TempData, IndexModel.CalendarTarget);
         this.Missing = new MissingRecord { Id = id, HeadingFocused = this.HeadingFocused };
         this.Appointment = await this._appointments
             .FindAsync(new AppointmentId(id), cancellationToken)

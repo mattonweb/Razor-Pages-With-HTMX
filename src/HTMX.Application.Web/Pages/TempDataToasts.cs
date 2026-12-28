@@ -14,6 +14,8 @@ public static class TempDataToasts
     private const string ToneKey = "ToastTone";
     private const string UndoKey = "ToastUndo";
     private const string UndoTargetKey = "ToastUndoTarget";
+    private const string LinkAddressKey = "ToastLinkAddress";
+    private const string LinkTextKey = "ToastLinkText";
 
     /// <summary>
     /// Leaves a toast for the next page to show.
@@ -28,6 +30,8 @@ public static class TempDataToasts
         tempData[ToneKey] = toast.Tone.ToString();
         tempData[UndoKey] = toast.UndoAction;
         tempData[UndoTargetKey] = toast.UndoTarget;
+        tempData[LinkAddressKey] = toast.LinkAddress;
+        tempData[LinkTextKey] = toast.LinkText;
     }
 
     /// <summary>
@@ -55,6 +59,8 @@ public static class TempDataToasts
             Tone = tone,
             UndoAction = undo,
             UndoTarget = undo is null ? null : target,
+            LinkAddress = tempData[LinkAddressKey] as string,
+            LinkText = tempData[LinkTextKey] as string,
         };
     }
 }

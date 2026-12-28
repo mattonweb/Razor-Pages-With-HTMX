@@ -36,6 +36,9 @@ public static class HtmxHeaders
     // Asks HTMX to swap this answer in another way than the element that sent the request says.
     private const string Reswap = "HX-Reswap";
 
+    // Asks HTMX to swap this answer into another element than the one the request named.
+    private const string Retarget = "HX-Retarget";
+
     // Asks HTMX to raise events on the page once the answer is swapped in, for elements that listen for them.
     private const string Trigger = "HX-Trigger";
 
@@ -198,6 +201,20 @@ public static class HtmxHeaders
         ArgumentException.ThrowIfNullOrWhiteSpace(swap);
         IHeaderDictionary headers = response.Headers;
         headers[Reswap] = swap;
+    }
+
+    /// <summary>
+    /// Asks HTMX to swap this one answer into another element than the request named, such as the one field of a form
+    /// that a press in it changes, where the form's own target is all of them.
+    /// </summary>
+    /// <param name="response">The response.</param>
+    /// <param name="selector">The element, such as <c>#appointment-day-field</c>.</param>
+    public static void SwapInto(HttpResponse response, string selector)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        ArgumentException.ThrowIfNullOrWhiteSpace(selector);
+        IHeaderDictionary headers = response.Headers;
+        headers[Retarget] = selector;
     }
 
     /// <summary>

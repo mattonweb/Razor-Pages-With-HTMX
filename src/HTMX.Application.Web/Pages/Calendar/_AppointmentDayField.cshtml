@@ -1,0 +1,24 @@
+@model HTMX.Application.Web.Pages.Calendar.AppointmentDayField
+@using HTMX.Application.Web.Pages.Calendar
+@*
+    The day of an appointment, the Date field component. Each day and each month in its calendar is a submit button of
+    the form around it, so what was typed goes with a press. HTMX puts the answer here: morphed for another month, so the
+    calendar stays open, and replaced once a day is chosen, which closes it, the keyboard going back to its button.
+*@
+@{
+    string calendarId = $"{AppointmentDayField.CalendarName}-calendar";
+}
+<div field id="appointment-day-field">
+    <label asp-for="Input.Day"></label>
+    <div input-group date-field>
+        <input type="date" asp-for="Input.Day" aria-describedby="@(Model.Saved is null ? null : "day-saved")" />
+        <button button="secondary" type="button" id="when-open" popovertarget="@calendarId"
+                aria-label="Open the calendar" autofocus="@Model.IsFocused"><icon name="calendar" /></button>
+    </div>
+    <partial name="~/Pages/Components/DateField/_Calendar.cshtml" model="Model.Calendar" />
+    @if (Model.Saved is string saved)
+    {
+        <p field="hint" id="day-saved">Saved as @saved</p>
+    }
+    <span asp-validation-for="Input.Day" field="message"></span>
+</div>

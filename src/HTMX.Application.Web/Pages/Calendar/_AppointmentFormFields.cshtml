@@ -1,0 +1,131 @@
+@model HTMX.Application.Web.Pages.Calendar.AppointmentForm
+@using System.Globalization
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Calendar
+@using HTMX.Application.Web.Pages.Components.ComboBox
+@using Microsoft.AspNetCore.Mvc.ModelBinding
+@*
+    An appointment's fields, the same in the dialog as on a page, which a refused save replaces (#appointment-fields).
+    Each field's name is Input.Title and so on, as the page binds them, so the messages in ModelState find their fields.
+    When another save overtook this one (Saved is set), each field whose saved value differs shows it underneath.
+
+    The organization is the Combo box component: the text is what counts, so without script it is a text input. Choosing
+    another loads its contacts into the contact's field: the change bubbles from the input to the field around it, which
+    asks for them, once for each text (changed), since the browser raises a change of its own as the input is left.
+*@
+@{
+    AppointmentInput input = Model.Input;
+    AppointmentSingleResponse? saved = Model.Saved;
+    ComboMatch organization = Model.Organization;
+    string? savedTitle = saved is null ? null : SavedValue.Hint(saved.Title.Value, input.Title, "no title");
+    string? savedKind = saved is null ? null : SavedValue.Hint(AppointmentKinds.Name(saved.Kind), AppointmentKinds.Name(input.Kind), "no kind");
+    string? savedStart = saved is null ? null : SavedValue.Hint(AppointmentTimes.TimeOf(saved.Period.Start), input.StartsAt?.ToString("HH:mm", CultureInfo.InvariantCulture), "no time");
+    string? savedEnd = saved is null ? null : SavedValue.Hint(AppointmentTimes.TimeOf(saved.Period.End), input.EndsAt?.ToString("HH:mm", CultureInfo.InvariantCulture), "no time");
+    string? savedOrganization = saved is null ? null : SavedValue.Hint(saved.Organization.Name.Value, input.Organization, "no organization");
+    string? savedOwner = saved is not null && saved.Owner.Id.Value != input.OwnerId ? saved.Owner.Name.Value : null;
+    bool isRefused = ViewData.ModelState.GetFieldValidationState("Input.Organization") == ModelValidationState.Invalid;
+}
+<div id="appointment-fields">
+    <div asp-validation-summary="ModelOnly" field="summary" role="alert" tabindex="-1" autofocus="@(saved is not null)"></div>
+    <input type="hidden" asp-for="Input.Version" />
+    <div fields>
+        <div field class="col-span-full">
+            <label asp-for="Input.Title"></label>
+            <input asp-for="Input.Title" autocomplete="off" aria-describedby="@(savedTitle is null ? null : "title-saved")"
+                   autofocus="@(Model.Focused == nameof(AppointmentInput.Title))" />
+            @if (savedTitle is not null)
+            {
+                <p field="hint" id="title-saved">Saved as @savedTitle</p>
+            }
+            <span asp-validation-for="Input.Title" field="message"></span>
+        </div>
+
+        <fieldset field class="col-span-full" aria-describedby="@(savedKind is null ? null : "kind-saved")">
+            <legend>Kind</legend>
+            <div radio-group="row">
+                @foreach (AppointmentKind kind in AppointmentKinds.All)
+                {
+                    string kindId = $"appointment-kind-{ListQuery.Name(kind)}";
+                    <div radio-group="option">
+                        <input type="radio" asp-for="Input.Kind" value="@kind" id="@kindId" />
+                        <label for="@kindId">@AppointmentKinds.Name(kind)</label>
+                    </div>
+                }
+            </div>
+            @if (savedKind is not null)
+            {
+                <p field="hint" id="kind-saved">Saved as @savedKind</p>
+            }
+            <span asp-validation-for="Input.Kind" field="message"></span>
+        </fieldset>
+
+        <partial name="_AppointmentDayField" model="Model.Day" />
+
+        @* The two times stand side by side where both fit. *@
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
+            <div field>
+                <label asp-for="Input.StartsAt"></label>
+                <input type="time" asp-for="Input.StartsAt" asp-format="{0:HH:mm}" aria-describedby="@(savedStart is null ? null : "start-saved")" />
+                @if (savedStart is not null)
+                {
+                    <p field="hint" id="start-saved">Saved as @savedStart</p>
+                }
+                <span asp-validation-for="Input.StartsAt" field="message"></span>
+            </div>
+            <div field>
+                <label asp-for="Input.EndsAt"></label>
+                <input type="time" asp-for="Input.EndsAt" asp-format="{0:HH:mm}" aria-describedby="@(savedEnd is null ? null : "end-saved")" />
+                @if (savedEnd is not null)
+                {
+                    <p field="hint" id="end-saved">Saved as @savedEnd</p>
+                }
+                <span asp-validation-for="Input.EndsAt" field="message"></span>
+            </div>
+        </div>
+
+        <div field id="appointment-organization-field"
+             hx-get="@Model.ContactsAction" hx-trigger="change changed" hx-include="#appointment-organization-field, #appointment-contact-field"
+             hx-target="#appointment-contact-field" hx-swap="outerHTML" hx-sync="this:replace">
+            <label asp-for="Input.Organization"></label>
+            <div combo-box>
+                <input type="text" asp-for="Input.Organization" autocomplete="off"
+                       aria-describedby="@(savedOrganization is null ? null : "organization-saved")"
+                       autofocus="@(Model.Focused == nameof(AppointmentInput.Organization))"
+                       hx-get="@Model.SuggestAction" hx-include="#appointment-organization-id"
+                       hx-trigger="input changed delay:200ms, suggest"
+                       hx-target="#appointment-organization-suggestions" hx-swap="innerHTML" hx-sync="this:replace" />
+                <input type="hidden" id="appointment-organization-id" name="Input.OrganizationId" value="@organization.Chosen?.Id" data-combo-id />
+                <button button="icon" button-size="small" type="button" hidden tabindex="-1" data-action="show-suggestions"
+                        aria-label="Show the organizations"><icon name="chevron-down" /></button>
+                <div combo-box="suggestions" id="appointment-organization-suggestions" hidden></div>
+            </div>
+            <span class="sr-only" role="status" id="appointment-organization-status"></span>
+            @if (savedOrganization is not null)
+            {
+                <p field="hint" id="organization-saved">Saved as @savedOrganization</p>
+            }
+            <span asp-validation-for="Input.Organization" field="message"></span>
+            @if (isRefused && organization.Candidates.Count > 0)
+            {
+                <div class="flex flex-wrap gap-2">
+                    @foreach (ComboOption option in organization.Candidates)
+                    {
+                        <button button="secondary" button-size="small" type="submit" name="@nameof(AppointmentFieldsModel.PickOrganization)" value="@option.Id">@option.Name</button>
+                    }
+                </div>
+            }
+        </div>
+
+        <partial name="_AppointmentContactField" model="Model.Contact" />
+
+        <div field>
+            <label asp-for="Input.OwnerId"></label>
+            <select asp-for="Input.OwnerId" asp-items="Model.Owners" aria-describedby="@(savedOwner is null ? null : "owner-saved")"></select>
+            @if (savedOwner is not null)
+            {
+                <p field="hint" id="owner-saved">Saved as @savedOwner</p>
+            }
+            <span asp-validation-for="Input.OwnerId" field="message"></span>
+        </div>
+    </div>
+</div>

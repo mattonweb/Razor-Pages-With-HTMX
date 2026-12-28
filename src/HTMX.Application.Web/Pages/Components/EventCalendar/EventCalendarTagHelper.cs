@@ -17,7 +17,7 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// In a day, <c>event-calendar="date"</c>, or <c>today</c>, goes on its date, which holds a <c>number</c> for the month
 /// and a <c>name</c> for the list; <c>lines</c> on its list of events, each an <c>item</c>, or <c>extra</c> past the
 /// ones a month shows; <c>line</c> on an event, with <c>event-calendar-tone</c> for its kind, holding a <c>time</c> and
-/// a <c>title</c>; and <c>more</c> on the link to the rest.
+/// a <c>title</c>; <c>more</c> on the link to the rest; and <c>add</c> on the link that adds an event on the day.
 /// </para>
 /// <para>
 /// Tailwind finds the class names it generates by reading this file, so each is written out whole. It sits beside the
@@ -53,7 +53,7 @@ public sealed class EventCalendarTagHelper : ComponentTagHelper
 
     // A day as a list has it, then as a cell of the month: a line above each week, and one between the days.
     private const string AnyDay =
-        "min-w-0 border-t border-line px-4 py-3 @xl:min-h-30 @xl:border-l @xl:p-1 @xl:nth-[7n+1]:border-l-0";
+        "relative min-w-0 border-t border-line px-4 py-3 @xl:min-h-30 @xl:border-l @xl:p-1 @xl:nth-[7n+1]:border-l-0";
 
     private const string Day = AnyDay;
 
@@ -99,6 +99,13 @@ public sealed class EventCalendarTagHelper : ComponentTagHelper
     private const string More =
         "hidden h-6 items-center rounded-sm px-1.5 text-xs font-semibold text-fg-muted no-underline "
         + "hover:bg-surface-hover hover:text-fg hover:no-underline @xl:flex";
+
+    // At the day's top right. In the month, a pointer that can hover sees it only over the day, so that a month is not
+    // full of buttons; it always shows to a finger, and once the keyboard is on it.
+    private const string Add =
+        "absolute top-3 right-4 grid size-6 place-items-center rounded-sm text-fg-muted no-underline "
+        + "hover:bg-surface-hover hover:text-fg hover:no-underline [&>svg]:size-4 @xl:top-1 @xl:right-1 "
+        + "@xl:pointer-fine:not-focus-visible:[:not(:hover)>&]:opacity-0";
 
     /// <summary>
     /// Gets or sets a line's tone, for what kind of event it is: <c>info</c>, <c>success</c>, <c>warning</c>,
@@ -207,11 +214,13 @@ public sealed class EventCalendarTagHelper : ComponentTagHelper
                 Title,
             "more" =>
                 More,
+            "add" =>
+                Add,
             _ =>
                 throw new InvalidOperationException(
                     "An event calendar's parts are head, month, note, moves, filters, weekdays and days; day, empty and "
-                    + "outside; and date, today, number, today-number, name, lines, item, extra, line, time, title "
-                    + "and more; "
+                    + "outside; and date, today, number, today-number, name, lines, item, extra, line, time, "
+                    + "title, more and add; "
                     + $"or none for its holder, not \"{part}\"."),
         };
     }

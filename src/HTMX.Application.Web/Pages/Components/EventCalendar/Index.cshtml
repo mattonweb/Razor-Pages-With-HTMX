@@ -243,7 +243,8 @@
             <a asp-page="/Calendar/Index">Calendar</a>, in the main navigation, is the component at work
             on records. A line there is a link to its appointment's own page, whose <code>hx-get</code>
             asks instead for the calendar with that appointment in the side panel, and filters narrow the
-            days without leaving the month.
+            days without leaving the month. Each day also has an <code>add</code> link, to a new
+            appointment's form, which HTMX opens as a dialog over the month.
         </p>
         <p>
             Without HTMX every link loads the page at the same address, with the panel drawn open when the

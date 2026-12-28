@@ -37,6 +37,16 @@ public sealed class IndexModel : PageModel
     public const string CalendarPartial = "_Calendar";
 
     /// <summary>
+    /// What HTMX gets for another view: the calendar's card, and the page's actions, whose links keep the view.
+    /// </summary>
+    public const string ChangedPartial = "_CalendarChanged";
+
+    /// <summary>
+    /// The calendar's card, as HTMX targets it.
+    /// </summary>
+    public const string CalendarTarget = "#calendar";
+
+    /// <summary>
     /// The combo box's suggestions, which are its component's.
     /// </summary>
     public const string SuggestionsPartial = "~/Pages/Components/ComboBox/_Suggestions.cshtml";
@@ -103,6 +113,11 @@ public sealed class IndexModel : PageModel
     public IReadOnlyList<DayOfWeek> Weekdays { get; } = CalendarWeeks.Weekdays(FirstDay());
 
     /// <summary>
+    /// Gets the toast a saved appointment left, or <see langword="null"/>.
+    /// </summary>
+    public Toast? Toast { get; private set; }
+
+    /// <summary>
     /// Gets a value indicating whether the page's heading takes the focus: when HTMX loaded the page, since HTMX moves
     /// the keyboard nowhere itself, and not when it asked for the calendar alone.
     /// </summary>
@@ -149,6 +164,16 @@ public sealed class IndexModel : PageModel
     }
 
     /// <summary>
+    /// Gives the id of the link that adds an appointment on a day.
+    /// </summary>
+    /// <param name="day">The day.</param>
+    /// <returns>The id, such as <c>add-2026-12-28</c>.</returns>
+    public static string AddId(DateOnly day)
+    {
+        return "add-" + EventCalendarAddress.DayValue(day);
+    }
+
+    /// <summary>
     /// Gives the ids of the links that may have opened the appointment in the side panel, the likeliest first: its
     /// line, and the link to its day's whole list, which stands for the line where the month has no room for it. The
     /// application's script gives the keyboard back to the first that is on the screen.
@@ -183,9 +208,10 @@ public sealed class IndexModel : PageModel
         if (HtmxHeaders.IsPartialRequest(this.Request))
         {
             this.FilterFocused = HtmxHeaders.IsSentBy(this.Request, ClearFiltersId);
-            return this.Partial(CalendarPartial, this);
+            return this.Partial(ChangedPartial, this);
         }
 
+        this.Toast = TempDataToasts.Take(this.TempData, CalendarTarget);
         this.HeadingFocused = HtmxHeaders.IsHtmxRequest(this.Request);
         return this.Page();
     }
@@ -256,7 +282,8 @@ public sealed class IndexModel : PageModel
     }
 
     /// <summary>
-    /// Builds the query string of the view shown with a day's whole list in the side panel.
+    /// Builds the query string of the view shown with a day named: the day whose whole list the side panel shows, or the
+    /// one a new appointment's form starts with.
     /// </summary>
     /// <param name="day">The day.</param>
     /// <returns>The query string's values.</returns>

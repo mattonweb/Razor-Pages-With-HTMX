@@ -65,6 +65,41 @@ public static class CalendarQuery
     }
 
     /// <summary>
+    /// Writes a view again as the query string had it, for a form opened from the calendar to keep in its address. A
+    /// value the calendar would not recognize is kept too, and does no harm: the calendar reads the view again.
+    /// </summary>
+    /// <param name="sent">The query string's values, as sent.</param>
+    /// <returns>The values, leaving out the empty ones, and the day whose list was open, which a new appointment's form
+    /// is given to start from.</returns>
+    public static Dictionary<string, string> Keep(CalendarInput sent)
+    {
+        ArgumentNullException.ThrowIfNull(sent);
+        Dictionary<string, string> values = [];
+        ListQuery.AddUnlessDefault(values, EventCalendarAddress.MonthKey, sent.Month, null);
+        ListQuery.AddUnlessDefault(values, KindKey, sent.Kind, null);
+        ListQuery.AddUnlessDefault(values, OwnerKey, NumberOrNone(sent.Owner), null);
+        ListQuery.AddUnlessDefault(values, OrganizationKey, sent.Organization, null);
+        ListQuery.AddUnlessDefault(values, AppointmentKey, NumberOrNone(sent.Appointment), null);
+        return values;
+    }
+
+    /// <summary>
+    /// Writes the view with an appointment open in the side panel, in its own month, whatever the calendar was narrowed
+    /// to.
+    /// </summary>
+    /// <param name="id">The appointment's identifier.</param>
+    /// <param name="period">When it is.</param>
+    /// <returns>The query string's values.</returns>
+    public static Dictionary<string, string> Opening(AppointmentId id, OfficePeriod period)
+    {
+        return new Dictionary<string, string>
+        {
+            [EventCalendarAddress.MonthKey] = EventCalendarAddress.MonthValue(AppointmentTimes.DayOf(period)),
+            [AppointmentKey] = ListQuery.Number(id.Value),
+        };
+    }
+
+    /// <summary>
     /// Writes the view that shows an appointment another page names: its month, with its organization's appointments
     /// alone. The month is always written, so that the link leads to the same place next month.
     /// </summary>
@@ -79,5 +114,15 @@ public static class CalendarQuery
             [EventCalendarAddress.MonthKey] = EventCalendarAddress.MonthValue(day),
             [OrganizationKey] = appointment.Organization.Value,
         };
+    }
+
+    /// <summary>
+    /// Writes an identifier, when there is one.
+    /// </summary>
+    /// <param name="number">The identifier, or <see langword="null"/>.</param>
+    /// <returns>The identifier as text, or <see langword="null"/>.</returns>
+    private static string? NumberOrNone(long? number)
+    {
+        return number is long given ? ListQuery.Number(given) : null;
     }
 }

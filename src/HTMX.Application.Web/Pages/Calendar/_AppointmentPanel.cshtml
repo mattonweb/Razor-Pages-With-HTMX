@@ -9,6 +9,11 @@
 @{
     AppointmentSingleResponse opened = Model.Opened
         ?? throw new InvalidOperationException("The panel needs the appointment.");
+
+    // The edit form keeps the view with the appointment open in it, which is how it knows to come back here.
+    Dictionary<string, string> edit = Model.RouteValues();
+    edit[CalendarQuery.AppointmentKey] = ListQuery.Number(opened.Id.Value);
+    edit["id"] = ListQuery.Number(opened.Id.Value);
 }
 <dialog side-panel open aria-labelledby="calendar-panel-heading" data-side-panel data-opened-by="@IndexModel.OpenersOf(opened)">
     <header side-panel="header">
@@ -26,5 +31,7 @@
     </div>
     <footer side-panel="footer">
         <a button="secondary" asp-page="./Details" asp-route-id="@opened.Id.Value" hx-target="body" hx-swap="innerHTML">Open full record</a>
+        <a button="primary" id="calendar-panel-edit" asp-page="./Edit" asp-all-route-data="edit"
+           hx-get="@Url.Page("./Edit", edit)" hx-target="#appointment-dialog" hx-swap="innerHTML"><icon name="edit" />Edit</a>
     </footer>
 </dialog>

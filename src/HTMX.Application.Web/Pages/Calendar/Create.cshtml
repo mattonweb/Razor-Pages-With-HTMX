@@ -1,0 +1,16 @@
+@page
+@model HTMX.Application.Web.Pages.Calendar.CreateModel
+@{
+    ViewData["Title"] = Model.Heading;
+    ViewData["Section"] = "Calendar";
+}
+
+<header page-header>
+    <nav breadcrumbs aria-label="Breadcrumb">
+        <ol><li><a asp-page="/Index">Home</a></li><li><a href="@Model.CancelAction">Calendar</a></li><li><span aria-current="page">@Model.Heading</span></li></ol>
+    </nav>
+    <div page-header="title-row"><h1 tabindex="-1" autofocus="@Model.HeadingFocused">@Model.Heading</h1></div>
+</header>
+
+@* The same fields as the dialog's, which this address answers HTMX with. *@
+<partial name="_AppointmentPageForm" model="Model" />

@@ -1,0 +1,33 @@
+@model HTMX.Application.Web.Pages.Calendar.AppointmentFormModel
+@using HTMX.Application.Web.Pages.Calendar
+@*
+    An appointment's form in a dialog over the page it was opened from, which HTMX puts in #appointment-dialog. The
+    application's script opens it once it is there (data-show-modal), since only script can open a modal dialog that
+    arrives with an answer; the browser then gives the keyboard to the title, and back to the link when it closes.
+
+    A refused save replaces #appointment-fields alone, so the dialog stays open. A save that succeeds loads the next
+    page, the dialog going with this one. The form is otherwise the page's, and _AppointmentPageForm says why it starts
+    with a hidden button.
+*@
+@{
+    AppointmentForm form = Model.Form
+        ?? throw new InvalidOperationException("The dialog needs the form's fields.");
+}
+<dialog dialog id="appointment-form" data-show-modal aria-labelledby="appointment-form-title">
+    <form method="post" action="@Model.FormAction" asp-antiforgery="true" novalidate
+          hx-post="@Model.FormAction" hx-target="#appointment-fields" hx-swap="outerHTML"
+          hx-indicator="#appointment-save" hx-disable="findAll [data-save]">
+        <button type="submit" hidden data-save></button>
+        <header dialog="header">
+            <h2 id="appointment-form-title">@Model.Heading</h2>
+            <button button="icon" type="button" commandfor="appointment-form" command="close" aria-label="Close"><icon name="x" /></button>
+        </header>
+        <div dialog="body">
+            <partial name="@AppointmentFieldsModel.FieldsPartial" model="form" />
+        </div>
+        <footer dialog="footer">
+            <button button="secondary" type="button" commandfor="appointment-form" command="close">Cancel</button>
+            <button button="primary" type="submit" id="appointment-save" data-save>@Model.SaveLabel</button>
+        </footer>
+    </form>
+</dialog>

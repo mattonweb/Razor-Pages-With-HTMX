@@ -6,9 +6,9 @@
 // that stands in for it where the browser can use it, Escape hides a tooltip, a range slider's value shows as it moves,
 // a countdown counts down, a one-time code field sends its form once it is full, the page takes the mode the theme
 // controller chose, a calendar's days are one stop for Tab, moved along by the arrow keys, a code sample's Copy copies
-// its lines, Escape or a click outside closes a side panel, and a bulk bar counts the rows checked. Every listener is
-// on the document, or on the window for its size, rather than on an element, because when the back button restores a
-// page, HTMX swaps in a new body and with it new elements.
+// its lines, a dialog that comes with an answer opens, Escape or a click outside closes a side panel, and a bulk bar
+// counts the rows checked. Every listener is on the document, or on the window for its size, rather than on an element,
+// because when the back button restores a page, HTMX swaps in a new body and with it new elements.
 (() => {
   // HTMX loads before this script. When it has not, say so on the root, so that the brand's CSS shows the Apply
   // buttons that a form HTMX would otherwise send as you go needs without it.
@@ -341,6 +341,16 @@
   };
   document.addEventListener("DOMContentLoaded", openDialogsInPlace);
   document.addEventListener("htmx:after:swap", openDialogsInPlace);
+
+  // A dialog that arrives with an answer, such as a form's, is marked data-show-modal, and opens as soon as it is
+  // there: the browser gives the keyboard to its first field, and back to what had it when the dialog closes. The mark
+  // goes as it opens, so that a dialog closed since stays closed whatever is swapped in next.
+  document.addEventListener("htmx:after:swap", () => {
+    for (const dialog of document.querySelectorAll("dialog[data-show-modal]")) {
+      dialog.removeAttribute("data-show-modal");
+      dialog.showModal();
+    }
+  });
 
   // A side panel, a dialog marked data-side-panel, is not modal: the page beside it stays usable, and the server draws
   // it open. Its close link, marked data-side-panel-close, leads to the page without it. Escape, or a click outside
