@@ -105,13 +105,50 @@ public sealed class DetailsModelTests
 
         // Assert (Then)
         Assert.AreEqual(
-            ("./Index", kept, undo, "#calendar"),
+            ("/Calendar/Index", kept, undo, "#calendar"),
             ((result as RedirectToPageResult)?.PageName, Written(result), toast?.UndoAction, toast?.UndoTarget),
             "The calendar should come back without the appointment, with Undo.");
         Assert.AreEqual(
             (new AppointmentId(10002), new UserId(10001)),
             (service.LastDeleted()?.Id, service.LastDeleted()?.DeletedBy),
             "The signed-in user should delete the appointment.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a delete from an organization's Calendar tab, and its Undo, both go back to the tab, and
+    /// that the restored appointment is shown there.
+    /// </summary>
+    [TestMethod]
+    public async Task OnPostDeleteAsync_FromAnOrganizationsTab_GoesBackToTheTab()
+    {
+        // Arrange (Given)
+        StubAppointmentService service = new StubAppointmentService(found: SampleAppointments.FullCall(10002, Day, 9));
+        DetailsModel page = CreatePage(service);
+        page.View = new CalendarInput { Month = "2027-05", Appointment = 10002, OrganizationTab = 10001 };
+        DetailsModel undone = CreatePage(service);
+        undone.View = new CalendarInput { Month = "2027-05", OrganizationTab = 10001 };
+
+        // Act (When)
+        IActionResult deleted = await page.OnPostDeleteAsync(10002, 1, CancellationToken.None).ConfigureAwait(false);
+        Toast? toast = TempDataToasts.Take(page.TempData, "#organization");
+        IActionResult restored = await undone.OnPostRestoreAsync(10002, CancellationToken.None).ConfigureAwait(false);
+        Toast? back = TempDataToasts.Take(undone.TempData, "#organization");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (
+                "/Organizations/Calendar",
+                "month=2027-05&id=10001",
+                "/Calendar/Details/10002?handler=Restore&month=2027-05&organizationTab=10001"),
+            ((deleted as RedirectToPageResult)?.PageName, Written(deleted), toast?.UndoAction),
+            "The tab should come back, and Undo know of it.");
+        Assert.AreEqual(
+            (
+                "/Organizations/Calendar",
+                "month=2027-05&id=10001",
+                "/Organizations/Calendar/10001?appointment=10002&month=2026-12"),
+            ((restored as RedirectToPageResult)?.PageName, Written(restored), back?.LinkAddress),
+            "Undo should come back to the tab, with a link to the appointment there.");
     }
 
     /// <summary>
@@ -125,8 +162,8 @@ public sealed class DetailsModelTests
     /// <param name="tone">The toast's tone, by its name in <see cref="ToastTone"/>.</param>
     [TestMethod]
     [DataRow(10002L, null, "./Details", "id=10002", nameof(ToastTone.Danger), DisplayName = "Changed, on its page")]
-    [DataRow(10002L, 10002L, "./Index", "appointment=10002", nameof(ToastTone.Danger), DisplayName = "Changed, in the panel")]
-    [DataRow(99L, 99L, "./Index", "", nameof(ToastTone.Neutral), DisplayName = "Already gone")]
+    [DataRow(10002L, 10002L, "/Calendar/Index", "appointment=10002", nameof(ToastTone.Danger), DisplayName = "Changed, in the panel")]
+    [DataRow(99L, 99L, "/Calendar/Index", "", nameof(ToastTone.Neutral), DisplayName = "Already gone")]
     public async Task OnPostDeleteAsync_ChangedOrGone_OffersNoUndo(
         long id,
         long? panel,

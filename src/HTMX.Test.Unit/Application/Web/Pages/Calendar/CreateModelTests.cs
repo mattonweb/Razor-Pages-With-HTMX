@@ -80,6 +80,31 @@ public sealed class CreateModelTests
     }
 
     /// <summary>
+    /// Unit test to verify that the form opened from an organization's Calendar tab starts with that organization, or
+    /// with none when it can no longer be chosen, and that Cancel leads back to the tab.
+    /// </summary>
+    /// <param name="tab">The organization whose tab it was opened from.</param>
+    /// <param name="chosen">The organization the form starts with, or <see langword="null"/>.</param>
+    [TestMethod]
+    [DataRow(10001L, 10001L, DisplayName = "It can be chosen")]
+    [DataRow(10009L, null, DisplayName = "It is archived")]
+    public async Task OnGetAsync_FromAnOrganizationsTab_StartsWithIt(long tab, long? chosen)
+    {
+        // Arrange (Given)
+        CreateModel page = CreatePage(CreateService());
+        page.View = new CalendarInput { Month = "2027-02", OrganizationTab = tab };
+
+        // Act (When)
+        await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (chosen, $"/Organizations/Calendar/{tab}?month=2027-02"),
+            (page.Input.OrganizationId, page.CancelAction),
+            "The form should start with the tab's organization and lead back to the tab.");
+    }
+
+    /// <summary>
     /// Unit test to verify that HTMX gets the form as a dialog that starts in the title, and everything else a page.
     /// </summary>
     /// <param name="kind">What sent the request, by its name in <see cref="HtmxRequest"/>.</param>
@@ -131,7 +156,7 @@ public sealed class CreateModelTests
             (values?.Title.Value, values?.Organization.Value, values?.Owner.Value, values?.Period.End.Value),
             "The save should send what the form holds, its title trimmed.");
         Assert.AreEqual(
-            ("./Index", "month=2026-12&kind=call"),
+            ("/Calendar/Index", "month=2026-12&kind=call"),
             (next?.PageName, kept),
             "The calendar should come back as it was, without the day.");
         Assert.AreEqual(

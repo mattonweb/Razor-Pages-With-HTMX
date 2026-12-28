@@ -87,7 +87,7 @@ public sealed class EditModelTests
     /// <param name="kept">The values it keeps.</param>
     /// <param name="link">What the toast's link says.</param>
     [TestMethod]
-    [DataRow(Id, "./Index", "month=2027-03&appointment=10042", "Show it", DisplayName = "From the side panel")]
+    [DataRow(Id, "/Calendar/Index", "month=2027-03&appointment=10042", "Show it", DisplayName = "From the side panel")]
     [DataRow(null, "./Details", "id=10042", null, DisplayName = "From its own page")]
     public async Task OnPostAsync_Saved_GoesBackToWhereItCameFrom(long? panel, string next, string kept, string? link)
     {

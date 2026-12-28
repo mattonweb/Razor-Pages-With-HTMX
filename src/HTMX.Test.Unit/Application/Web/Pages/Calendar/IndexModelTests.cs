@@ -58,11 +58,12 @@ public sealed class IndexModelTests
 
         // Act (When)
         await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+        CalendarCard card = CardOf(page);
 
         // Assert (Then)
         Assert.AreEqual(
             shown,
-            page.Shown.Month.ToString("yyyy-MM", CultureInfo.InvariantCulture),
+            card.Shown.Month.ToString("yyyy-MM", CultureInfo.InvariantCulture),
             "The calendar should show the month named, or the nearest thing to one.");
     }
 
@@ -80,10 +81,11 @@ public sealed class IndexModelTests
 
         // Act (When)
         await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+        CalendarCard card = CardOf(page);
         AppointmentCollectionRequest? asked = service.LastRequest();
         OfficePeriod drawn = new OfficePeriod(
-            new OfficeTime(page.Days[0].Date.ToDateTime(TimeOnly.MinValue)),
-            new OfficeTime(page.Days[page.Days.Count - 1].Date.AddDays(1).ToDateTime(TimeOnly.MinValue)));
+            new OfficeTime(card.Days[0].Date.ToDateTime(TimeOnly.MinValue)),
+            new OfficeTime(card.Days[card.Days.Count - 1].Date.AddDays(1).ToDateTime(TimeOnly.MinValue)));
 
         // Assert (Then)
         Assert.AreEqual(
@@ -92,7 +94,7 @@ public sealed class IndexModelTests
             "The calendar should ask for the days it draws, with every filter.");
         Assert.AreEqual(
             (35, true),
-            (page.Days.Count, page.IsFiltered),
+            (card.Days.Count, card.IsFiltered),
             "December 2026 takes five whole weeks, and a filtered calendar should say it is.");
     }
 
@@ -110,13 +112,14 @@ public sealed class IndexModelTests
 
         // Act (When)
         await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+        CalendarCard card = CardOf(page);
         AppointmentCollectionRequest? asked = service.LastRequest();
-        bool refused = page.OrganizationMatch.Refusal is not null;
+        bool refused = card.OrganizationMatch.Refusal is not null;
 
         // Assert (Then)
         Assert.AreEqual(
             (null, null, null, true, true),
-            (asked?.Kind, asked?.Owner, asked?.Organization, refused, page.IsFiltered),
+            (asked?.Kind, asked?.Owner, asked?.Organization, refused, card.IsFiltered),
             "Nothing should be left out, the text should be refused, and Clear filters should be offered.");
     }
 
@@ -138,13 +141,14 @@ public sealed class IndexModelTests
 
         // Act (When)
         await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
-        AppointmentDay busy = page.Days.Single(static day => day.Date == Busy);
-        AppointmentDay today = page.Days.Single(static day => day.IsToday);
+        CalendarCard card = CardOf(page);
+        AppointmentDay busy = card.Days.Single(static day => day.Date == Busy);
+        AppointmentDay today = card.Days.Single(static day => day.IsToday);
 
         // Assert (Then)
         Assert.AreEqual(
             (2, 2, new DateOnly(2026, 12, 12)),
-            (page.Count, busy.Appointments.Count, today.Date),
+            (card.Count, busy.Appointments.Count, today.Date),
             "Two appointments are in the month, both on their day, and today should be the clock's.");
     }
 
@@ -176,11 +180,12 @@ public sealed class IndexModelTests
 
         // Act (When)
         await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+        CalendarCard card = CardOf(page);
 
         // Assert (Then)
         Assert.AreEqual(
             (opened == "appointment", opened == "day"),
-            (page.Opened is not null, page.OpenedDay is not null),
+            (card.Opened is not null, card.OpenedDay is not null),
             "The panel should open what the address names, and only that.");
     }
 
@@ -212,12 +217,13 @@ public sealed class IndexModelTests
 
         // Act (When)
         IActionResult result = await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+        CalendarCard card = CardOf(page);
         string vary = page.Response.Headers.Vary.ToString();
 
         // Assert (Then)
         Assert.AreEqual(
             (partial ? IndexModel.ChangedPartial : null, "HX-Request-Type", filter, heading),
-            ((result as PartialViewResult)?.ViewName, vary, page.FilterFocused, page.HeadingFocused),
+            ((result as PartialViewResult)?.ViewName, vary, card.FilterFocused, page.HeadingFocused),
             "The answer, what it varies by and where the keyboard goes should follow the request.");
     }
 
@@ -255,14 +261,15 @@ public sealed class IndexModelTests
         IndexModel page = CreatePage(new StubAppointmentService(choices: SampleAppointments.Choices));
         page.Input = new CalendarInput { Month = "2027-02", Kind = "visit", Owner = 10001 };
         await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+        CalendarCard card = CardOf(page);
 
         // Act (When)
-        string today = Written(page.MonthRouteValues(null));
-        string anyKind = Written(page.KindRouteValues(null));
-        string cleared = Written(page.UnfilteredRouteValues());
-        string organization = Written(page.OrganizationRouteValues("Demo Dairy"));
-        string day = Written(page.DayRouteValues(new DateOnly(2027, 2, 3)));
-        AppointmentLine line = page.LineFor(SampleAppointments.Call(10002, Busy, 9), "day-");
+        string today = Written(card.MonthRouteValues(null));
+        string anyKind = Written(card.KindRouteValues(null));
+        string cleared = Written(card.UnfilteredRouteValues());
+        string organization = Written(card.OrganizationRouteValues("Demo Dairy"));
+        string day = Written(card.DayRouteValues(new DateOnly(2027, 2, 3)));
+        AppointmentLine line = card.LineFor(SampleAppointments.Call(10002, Busy, 9), "day-");
 
         // Assert (Then)
         Assert.AreEqual(
@@ -277,7 +284,7 @@ public sealed class IndexModelTests
             "A name and a day should be added to the view.");
         Assert.AreEqual(
             ("day-appointment-10002", "/Calendar/Index?appointment=10002&kind=visit&month=2027-02&owner=10001", false),
-            (line.Id, line.PanelAddress, line.IsCurrent),
+            (line.Id, page.Url.Page(line.Panel.Page, line.Panel.Values), line.IsCurrent),
             "A line should open its appointment over the same view.");
     }
 
@@ -292,7 +299,7 @@ public sealed class IndexModelTests
         AppointmentSingleResponse opened = SampleAppointments.FullCall(10002, Busy, 9);
 
         // Act (When)
-        string openers = IndexModel.OpenersOf(opened);
+        string openers = CalendarCard.OpenersOf(opened);
 
         // Assert (Then)
         Assert.AreEqual(
@@ -323,6 +330,16 @@ public sealed class IndexModelTests
             Url = new StubUrlHelper(context),
             TempData = new TempDataDictionary(context.HttpContext, new StubTempDataProvider()),
         };
+    }
+
+    /// <summary>
+    /// Gives the card the page read.
+    /// </summary>
+    /// <param name="page">The page, after its handler ran.</param>
+    /// <returns>The card.</returns>
+    private static CalendarCard CardOf(IndexModel page)
+    {
+        return page.Card ?? throw new InvalidOperationException("The page should have read its card.");
     }
 
     /// <summary>

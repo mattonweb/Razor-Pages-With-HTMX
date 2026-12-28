@@ -31,7 +31,7 @@ public sealed class DetailsTests : IDisposable
 
     // The link to the calendar at an organization's appointments, narrowed to Mockup Media.
     private static readonly Regex CalendarLink = new Regex(
-        "<a href=\"/calendar\\?month=[0-9]{4}-[0-9]{2}&amp;organization=Mockup%20Media\"[^>]*>(?<text>[^<]+)</a>",
+        "<a href=\"/organizations/10009/calendar\\?month=[0-9]{4}-[0-9]{2}\"[^>]*>(?<text>[^<]+)</a>",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -182,7 +182,7 @@ public sealed class DetailsTests : IDisposable
         Assert.AreEqual(
             (true, true, "Show its appointments", false),
             (contacts, appointments, calendar, deletes),
-            "The dialog should give both reasons, lead to the calendar, and offer no delete.");
+            "The dialog should give both reasons, lead to the Calendar tab, and offer no delete.");
     }
 
     /// <summary>

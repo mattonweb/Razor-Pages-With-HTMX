@@ -65,7 +65,7 @@ public sealed class MoveModelTests
     [TestMethod]
     [DataRow(
         Id,
-        "./Index",
+        "/Calendar/Index",
         "month=2027-03&appointment=10042",
         "/Calendar/Index?appointment=10042&month=2027-04",
         DisplayName = "From the side panel")]
