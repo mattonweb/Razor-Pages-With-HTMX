@@ -2,9 +2,13 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-27 (attended session with Matt): an appointment is added and edited.** `/calendar/create` and
+  `/calendar/{id}/edit` are pages, and with HTMX the same addresses answer with a dialog (`code-htmx-pages`, section 29).
+  An overlap with another of the owner's appointments is saved with a warning. The calendar keeps its filters after a
+  save, and the toast links to the appointment. Moving and deleting one, with Undo, are the next step.
 - **2026-12-26, night (attended session with Matt): the Calendar's month view.** `/calendar` shows the appointments a
-  month at a time and is in the side nav after Users; `/calendar/{id}` is an appointment's own page. Both only read:
-  adding, changing, moving and deleting an appointment are the next step. The month is drawn by a component of its own,
+  month at a time and is in the side nav after Users; `/calendar/{id}` is an appointment's own page. Both only
+  read. The month is drawn by a component of its own,
   Event calendar, at `/components/event-calendar`; Calendar stays the component that chooses a day. Of the 86 component
   pages, 57 have the new layout. The delete dialogs of an organization and a contact now say when appointments keep
   them, and lead to the calendar.
