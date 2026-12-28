@@ -146,6 +146,32 @@ public sealed class AppointmentWordsTests
     }
 
     /// <summary>
+    /// Unit test to verify that a length is written in hours and minutes, leaving out what there is none of.
+    /// </summary>
+    /// <param name="minutes">The length.</param>
+    /// <param name="expected">The words.</param>
+    [TestMethod]
+    [DataRow(1, "1 minute", DisplayName = "One minute")]
+    [DataRow(30, "30 minutes", DisplayName = "Minutes")]
+    [DataRow(60, "1 hour", DisplayName = "An hour")]
+    [DataRow(270, "4 hours 30 minutes", DisplayName = "Both")]
+    public void LengthOf_EachLength_IsWrittenInWords(int minutes, string expected)
+    {
+        // Arrange (Given)
+        DateTime start = new DateTime(2027, 3, 8, 9, 0, 0, DateTimeKind.Unspecified);
+        OfficePeriod period = new OfficePeriod(new OfficeTime(start), new OfficeTime(start.AddMinutes(minutes)));
+
+        // Act (When)
+        string words = AppointmentTimes.LengthOf(period);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            expected,
+            words,
+            "The length should read as a person would say it.");
+    }
+
+    /// <summary>
     /// Unit test to verify that the words about an overlap name the first of the owner's other appointments and count
     /// the rest.
     /// </summary>

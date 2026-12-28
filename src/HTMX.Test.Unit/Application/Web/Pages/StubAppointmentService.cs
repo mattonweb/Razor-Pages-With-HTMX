@@ -10,18 +10,18 @@ using HTMX.Adapter.Customers.Contracts;
 /// <summary>
 /// Stands in for the appointment service in page tests: it keeps each list the page asks for, and answers with the
 /// appointments, the choices and the one appointment it was given, and keeps what a page saves, so a test sees what the
-/// page asked for without a database. No page deletes an appointment or restores one, so it refuses to.
+/// page asked for without a database.
 /// </summary>
 internal sealed class StubAppointmentService : IAppointmentService
 {
-    private const string NoChanges = "No page deletes an appointment or restores one.";
-
     private readonly List<AppointmentCollectionRequest> _received = [];
     private readonly AppointmentSummary[] _appointments;
     private readonly AppointmentChoicesResponse _choices;
     private readonly AppointmentSingleResponse? _found;
     private readonly List<AppointmentCreateRequest> _created = [];
     private readonly List<AppointmentUpdateRequest> _updated = [];
+    private readonly List<AppointmentDeleteRequest> _deleted = [];
+    private readonly List<AppointmentRestoreRequest> _restored = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="StubAppointmentService"/> class.
@@ -71,6 +71,24 @@ internal sealed class StubAppointmentService : IAppointmentService
     public AppointmentUpdateRequest? LastUpdated()
     {
         return this._updated.LastOrDefault();
+    }
+
+    /// <summary>
+    /// Gives the last delete a page asked for.
+    /// </summary>
+    /// <returns>The request, or <see langword="null"/> before the page sends one.</returns>
+    public AppointmentDeleteRequest? LastDeleted()
+    {
+        return this._deleted.LastOrDefault();
+    }
+
+    /// <summary>
+    /// Gives the last restore a page asked for.
+    /// </summary>
+    /// <returns>The request, or <see langword="null"/> before the page sends one.</returns>
+    public AppointmentRestoreRequest? LastRestored()
+    {
+        return this._restored.LastOrDefault();
     }
 
     /// <summary>
@@ -141,7 +159,8 @@ internal sealed class StubAppointmentService : IAppointmentService
         AppointmentDeleteRequest request,
         CancellationToken cancellationToken = default)
     {
-        throw new NotSupportedException(NoChanges);
+        this._deleted.Add(request);
+        return Task.FromResult(this.Outcome);
     }
 
     /// <inheritdoc/>
@@ -149,6 +168,7 @@ internal sealed class StubAppointmentService : IAppointmentService
         AppointmentRestoreRequest request,
         CancellationToken cancellationToken = default)
     {
-        throw new NotSupportedException(NoChanges);
+        this._restored.Add(request);
+        return Task.FromResult(this.Outcome);
     }
 }

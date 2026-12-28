@@ -95,6 +95,30 @@ public sealed class SidePanelTagHelperTests
     }
 
     /// <summary>
+    /// Unit test to verify that the footer alone is marked as a bar of actions, by which the application's script keeps
+    /// the toasts from covering it.
+    /// </summary>
+    /// <param name="part">The part.</param>
+    /// <param name="marked">Whether it should be marked.</param>
+    [TestMethod]
+    [DataRow("footer", true, DisplayName = "The footer")]
+    [DataRow("body", false, DisplayName = "The body")]
+    public void Process_APart_MarksTheFooterAloneAsABottomBar(string part, bool marked)
+    {
+        // Arrange (Given)
+        TagHelperAttribute attribute = new TagHelperAttribute("side-panel", new HtmlString(part));
+
+        // Act (When)
+        TagHelperOutput output = ComponentRuns.Process(new SidePanelTagHelper(), attribute);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            marked,
+            output.Attributes["data-bottom-bar"] is not null,
+            "Only the footer holds the panel's actions.");
+    }
+
+    /// <summary>
     /// Unit test to verify that each size gives the panel its utilities.
     /// </summary>
     /// <param name="size">The size, or <see langword="null"/> for the default.</param>
