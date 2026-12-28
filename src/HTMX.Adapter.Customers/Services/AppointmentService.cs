@@ -13,18 +13,22 @@ using HTMX.Adapter.Customers.Providers;
 internal sealed class AppointmentService : IAppointmentService
 {
     private readonly AppointmentProvider _provider;
+    private readonly AppointmentPartyProvider _parties;
     private readonly TimeProvider _clock;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AppointmentService"/> class.
     /// </summary>
     /// <param name="provider">Runs the queries over appointments.</param>
+    /// <param name="parties">Reads whom a new appointment can name.</param>
     /// <param name="clock">Says when a change is made.</param>
-    public AppointmentService(AppointmentProvider provider, TimeProvider clock)
+    public AppointmentService(AppointmentProvider provider, AppointmentPartyProvider parties, TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(provider);
+        ArgumentNullException.ThrowIfNull(parties);
         ArgumentNullException.ThrowIfNull(clock);
         this._provider = provider;
+        this._parties = parties;
         this._clock = clock;
     }
 
@@ -50,6 +54,25 @@ internal sealed class AppointmentService : IAppointmentService
             .ConfigureAwait(false);
         UserReference[] owners = await this._provider.ListOwnersAsync(cancellationToken).ConfigureAwait(false);
         return new AppointmentChoicesResponse { Organizations = organizations, Owners = owners };
+    }
+
+    /// <inheritdoc/>
+    public async Task<AppointmentPartyChoicesResponse> ListPartyChoicesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        AppointmentOrganization[] organizations = await this._parties
+            .ListOrganizationsAsync(cancellationToken)
+            .ConfigureAwait(false);
+        UserReference[] owners = await this._parties.ListOwnersAsync(cancellationToken).ConfigureAwait(false);
+        return new AppointmentPartyChoicesResponse { Organizations = organizations, Owners = owners };
+    }
+
+    /// <inheritdoc/>
+    public Task<ContactReference[]> ListContactChoicesAsync(
+        OrganizationId organization,
+        CancellationToken cancellationToken = default)
+    {
+        return this._parties.ListContactsAsync(organization, cancellationToken);
     }
 
     /// <inheritdoc/>

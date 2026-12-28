@@ -1,7 +1,7 @@
 namespace HTMX.Adapter.Customers.Contracts;
 
 /// <summary>
-/// An organization that appointments on the calendar are with, as a filter offers it: with its industry, which tells
+/// An organization as the calendar offers it, to filter by or to make an appointment with: with its industry, which tells
 /// organizations of similar names apart.
 /// </summary>
 public sealed record AppointmentOrganization

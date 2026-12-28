@@ -35,6 +35,23 @@ public interface IAppointmentService
     Task<AppointmentChoicesResponse> ListChoicesAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Reads what a new appointment can name: every active organization and every active user.
+    /// </summary>
+    /// <param name="cancellationToken">Signals that the caller no longer needs the choices.</param>
+    /// <returns>The organizations and the users, each by name.</returns>
+    Task<AppointmentPartyChoicesResponse> ListPartyChoicesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Reads the contacts an appointment with an organization can name: its active ones.
+    /// </summary>
+    /// <param name="organization">The organization's identifier.</param>
+    /// <param name="cancellationToken">Signals that the caller no longer needs the contacts.</param>
+    /// <returns>The contacts, by name; none when no organization has the identifier.</returns>
+    Task<ContactReference[]> ListContactChoicesAsync(
+        OrganizationId organization,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Creates an appointment that starts and ends on one day, with an active organization, a contact who is active and
     /// belongs to it, if one is named, and an active owner.
     /// </summary>
