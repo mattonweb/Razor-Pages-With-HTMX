@@ -22,8 +22,8 @@ Run the application, then open these pages. Try each one again with script turne
 - **`/contacts/10017/edit`** — a form with a picker that searches as you type and rows you can add and remove. Save it
   from two tabs to see how a conflict is shown.
 - **`/calendar`** — a month of appointments that filters in place and opens each one in a side panel, with the month,
-  the filters and the panel kept in its address. Add an appointment, or edit one, in a dialog over it. Make the window
-  narrow, and it is a list by day.
+  the filters and the panel kept in its address. Add an appointment, edit or move one in a dialog over it, or
+  delete one, then press **Undo**. Make the window narrow, and it is a list by day.
 - **`/components/grid`** — rows edited in place, each saved on its own.
 - **`/components/list`** — a list that loads more as it scrolls.
 - **`/components/progress-bar`** — a long job that reports its progress.
@@ -174,9 +174,15 @@ out any class no page uses.
   the fields alone, so the dialog stays open. A save goes back to the calendar as it was, filters and all, with a toast
   whose **Show it** leads to the appointment, since the calendar may not be showing it. An appointment at the time of
   another of its owner's is saved, and the toast warns of the other. A record archived since the appointment was made
-  may stay on it, but cannot be chosen for another. Moving one by its day alone, and deleting one, are not built yet.
+  may stay on it, but cannot be chosen for another.
+- **`/calendar/{id}/move`** — the same dialog or page with only a day and a start: the appointment keeps its length and
+  everything else, and one that would then end after midnight is refused. The calendar stays on the month it was
+  showing, and the toast names the new day and links to it.
 - **`/calendar/{id}`** — one appointment: when it is, whom it is with, whose it is, and who made and last changed it,
-  each a link to its own page. **Show on the calendar** opens it there, in its month, and **Edit** opens its form. An identifier that names no
+  each a link to its own page. **Show on the calendar** opens it there, in its month, and **Edit** and
+  **Move** open its forms. **Delete**, here and in the side panel, takes effect at once and goes to the calendar, where the
+  toast's **Undo** brings the same appointment back; one that someone has changed since the page was shown is not deleted.
+  An identifier that names no
   appointment gets the page saying so, with 404.
 - **`/users`** — the people who use the application, in the side nav under Organizations: the same list as
   `/organizations`, filtered by name, username or email address, with Active, Archived and All, headers that sort by
