@@ -9,17 +9,19 @@ using HTMX.Adapter.Customers.Contracts;
 
 /// <summary>
 /// Stands in for the appointment service in page tests: it keeps each list the page asks for, and answers with the
-/// appointments, the choices and the one appointment it was given, so a test sees what the page asked for without a
-/// database. No page changes an appointment, so it refuses to.
+/// appointments, the choices and the one appointment it was given, and keeps what a page saves, so a test sees what the
+/// page asked for without a database. No page deletes an appointment or restores one, so it refuses to.
 /// </summary>
 internal sealed class StubAppointmentService : IAppointmentService
 {
-    private const string NoChanges = "No page changes an appointment.";
+    private const string NoChanges = "No page deletes an appointment or restores one.";
 
     private readonly List<AppointmentCollectionRequest> _received = [];
     private readonly AppointmentSummary[] _appointments;
     private readonly AppointmentChoicesResponse _choices;
     private readonly AppointmentSingleResponse? _found;
+    private readonly List<AppointmentCreateRequest> _created = [];
+    private readonly List<AppointmentUpdateRequest> _updated = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="StubAppointmentService"/> class.
@@ -35,6 +37,40 @@ internal sealed class StubAppointmentService : IAppointmentService
         this._appointments = appointments ?? [];
         this._choices = choices ?? new AppointmentChoicesResponse { Organizations = [], Owners = [] };
         this._found = found;
+    }
+
+    /// <summary>
+    /// Gets whom an appointment's form can name.
+    /// </summary>
+    public AppointmentPartyChoicesResponse Parties { get; init; } =
+        new AppointmentPartyChoicesResponse { Organizations = [], Owners = [] };
+
+    /// <summary>
+    /// Gets the contacts of every organization.
+    /// </summary>
+    public ContactReference[] Contacts { get; init; } = [];
+
+    /// <summary>
+    /// Gets what every save answers.
+    /// </summary>
+    public AppointmentOutcome Outcome { get; init; } = AppointmentOutcome.Saved;
+
+    /// <summary>
+    /// Gives the last appointment a page added.
+    /// </summary>
+    /// <returns>The request, or <see langword="null"/> before the page sends one.</returns>
+    public AppointmentCreateRequest? LastCreated()
+    {
+        return this._created.LastOrDefault();
+    }
+
+    /// <summary>
+    /// Gives the last change a page saved.
+    /// </summary>
+    /// <returns>The request, or <see langword="null"/> before the page sends one.</returns>
+    public AppointmentUpdateRequest? LastUpdated()
+    {
+        return this._updated.LastOrDefault();
     }
 
     /// <summary>
@@ -68,11 +104,27 @@ internal sealed class StubAppointmentService : IAppointmentService
     }
 
     /// <inheritdoc/>
+    public Task<AppointmentPartyChoicesResponse> ListPartyChoicesAsync(CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult(this.Parties);
+    }
+
+    /// <inheritdoc/>
+    public Task<ContactReference[]> ListContactChoicesAsync(
+        OrganizationId organization,
+        CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult(this.Contacts);
+    }
+
+    /// <inheritdoc/>
     public Task<AppointmentCreateResponse> CreateAsync(
         AppointmentCreateRequest request,
         CancellationToken cancellationToken = default)
     {
-        throw new NotSupportedException(NoChanges);
+        this._created.Add(request);
+        AppointmentId? id = this.Outcome == AppointmentOutcome.Saved ? new AppointmentId(10300) : null;
+        return Task.FromResult(new AppointmentCreateResponse { Outcome = this.Outcome, Id = id });
     }
 
     /// <inheritdoc/>
@@ -80,7 +132,8 @@ internal sealed class StubAppointmentService : IAppointmentService
         AppointmentUpdateRequest request,
         CancellationToken cancellationToken = default)
     {
-        throw new NotSupportedException(NoChanges);
+        this._updated.Add(request);
+        return Task.FromResult(this.Outcome);
     }
 
     /// <inheritdoc/>

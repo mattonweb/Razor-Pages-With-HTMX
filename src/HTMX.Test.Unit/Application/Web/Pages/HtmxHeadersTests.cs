@@ -215,5 +215,25 @@ public sealed class HtmxHeadersTests
             "HX-Reswap should name how to swap the answer.");
     }
 
+    /// <summary>
+    /// Unit test to verify that an answer can ask HTMX to swap it into another element than the request named.
+    /// </summary>
+    [TestMethod]
+    public void SwapInto_AnElement_NamesItInTheHeader()
+    {
+        // Arrange (Given)
+        DefaultHttpContext http = new DefaultHttpContext();
+        HttpResponse response = http.Response;
+
+        // Act (When)
+        HtmxHeaders.SwapInto(response, "#one-field");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            "#one-field",
+            response.Headers["HX-Retarget"].ToString(),
+            "HX-Retarget should name the element.");
+    }
+
     #endregion Public Methods
 }

@@ -62,8 +62,13 @@ internal static class SampleAppointments
     /// <param name="id">The appointment's identifier.</param>
     /// <param name="day">The day.</param>
     /// <param name="hour">The hour it starts.</param>
+    /// <param name="contact">Whom the call is with, or <see langword="null"/> for no one in particular.</param>
     /// <returns>The appointment.</returns>
-    internal static AppointmentSingleResponse FullCall(long id, DateOnly day, int hour)
+    internal static AppointmentSingleResponse FullCall(
+        long id,
+        DateOnly day,
+        int hour,
+        ContactReference? contact = null)
     {
         RecordChange change = new RecordChange
         {
@@ -77,6 +82,7 @@ internal static class SampleAppointments
             Kind = AppointmentKind.Call,
             Period = Period(day, hour),
             Organization = DemoDairy,
+            Contact = contact,
             Owner = DemoUser,
             Version = new VersionNumber(1),
             Created = change,

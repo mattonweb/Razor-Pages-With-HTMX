@@ -1,5 +1,6 @@
 namespace HTMX.Test.Unit.Adapter.Customers.Services;
 
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using HTMX.Adapter.Customers.Contracts;
@@ -55,6 +56,55 @@ public sealed class AppointmentLookupTests
             (true, false, true),
             (names.Contains("Mockup Media"), names.Contains("Draft Distribution"), owners.Contains("Sam Sample")),
             "An archived record with appointments should be offered, and one with none left out.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that an appointment's form offers active organizations and users alone, by name, and an
+    /// organization's own active contacts.
+    /// </summary>
+    [TestMethod]
+    public async Task ListPartyChoicesAsync_SeededRecords_OffersTheActiveOnes()
+    {
+        // Arrange (Given)
+        AppointmentPartyChoicesResponse choices;
+        ContactReference[] contacts;
+
+        // Act (When)
+        using (ServiceProvider services = await TestServices.CreateStartedAsync().ConfigureAwait(false))
+        {
+            choices = await AppointmentServiceCalls
+                .CallAsync<IAppointmentService, AppointmentPartyChoicesResponse>(
+                    services,
+                    static appointments => appointments.ListPartyChoicesAsync())
+                .ConfigureAwait(false);
+            contacts = await AppointmentServiceCalls
+                .CallAsync<IAppointmentService, ContactReference[]>(
+                    services,
+                    static appointments => appointments.ListContactChoicesAsync(new OrganizationId(10003)))
+                .ConfigureAwait(false);
+        }
+
+        string[] names = [.. choices.Organizations.Select(static choice => choice.Organization.Name.Value)];
+        string[] owners = [.. choices.Owners.Select(static owner => owner.Name.Value)];
+        (bool, bool, bool, bool) offered = (
+            names.Contains("Mockup Media"),
+            names.Contains("Demo Dairy Co."),
+            owners.Contains("Casey Mockup"),
+            owners.Contains("Demo User"));
+        string[] people = [.. contacts.Select(static contact => contact.Name.Value)];
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (false, true, false, true),
+            offered,
+            "Only active records should be offered.");
+        CollectionAssert.AreEqual(
+            names.Order().ToArray(),
+            names,
+            "The organizations should come by name.");
+        Assert.IsTrue(
+            people.Contains("Imogen Instance") && Array.TrueForAll(contacts, static one => one.ArchivedOn is null),
+            "The organization's active contacts should be offered.");
     }
 
     /// <summary>

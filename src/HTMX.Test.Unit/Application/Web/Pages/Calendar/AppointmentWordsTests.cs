@@ -2,6 +2,7 @@ namespace HTMX.Test.Unit.Application.Web.Pages.Calendar;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HTMX.Adapter.Customers.Contracts;
 using HTMX.Application.Web.Pages.Calendar;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -103,6 +104,70 @@ public sealed class AppointmentWordsTests
             expected,
             values,
             "The link should name the month and the organization.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a form opened from the calendar keeps the view but not the day it was opened from.
+    /// </summary>
+    [TestMethod]
+    public void Keep_EveryValue_LeavesOutTheDay()
+    {
+        // Arrange (Given)
+        CalendarInput sent = new CalendarInput
+        {
+            Month = "2027-01",
+            Day = "2027-01-04",
+            Kind = "call",
+            Owner = 10002,
+            Organization = "Demo Dairy",
+            Appointment = 10003,
+        };
+        Dictionary<string, string> expected = new Dictionary<string, string>
+        {
+            ["month"] = "2027-01",
+            ["kind"] = "call",
+            ["owner"] = "10002",
+            ["organization"] = "Demo Dairy",
+            ["appointment"] = "10003",
+        };
+
+        // Act (When)
+        Dictionary<string, string> values = CalendarQuery.Keep(sent);
+        Dictionary<string, string> none = CalendarQuery.Keep(new CalendarInput());
+
+        // Assert (Then)
+        CollectionAssert.AreEquivalent(
+            expected,
+            values,
+            "Everything but the day should be kept.");
+        Assert.IsEmpty(
+            none,
+            "The usual view should keep nothing.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the words about an overlap name the first of the owner's other appointments and count
+    /// the rest.
+    /// </summary>
+    /// <param name="count">How many other appointments the owner has then.</param>
+    /// <param name="expected">The words.</param>
+    [TestMethod]
+    [DataRow(1, "Demo User also has “Read the readme” then, 09:00 to 09:30.", DisplayName = "One")]
+    [DataRow(3, "Demo User also has “Read the readme” then, 09:00 to 09:30, and 2 more.", DisplayName = "Three")]
+    public void Overlap_OtherAppointments_NamesTheFirst(int count, string expected)
+    {
+        // Arrange (Given)
+        AppointmentSummary other = SampleAppointments.Call(10009, new DateOnly(2027, 3, 8), 9);
+        AppointmentSummary[] others = [.. Enumerable.Repeat(other, count)];
+
+        // Act (When)
+        string words = AppointmentMessages.Overlap("Demo User", others);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            expected,
+            words,
+            "The words should name the first and count the rest.");
     }
 
     #endregion Public Methods

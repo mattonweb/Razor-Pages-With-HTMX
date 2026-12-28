@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ComboSuggestions = HTMX.Application.Web.Pages.Components.ComboBox.ComboSuggestions;
@@ -215,7 +216,7 @@ public sealed class IndexModelTests
 
         // Assert (Then)
         Assert.AreEqual(
-            (partial ? IndexModel.CalendarPartial : null, "HX-Request-Type", filter, heading),
+            (partial ? IndexModel.ChangedPartial : null, "HX-Request-Type", filter, heading),
             ((result as PartialViewResult)?.ViewName, vary, page.FilterFocused, page.HeadingFocused),
             "The answer, what it varies by and where the keyboard goes should follow the request.");
     }
@@ -320,6 +321,7 @@ public sealed class IndexModelTests
             PageContext = context,
             MetadataProvider = new EmptyModelMetadataProvider(),
             Url = new StubUrlHelper(context),
+            TempData = new TempDataDictionary(context.HttpContext, new StubTempDataProvider()),
         };
     }
 

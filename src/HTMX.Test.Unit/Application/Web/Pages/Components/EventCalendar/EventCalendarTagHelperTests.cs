@@ -52,6 +52,7 @@ public sealed class EventCalendarTagHelperTests
     [DataRow("line", "bg-neutral-subtle", DisplayName = "A line with no tone, neutral")]
     [DataRow("time", "@xl:@max-3xl:sr-only", DisplayName = "The time, read out where a month has no room")]
     [DataRow("title", "@xl:truncate", DisplayName = "The title, cut short in the month")]
+    [DataRow("add", "size-6", DisplayName = "The link that adds an event, 24px")]
     [DataRow("more", "@xl:flex", DisplayName = "The link to the rest, in the month")]
     public void Process_APart_AddsItsUtilities(string part, string utility)
     {

@@ -34,10 +34,8 @@ public sealed class DetailsModelTests
     {
         // Arrange (Given)
         StubAppointmentService service = new StubAppointmentService(found: SampleAppointments.FullCall(10002, Day, 9));
-        DetailsModel page = new DetailsModel(service)
-        {
-            PageContext = PageRequests.Create(Enum.Parse<HtmxRequest>(kind), "/Calendar/Details"),
-        };
+        DetailsModel page = new DetailsModel(service);
+        FormPages.Prepare(page, Enum.Parse<HtmxRequest>(kind), "/Calendar/Details");
 
         // Act (When)
         await page.OnGetAsync(id, CancellationToken.None).ConfigureAwait(false);

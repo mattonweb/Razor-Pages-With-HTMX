@@ -43,6 +43,32 @@ public sealed class TempDataToastsTests
     }
 
     /// <summary>
+    /// Unit test to verify that a toast with a link comes back with where it leads and what it says.
+    /// </summary>
+    [TestMethod]
+    public void Take_ToastLeftWithALink_ReturnsTheLink()
+    {
+        // Arrange (Given)
+        ITempDataDictionary tempData = CreateTempData();
+        Toast left = new Toast
+        {
+            Message = "Added.",
+            LinkText = "Show it",
+            LinkAddress = "/calendar?appointment=10300",
+        };
+        TempDataToasts.Leave(tempData, left);
+
+        // Act (When)
+        Toast? taken = TempDataToasts.Take(tempData, "#calendar");
+
+        // Assert (Then)
+        Assert.AreEqual(
+            left,
+            taken,
+            "The toast should come back with its link.");
+    }
+
+    /// <summary>
     /// Unit test to verify that a toast with no Undo names no element for it, and that TempData with no toast gives
     /// none.
     /// </summary>
