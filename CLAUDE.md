@@ -2,10 +2,14 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-27, later (attended session with Matt): an appointment is moved and deleted.** Move, at
+  `/calendar/{id}/move`, asks for a day and a start and keeps the length; Delete runs at once, with Undo. Both are on the
+  side panel and the appointment's page, and leave the calendar on the month it was showing. This ends the Calendar's
+  three planned steps. A toast now rises above a side panel's footer too.
 - **2026-12-27 (attended session with Matt): an appointment is added and edited.** `/calendar/create` and
   `/calendar/{id}/edit` are pages, and with HTMX the same addresses answer with a dialog (`code-htmx-pages`, section 29).
   An overlap with another of the owner's appointments is saved with a warning. The calendar keeps its filters after a
-  save, and the toast links to the appointment. Moving and deleting one, with Undo, are the next step.
+  save, and the toast links to the appointment.
 - **2026-12-26, night (attended session with Matt): the Calendar's month view.** `/calendar` shows the appointments a
   month at a time and is in the side nav after Users; `/calendar/{id}` is an appointment's own page. Both only
   read. The month is drawn by a component of its own,
