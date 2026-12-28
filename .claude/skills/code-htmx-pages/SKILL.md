@@ -1054,6 +1054,13 @@ can neither run a script nor send what the page holds to another site
   `<style>` element and no `style` attribute: a look goes in a class in a stylesheet, and behavior in the
   application's script, listening on `document` (section 2). A `<template>` that the script copies out (section 14)
   is markup, and needs nothing.
+- **A style set from script is taken off before a swap replaces its element.** Script may set `element.style`, which
+  the policy allows. But HTMX writes an element's `class`, `style`, `width` and `height` onto the one with the same id
+  that replaces it, with `setAttribute`, for transitions (4.0.2 source, `#Qe` in the minified file), and the policy
+  refuses that `style`. On `htmx:before:swap`, remove the attribute from an element the swap will replace. Read it with
+  `hasAttribute` first: Chromium writes a style set from script to the attribute only when it is read, and removing one
+  not yet written leaves an empty `style` that HTMX copies all the same. Tried: a toast region raised by script was
+  reported on the next boosted link, and no longer once its style was taken off this way.
 - **No page uses what HTMX compiles from a string.** HTMX 4 builds a function from an attribute's text for `hx-on`, a
   trigger filter such as `click[shiftKey]`, a `js:` value in `hx-vals`, `hx-headers` or `hx-confirm`, and a `js:`
   request address (4.0.2 source, `#executeJavaScript` and the methods that call it). Each needs `'unsafe-eval'`, which
@@ -1661,6 +1668,13 @@ of its own without HTMX.
   model binding falls back from a missing form field to the query string. Give each bound property of the form a `Name`,
   so that its values are read only under that prefix; otherwise the view's `month` fills a form's `Month`.
 - **Enter saves**, by the hidden first submit button of section 17, when any button in the fields comes before Save.
+- **A smaller form for one part of the record** is another address and another page model, with the same dialog around
+  other fields. It reads the rest from the saved record as it posts, so it changes only its own part, and still names
+  the version it was filled from.
+- **A delete that can be undone needs no dialog.** It is a form of one button with the version, whose answer also loads
+  the next page, since the record's own page or panel is gone. The toast's Undo is a form too, and its address keeps the
+  view, so that the record comes back where it was. HTMX sends either as a partial request, as it does any form whose
+  target is not the body, and `hx-swap="none"` says that nothing is swapped where the button is.
 - **A link in a toast** leads to what was saved when the view that comes back may not show it, as another month or a
   filter does. It is better than changing the view the user had chosen.
 - **Tried in a browser**, headless Edge, through browser tests (section 6): the dialog opened with the keyboard in the

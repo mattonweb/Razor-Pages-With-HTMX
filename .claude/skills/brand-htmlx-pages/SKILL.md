@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite, illustrations and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, event calendar, tree view, reorder list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, combo box, multi-select, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.53.0
+version: 3.54.0
 visibility: public
 ---
 
@@ -1142,8 +1142,9 @@ from the right as it opens, and back out as it closes.
 - **Header**: the record's name and its status chip, 8px apart one above the other, and a close button at the top
   right, 12px from them; 16px of padding and a bottom `--border`.
 - **Body**: the record's fields, one column, with 16px of padding; it scrolls on its own.
-- **Footer**: Open full record and the one primary action, at the right, 8px apart; 12px by 16px of padding and a top
-  `--border`.
+- **Footer**: Open full record, any secondary actions and the one primary action, at the right, 8px apart and wrapping;
+  12px by 16px of padding and a top `--border`. A delete that can be undone stands apart from them, at the left: an
+  icon-only ghost `trash`.
 - **Behavior**: not modal; the page beside it stays usable. Escape, the close button or a click outside closes it.
   The row it shows is the grid's selected row. It is named by its heading, and the close button takes focus as it
   opens.
@@ -2038,7 +2039,7 @@ A short message about an action that just ran.
   toast arrives. It is fixed 24px above the bottom of the window, centered, never nearer than 16px to the
   window's sides, and stacks its toasts 8px apart. It lets clicks through around its toasts.
 - **Clear of the bars**: toasts never cover a bar of actions at the bottom of the window, the form action bar, the bulk
-  bar or a floating action button, nor with it the button just pressed. While they would, the region rises to sit 8px
+  bar, a side panel's footer or a floating action button, nor with it the button just pressed. While they would, the region rises to sit 8px
   above the bar, and it comes back down once the bar has moved out of its way.
 - **A toast**: at least 44px high, `--inverse` with `--on-inverse` text, `--radius-lg`, `--shadow-popup`,
   8px of padding (16px at the left), its parts 12px apart. The message takes the room. Undo, when the action can be
