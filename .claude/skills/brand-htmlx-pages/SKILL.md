@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite, illustrations and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, event calendar, tree view, reorder list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, combo box, multi-select, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.55.0
+version: 3.55.1
 visibility: public
 ---
 
@@ -1149,7 +1149,8 @@ from the right as it opens, and back out as it closes.
 - **Footer**: Open full record, any secondary actions and the one primary action, at the right, 8px apart and wrapping;
   12px by 16px of padding and a top `--border`. A delete that can be undone stands apart from them, at the left: an
   icon-only ghost `trash`.
-- **Behavior**: not modal; the page beside it stays usable. Escape, the close button or a click outside closes it.
+- **Behavior**: not modal; the page beside it stays usable, and stays where it was scrolled to as the panel opens and
+  closes. Escape, the close button or a click outside closes it.
   The row it shows is the grid's selected row. It is named by its heading, and the close button takes focus as it
   opens.
 - **Wide**: 576px (`xl`), for a form or a record with long fields.
