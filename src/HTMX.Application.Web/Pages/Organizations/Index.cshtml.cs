@@ -96,11 +96,6 @@ public sealed class IndexModel : PageModel
     public bool EmptyFocused { get; private set; }
 
     /// <summary>
-    /// Gets a value indicating whether the Status header sorts, as it does while the list shows both statuses.
-    /// </summary>
-    public bool StatusSorts => CanSort(OrganizationSortColumn.Status, this.Organizations.Request.Status);
-
-    /// <summary>
     /// Gets a value indicating whether the filter box takes the focus, as it does when HTMX sent the empty list's Clear
     /// filter: the link is not in the list its answer draws, and the box, empty again, is where the user goes on from.
     /// </summary>
@@ -190,25 +185,23 @@ public sealed class IndexModel : PageModel
         bool withoutFilter = false)
     {
         OrganizationCollectionRequest current = this.Organizations.Request;
-        RecordStatus shown = status ?? current.Status;
-        bool sorted = CanSort(current.Sort, shown);
         string? filter = withoutFilter ? null : current.Filter?.Value;
         Dictionary<string, string> values = [];
         ListQuery.AddUnlessDefault(values, ListQuery.FilterKey, filter, null);
         ListQuery.AddUnlessDefault(
             values,
             ListQuery.StatusKey,
-            ListQuery.Name(shown),
+            ListQuery.Name(status ?? current.Status),
             ListQuery.Name(RecordStatus.Active));
         ListQuery.AddUnlessDefault(
             values,
             ListQuery.SortKey,
-            ListQuery.Name(sorted ? current.Sort : OrganizationSortColumn.Name),
+            ListQuery.Name(current.Sort),
             ListQuery.Name(OrganizationSortColumn.Name));
         ListQuery.AddUnlessDefault(
             values,
             ListQuery.DirectionKey,
-            ListQuery.Name(sorted ? current.Direction : SortDirection.Ascending),
+            ListQuery.Name(current.Direction),
             ListQuery.Name(SortDirection.Ascending));
         ListQuery.AddUnlessDefault(values, ListQuery.AfterKey, CursorId(cursor, CursorPosition.After), null);
         ListQuery.AddUnlessDefault(values, ListQuery.BeforeKey, CursorId(cursor, CursorPosition.Before), null);
@@ -267,34 +260,18 @@ public sealed class IndexModel : PageModel
     }
 
     /// <summary>
-    /// Says whether a column can sort what is shown: Status only when both statuses are, since every row would tie. A
-    /// view that cannot be sorted by it is sorted by name.
-    /// </summary>
-    /// <param name="column">The column.</param>
-    /// <param name="shown">Which organizations are shown, by status.</param>
-    /// <returns><see langword="true"/> when it can.</returns>
-    private static bool CanSort(OrganizationSortColumn column, RecordStatus shown)
-    {
-        return column != OrganizationSortColumn.Status || shown == RecordStatus.All;
-    }
-
-    /// <summary>
     /// Turns the query string into a request, falling back to the default for anything missing or not recognized.
     /// </summary>
     /// <param name="input">The query string, as bound.</param>
     /// <returns>The request.</returns>
     private static OrganizationCollectionRequest CreateRequest(ListInput input)
     {
-        RecordStatus status = ListQuery.ParseOrDefault(input.Status, RecordStatus.Active);
-        OrganizationSortColumn sort = ListQuery.ParseOrDefault(input.Sort, OrganizationSortColumn.Name);
-        SortDirection direction = ListQuery.ParseOrDefault(input.Direction, SortDirection.Ascending);
-        bool sorted = CanSort(sort, status);
         return new OrganizationCollectionRequest
         {
             Filter = string.IsNullOrWhiteSpace(input.Filter) ? null : new FilterText(input.Filter),
-            Status = status,
-            Sort = sorted ? sort : OrganizationSortColumn.Name,
-            Direction = sorted ? direction : SortDirection.Ascending,
+            Status = ListQuery.ParseOrDefault(input.Status, RecordStatus.Active),
+            Sort = ListQuery.ParseOrDefault(input.Sort, OrganizationSortColumn.Name),
+            Direction = ListQuery.ParseOrDefault(input.Direction, SortDirection.Ascending),
             Cursor = CreateCursor(input),
             PageSize = ListQuery.ChoosePageSize(input.PageSize),
         };

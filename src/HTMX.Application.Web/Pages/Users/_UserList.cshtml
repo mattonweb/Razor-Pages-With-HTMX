@@ -73,17 +73,9 @@
                         <th scope="col" aria-sort="@Model.AriaSort(UserSortColumn.Email)">
                             <a grid="sort" id="user-sort-email" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(UserSortColumn.Email)">Email <partial name="_SortIcon" model="Model.AriaSort(UserSortColumn.Email)" /></a>
                         </th>
-                        @if (Model.StatusSorts)
-                        {
-                            <th scope="col" aria-sort="@Model.AriaSort(UserSortColumn.Status)">
-                                <a grid="sort" id="user-sort-status" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(UserSortColumn.Status)">Status <partial name="_SortIcon" model="Model.AriaSort(UserSortColumn.Status)" /></a>
-                            </th>
-                        }
-                        else
-                        {
-                            @* Only the All view sorts by status: in the others every row has the same one. *@
-                            <th scope="col">Status</th>
-                        }
+                        <th scope="col" aria-sort="@Model.AriaSort(UserSortColumn.Status)">
+                            <a grid="sort" id="user-sort-status" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(UserSortColumn.Status)">Status <partial name="_SortIcon" model="Model.AriaSort(UserSortColumn.Status)" /></a>
+                        </th>
                         <th scope="col" aria-sort="@Model.AriaSort(UserSortColumn.Updated)">
                             <a grid="sort" id="user-sort-updated" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(UserSortColumn.Updated)">Updated <partial name="_SortIcon" model="Model.AriaSort(UserSortColumn.Updated)" /></a>
                         </th>
