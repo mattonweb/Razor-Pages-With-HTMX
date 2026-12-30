@@ -884,8 +884,8 @@ out any class no page uses.
   draws the panel as an open `<dialog>` whenever the address says `selected`, so no script has to show it. A
   supplier's name is a link to its own page, which works without script; its `hx-get` asks instead for the sample's
   card with that supplier's panel and pushes its address, so Back closes the panel. The close link is boosted to the
-  page without a panel and says `hx-swap="outerHTML swap:200ms"`, so the panel slides out while HTMX marks the card
-  `htmx-swapping`; `app.js` presses it on Escape or a click outside, first giving the keyboard back to the name that
+  page without a panel and says `hx-swap="outerHTML swap:200ms show:none"`, so the panel slides out while HTMX marks the card
+  `htmx-swapping` and the page stays where it was scrolled to; `app.js` presses it on Escape or a click outside, first giving the keyboard back to the name that
   opened the panel. A second panel is modal and wide and holds a form that asks for another supplier, which the server
   checks and does not keep. The browser opens it with `commandfor`. A refused form comes back with its panel drawn
   open, morphed in place with HTMX and as part of the page without it; one that passes says `HX-Reswap: outerHTML`,
