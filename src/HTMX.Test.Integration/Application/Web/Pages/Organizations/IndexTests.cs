@@ -225,17 +225,17 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
-    /// Integration test to verify that the Status header sorts, and says so, only while the list shows both statuses,
-    /// and that the list then starts with the status asked for.
+    /// Integration test to verify that the Status header is a link in every view, and that the All view starts with
+    /// the status asked for.
     /// </summary>
     /// <param name="address">The list's address.</param>
-    /// <param name="sorts">Whether the header should be a link.</param>
     /// <param name="archivedFirst">Whether the list should start with an archived row.</param>
     [TestMethod]
-    [DataRow("/organizations?status=all&sort=status", true, false, DisplayName = "All, active first")]
-    [DataRow("/organizations?status=all&sort=status&dir=descending", true, true, DisplayName = "All, archived first")]
-    [DataRow("/organizations?sort=status", false, false, DisplayName = "Active")]
-    public async Task Get_SortedByStatus_OffersItOnlyInTheAllView(string address, bool sorts, bool archivedFirst)
+    [DataRow("/organizations?status=all&sort=status", false, DisplayName = "All, active first")]
+    [DataRow("/organizations?status=all&sort=status&dir=descending", true, DisplayName = "All, archived first")]
+    [DataRow("/organizations?sort=status", false, DisplayName = "Active")]
+    [DataRow("/organizations?status=archived&sort=status", true, DisplayName = "Archived")]
+    public async Task Get_SortedByStatus_OffersItInEveryView(string address, bool archivedFirst)
     {
         // Arrange (Given)
         HttpClient browser = this._application.CreateBrowser();
@@ -249,20 +249,20 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (HttpStatusCode.OK, sorts, archivedFirst),
+            (HttpStatusCode.OK, true, archivedFirst),
             (card.Status, isLink, isArchived),
-            "The Status header should be a link only in the All view, whose first row has the status asked for.");
+            "The Status header should be a link, and the first row have the status asked for.");
     }
 
     /// <summary>
-    /// Browser test to verify that the Status header keeps the keyboard as it sorts and turns round, and that going on
-    /// to one status drops the sort from the address.
+    /// Browser test to verify that the Status header keeps the keyboard as it sorts and turns round, in the All view and
+    /// in the Active one, which keeps the sort.
     /// </summary>
     /// <returns>A task that completes when the test has run.</returns>
     [TestMethod]
     [TestCategory("Browser")]
     [DoNotParallelize]
-    public async Task Status_PressedInTheAllView_SortsAndKeepsTheKeyboard()
+    public async Task Status_PressedInEachView_SortsAndKeepsTheKeyboard()
     {
         // Arrange (Given)
         const string Sort = "organization-sort-status";
@@ -279,12 +279,13 @@ public sealed class IndexTests : IDisposable
             string sorted = await PressAsync(page, header, Sort, "sort=status&dir=ascending").ConfigureAwait(false);
             string turned = await PressAsync(page, header, Sort, "sort=status&dir=descending").ConfigureAwait(false);
             await active.ClickAsync().ConfigureAwait(false);
-            await PageWaits.ForAddressAsync(page, "/organizations").ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, "/organizations?sort=status&dir=descending").ConfigureAwait(false);
+            string again = await PressAsync(page, header, Sort, "sort=status&dir=ascending").ConfigureAwait(false);
 
             // Assert (Then)
             Assert.AreEqual(
-                (Sort, Sort),
-                (sorted, turned),
+                (Sort, Sort, Sort),
+                (sorted, turned, again),
                 "The keyboard should stay on the Status header.");
             Assert.IsEmpty(
                 edge.ConsoleErrors,

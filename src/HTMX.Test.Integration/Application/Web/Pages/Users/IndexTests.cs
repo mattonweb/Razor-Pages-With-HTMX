@@ -28,6 +28,7 @@ public sealed class IndexTests : IDisposable
         "user-sort-name",
         "user-sort-username",
         "user-sort-email",
+        "user-sort-status",
         "user-sort-updated",
         "user-status-active",
         "user-status-archived",
@@ -64,17 +65,17 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
-    /// Integration test to verify that the Status header sorts, and says so, only while the list shows both statuses,
-    /// and that the list then starts with the status asked for.
+    /// Integration test to verify that the Status header is a link in every view, and that the All view starts with
+    /// the status asked for.
     /// </summary>
     /// <param name="address">The list's address.</param>
-    /// <param name="sorts">Whether the header should be a link.</param>
     /// <param name="archivedFirst">Whether the list should start with an archived row.</param>
     [TestMethod]
-    [DataRow("/users?status=all&sort=status", true, false, DisplayName = "All, active first")]
-    [DataRow("/users?status=all&sort=status&dir=descending", true, true, DisplayName = "All, archived first")]
-    [DataRow("/users?sort=status", false, false, DisplayName = "Active")]
-    public async Task Get_SortedByStatus_OffersItOnlyInTheAllView(string address, bool sorts, bool archivedFirst)
+    [DataRow("/users?status=all&sort=status", false, DisplayName = "All, active first")]
+    [DataRow("/users?status=all&sort=status&dir=descending", true, DisplayName = "All, archived first")]
+    [DataRow("/users?sort=status", false, DisplayName = "Active")]
+    [DataRow("/users?status=archived&sort=status", true, DisplayName = "Archived")]
+    public async Task Get_SortedByStatus_OffersItInEveryView(string address, bool archivedFirst)
     {
         // Arrange (Given)
         HttpClient browser = this._application.CreateBrowser();
@@ -88,9 +89,9 @@ public sealed class IndexTests : IDisposable
 
         // Assert (Then)
         Assert.AreEqual(
-            (HttpStatusCode.OK, sorts, archivedFirst),
+            (HttpStatusCode.OK, true, archivedFirst),
             (card.Status, isLink, isArchived),
-            "The Status header should be a link only in the All view, whose first row has the status asked for.");
+            "The Status header should be a link, and the first row have the status asked for.");
     }
 
     /// <summary>
