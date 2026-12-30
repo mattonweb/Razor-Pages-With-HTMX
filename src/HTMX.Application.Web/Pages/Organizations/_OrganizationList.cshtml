@@ -103,7 +103,17 @@
                         <th scope="col" grid="number" aria-sort="@Model.AriaSort(OrganizationSortColumn.Contacts)">
                             <a grid="sort" id="organization-sort-contacts" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(OrganizationSortColumn.Contacts)">Contacts <partial name="_SortIcon" model="Model.AriaSort(OrganizationSortColumn.Contacts)" /></a>
                         </th>
-                        <th scope="col">Status</th>
+                        @if (Model.StatusSorts)
+                        {
+                            <th scope="col" aria-sort="@Model.AriaSort(OrganizationSortColumn.Status)">
+                                <a grid="sort" id="organization-sort-status" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(OrganizationSortColumn.Status)">Status <partial name="_SortIcon" model="Model.AriaSort(OrganizationSortColumn.Status)" /></a>
+                            </th>
+                        }
+                        else
+                        {
+                            @* Only the All view sorts by status: in the others every row has the same one. *@
+                            <th scope="col">Status</th>
+                        }
                         <th scope="col" aria-sort="@Model.AriaSort(OrganizationSortColumn.Updated)">
                             <a grid="sort" id="organization-sort-updated" asp-page="./Index" asp-all-route-data="Model.SortRouteValues(OrganizationSortColumn.Updated)">Updated <partial name="_SortIcon" model="Model.AriaSort(OrganizationSortColumn.Updated)" /></a>
                         </th>
