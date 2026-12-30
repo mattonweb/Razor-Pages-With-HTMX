@@ -11,7 +11,8 @@ using HTMX.Adapter.Customers.Entities;
 internal static class ContactPages
 {
     /// <summary>
-    /// Makes the request for the first page of the same organization's contacts: the same size, and no cursor.
+    /// Makes the request for the first page of the same organization's contacts: the same sort and size, and
+    /// no cursor.
     /// </summary>
     /// <param name="request">The request to start again from.</param>
     /// <returns>The request for the first page.</returns>
@@ -21,7 +22,7 @@ internal static class ContactPages
     }
 
     /// <summary>
-    /// Turns the contacts read into a page in name order, with the count and the cursors for the pages either side.
+    /// Turns the contacts read into a page in the list's order, with the count and the cursors for the pages either side.
     /// </summary>
     /// <param name="request">The request the page answers.</param>
     /// <param name="read">The contacts read for it, in the order they were read.</param>

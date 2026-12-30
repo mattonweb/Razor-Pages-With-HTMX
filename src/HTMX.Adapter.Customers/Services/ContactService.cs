@@ -330,7 +330,7 @@ internal sealed class ContactService : IContactService
         }
 
         return await this._provider
-            .FindSortKeyAsync(request.Organization, named.Id, cancellationToken)
+            .FindSortKeyAsync(request.Organization, named.Id, request.Sort, cancellationToken)
             .ConfigureAwait(false);
     }
 

@@ -2,13 +2,11 @@ namespace HTMX.Adapter.Customers.Providers;
 
 using System;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using HTMX.Adapter.Customers.Contracts;
 using HTMX.Adapter.Customers.Data;
 using HTMX.Adapter.Customers.Entities;
-using HTMX.Adapter.Customers.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -151,32 +149,40 @@ internal sealed class ContactProvider
     /// </summary>
     /// <param name="organization">The organization whose contacts are listed.</param>
     /// <param name="id">The contact's identifier.</param>
+    /// <param name="column">What the list is sorted by.</param>
     /// <param name="cancellationToken">Signals that the caller no longer needs the values.</param>
     /// <returns>The values, or <see langword="null"/> when the organization has no contact with the
     /// identifier.</returns>
     public Task<ContactSortKey?> FindSortKeyAsync(
         OrganizationId organization,
         ContactId id,
+        ContactSortColumn column,
         CancellationToken cancellationToken = default)
     {
         IQueryable<Contact> contacts = this._context.Set<Contact>();
-        return contacts
-            .Where(contact => contact.Id == id && contact.OrganizationId == organization)
-            .Select(static contact => new ContactSortKey { Id = contact.Id, Name = contact.Name })
+        IQueryable<Contact> named = contacts
+            .Where(contact => contact.Id == id && contact.OrganizationId == organization);
+        return ContactOrder.Place(named, column)
+            .Select(static place => new ContactSortKey
+            {
+                Id = place.Contact.Id,
+                IsLater = place.IsLater,
+                Text = place.Text,
+                Name = place.Contact.Name,
+            })
             .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>
-    /// Reads an organization's contacts in name order, each with the latest appointment with them, starting just past
-    /// a cursor's contact. A page before its cursor
-    /// is read backwards from it, nearest first.
+    /// Reads an organization's contacts, sorted, each with the latest appointment with them, starting just past a
+    /// cursor's contact. A page before its cursor is read backwards from it, nearest first.
     /// </summary>
     /// <remarks>
-    /// The organization, the name and the identifier are the columns of one index, in that order, so the database finds
-    /// the organization's contacts, and the cursor's place among them, by seeking in it, and reads them in order from
-    /// there.
+    /// The organization, the name and the identifier are the columns of one index, in that order, so for a list sorted
+    /// by name the database finds the organization's contacts, and the cursor's place among them, by seeking in it, and
+    /// reads them in order from there.
     /// </remarks>
-    /// <param name="request">The organization and the cursor to read from.</param>
+    /// <param name="request">The organization, the sort and the cursor to read from.</param>
     /// <param name="cursorKey">How the list sorts the cursor's contact, or <see langword="null"/> to start at the
     /// beginning.</param>
     /// <param name="limit">How many contacts to read at most.</param>
@@ -190,21 +196,12 @@ internal sealed class ContactProvider
     {
         ArgumentNullException.ThrowIfNull(request);
         OrganizationId organization = request.Organization;
-        bool backwards = request.Cursor?.Position == CursorPosition.Before;
         IQueryable<Contact> contacts = this._context.Set<Contact>();
         IQueryable<Organization> organizations = this._context.Set<Organization>();
         IQueryable<Appointment> onCalendar = this._context.Set<Appointment>()
             .Where(static appointment => appointment.DeletedOn == null);
         IQueryable<Contact> matching = contacts.Where(contact => contact.OrganizationId == organization);
-        if (cursorKey is not null)
-        {
-            matching = matching.Where(Beyond(cursorKey, backwards));
-        }
-
-        IOrderedQueryable<Contact> sorted = backwards
-            ? matching.OrderByDescending(static contact => contact.Name).ThenByDescending(static contact => contact.Id)
-            : matching.OrderBy(static contact => contact.Name).ThenBy(static contact => contact.Id);
-        return sorted
+        return ContactOrder.Read(matching, request, cursorKey)
             .Take(limit.Value)
             .Select(contact => new ContactSummary
             {
@@ -357,32 +354,6 @@ internal sealed class ContactProvider
         ArgumentNullException.ThrowIfNull(current);
         this._context.Remove(current);
         return this.TrySaveAsync(cancellationToken);
-    }
-
-    /// <summary>
-    /// Keeps the contacts that come after the cursor's in the order the page is read: the seek of key-based paging.
-    /// </summary>
-    /// <remarks>
-    /// As in <see cref="OrganizationSeek"/>, the condition says "at least the key's name, and then past the key", so
-    /// that its first half is a range the index can seek to, and the names and identifiers are compared with the
-    /// adapter's own extension methods, <see cref="DisplayNameExtensions"/> and <see cref="ContactIdExtensions"/>,
-    /// which Entity Framework turns into SQL on the bare columns.
-    /// </remarks>
-    /// <param name="key">How the list sorts the cursor's contact.</param>
-    /// <param name="backwards">Whether the page is read backwards, for the page before the cursor.</param>
-    /// <returns>The condition.</returns>
-    private static Expression<Func<Contact, bool>> Beyond(ContactSortKey key, bool backwards)
-    {
-        ContactId id = key.Id;
-        DisplayName name = key.Name;
-        if (backwards)
-        {
-            return contact => contact.Name.IsLessThanOrEqualTo(name)
-                && (contact.Name.IsLessThan(name) || contact.Id.IsLessThan(id));
-        }
-
-        return contact => contact.Name.IsGreaterThanOrEqualTo(name)
-            && (contact.Name.IsGreaterThan(name) || contact.Id.IsGreaterThan(id));
     }
 
     /// <summary>

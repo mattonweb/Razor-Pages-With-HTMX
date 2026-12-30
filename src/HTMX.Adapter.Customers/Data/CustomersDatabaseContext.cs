@@ -65,6 +65,7 @@ internal sealed class CustomersDatabaseContext : DbContext
         configurationBuilder.DefaultTypeMapping<OrganizationId>().HasConversion<OrganizationIdConverter>();
         configurationBuilder.DefaultTypeMapping<OrganizationName>().HasConversion<OrganizationNameConverter>();
         configurationBuilder.DefaultTypeMapping<ContactId>().HasConversion<ContactIdConverter>();
+        configurationBuilder.DefaultTypeMapping<PhoneNumbers>().HasConversion<PhoneNumbersConverter>();
         configurationBuilder.DefaultTypeMapping<OfficeTime>().HasConversion<OfficeTimeConverter>();
     }
 
@@ -92,5 +93,6 @@ internal sealed class CustomersDatabaseContext : DbContext
         ComparisonTranslations.Map(modelBuilder, typeof(OrganizationNameExtensions));
         ComparisonTranslations.Map(modelBuilder, typeof(ContactIdExtensions));
         ComparisonTranslations.Map(modelBuilder, typeof(OfficeTimeExtensions));
+        JsonTranslations.Map(modelBuilder);
     }
 }
