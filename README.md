@@ -96,8 +96,10 @@ out any class no page uses.
   dialog that says how many contacts keep it, and that appointments do, with a link to its Contacts tab and one to its
   Calendar tab at the latest of the appointments. A contact's history that names a deleted organization keeps its identifier
   and shows it as a deleted organization.
-- **`/organizations/{id}/contacts`** — the Contacts tab: the people who belong to the organization, in name order,
-  archived ones muted among the rest, ten to a page, paged by key as the list is (`?after=10017`). Each row's menu
+- **`/organizations/{id}/contacts`** — the Contacts tab: the people who belong to the organization,
+  archived ones muted among the rest, ten to a page, paged by key as the list is (`?after=10017`). Every column sorts
+  (`?sort=email&dir=descending`), and the rows' actions keep the sort; contacts with no email address or telephone
+  number come last either way. Each row's menu
   archives or restores its contact at once, with a toast whose Undo does the opposite. The row's form posts to the
   list's own address with the handler and the contact added (`?after=10017&contact=10018&handler=ArchiveContact`), so
   the answer is the same page of the list: with HTMX the tab's whole content, header included, with the keyboard back on
@@ -1071,7 +1073,7 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   each organization. Nor can sorting by Status: active or archived first, and by name, A to Z, within each. With 1,000
   rows in memory the difference cannot be measured; the demo pages this way because it is the pattern to copy. An
   organization's contacts page the same way, by name, through one index on the organization, the name and the
-  identifier.
+  identifier; their other sorts read all of the organization's contacts, of which there are few.
 - **Every URL is lower case** (`/organizations`), and the list's query string uses short names: `filter`, `status`,
   `sort`, `dir`, `size`, `after` and `before`.
 - **A save never overwrites a newer one** (optimistic concurrency). The edit form carries the version it was filled
