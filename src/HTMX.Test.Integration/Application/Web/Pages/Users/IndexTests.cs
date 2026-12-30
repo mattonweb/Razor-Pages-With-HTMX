@@ -64,6 +64,36 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Integration test to verify that the Status header sorts, and says so, only while the list shows both statuses,
+    /// and that the list then starts with the status asked for.
+    /// </summary>
+    /// <param name="address">The list's address.</param>
+    /// <param name="sorts">Whether the header should be a link.</param>
+    /// <param name="archivedFirst">Whether the list should start with an archived row.</param>
+    [TestMethod]
+    [DataRow("/users?status=all&sort=status", true, false, DisplayName = "All, active first")]
+    [DataRow("/users?status=all&sort=status&dir=descending", true, true, DisplayName = "All, archived first")]
+    [DataRow("/users?sort=status", false, false, DisplayName = "Active")]
+    public async Task Get_SortedByStatus_OffersItOnlyInTheAllView(string address, bool sorts, bool archivedFirst)
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+
+        // Act (When)
+        Answer card = await Requests.GetAsync(browser, address, HtmxRequest.Partial).ConfigureAwait(false);
+        int body = card.Body.IndexOf("<tbody", StringComparison.Ordinal);
+        string firstRow = card.Body[body..card.Body.IndexOf("</tr>", body, StringComparison.Ordinal)];
+        bool isLink = card.Body.Contains("id=\"user-sort-status\"", StringComparison.Ordinal);
+        bool isArchived = firstRow.Contains(">Archived<", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (HttpStatusCode.OK, sorts, archivedFirst),
+            (card.Status, isLink, isArchived),
+            "The Status header should be a link only in the All view, whose first row has the status asked for.");
+    }
+
+    /// <summary>
     /// Integration test to verify that the list a filter left empty offers Clear filter with the id HTMX names it by,
     /// and that the card HTMX gets for that link marks the filter box autofocus: the link is not in the card it asks
     /// for, so the keyboard goes on from the box, empty again, rather than from the page's body.

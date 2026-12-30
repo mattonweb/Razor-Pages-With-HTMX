@@ -130,7 +130,8 @@ public sealed class UserServiceTests
 
     /// <summary>
     /// Unit test to verify that following Next from the first page to the last shows every user once, in the order the
-    /// list is sorted, by each column and either way: each sort's seek leaves no one out and shows no one twice.
+    /// list is sorted, by each column and either way: each sort's seek leaves no one out and shows no one twice. Status,
+    /// whose names go their own way, has a test of its own.
     /// </summary>
     /// <param name="sort">What to sort by.</param>
     /// <param name="direction">Which way to sort.</param>
@@ -164,6 +165,60 @@ public sealed class UserServiceTests
             expected,
             visited.Select(static item => item.Id).ToArray(),
             "Every user should be shown once, in the list's order, ties in identifier order.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that sorting by status groups the users, active first or archived first, with the names A to
+    /// Z in each group whichever way the statuses go, and that Previous from the last page walks back through the same
+    /// pages, across the place where one group gives way to the other.
+    /// </summary>
+    /// <param name="direction">Which way to sort.</param>
+    [TestMethod]
+    [DataRow(SortDirection.Ascending, DisplayName = "Active first")]
+    [DataRow(SortDirection.Descending, DisplayName = "Archived first")]
+    public async Task ListAsync_SortByStatus_GroupsThemByNameBothWaysThroughThePages(SortDirection direction)
+    {
+        // Arrange (Given)
+        bool archivedFirst = direction == SortDirection.Descending;
+        UserCollectionRequest request = CreateRequest(RecordStatus.All, UserSortColumn.Status, direction: direction);
+
+        // Act (When)
+        UserCollectionResponse[] pages = await UserServiceCalls.WalkToTheEndAsync(request).ConfigureAwait(false);
+        CursorPosition[] thereAndBack =
+        [
+            .. Enumerable.Repeat(CursorPosition.After, pages.Length - 1),
+            .. Enumerable.Repeat(CursorPosition.Before, pages.Length - 1),
+        ];
+        UserCollectionResponse[] walked = await UserServiceCalls
+            .ReadInTurnAsync(request, thereAndBack)
+            .ConfigureAwait(false);
+        UserSummary[] visited = [.. pages.SelectMany(static page => page.Items)];
+        UserId[] expected =
+        [
+            .. visited
+                .OrderBy(item => (item.ArchivedOn is not null) != archivedFirst)
+                .ThenBy(static item => item.DisplayName.Value, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(static item => item.Id.Value)
+                .Select(static item => item.Id),
+        ];
+
+        // Assert (Then)
+        CollectionAssert.AreEqual(
+            expected,
+            visited.Select(static item => item.Id).ToArray(),
+            "The groups should follow each other, each by name, A to Z.");
+        Assert.AreEqual(
+            pages[0].All.Value,
+            visited.DistinctBy(static item => item.Id).Count(),
+            "Every user should be shown.");
+        CollectionAssert.AreEqual(
+            pages.Reverse().SelectMany(static page => page.Items).Select(static item => item.Id).ToArray(),
+            walked
+                .Skip(pages.Length - 1)
+                .SelectMany(static page => page.Items)
+                .Select(static item => item.Id)
+                .ToArray(),
+            "Previous should show the same pages on the way back.");
     }
 
     /// <summary>

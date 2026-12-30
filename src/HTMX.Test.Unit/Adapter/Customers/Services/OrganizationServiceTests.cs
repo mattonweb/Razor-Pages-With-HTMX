@@ -257,6 +257,8 @@ public sealed class OrganizationServiceTests
     [DataRow(OrganizationSortColumn.Industry, SortDirection.Descending)]
     [DataRow(OrganizationSortColumn.Contacts, SortDirection.Ascending)]
     [DataRow(OrganizationSortColumn.Contacts, SortDirection.Descending)]
+    [DataRow(OrganizationSortColumn.Status, SortDirection.Ascending)]
+    [DataRow(OrganizationSortColumn.Status, SortDirection.Descending)]
     [DataRow(OrganizationSortColumn.Updated, SortDirection.Ascending)]
     [DataRow(OrganizationSortColumn.Updated, SortDirection.Descending)]
     public async Task ListAsync_FollowingNextToTheEnd_VisitsEveryOrganizationOnce(
@@ -288,6 +290,60 @@ public sealed class OrganizationServiceTests
         Assert.IsNull(
             pages[^1].Next,
             "The last page should have no next page.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that sorting by status groups the organizations, active first or archived first, with the names A to
+    /// Z in each group whichever way the statuses go, and that Previous from the last page walks back through the same
+    /// pages, across the place where one group gives way to the other.
+    /// </summary>
+    /// <param name="direction">Which way to sort.</param>
+    [TestMethod]
+    [DataRow(SortDirection.Ascending, DisplayName = "Active first")]
+    [DataRow(SortDirection.Descending, DisplayName = "Archived first")]
+    public async Task ListAsync_SortByStatus_GroupsThemByNameBothWaysThroughThePages(SortDirection direction)
+    {
+        // Arrange (Given)
+        bool archivedFirst = direction == SortDirection.Descending;
+        OrganizationCollectionRequest request = CreateRequest(RecordStatus.All, OrganizationSortColumn.Status, direction: direction);
+
+        // Act (When)
+        OrganizationCollectionResponse[] pages = await OrganizationServiceCalls.WalkToTheEndAsync(request).ConfigureAwait(false);
+        CursorPosition[] thereAndBack =
+        [
+            .. Enumerable.Repeat(CursorPosition.After, pages.Length - 1),
+            .. Enumerable.Repeat(CursorPosition.Before, pages.Length - 1),
+        ];
+        OrganizationCollectionResponse[] walked = await OrganizationServiceCalls
+            .ReadInTurnAsync(request, thereAndBack)
+            .ConfigureAwait(false);
+        OrganizationSummary[] visited = [.. pages.SelectMany(static page => page.Items)];
+        OrganizationId[] expected =
+        [
+            .. visited
+                .OrderBy(item => (item.ArchivedOn is not null) != archivedFirst)
+                .ThenBy(static item => item.Name.Value, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(static item => item.Id.Value)
+                .Select(static item => item.Id),
+        ];
+
+        // Assert (Then)
+        CollectionAssert.AreEqual(
+            expected,
+            visited.Select(static item => item.Id).ToArray(),
+            "The groups should follow each other, each by name, A to Z.");
+        Assert.AreEqual(
+            pages[0].All.Value,
+            visited.DistinctBy(static item => item.Id).Count(),
+            "Every organization should be shown.");
+        CollectionAssert.AreEqual(
+            pages.Reverse().SelectMany(static page => page.Items).Select(static item => item.Id).ToArray(),
+            walked
+                .Skip(pages.Length - 1)
+                .SelectMany(static page => page.Items)
+                .Select(static item => item.Id)
+                .ToArray(),
+            "Previous should show the same pages on the way back.");
     }
 
     /// <summary>

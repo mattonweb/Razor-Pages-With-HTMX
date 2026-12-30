@@ -226,6 +226,66 @@ public sealed class IndexModelTests
     }
 
     /// <summary>
+    /// Unit test to verify that the list sorts by status only while it shows both: elsewhere every row would tie, so the
+    /// page asks for names, A to Z, and its Status header is no link.
+    /// </summary>
+    /// <param name="status">The status in the query string.</param>
+    /// <param name="sort">What the page should sort by.</param>
+    /// <param name="direction">Which way it should sort.</param>
+    [TestMethod]
+    [DataRow("all", OrganizationSortColumn.Status, SortDirection.Descending, DisplayName = "All")]
+    [DataRow("active", OrganizationSortColumn.Name, SortDirection.Ascending, DisplayName = "Active")]
+    [DataRow("archived", OrganizationSortColumn.Name, SortDirection.Ascending, DisplayName = "Archived")]
+    public async Task OnGetAsync_SortByStatus_SortsOnlyTheAllView(
+        string status,
+        OrganizationSortColumn sort,
+        SortDirection direction)
+    {
+        // Arrange (Given)
+        StubOrganizationService service = new StubOrganizationService();
+        IndexModel page = CreatePage(service, HtmxRequest.None);
+        page.Input = new ListInput { Status = status, Sort = "status", Direction = "descending" };
+
+        // Act (When)
+        await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+        OrganizationCollectionRequest? sent = service.LastRequest();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (sort, direction, sort == OrganizationSortColumn.Status),
+            (sent?.Sort, sent?.Direction, page.StatusSorts),
+            "Only the All view should sort by status.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that on a list sorted by status, the Status header turns the order round, and a link to one
+    /// status leaves the sort out, since that view cannot be sorted by it.
+    /// </summary>
+    [TestMethod]
+    public async Task RouteValues_ListByStatus_KeepsTheSortOnlyInTheAllView()
+    {
+        // Arrange (Given)
+        IndexModel page = CreatePage(new StubOrganizationService(), HtmxRequest.None);
+        page.Input = new ListInput { Status = "all", Sort = "status", Direction = "descending" };
+        await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+
+        // Act (When)
+        Dictionary<string, string> header = page.SortRouteValues(OrganizationSortColumn.Status);
+        Dictionary<string, string> all = page.RouteValues();
+        Dictionary<string, string> archived = page.RouteValues(status: RecordStatus.Archived);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("status", "ascending", "status", "descending"),
+            (header["sort"], header["dir"], all["sort"], all["dir"]),
+            "The header should turn the order round, and the All view should keep it.");
+        CollectionAssert.AreEquivalent(
+            new[] { "status" },
+            archived.Keys,
+            "Archived should be sorted by name, the default, which its link leaves out.");
+    }
+
+    /// <summary>
     /// Unit test to verify that the whole page shows the toast a deleted organization's page left in TempData, and
     /// that a swap of the list's card leaves it waiting.
     /// </summary>
