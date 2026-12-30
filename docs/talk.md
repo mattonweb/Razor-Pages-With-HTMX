@@ -81,8 +81,8 @@ the address and reads them back. Here the address is the only place they are. Ba
 there is nothing to keep in step.
 
 **Show the code:**
-- `Pages/Organizations/_OrganizationList.cshtml`, the filter's `input`: `hx-get`, a trigger that waits 300 ms after the
-  last key, and `hx-push-url`. The element around it holds the target, for everything in the card.
+- `Pages/Organizations/_OrganizationList.cshtml`, the filter's `form`: `hx-get`, a trigger that waits 300 ms after the
+  last key and sends at once on Enter, and `hx-push-url`. The element around it holds the target, for everything in the card.
 - `Pages/Organizations/Index.cshtml.cs`, `OnGetAsync`: it reads the list once, then returns the partial if HTMX asked
   for a part, or the page if not. Both draw the same partial, so the two cannot disagree.
 

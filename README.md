@@ -383,7 +383,7 @@ out any class no page uses.
   folder, `Pages/Components/MultiSelect/`, also holds `MultiSelectTagHelper.cs`, which draws every multi-select in the
   application.
 - **`/components/filter-box`** — the filter box and its parts: a list of twelve invented projects that narrows as you
-  type, by a project's name or by who leads it, 300ms after the last key. The filter is in the query string under the
+  type, by a project's name or by who leads it, 300ms after the last key or at once on Enter. The filter is in the query string under the
   record lists' key, and HTMX replaces the list's card alone, keeping the keyboard and the caret in the box by its id; a
   filter that matches nothing says so, with Clear filter, which puts the keyboard back in the box. Without HTMX, Enter
   or Apply sends the form. Its folder, `Pages/Components/FilterBox/`, also holds `FilterBoxTagHelper.cs`, which draws
