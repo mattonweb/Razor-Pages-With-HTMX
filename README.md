@@ -193,8 +193,8 @@ out any class no page uses.
   appointment gets the page saying so, with 404.
 - **`/users`** — the people who use the application, in the side nav under Organizations: the same list as
   `/organizations`, filtered by name, username or email address, with Active, Archived and All, headers that sort by
-  name, username, email or last change, key-based paging and Rows per page. Both lists read and write their query
-  string through `ListQuery`, so their URLs take the same names. Each name links to the user's own page.
+  name, username, email, status or last change, key-based paging and Rows per page. Both lists read and write their
+  query string through `ListQuery`, so their URLs take the same names. Each name links to the user's own page.
 - **`/users/create`** — a new user, from **New user** on the list: the edit form's fields, rules and answers, saved at
   version 1 with a Created version, at the next identifier (10050 on a fresh start), and the save goes to their page.
   A username or an email address another user has, archived users included, however it is capitalized, is refused
@@ -1062,15 +1062,16 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   `HX-Request`, so `HtmxHeaders.IsHtmxRequest` also reads `HX-History-Restore-Request`. A link to another site, one
   that opens a new tab, `mailto:` and the skip link work as they always did.
 - **Paging is key-based** (also called keyset or seek paging), the pattern that stays fast however deep a list goes.
-  Next and Previous name the organization the page starts after or ends before, `?after=10459` or `?before=10001`,
-  never a page number. The database seeks to that organization through an index on the sorted column and the
-  identifier, where an offset would read and throw away every row before the page. A page is read one row longer than
-  it shows, which says whether there is a next page without counting. A cursor doesn't know where in the list its page
-  starts, so the pager shows the rows on the page and the total ("Showing 10 of 946"). A cursor whose organization is
-  gone starts again at the first page. Sorting by Contacts pages the same way but cannot use an index, because the
-  count is worked out for each organization. With 1,000 rows in memory the difference cannot be measured; the demo
-  pages this way because it is the pattern to copy. An organization's contacts page the same way, by name, through
-  one index on the organization, the name and the identifier.
+  Next and Previous name the organization the page starts after or ends before, `?after=10459` or `?before=10001`, never
+  a page number. The database seeks to that organization through an index on the sorted column and the identifier, where
+  an offset would read and throw away every row before the page. A page is read one row longer than it shows, which says
+  whether there is a next page without counting. A cursor doesn't know where in the list its page starts, so the pager
+  shows the rows on the page and the total ("Showing 10 of 946"). A cursor whose organization is gone starts again at
+  the first page. Sorting by Contacts pages the same way but cannot use an index, because the count is worked out for
+  each organization. Nor can sorting by Status, which the All view alone offers, since elsewhere every row would tie:
+  active or archived first, and by name, A to Z, within each. With 1,000 rows in memory the difference cannot be
+  measured; the demo pages this way because it is the pattern to copy. An organization's contacts page the same way, by
+  name, through one index on the organization, the name and the identifier.
 - **Every URL is lower case** (`/organizations`), and the list's query string uses short names: `filter`, `status`,
   `sort`, `dir`, `size`, `after` and `before`.
 - **A save never overwrites a newer one** (optimistic concurrency). The edit form carries the version it was filled
