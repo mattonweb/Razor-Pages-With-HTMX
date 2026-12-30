@@ -21,6 +21,11 @@ public enum UserSortColumn
     Email,
 
     /// <summary>
+    /// Whether the user is archived: active before archived, and by name, A to Z, within each.
+    /// </summary>
+    Status,
+
+    /// <summary>
     /// When the user was last changed.
     /// </summary>
     Updated,

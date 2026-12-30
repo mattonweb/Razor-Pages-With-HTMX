@@ -21,16 +21,59 @@ internal static class OrganizationSeek
     /// <param name="contacts">Every contact, which the Contacts column counts.</param>
     /// <param name="column">What the list is sorted by.</param>
     /// <param name="direction">Which way the page is read.</param>
+    /// <param name="names">Which way the names are read within each status, when sorted by it.</param>
     /// <returns>The condition.</returns>
     internal static Expression<Func<Organization, bool>> Beyond(
         OrganizationSortKey key,
         IQueryable<Contact> contacts,
         OrganizationSortColumn column,
-        SortDirection direction)
+        SortDirection direction,
+        SortDirection names)
     {
+        if (column == OrganizationSortColumn.Status)
+        {
+            return BeyondByStatus(key, direction, names);
+        }
+
         return direction == SortDirection.Descending
             ? Earlier(key, contacts, column)
             : Later(key, contacts, column);
+    }
+
+    /// <summary>
+    /// Keeps the organizations that come after the key when the list is sorted by status: all of the other status, when that is
+    /// read second and the key is in the first, and those of the key's own status whose name comes after its name.
+    /// </summary>
+    /// <remarks>
+    /// No index holds whether an organization is archived beside its name, so the database reads every organization to answer it, as
+    /// a list this short allows.
+    /// </remarks>
+    /// <param name="key">How the list sorts the cursor's organization.</param>
+    /// <param name="direction">Which way the statuses are read: ascending is active, then archived.</param>
+    /// <param name="names">Which way the names are read within each status.</param>
+    /// <returns>The condition.</returns>
+    private static Expression<Func<Organization, bool>> BeyondByStatus(
+        OrganizationSortKey key,
+        SortDirection direction,
+        SortDirection names)
+    {
+        OrganizationId id = key.Id;
+        OrganizationName name = key.Name;
+        bool archived = key.IsArchived;
+        bool archivedIsLast = direction == SortDirection.Ascending;
+        bool moreToCome = archived != archivedIsLast;
+        if (names == SortDirection.Descending)
+        {
+            return organization => (moreToCome && (organization.ArchivedOn != null) != archived)
+                || ((organization.ArchivedOn != null) == archived
+                    && organization.Name.IsLessThanOrEqualTo(name)
+                    && (organization.Name.IsLessThan(name) || organization.Id.IsLessThan(id)));
+        }
+
+        return organization => (moreToCome && (organization.ArchivedOn != null) != archived)
+            || ((organization.ArchivedOn != null) == archived
+                && organization.Name.IsGreaterThanOrEqualTo(name)
+                && (organization.Name.IsGreaterThan(name) || organization.Id.IsGreaterThan(id)));
     }
 
     /// <summary>

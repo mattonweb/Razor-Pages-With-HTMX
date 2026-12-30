@@ -2,7 +2,6 @@ namespace HTMX.Adapter.Customers.Providers;
 
 using System;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using HTMX.Adapter.Customers.Contracts;
@@ -177,6 +176,7 @@ internal sealed class OrganizationProvider
                 Name = organization.Name,
                 Industry = organization.Industry,
                 Contacts = new RecordCount(contacts.Count(contact => contact.OrganizationId == organization.Id)),
+                IsArchived = organization.ArchivedOn != null,
                 LastModifiedOn = organization.LastModifiedOn,
             })
             .FirstOrDefaultAsync(cancellationToken);
@@ -344,13 +344,15 @@ internal sealed class OrganizationProvider
         ArgumentNullException.ThrowIfNull(request);
         IQueryable<Contact> contacts = this._context.Set<Contact>();
         IQueryable<Organization> matching = this.Match(request.Filter, request.Status);
-        SortDirection direction = ReadDirection(request);
+        SortDirection direction = ReadDirection(request.Direction, request.Cursor?.Position);
+        SortDirection names = ReadDirection(SortDirection.Ascending, request.Cursor?.Position);
         if (cursorKey is not null)
         {
-            matching = matching.Where(OrganizationSeek.Beyond(cursorKey, contacts, request.Sort, direction));
+            matching = matching.Where(
+                OrganizationSeek.Beyond(cursorKey, contacts, request.Sort, direction, names));
         }
 
-        return Sort(matching, contacts, request.Sort, direction)
+        return OrganizationOrder.Sort(matching, contacts, request.Sort, direction, names)
             .Take(limit.Value)
             .Select(organization => new OrganizationSummary
             {
@@ -366,70 +368,19 @@ internal sealed class OrganizationProvider
     }
 
     /// <summary>
-    /// Says which way to read: the list's own order, or its reverse for a page before the cursor.
+    /// Says which way to read: the order given, or its reverse for a page before the cursor.
     /// </summary>
-    /// <param name="request">The request, with the list's order and the cursor's position.</param>
+    /// <param name="listed">The order the list shows.</param>
+    /// <param name="position">Which side of the cursor the page lies, or <see langword="null"/> without one.</param>
     /// <returns>The direction to read in.</returns>
-    private static SortDirection ReadDirection(OrganizationCollectionRequest request)
+    private static SortDirection ReadDirection(SortDirection listed, CursorPosition? position)
     {
-        if (request.Cursor?.Position != CursorPosition.Before)
+        if (position != CursorPosition.Before)
         {
-            return request.Direction;
+            return listed;
         }
 
-        return request.Direction == SortDirection.Ascending ? SortDirection.Descending : SortDirection.Ascending;
-    }
-
-    /// <summary>
-    /// Sorts organizations by a column, then by identifier in the same direction, so that ties keep one order from page
-    /// to page and an index on the column and the identifier can give the whole order.
-    /// </summary>
-    /// <param name="organizations">The organizations to sort.</param>
-    /// <param name="contacts">Every contact, which the Contacts column counts.</param>
-    /// <param name="column">What to sort by.</param>
-    /// <param name="direction">Which way to sort.</param>
-    /// <returns>The sorted organizations.</returns>
-    private static IOrderedQueryable<Organization> Sort(
-        IQueryable<Organization> organizations,
-        IQueryable<Contact> contacts,
-        OrganizationSortColumn column,
-        SortDirection direction)
-    {
-        IOrderedQueryable<Organization> sorted = column switch
-        {
-            OrganizationSortColumn.Industry =>
-                OrderBy(organizations, static organization => organization.Industry, direction),
-            OrganizationSortColumn.Contacts =>
-                OrderBy(
-                    organizations,
-                    organization => contacts.Count(contact => contact.OrganizationId == organization.Id),
-                    direction),
-            OrganizationSortColumn.Updated =>
-                OrderBy(organizations, static organization => organization.LastModifiedOn, direction),
-            _ =>
-                OrderBy(organizations, static organization => organization.Name, direction),
-        };
-        return direction == SortDirection.Descending
-            ? sorted.ThenByDescending(static organization => organization.Id)
-            : sorted.ThenBy(static organization => organization.Id);
-    }
-
-    /// <summary>
-    /// Orders organizations by one key in one direction.
-    /// </summary>
-    /// <typeparam name="TKey">The type of the key.</typeparam>
-    /// <param name="organizations">The organizations to order.</param>
-    /// <param name="key">The key to order by.</param>
-    /// <param name="direction">Which way to order.</param>
-    /// <returns>The ordered organizations.</returns>
-    private static IOrderedQueryable<Organization> OrderBy<TKey>(
-        IQueryable<Organization> organizations,
-        Expression<Func<Organization, TKey>> key,
-        SortDirection direction)
-    {
-        return direction == SortDirection.Descending
-            ? organizations.OrderByDescending(key)
-            : organizations.OrderBy(key);
+        return listed == SortDirection.Ascending ? SortDirection.Descending : SortDirection.Ascending;
     }
 
     /// <summary>

@@ -21,6 +21,11 @@ public enum OrganizationSortColumn
     Contacts,
 
     /// <summary>
+    /// Whether the organization is archived: active before archived, and by name, A to Z, within each.
+    /// </summary>
+    Status,
+
+    /// <summary>
     /// When the organization was last changed.
     /// </summary>
     Updated,

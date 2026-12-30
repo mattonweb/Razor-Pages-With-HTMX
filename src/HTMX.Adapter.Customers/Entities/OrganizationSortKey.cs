@@ -34,6 +34,11 @@ internal sealed record OrganizationSortKey
     required public RecordCount Contacts { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the organization is archived.
+    /// </summary>
+    required public bool IsArchived { get; init; }
+
+    /// <summary>
     /// Gets when the organization was last changed, in UTC.
     /// </summary>
     required public DateTime LastModifiedOn { get; init; }

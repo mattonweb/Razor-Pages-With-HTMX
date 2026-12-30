@@ -17,7 +17,8 @@ public sealed record UserCollectionRequest
     required public RecordStatus Status { get; init; }
 
     /// <summary>
-    /// Gets what to sort by. Users who tie are in identifier order.
+    /// Gets what to sort by. Users who tie are in identifier order. Sorted by status, they are by name
+    /// within each, A to Z whichever way the statuses go.
     /// </summary>
     required public UserSortColumn Sort { get; init; }
 

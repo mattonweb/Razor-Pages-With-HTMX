@@ -16,7 +16,8 @@ public sealed record OrganizationCollectionRequest
     required public RecordStatus Status { get; init; }
 
     /// <summary>
-    /// Gets what to sort by. Organizations that tie are in identifier order.
+    /// Gets what to sort by. Organizations that tie are in identifier order. Sorted by status, they are by name
+    /// within each, A to Z whichever way the statuses go.
     /// </summary>
     required public OrganizationSortColumn Sort { get; init; }
 

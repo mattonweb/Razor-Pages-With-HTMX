@@ -2,7 +2,6 @@ namespace HTMX.Adapter.Customers.Providers;
 
 using System;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using HTMX.Adapter.Customers.Contracts;
@@ -282,6 +281,7 @@ internal sealed class UserProvider
                 DisplayName = user.DisplayName,
                 Username = user.Username,
                 Email = user.Email,
+                IsArchived = user.ArchivedOn != null,
                 LastModifiedOn = user.LastModifiedOn,
             })
             .FirstOrDefaultAsync(cancellationToken);
@@ -305,13 +305,14 @@ internal sealed class UserProvider
     {
         ArgumentNullException.ThrowIfNull(request);
         IQueryable<User> matching = this.Match(request.Filter, request.Status);
-        SortDirection direction = ReadDirection(request);
+        SortDirection direction = ReadDirection(request.Direction, request.Cursor?.Position);
+        SortDirection names = ReadDirection(SortDirection.Ascending, request.Cursor?.Position);
         if (cursorKey is not null)
         {
-            matching = matching.Where(UserSeek.Beyond(cursorKey, request.Sort, direction));
+            matching = matching.Where(UserSeek.Beyond(cursorKey, request.Sort, direction, names));
         }
 
-        return Sort(matching, request.Sort, direction)
+        return UserOrder.Sort(matching, request.Sort, direction, names)
             .Take(limit.Value)
             .Select(static user => new UserSummary
             {
@@ -326,65 +327,19 @@ internal sealed class UserProvider
     }
 
     /// <summary>
-    /// Says which way to read: the list's own order, or its reverse for a page before the cursor.
+    /// Says which way to read: the order given, or its reverse for a page before the cursor.
     /// </summary>
-    /// <param name="request">The request, with the list's order and the cursor's position.</param>
+    /// <param name="listed">The order the list shows.</param>
+    /// <param name="position">Which side of the cursor the page lies, or <see langword="null"/> without one.</param>
     /// <returns>The direction to read in.</returns>
-    private static SortDirection ReadDirection(UserCollectionRequest request)
+    private static SortDirection ReadDirection(SortDirection listed, CursorPosition? position)
     {
-        if (request.Cursor?.Position != CursorPosition.Before)
+        if (position != CursorPosition.Before)
         {
-            return request.Direction;
+            return listed;
         }
 
-        return request.Direction == SortDirection.Ascending ? SortDirection.Descending : SortDirection.Ascending;
-    }
-
-    /// <summary>
-    /// Sorts users by a column, then by identifier in the same direction, so that ties keep one order from page to page
-    /// and an index on the column and the identifier can give the whole order.
-    /// </summary>
-    /// <param name="users">The users to sort.</param>
-    /// <param name="column">What to sort by.</param>
-    /// <param name="direction">Which way to sort.</param>
-    /// <returns>The sorted users.</returns>
-    private static IOrderedQueryable<User> Sort(
-        IQueryable<User> users,
-        UserSortColumn column,
-        SortDirection direction)
-    {
-        IOrderedQueryable<User> sorted = column switch
-        {
-            UserSortColumn.Username =>
-                OrderBy(users, static user => user.Username, direction),
-            UserSortColumn.Email =>
-                OrderBy(users, static user => user.Email, direction),
-            UserSortColumn.Updated =>
-                OrderBy(users, static user => user.LastModifiedOn, direction),
-            _ =>
-                OrderBy(users, static user => user.DisplayName, direction),
-        };
-        return direction == SortDirection.Descending
-            ? sorted.ThenByDescending(static user => user.Id)
-            : sorted.ThenBy(static user => user.Id);
-    }
-
-    /// <summary>
-    /// Orders users by one key in one direction.
-    /// </summary>
-    /// <typeparam name="TKey">The type of the key.</typeparam>
-    /// <param name="users">The users to order.</param>
-    /// <param name="key">The key to order by.</param>
-    /// <param name="direction">Which way to order.</param>
-    /// <returns>The ordered users.</returns>
-    private static IOrderedQueryable<User> OrderBy<TKey>(
-        IQueryable<User> users,
-        Expression<Func<User, TKey>> key,
-        SortDirection direction)
-    {
-        return direction == SortDirection.Descending
-            ? users.OrderByDescending(key)
-            : users.OrderBy(key);
+        return listed == SortDirection.Ascending ? SortDirection.Descending : SortDirection.Ascending;
     }
 
     /// <summary>

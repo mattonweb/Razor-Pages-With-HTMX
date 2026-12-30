@@ -33,6 +33,11 @@ internal sealed record UserSortKey
     required public EmailAddress Email { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the user is archived.
+    /// </summary>
+    required public bool IsArchived { get; init; }
+
+    /// <summary>
     /// Gets when the user was last changed, in UTC.
     /// </summary>
     required public DateTime LastModifiedOn { get; init; }

@@ -24,15 +24,58 @@ internal static class UserSeek
     /// <param name="key">How the list sorts the cursor's user.</param>
     /// <param name="column">What the list is sorted by.</param>
     /// <param name="direction">Which way the page is read.</param>
+    /// <param name="names">Which way the names are read within each status, when sorted by it.</param>
     /// <returns>The condition.</returns>
     internal static Expression<Func<User, bool>> Beyond(
         UserSortKey key,
         UserSortColumn column,
-        SortDirection direction)
+        SortDirection direction,
+        SortDirection names)
     {
+        if (column == UserSortColumn.Status)
+        {
+            return BeyondByStatus(key, direction, names);
+        }
+
         return direction == SortDirection.Descending
             ? Earlier(key, column)
             : Later(key, column);
+    }
+
+    /// <summary>
+    /// Keeps the users who come after the key when the list is sorted by status: all of the other status, when that is
+    /// read second and the key is in the first, and those of the key's own status whose name comes after its name.
+    /// </summary>
+    /// <remarks>
+    /// No index holds whether a user is archived beside their name, so the database reads every user to answer it, as
+    /// a list this short allows.
+    /// </remarks>
+    /// <param name="key">How the list sorts the cursor's user.</param>
+    /// <param name="direction">Which way the statuses are read: ascending is active, then archived.</param>
+    /// <param name="names">Which way the names are read within each status.</param>
+    /// <returns>The condition.</returns>
+    private static Expression<Func<User, bool>> BeyondByStatus(
+        UserSortKey key,
+        SortDirection direction,
+        SortDirection names)
+    {
+        UserId id = key.Id;
+        DisplayName name = key.DisplayName;
+        bool archived = key.IsArchived;
+        bool archivedIsLast = direction == SortDirection.Ascending;
+        bool moreToCome = archived != archivedIsLast;
+        if (names == SortDirection.Descending)
+        {
+            return user => (moreToCome && (user.ArchivedOn != null) != archived)
+                || ((user.ArchivedOn != null) == archived
+                    && user.DisplayName.IsLessThanOrEqualTo(name)
+                    && (user.DisplayName.IsLessThan(name) || user.Id.IsLessThan(id)));
+        }
+
+        return user => (moreToCome && (user.ArchivedOn != null) != archived)
+            || ((user.ArchivedOn != null) == archived
+                && user.DisplayName.IsGreaterThanOrEqualTo(name)
+                && (user.DisplayName.IsGreaterThan(name) || user.Id.IsGreaterThan(id)));
     }
 
     /// <summary>
