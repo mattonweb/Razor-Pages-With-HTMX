@@ -5,7 +5,7 @@
 @*
     The Contacts tab's list: one card, which the tab renders and an action on a row draws again. Every link and form in
     the card loads over HTMX; in HTMX 4 an attribute reaches the card's descendants only when it says :inherited.
-    Previous and Next are boosted links, so the URL follows them, and they replace the tab's whole content,
+    Previous, Next and the sort headers are boosted links, so the URL follows them, and they replace the tab's whole content,
     #organization: the header's Archive and Restore post to the URL's values, so they must be drawn again whenever the
     URL changes. A row's form replaces #organization too, because its toast's Undo can be pressed after Next and draws
     the page where the action ran, which changes the URL back. It says hx-post, which HTMX sets up before it boosts
@@ -58,13 +58,23 @@
     {
         <div grid="scroll">
             <table grid>
-                <caption class="sr-only">Contacts at @organization.Name.Value, sorted by name</caption>
+                <caption class="sr-only">Contacts at @organization.Name.Value, sorted by @ListQuery.Name(Model.Sort), @ListQuery.Name(Model.Direction)</caption>
+                @* Each sort link has an id, so HTMX puts the keyboard back on the one pressed in the new list, and says
+                   show:none, so the window stays where it is. *@
                 <thead>
                     <tr>
-                        <th scope="col">Name</th>
-                        <th scope="col">Email</th>
-                        <th scope="col">Phone</th>
-                        <th scope="col">Status</th>
+                        <th scope="col" aria-sort="@Model.AriaSort(ContactSortColumn.Name)">
+                            <a grid="sort" id="@ContactsModel.SortId(ContactSortColumn.Name)" asp-page="./Contacts" asp-all-route-data="Model.SortValues(ContactSortColumn.Name)" hx-swap="outerHTML show:none">Name <partial name="_SortIcon" model="Model.AriaSort(ContactSortColumn.Name)" /></a>
+                        </th>
+                        <th scope="col" aria-sort="@Model.AriaSort(ContactSortColumn.Email)">
+                            <a grid="sort" id="@ContactsModel.SortId(ContactSortColumn.Email)" asp-page="./Contacts" asp-all-route-data="Model.SortValues(ContactSortColumn.Email)" hx-swap="outerHTML show:none">Email <partial name="_SortIcon" model="Model.AriaSort(ContactSortColumn.Email)" /></a>
+                        </th>
+                        <th scope="col" aria-sort="@Model.AriaSort(ContactSortColumn.Phone)">
+                            <a grid="sort" id="@ContactsModel.SortId(ContactSortColumn.Phone)" asp-page="./Contacts" asp-all-route-data="Model.SortValues(ContactSortColumn.Phone)" hx-swap="outerHTML show:none">Phone <partial name="_SortIcon" model="Model.AriaSort(ContactSortColumn.Phone)" /></a>
+                        </th>
+                        <th scope="col" aria-sort="@Model.AriaSort(ContactSortColumn.Status)">
+                            <a grid="sort" id="@ContactsModel.SortId(ContactSortColumn.Status)" asp-page="./Contacts" asp-all-route-data="Model.SortValues(ContactSortColumn.Status)" hx-swap="outerHTML show:none">Status <partial name="_SortIcon" model="Model.AriaSort(ContactSortColumn.Status)" /></a>
+                        </th>
                         @if (changeable)
                         {
                             <th scope="col"><span class="sr-only">Actions</span></th>

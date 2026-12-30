@@ -3,8 +3,11 @@
     The Calendar tab's content: the organization's header and the calendar's card, which is the calendar page's own. HTMX
     replaces #organization whole (outerHTML) with it for another month or filter and as the side panel opens and closes,
     and, as part of _RecordChanged, after an action on the organization and its Undo.
+
+    The browser's scroll anchoring is off here, as on the Contacts tab: it would move the window down the page when
+    another month is swapped in.
 *@
-<div id="organization">
+<div id="organization" class="[overflow-anchor:none]">
     <partial name="_OrganizationHeader" model="Model" />
     <partial name="~/Pages/Calendar/_Calendar.cshtml" model="Model.Card" />
     <partial name="_OrganizationDeleteDialog" model="Model" />

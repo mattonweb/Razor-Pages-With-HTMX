@@ -12,9 +12,9 @@ using HTMX.Application.Web.Pages.Contacts;
 using Microsoft.AspNetCore.Mvc;
 
 /// <summary>
-/// The Contacts tab of an organization's page, at /organizations/{id}/contacts: the people who belong to it, in name
-/// order, archived ones among the rest, ten to a page. Paging is key-based, as for the organizations list, and kept in
-/// the query string. Each row's menu archives or restores its contact at once, says so in a toast whose Undo does the
+/// The Contacts tab of an organization's page, at /organizations/{id}/contacts: the people who belong to it,
+/// archived ones among the rest, sorted by any column and ten to a page. Paging is key-based, as for the organizations
+/// list, and kept with the sort in the query string. Each row's menu archives or restores its contact at once, says so in a toast whose Undo does the
 /// opposite, and draws the list again as it was. An archived contact's menu also deletes them permanently, after a
 /// confirm dialog, and draws the list again without them.
 /// </summary>
@@ -26,7 +26,8 @@ using Microsoft.AspNetCore.Mvc;
 /// bar: the toast's Undo can be pressed after Next, and its answer draws the page where the action ran, header and
 /// all, so the header's forms and the address agree with the list. Without HTMX, the redirect goes back to the same
 /// page of the list. A delete reads the page from the same cursor too: the rows after the deleted one move up, and a
-/// page left with no row is the service's to answer, with the first page.
+/// page left with no row is the service's to answer, with the first page. On a list sorted by status an archive or a
+/// restore can take the row to another page, and the keyboard then goes to the row now in its place.
 /// </remarks>
 public sealed class ContactsModel : OrganizationPageModel
 {
@@ -82,6 +83,16 @@ public sealed class ContactsModel : OrganizationPageModel
     public ContactCollectionResponse? Contacts { get; private set; }
 
     /// <summary>
+    /// Gets what the list is sorted by: name, until the query string names another column.
+    /// </summary>
+    public ContactSortColumn Sort => ListQuery.ParseOrDefault(this.Paging.Sort, ContactSortColumn.Name);
+
+    /// <summary>
+    /// Gets which way the list is sorted.
+    /// </summary>
+    public SortDirection Direction => ListQuery.ParseOrDefault(this.Paging.Direction, SortDirection.Ascending);
+
+    /// <summary>
     /// Gets the contact whose row's menu button takes the focus when the list is drawn again: the row a row's action
     /// was just for or, once a delete has taken that row away, the row now in its place. It is
     /// <see langword="null"/> when no action has run, or when a delete left no row to take the focus.
@@ -93,6 +104,24 @@ public sealed class ContactsModel : OrganizationPageModel
     /// after a delete that left no row to take it.
     /// </summary>
     public bool ListHeadingFocused { get; private set; }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// A sort header can be pressed again, to turn the order round, so the keyboard stays on it. Previous and Next put
+    /// it on the page's heading.
+    /// </remarks>
+    protected override bool KeepsKeyboard =>
+        Enum.GetValues<ContactSortColumn>().Any(column => HtmxHeaders.IsSentBy(this.Request, SortId(column)));
+
+    /// <summary>
+    /// Gives the id of a sort header's link, by which HTMX puts the keyboard back on it.
+    /// </summary>
+    /// <param name="column">The header's column.</param>
+    /// <returns>The id, such as contact-sort-name.</returns>
+    public static string SortId(ContactSortColumn column)
+    {
+        return $"contact-sort-{ListQuery.Name(column)}";
+    }
 
     /// <summary>
     /// Archives one of the organization's contacts, and says so in a toast whose Undo restores them.
@@ -151,7 +180,7 @@ public sealed class ContactsModel : OrganizationPageModel
         }
 
         ContactId id = new ContactId(contact);
-        string name = this.NameOf(id);
+        string name = NameOf(this.Find(id));
         int place = this.PlaceOf(id);
         ContactDeleteRequest request = new ContactDeleteRequest
         {
@@ -186,10 +215,21 @@ public sealed class ContactsModel : OrganizationPageModel
     /// Builds the route values for a link to one page of the list, for the pager's Previous and Next.
     /// </summary>
     /// <param name="cursor">Where the page lies, or <see langword="null"/> for the first page.</param>
-    /// <returns>The organization's identifier and, for any page but the first, the cursor.</returns>
+    /// <returns>The organization's identifier, the sort unless it is the default and, for any page but the first, the
+    /// cursor.</returns>
     public Dictionary<string, string> PageValues(ContactCursor? cursor)
     {
         Dictionary<string, string> values = base.TabValues();
+        ListQuery.AddUnlessDefault(
+            values,
+            ListQuery.SortKey,
+            ListQuery.Name(this.Sort),
+            ListQuery.Name(ContactSortColumn.Name));
+        ListQuery.AddUnlessDefault(
+            values,
+            ListQuery.DirectionKey,
+            ListQuery.Name(this.Direction),
+            ListQuery.Name(SortDirection.Ascending));
         if (cursor is ContactCursor named)
         {
             string key = named.Position == CursorPosition.After ? AfterKey : BeforeKey;
@@ -197,6 +237,33 @@ public sealed class ContactsModel : OrganizationPageModel
         }
 
         return values;
+    }
+
+    /// <summary>
+    /// Builds the route values for a sort header's link. The sorted column's link turns the order round; another
+    /// column's link sorts by it, A to Z or active before archived.
+    /// </summary>
+    /// <param name="column">The header's column.</param>
+    /// <returns>The values, starting again at the first page.</returns>
+    public Dictionary<string, string> SortValues(ContactSortColumn column)
+    {
+        SortDirection direction =
+            ListQuery.NextDirection(column, this.Sort, this.Direction, SortDirection.Ascending);
+        Dictionary<string, string> values = this.PageValues(cursor: null);
+        values[ListQuery.SortKey] = ListQuery.Name(column);
+        values[ListQuery.DirectionKey] = ListQuery.Name(direction);
+        return values;
+    }
+
+    /// <summary>
+    /// Says how a column's header is sorted, for its <c>aria-sort</c> attribute.
+    /// </summary>
+    /// <param name="column">The header's column.</param>
+    /// <returns><c>ascending</c> or <c>descending</c> for the sorted column, and <see langword="null"/> for the
+    /// others, which leaves the attribute out.</returns>
+    public string? AriaSort(ContactSortColumn column)
+    {
+        return ListQuery.AriaSort(column, this.Sort, this.Direction);
     }
 
     /// <summary>
@@ -229,6 +296,8 @@ public sealed class ContactsModel : OrganizationPageModel
         ContactCollectionRequest request = new ContactCollectionRequest
         {
             Organization = id,
+            Sort = this.Sort,
+            Direction = this.Direction,
             Cursor = CreateCursor(this.Paging),
             PageSize = new PageSize(ContactsPerPage),
         };
@@ -255,6 +324,16 @@ public sealed class ContactsModel : OrganizationPageModel
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Gives a contact's name for a toast.
+    /// </summary>
+    /// <param name="contact">The contact's row, or <see langword="null"/> when the page has none for them.</param>
+    /// <returns>The name, or "The contact" without a row.</returns>
+    private static string NameOf(ContactSummary? contact)
+    {
+        return contact?.Name.Value ?? "The contact";
     }
 
     /// <summary>
@@ -289,10 +368,21 @@ public sealed class ContactsModel : OrganizationPageModel
             return this.BadRequest();
         }
 
+        // Read the page as it was shown first: sorted by status, the change can take the row to another page, and with it
+        // the name, which the toast gives, and the place, which the focus goes back to.
+        OrganizationSingleResponse? shown = await this.ReadAsync(cancellationToken).ConfigureAwait(false);
+        if (shown is null)
+        {
+            return this.ShowGone();
+        }
+
+        ContactId id = new ContactId(contact);
+        ContactSummary? before = this.Find(id);
+        int place = this.PlaceOf(id);
         ContactStatusRequest request = new ContactStatusRequest
         {
-            Id = new ContactId(contact),
-            Organization = new OrganizationId(this.Input.Id),
+            Id = id,
+            Organization = shown.Id,
             ChangedBy = SignedInUser.Of(this.User),
         };
         UpdateOutcome outcome = change == ChangeKind.Archived
@@ -304,31 +394,33 @@ public sealed class ContactsModel : OrganizationPageModel
             return this.ShowGone();
         }
 
-        // The list is drawn again with the keyboard on the row's menu button, where it was before the menu opened.
-        this.Focused = request.Id;
+        // The list is drawn again with the keyboard on the row's menu button, where it was before the menu opened, or
+        // on the row now in its place when the row has gone to another page.
+        ContactSummary? after = this.Find(id);
+        this.Focused = after is null && before is not null ? this.RowAt(place) : id;
 
         // Undo is offered only for a change that was made: it posts the opposite change, from the same page.
         string? undo = null;
         if (outcome == UpdateOutcome.Saved)
         {
             string opposite = change == ChangeKind.Archived ? RestoreContactHandler : ArchiveContactHandler;
-            undo = this.ContactAddress(opposite, request.Id);
+            undo = this.ContactAddress(opposite, id);
         }
 
-        string message = ContactMessages.Status(change, outcome, this.NameOf(request.Id), organization.Name);
+        string name = NameOf(after ?? before);
+        string message = ContactMessages.Status(change, outcome, name, organization.Name);
         return this.Answer(message, undo);
     }
 
     /// <summary>
-    /// Gives the name of a contact on the page of the list just read.
+    /// Finds a contact on the page of the list just read.
     /// </summary>
     /// <param name="contact">The contact.</param>
-    /// <returns>The name, or "The contact" when they are not on the page.</returns>
-    private string NameOf(ContactId contact)
+    /// <returns>Their row, or <see langword="null"/> when they are not on the page.</returns>
+    private ContactSummary? Find(ContactId contact)
     {
         ContactSummary[] shown = this.Contacts?.Items ?? [];
-        ContactSummary? found = shown.FirstOrDefault(summary => summary.Id == contact);
-        return found?.Name.Value ?? "The contact";
+        return shown.FirstOrDefault(summary => summary.Id == contact);
     }
 
     /// <summary>
@@ -360,11 +452,22 @@ public sealed class ContactsModel : OrganizationPageModel
     }
 
     /// <summary>
-    /// Where the list is, from the query string, as the browser sent it. Both values are optional; with neither, the
-    /// list starts at its first page.
+    /// How the list is sorted and where it is, from the query string, as the browser sent it. Every value is optional;
+    /// with none, the list is by name and starts at its first page.
     /// </summary>
     public sealed class PagingInputModel
     {
+        /// <summary>
+        /// Gets or sets what to sort by: the name of one of the list's columns.
+        /// </summary>
+        public string? Sort { get; set; }
+
+        /// <summary>
+        /// Gets or sets which way to sort: ascending or descending. The query string calls it dir.
+        /// </summary>
+        [FromQuery(Name = ListQuery.DirectionKey)]
+        public string? Direction { get; set; }
+
         /// <summary>
         /// Gets or sets the identifier of the contact the page starts after, for Next.
         /// </summary>
