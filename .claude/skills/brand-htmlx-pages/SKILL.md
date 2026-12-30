@@ -1,7 +1,7 @@
 ---
 name: brand-htmlx-pages
 description: The HTMLX Pages brand for web applications that manage records — how its pages look and how its components behave, whatever framework or styling approach an application uses. Use whenever building, styling or reviewing the user interface of an application that adopts the brand. Covers the design tokens (color with light and dark values, type, space, shape, elevation, sizes, motion), the colors taken from the DevExtreme UI Template Gallery and MudBlazor and the type, radii and breakpoints from Tailwind CSS, the icon sprite, illustrations and the favicon, the contrast rule, forced colors, the conventions every page follows, and a specification of every component, with its parts, measurements, variants, states, accessibility, when to use it and images in light and dark — layout (app shell, avatar, mask, page header, card, tilt card, hero, toolbar, tabs, collapse, accordion, divider, stack, footer), navigation (side nav, breadcrumbs, menu, popover, megamenu, segmented control, pager, steps, dock), data display (grid, chip, indicator, status dot, aura, empty state, list, event calendar, tree view, reorder list, fields, countdown, text rotate, kbd, related-record link, side panel, version badge, timeline, diff, stat, chat bubble, carousel, hover gallery, code sample, browser frame, window frame, phone frame), inputs (field and validation, input group, switch, swap, theme controller, choices, radio group, option cards, rating, range slider, number field, OTP, password field, file input, drop zone, calendar, date field, rows, relation field, combo box, multi-select, filter box, form action bar, floating action button) and feedback (dialog, confirm dialog, preview dialog, skeleton, spinner, busy bar, progress bar, radial progress, bulk bar, alert, toast, tooltip). It holds no stylesheet and names no class; each application builds the components its own way.
-version: 3.55.3
+version: 3.56.0
 visibility: public
 ---
 
@@ -819,7 +819,9 @@ A table of records, filling its card's width and scrolling sideways when the car
   theirs only under the pointer or with keyboard focus; a hidden arrow keeps its space, so nothing moves when it
   shows. The link keeps the header's color, `--text` under the pointer, never underlined. A header that sorts
   does so in every view of the list, even one where every row ties, such as the status in a list of one status, so
-  that the headers never behave differently from one view to the next.
+  that the headers never behave differently from one view to the next. Every column of a list of records sorts, all but
+  its selection and its row actions. In a dialog, whose list has no address to link to, a header is a button that looks
+  the same.
 - **Numbers**: a column of numbers aligns right, in figures of equal width.
 - **Row actions**: the last cell, no wider than its content, aligned right with no padding above or below, holds the
   row's menu button.
@@ -1760,7 +1762,8 @@ Another record as a value, in a fieldset with its legend.
   of its own but a `--border-input` line at its left, square on the left and rounded on the right, filling the box's
   height inside its border. With nothing chosen it holds "Not set" in `--text-muted` and a Choose button.
 - **The picker**, which Change and Choose open, is a dialog built from the list components: a filter box and a grid
-  whose selection column holds radios. It lists only the records that can be chosen.
+  whose selection column holds radios. It lists only the records that can be chosen, and every column but the radios'
+  sorts. A sort or a filter keeps the record chosen, even while it is not listed.
 
 #### Combo box
 
