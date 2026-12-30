@@ -311,6 +311,54 @@ public sealed class IndexTests : IDisposable
     }
 
     /// <summary>
+    /// Browser test to verify that the window stays where it is as the link to the rest of a day opens the panel, and
+    /// as the panel closes, on the calendar and on an organization's Calendar tab.
+    /// </summary>
+    /// <param name="address">The page that holds the calendar.</param>
+    /// <param name="opener">The link that opens the panel.</param>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    [DataRow("/calendar", "a[id^=more-]", DisplayName = "A day, on the calendar")]
+    [DataRow("/calendar", "a[id^=appointment-]:visible", DisplayName = "An appointment, on the calendar")]
+    [DataRow("/organizations/10003/calendar", "a[id^=appointment-]:visible", DisplayName = "An appointment, on the tab")]
+    public async Task Panel_OpenedAndClosedFarDownTheMonth_KeepsTheWindowWhereItIs(string address, string opener)
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.SetViewportSizeAsync(1280, 400).ConfigureAwait(false);
+            await page.GotoAsync(address).ConfigureAwait(false);
+            ILocator link = page.Locator(opener).Last;
+            await link.ScrollIntoViewIfNeededAsync().ConfigureAwait(false);
+            string id = await link.GetAttributeAsync("id").ConfigureAwait(false) ?? string.Empty;
+            double before = await page.EvaluateAsync<double>("() => window.scrollY").ConfigureAwait(false);
+
+            // Act (When)
+            await link.ClickAsync().ConfigureAwait(false);
+            await PageWaits.ForFocusAsync(page, "calendar-panel-close").ConfigureAwait(false);
+            double opened = await page.EvaluateAsync<double>("() => window.scrollY").ConfigureAwait(false);
+            await page.ClickAsync("#calendar-panel-close").ConfigureAwait(false);
+            await PageWaits.ForFocusAsync(page, id).ConfigureAwait(false);
+            double closed = await page.EvaluateAsync<double>("() => window.scrollY").ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.IsGreaterThan(0, before, "The link should be far enough down that the window has scrolled to it.");
+            Assert.AreEqual(
+                (before, before),
+                (opened, closed),
+                "The window should stay where it was as the panel opens and as it closes.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
     /// Browser test to verify that choosing a person narrows the calendar at once with HTMX, and with Apply when
     /// script is off.
     /// </summary>

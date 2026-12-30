@@ -52,7 +52,7 @@ public sealed class IndexTests : IDisposable
 
     // The panel's close link, which leads to the page without a panel and takes the keyboard as the panel opens.
     private static readonly Regex Close = new Regex(
-        "<a id=\"side-panel-close\" hx-swap=\"outerHTML swap:200ms\" data-side-panel-close aria-label=\"Close\" "
+        "<a id=\"side-panel-close\" hx-swap=\"outerHTML swap:200ms show:none\" data-side-panel-close aria-label=\"Close\" "
         + "autofocus href=\"/components/side-panel\"",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
