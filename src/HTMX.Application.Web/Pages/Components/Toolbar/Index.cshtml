@@ -113,8 +113,8 @@
             The row has none of its own: its card says what HTMX does for the controls inside it, once
             (<code>hx-boost:inherited</code>, <code>hx-target:inherited="this"</code>,
             <code>hx-swap:inherited="outerHTML"</code>), and each answer is the card. Neither control may undo the
-            other, so the box sends the whole form with <code>hx-include="closest form"</code>, where a hidden input
-            holds any view but the default, and each segment's link carries the filter.
+            other, so the box's form, not the box alone, says <code>hx-get</code>: a hidden input in it holds any view
+            but the default, and each segment's link carries the filter.
         </p>
         <p>
             They share the card's queue (<code>hx-sync:inherited="this:replace"</code>), so the newest answer wins

@@ -23,17 +23,17 @@
          hx-indicator:inherited="#sample-list" hx-sync:inherited="this:replace">
     <header card="header"><h2 id="sample-list-heading">A list with both of the toolbar's controls</h2></header>
     <div toolbar>
-        @* The box sends its form, with hx-include="closest form", so the view goes with the filter: the form holds it
+        @* The form sends for the box, as you type and on Enter, so the view goes with the filter: the form holds it
            in a hidden input, which the default view leaves out, so that it keeps one address. The id lets HTMX put the
            keyboard and the caret back in the new copy of the box, and the answer to Clear filter, which is not in the
            list it draws, marks the box autofocus, so that the keyboard goes on from there. Apply shows only without
            HTMX, for a pointer. *@
-        <form filter-box role="search" method="get">
+        <form filter-box role="search" method="get" hx-get="@Url.Page("/Components/Toolbar/Index")"
+              hx-trigger="submit, input changed delay:300ms" hx-push-url="true">
             <icon name="filter" />
             <input type="search" id="sample-filter" name="@ListQuery.FilterKey" value="@Model.Filter?.Value"
                    placeholder="Filter projects" aria-label="Filter projects"
-                   hx-get="@Url.Page("/Components/Toolbar/Index")" hx-trigger="input changed delay:300ms, search"
-                   hx-include="closest form" hx-push-url="true" autofocus="@Model.FilterFocused">
+                   autofocus="@Model.FilterFocused">
             @if (Model.Status != RecordStatus.Active)
             {
                 <input type="hidden" name="@ListQuery.StatusKey" value="@view">

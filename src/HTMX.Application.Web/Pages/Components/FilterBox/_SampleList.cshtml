@@ -17,17 +17,18 @@
          hx-indicator:inherited="#sample-list" hx-sync:inherited="this:replace">
     <header card="header"><h2 id="sample-list-heading">A list that narrows as you type</h2></header>
     <div toolbar>
-        @* HTMX sends the box 300ms after the last key, and on search, which its clear button fires. The box is the
-           list's whole state, so it sends its own value alone; a list with more to keep, as a record list has, adds
-           its form's hidden inputs with hx-include="closest form". The id lets HTMX put the keyboard and the caret
+        @* HTMX sends the form 300ms after the last key, or after its clear button empties the box, and at once on Enter,
+           which takes the place of the one still waiting. The form sends for both, and not the box for itself, since
+           each would send a request of its own on Enter. A list with more to keep than the box, as a record list has,
+           holds it in the form's hidden inputs. The id lets HTMX put the keyboard and the caret
            back in the new copy of the box, and the answer to Clear filter, which is not in the list it draws, marks
            the box autofocus, so that the keyboard goes on from there. Apply shows only without HTMX, for a pointer. *@
-        <form filter-box role="search" method="get">
+        <form filter-box role="search" method="get" hx-get="@Url.Page("/Components/FilterBox/Index")"
+              hx-trigger="submit, input changed delay:300ms" hx-push-url="true">
             <icon name="filter" />
             <input type="search" id="sample-filter" name="@ListQuery.FilterKey" value="@Model.Filter?.Value"
                    placeholder="Filter projects" aria-label="Filter projects"
-                   hx-get="@Url.Page("/Components/FilterBox/Index")" hx-trigger="input changed delay:300ms, search"
-                   hx-push-url="true" autofocus="@Model.FilterFocused">
+                   autofocus="@Model.FilterFocused">
             <button button="secondary" class="htmx:hidden" type="submit">Apply</button>
         </form>
     </div>
