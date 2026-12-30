@@ -227,7 +227,7 @@ public sealed class IndexModel : PageModel
             column,
             current.Sort,
             current.Direction,
-            NaturalDirection(column));
+            OrganizationSorting.NaturalDirection(column));
         Dictionary<string, string> values = this.RouteValues();
         values[ListQuery.SortKey] = ListQuery.Name(column);
         values[ListQuery.DirectionKey] = ListQuery.Name(direction);
@@ -312,18 +312,6 @@ public sealed class IndexModel : PageModel
         }
 
         return ListQuery.Number(named.Id.Value);
-    }
-
-    /// <summary>
-    /// Says which way a column sorts when it is first chosen.
-    /// </summary>
-    /// <param name="column">The column.</param>
-    /// <returns>Ascending for names and industries, descending for counts and dates.</returns>
-    private static SortDirection NaturalDirection(OrganizationSortColumn column)
-    {
-        return column is OrganizationSortColumn.Contacts or OrganizationSortColumn.Updated
-            ? SortDirection.Descending
-            : SortDirection.Ascending;
     }
 
     /// <summary>

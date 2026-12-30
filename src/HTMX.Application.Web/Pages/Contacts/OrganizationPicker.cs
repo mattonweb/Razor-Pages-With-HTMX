@@ -1,5 +1,6 @@
 namespace HTMX.Application.Web.Pages.Contacts;
 
+using System.Collections.Generic;
 using HTMX.Adapter.Customers.Contracts;
 
 /// <summary>
@@ -9,9 +10,20 @@ using HTMX.Adapter.Customers.Contracts;
 public sealed record OrganizationPicker
 {
     /// <summary>
+    /// Gets the columns of the list, in order, each of which sorts it.
+    /// </summary>
+    public static IReadOnlyList<OrganizationSortColumn> Columns { get; } =
+        [OrganizationSortColumn.Name, OrganizationSortColumn.Industry, OrganizationSortColumn.Contacts];
+
+    /// <summary>
     /// Gets the active organizations that match the filter, the first few of them, and how many match in all.
     /// </summary>
     required public OrganizationCollectionResponse Choices { get; init; }
+
+    /// <summary>
+    /// Gets the list's sort headers, in the order of its columns.
+    /// </summary>
+    required public IReadOnlyList<OrganizationPickerHeader> Headers { get; init; }
 
     /// <summary>
     /// Gets the organization chosen now, whose radio is checked when it is listed, or <see langword="null"/> for none.

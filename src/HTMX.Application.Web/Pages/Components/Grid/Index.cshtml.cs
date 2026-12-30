@@ -253,7 +253,8 @@ public sealed class IndexModel : PageModel
     }
 
     /// <summary>
-    /// Says which way a column sorts when it is first chosen: the newest and the most first, and names A to Z.
+    /// Says which way a column sorts when it is first chosen: the newest and the most first, names and
+    /// groups A to Z, and active before archived.
     /// </summary>
     /// <param name="column">The column.</param>
     /// <returns>Its natural direction.</returns>
@@ -274,6 +275,14 @@ public sealed class IndexModel : PageModel
     {
         IOrderedEnumerable<GridSample> ordered = (column, direction) switch
         {
+            (GridSampleColumn.Group, SortDirection.Descending) =>
+                GridSamples.All.OrderByDescending(static sample => sample.Group, StringComparer.Ordinal),
+            (GridSampleColumn.Group, _) =>
+                GridSamples.All.OrderBy(static sample => sample.Group, StringComparer.Ordinal),
+            (GridSampleColumn.Status, SortDirection.Descending) =>
+                GridSamples.All.OrderByDescending(static sample => sample.Status),
+            (GridSampleColumn.Status, _) =>
+                GridSamples.All.OrderBy(static sample => sample.Status),
             (GridSampleColumn.Updated, SortDirection.Ascending) =>
                 GridSamples.All.OrderBy(static sample => sample.Updated),
             (GridSampleColumn.Updated, _) =>

@@ -5,7 +5,7 @@
     command. It exists only with HTMX, so its form says hx-get alone.
 
     Typing in the filter sends it, 300 ms after the last key, with the radio that is checked, and the answer replaces
-    the list alone. The filter joins the form's queue and replaces whatever is running there, so the newest filter
+    the list alone. A sort header in the list does the same. The filter joins the form's queue and replaces whatever is running there, so the newest filter
     always lands last, and Choose, the form's own request, waits behind a filter already on its way. Choose sends the
     form: the radio checked, which the browser insists on (the radios are required, and
     HTMX 4 checks a form before it sends it), and choose=true, the button's own name and value. The answer replaces the

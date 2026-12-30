@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using HTMX.Adapter.Customers.Contracts;
+using HTMX.Application.Web.Pages.Organizations;
 using HTMX.Application.Web.Validation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -127,23 +128,32 @@ public abstract class ContactFormModel<TInput> : PageModel
     }
 
     /// <summary>
-    /// Answers HTMX with the picker's list for a filter, the chosen organization's radio checked when it is listed.
+    /// Answers HTMX with the picker's list for a filter and a sort, the chosen organization's radio checked when it is
+    /// listed. A column or a direction the list does not know falls back to the default, by name, A to Z.
     /// </summary>
     /// <param name="id">The contact's identifier, from the route, or <see langword="null"/> on a form that creates
     /// one.</param>
     /// <param name="filter">The text the names must contain, as typed.</param>
     /// <param name="organization">The organization whose radio was checked, if any.</param>
+    /// <param name="sort">The column to sort by, as sent.</param>
+    /// <param name="direction">Which way to sort, as sent.</param>
     /// <param name="cancellationToken">Signals that the browser has gone away.</param>
     /// <returns>The list.</returns>
     public async Task<IActionResult> OnGetOrganizationChoicesAsync(
         long? id,
         string? filter,
         long? organization,
+        [FromQuery(Name = ListQuery.SortKey)] string? sort,
+        [FromQuery(Name = ListQuery.DirectionKey)] string? direction,
         CancellationToken cancellationToken)
     {
         this.Id = id;
         this.Input = new TInput { OrganizationId = organization };
-        OrganizationPicker picker = await this.CreatePickerAsync(filter, cancellationToken).ConfigureAwait(false);
+        OrganizationSortColumn column = ListQuery.ParseOrDefault(sort, OrganizationSortColumn.Name);
+        SortDirection way = ListQuery.ParseOrDefault(direction, OrganizationSorting.NaturalDirection(column));
+        OrganizationPicker picker = await this
+            .CreatePickerAsync(ChoicesRequest(filter, column, way), cancellationToken)
+            .ConfigureAwait(false);
         return this.Partial(ChoicesPartial, picker);
     }
 
@@ -298,6 +308,28 @@ public abstract class ContactFormModel<TInput> : PageModel
     }
 
     /// <summary>
+    /// Asks for the first active organizations whose names contain the filter, sorted, for the picker.
+    /// </summary>
+    /// <param name="filter">The text the names must contain, as typed, if any.</param>
+    /// <param name="column">What to sort by.</param>
+    /// <param name="direction">Which way to sort.</param>
+    /// <returns>The request.</returns>
+    private static OrganizationCollectionRequest ChoicesRequest(
+        string? filter,
+        OrganizationSortColumn column,
+        SortDirection direction)
+    {
+        return new OrganizationCollectionRequest
+        {
+            Filter = string.IsNullOrWhiteSpace(filter) ? null : new FilterText(filter),
+            Status = RecordStatus.Active,
+            Sort = column,
+            Direction = direction,
+            PageSize = new PageSize(ChoicesShown),
+        };
+    }
+
+    /// <summary>
     /// Makes the relation field for the organization the form names, and the picker beside it.
     /// </summary>
     /// <param name="saved">The contact as another save left them, or <see langword="null"/> when none overtook this
@@ -317,7 +349,11 @@ public abstract class ContactFormModel<TInput> : PageModel
             Saved = moved ? savedOrganization?.Name.Value : null,
             Focus = focus,
         };
-        this.Picker = await this.CreatePickerAsync(filter: null, cancellationToken).ConfigureAwait(false);
+        OrganizationCollectionRequest first =
+            ChoicesRequest(filter: null, OrganizationSortColumn.Name, SortDirection.Ascending);
+        this.Picker = await this
+            .CreatePickerAsync(first, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -347,30 +383,49 @@ public abstract class ContactFormModel<TInput> : PageModel
     }
 
     /// <summary>
-    /// Reads the first active organizations, by name, whose names contain the filter, for the picker.
+    /// Reads the organizations the picker lists.
     /// </summary>
-    /// <param name="filter">The text the names must contain, as typed, if any.</param>
+    /// <param name="request">The filter and the sort.</param>
     /// <param name="cancellationToken">Signals that the browser has gone away.</param>
     /// <returns>The picker.</returns>
-    private async Task<OrganizationPicker> CreatePickerAsync(string? filter, CancellationToken cancellationToken)
+    private async Task<OrganizationPicker> CreatePickerAsync(
+        OrganizationCollectionRequest request,
+        CancellationToken cancellationToken)
     {
-        OrganizationCollectionRequest request = new OrganizationCollectionRequest
-        {
-            Filter = string.IsNullOrWhiteSpace(filter) ? null : new FilterText(filter),
-            Status = RecordStatus.Active,
-            Sort = OrganizationSortColumn.Name,
-            Direction = SortDirection.Ascending,
-            PageSize = new PageSize(ChoicesShown),
-        };
         OrganizationCollectionResponse choices = await this.Organizations
             .ListAsync(request, cancellationToken)
             .ConfigureAwait(false);
         return new OrganizationPicker
         {
             Choices = choices,
+            Headers = [.. OrganizationPicker.Columns.Select(column => this.CreateHeader(column, request))],
             Chosen = this.Input.OrganizationId is long chosen ? new OrganizationId(chosen) : null,
             ChoicesAction = this.HandlerAddress(ChoicesHandler, new { id = this.Id }),
             FieldAction = this.HandlerAddress(FieldHandler, new { id = this.Id }),
+        };
+    }
+
+    /// <summary>
+    /// Makes one of the picker's sort headers: the sorted column's turns the order round, and another column's sorts by
+    /// it its natural way.
+    /// </summary>
+    /// <param name="column">The header's column.</param>
+    /// <param name="current">How the list is sorted now.</param>
+    /// <returns>The header.</returns>
+    private OrganizationPickerHeader CreateHeader(OrganizationSortColumn column, OrganizationCollectionRequest current)
+    {
+        SortDirection next = ListQuery.NextDirection(
+            column,
+            current.Sort,
+            current.Direction,
+            OrganizationSorting.NaturalDirection(column));
+        return new OrganizationPickerHeader
+        {
+            Column = column,
+            AriaSort = ListQuery.AriaSort(column, current.Sort, current.Direction),
+            SortAction = this.HandlerAddress(
+                ChoicesHandler,
+                new { id = this.Id, sort = ListQuery.Name(column), dir = ListQuery.Name(next) }),
         };
     }
 

@@ -18,7 +18,7 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 /// <item><description><c>select</c>, a header or cell of the selection column, first in each row, which holds a
 /// checkbox, or a radio in a picker; a row whose box is checked is filled with the accent's subtle
 /// color;</description></item>
-/// <item><description><c>sort</c>, a sortable column's header link, whose arrow shows on the sorted column, the one
+/// <item><description><c>sort</c>, a sortable column's header link, or its button in a dialog, whose arrow shows on the sorted column, the one
 /// whose header says <c>aria-sort</c>, and under the pointer or the keyboard;</description></item>
 /// <item><description><c>title</c>, the title cell: a link to the record, or its name in a <c>strong</c> where it has
 /// no page, and an optional second line, or, beside a selection column, the label of its box;</description></item>
@@ -127,7 +127,7 @@ public sealed class GridTagHelper : ComponentTagHelper
     private const string Select = "w-[1%] pr-0";
 
     private const string Sort =
-        "inline-flex items-center gap-1 text-inherit hover:text-fg hover:no-underline [&>svg]:opacity-0 "
+        "inline-flex cursor-pointer items-center gap-1 text-inherit hover:text-fg hover:no-underline [&>svg]:opacity-0 "
         + "hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100 [[aria-sort]>&]:text-fg "
         + "[[aria-sort]>&>svg]:opacity-100";
 

@@ -13,8 +13,12 @@
                     <th scope="col" aria-sort="@Model.AriaSort(GridSampleColumn.Name)">
                         <a grid="sort" id="sort-name" asp-page="/Components/Grid/Index" asp-all-route-data="Model.SortRouteValues(GridSampleColumn.Name)">Name <partial name="_SortIcon" model="Model.AriaSort(GridSampleColumn.Name)" /></a>
                     </th>
-                    <th scope="col">Group</th>
-                    <th scope="col">Status</th>
+                    <th scope="col" aria-sort="@Model.AriaSort(GridSampleColumn.Group)">
+                        <a grid="sort" id="sort-group" asp-page="/Components/Grid/Index" asp-all-route-data="Model.SortRouteValues(GridSampleColumn.Group)">Group <partial name="_SortIcon" model="Model.AriaSort(GridSampleColumn.Group)" /></a>
+                    </th>
+                    <th scope="col" aria-sort="@Model.AriaSort(GridSampleColumn.Status)">
+                        <a grid="sort" id="sort-status" asp-page="/Components/Grid/Index" asp-all-route-data="Model.SortRouteValues(GridSampleColumn.Status)">Status <partial name="_SortIcon" model="Model.AriaSort(GridSampleColumn.Status)" /></a>
+                    </th>
                     <th scope="col" aria-sort="@Model.AriaSort(GridSampleColumn.Updated)">
                         <a grid="sort" id="sort-updated" asp-page="/Components/Grid/Index" asp-all-route-data="Model.SortRouteValues(GridSampleColumn.Updated)">Updated <partial name="_SortIcon" model="Model.AriaSort(GridSampleColumn.Updated)" /></a>
                     </th>

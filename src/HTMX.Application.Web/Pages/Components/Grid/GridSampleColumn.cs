@@ -11,6 +11,16 @@ public enum GridSampleColumn
     Name,
 
     /// <summary>
+    /// By group, A to Z first.
+    /// </summary>
+    Group,
+
+    /// <summary>
+    /// By status, active before pending before archived.
+    /// </summary>
+    Status,
+
+    /// <summary>
     /// By the day each sample last changed, the newest first.
     /// </summary>
     Updated,

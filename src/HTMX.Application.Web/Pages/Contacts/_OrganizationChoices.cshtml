@@ -3,16 +3,23 @@
 @using HTMX.Adapter.Customers.Contracts
 @using HTMX.Application.Web.Pages.Organizations
 @*
-    The picker's list: the first active organizations whose names contain the filter, by name, each a radio whose label
+    The picker's list: the first active organizations whose names contain the filter, sorted, each a radio whose label
     is the organization's name, so a click on the name chooses the row. The organization chosen now is checked when it
     is listed. The filter answers with this list alone, which replaces #organization-choices. It has no pager: there
     are too many organizations to page through, and the filter finds the one wanted.
+
+    The dialog has no address to keep a sort in, so a sort header is a button rather than a link, and the list holds its
+    sort in two hidden inputs, which the filter sends with it. A header sends the filter and the organization chosen;
+    its own address says how to sort. Its id lets HTMX keep the keyboard on it. A chosen organization that is not among
+    the ones listed is kept in a hidden input too, after the radios, whose own choice comes first.
 *@
 @{
     OrganizationCollectionResponse choices = Model.Choices;
     string? filter = choices.Request.Filter?.Value;
 }
 <div id="organization-choices">
+    <input type="hidden" name="@ListQuery.SortKey" value="@ListQuery.Name(choices.Request.Sort)">
+    <input type="hidden" name="@ListQuery.DirectionKey" value="@ListQuery.Name(choices.Request.Direction)">
     @if (choices.Items.Length == 0)
     {
         <div empty-state>
@@ -25,13 +32,21 @@
     {
         <div grid="scroll">
             <table grid>
-                <caption class="sr-only">Active organizations, sorted by name</caption>
+                <caption class="sr-only">Active organizations, sorted by @ListQuery.Name(choices.Request.Sort), @ListQuery.Name(choices.Request.Direction)</caption>
                 <thead>
                     <tr>
                         <th grid="select" scope="col"><span class="sr-only">Choose</span></th>
-                        <th scope="col">Organization</th>
-                        <th scope="col">Industry</th>
-                        <th scope="col" grid="number">Contacts</th>
+                        @foreach (OrganizationPickerHeader header in Model.Headers)
+                        {
+                            bool isNumber = header.Column == OrganizationSortColumn.Contacts;
+                            string label = header.Column == OrganizationSortColumn.Name ? "Organization" : header.Column.ToString();
+                            <th scope="col" grid="@(isNumber ? "number" : null)" aria-sort="@header.AriaSort">
+                                <button grid="sort" type="button" id="organization-choices-sort-@ListQuery.Name(header.Column)"
+                                        hx-get="@header.SortAction" hx-target="#organization-choices" hx-swap="outerHTML"
+                                        hx-include="#organization-filter, #organization-choices [name=organization]"
+                                        hx-sync="closest form:replace">@label <partial name="_SortIcon" model="header.AriaSort" /></button>
+                            </th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -52,5 +67,9 @@
         <footer pager>
             <p pager="summary">Showing <strong>@choices.Items.Length.ToString("N0", CultureInfo.CurrentCulture)</strong> of <strong>@choices.Matching.Value.ToString("N0", CultureInfo.CurrentCulture)</strong>@(choices.Matching.Value > choices.Items.Length ? ". Filter to find another." : null)</p>
         </footer>
+    }
+    @if (Model.Chosen is OrganizationId chosen && choices.Items.All(organization => organization.Id != chosen))
+    {
+        <input type="hidden" name="organization" value="@chosen.Value">
     }
 </div>
