@@ -6,7 +6,7 @@
     DateOnly next = Model.Month.AddMonths(1);
 }
 <section card id="hall" aria-labelledby="hall-month"
-         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
+         hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML show:none"
          hx-indicator:inherited="#hall" hx-sync:inherited="this:replace">
     <div event-calendar>
         <header event-calendar="head">
@@ -75,7 +75,7 @@
                 <div side-panel="title">
                     <h2 id="hall-day">@EventCalendarMonth.DayName(opened.Date)</h2>
                 </div>
-                <a button="icon" id="hall-close" asp-page="./Index" asp-all-route-data="IndexModel.MonthRouteValues(Model.Month)" hx-swap="outerHTML swap:200ms" data-side-panel-close aria-label="Close" autofocus><icon name="x" /></a>
+                <a button="icon" id="hall-close" asp-page="./Index" asp-all-route-data="IndexModel.MonthRouteValues(Model.Month)" hx-swap="outerHTML swap:200ms show:none" data-side-panel-close aria-label="Close" autofocus><icon name="x" /></a>
             </header>
             <div side-panel="body" event-calendar>
                 <ul event-calendar="lines">

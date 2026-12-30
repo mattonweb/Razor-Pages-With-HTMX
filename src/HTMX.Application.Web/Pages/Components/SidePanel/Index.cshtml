@@ -147,8 +147,9 @@
             <code>selected</code>, as an open dialog, which no script has to show. A supplier's name is a link to its
             own page, and its <code>hx-get</code> asks instead for the card with that supplier's panel, which HTMX
             swaps in and whose address it pushes, so Back closes the panel and a bookmark opens it again. The close
-            link is boosted to the page without a panel, and says <code>hx-swap="outerHTML swap:200ms"</code>: HTMX
-            marks the card <code>htmx-swapping</code> while it waits, and the panel slides out. An SPA would fetch the
+            link is boosted to the page without a panel, and says
+            <code>hx-swap="outerHTML swap:200ms show:none"</code>: HTMX marks the card <code>htmx-swapping</code> while
+            it waits, and the panel slides out, and the page stays where it was scrolled to. An SPA would fetch the
             record as JSON and keep which one is open in its state, writing the address itself; here the address is
             the state, and the server draws the panel.
         </p>

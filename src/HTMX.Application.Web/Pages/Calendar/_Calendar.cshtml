@@ -10,6 +10,9 @@
     Every link and form in it loads over HTMX and the URL follows, as on the lists, and
     the newest request replaces the one running. Without HTMX they are plain links and a GET form.
 
+    show:none keeps the window where it is. HTMX otherwise scrolls the top of what it swapped into view after a boosted
+    link, which would take the day whose "more" link was pressed out from under the pointer.
+
     One list of days draws both layouts: a month on a wide card and a list by day on a narrow one, which a container
     query decides. The lines a month has no room for are in the page for the list, and its "more" link stands for them.
 
@@ -36,7 +39,7 @@
     };
 }
 <section card id="calendar" aria-labelledby="calendar-month"
-         hx-boost:inherited="true" hx-target:inherited="@Model.Target" hx-swap:inherited="outerHTML"
+         hx-boost:inherited="true" hx-target:inherited="@Model.Target" hx-swap:inherited="outerHTML show:none"
          hx-indicator:inherited="#calendar" hx-sync:inherited="this:replace">
     <div event-calendar>
         <header event-calendar="head">

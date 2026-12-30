@@ -230,7 +230,8 @@
             month, Today, Next month and "+3 more" are links, each to an address that names the month, and
             the day if one is open. HTMX asks for the card alone at that address, puts it in place of this
             one and pushes the address, so Back closes the panel or goes back a month, and a bookmark
-            opens either again.
+            opens either again. The card's swap says <code>show:none</code>, so the page stays where it was
+            scrolled to; HTMX otherwise scrolls the top of the card into view after a boosted link.
         </p>
         <p>
             The server lays out the month, in whole weeks of the culture's own, decides which lines fit,

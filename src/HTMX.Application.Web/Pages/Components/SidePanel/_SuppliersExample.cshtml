@@ -9,7 +9,8 @@
     supplier's panel, which HTMX swaps in and whose address it pushes, the card declaring the swap once for what is
     inside it. The panel's close link is boosted to the page without a panel, and HTMX waits 200ms before swapping, so
     that the panel slides out. app.js closes the panel on Escape or a click outside it the same way, and first gives the
-    keyboard to the link that opened it, which HTMX finds again by its id in the new card.
+    keyboard to the link that opened it, which HTMX finds again by its id in the new card. show:none keeps the window
+    where it is, where HTMX would otherwise scroll the top of the card into view after a boosted link.
 *@
 <section card id="sample-suppliers" aria-labelledby="sample-suppliers-heading"
          hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
@@ -60,7 +61,7 @@
                     <span chip="@supplier.Tone">@supplier.Status</span>
                 </div>
                 <a button="icon" id="side-panel-close" asp-page="/Components/SidePanel/Index"
-                   hx-swap="outerHTML swap:200ms" data-side-panel-close aria-label="Close"
+                   hx-swap="outerHTML swap:200ms show:none" data-side-panel-close aria-label="Close"
                    autofocus><icon name="x" /></a>
             </header>
             <div side-panel="body">

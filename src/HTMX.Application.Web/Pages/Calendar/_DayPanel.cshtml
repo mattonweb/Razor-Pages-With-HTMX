@@ -16,7 +16,7 @@
             <h2 id="calendar-panel-heading">@EventCalendarMonth.DayName(day.Date)</h2>
         </div>
         <a button="icon" id="calendar-panel-close" asp-page="@Model.PageName" asp-all-route-data="Model.RouteValues()"
-           hx-swap="outerHTML swap:200ms" data-side-panel-close aria-label="Close" autofocus><icon name="x" /></a>
+           hx-swap="outerHTML swap:200ms show:none" data-side-panel-close aria-label="Close" autofocus><icon name="x" /></a>
     </header>
     @* The panel is a calendar's holder of its own, so that its lines take the narrow layout, whatever the card's. *@
     <div side-panel="body" event-calendar>

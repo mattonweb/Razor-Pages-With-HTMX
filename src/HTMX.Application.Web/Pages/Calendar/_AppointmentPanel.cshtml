@@ -21,7 +21,7 @@
             <span chip="@AppointmentKinds.Tone(opened.Kind)"><icon name="@AppointmentKinds.Icon(opened.Kind)" />@AppointmentKinds.Name(opened.Kind)</span>
         </div>
         <a button="icon" id="calendar-panel-close" asp-page="@Model.PageName" asp-all-route-data="Model.RouteValues()"
-           hx-swap="outerHTML swap:200ms" data-side-panel-close aria-label="Close" autofocus><icon name="x" /></a>
+           hx-swap="outerHTML swap:200ms show:none" data-side-panel-close aria-label="Close" autofocus><icon name="x" /></a>
     </header>
     @* The links in the fields and Open full record leave the calendar, so they load the whole page, as the layout's
        links do, rather than being swapped into the card. *@
