@@ -257,7 +257,7 @@ public sealed class EditModelTests
 
         // Act (When)
         IActionResult result = await page
-            .OnGetOrganizationChoicesAsync(10001, "fict", 10003, CancellationToken.None)
+            .OnGetOrganizationChoicesAsync(10001, "fict", 10003, null, null, CancellationToken.None)
             .ConfigureAwait(false);
         OrganizationCollectionRequest? sent = organizations.LastRequest();
 
@@ -269,6 +269,46 @@ public sealed class EditModelTests
             ("_OrganizationChoices", "fict", RecordStatus.Active, new PageSize(10)),
             (partial.ViewName, sent?.Filter?.Value, sent?.Status, sent?.PageSize),
             "The list should hold the first ten active organizations that match the filter.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the picker's list is sorted as sent, the most contacts first when no direction is, and
+    /// that its headers, one for each column, say so and lead to the other sorts.
+    /// </summary>
+    [TestMethod]
+    public async Task OnGetOrganizationChoicesAsync_SortedByContacts_SortsAndSaysSo()
+    {
+        // Arrange (Given)
+        StubOrganizationService organizations = new StubOrganizationService();
+        EditModel page = CreatePage(new StubContactService(), HtmxRequest.Partial, organizations);
+
+        // Act (When)
+        IActionResult result = await page
+            .OnGetOrganizationChoicesAsync(10001, "fict", 10003, "contacts", null, CancellationToken.None)
+            .ConfigureAwait(false);
+        OrganizationCollectionRequest? sent = organizations.LastRequest();
+        OrganizationPicker? picker = (result as PartialViewResult)?.Model as OrganizationPicker;
+        string?[] sorted = [.. (picker?.Headers ?? []).Select(static header => header.AriaSort)];
+        string[] actions = [.. (picker?.Headers ?? []).Select(static header => header.SortAction)];
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("fict", OrganizationSortColumn.Contacts, SortDirection.Descending, new OrganizationId(10003)),
+            (sent?.Filter?.Value, sent?.Sort, sent?.Direction, picker?.Chosen),
+            "The list should be sorted by contacts, the most first, with the filter and the choice kept.");
+        CollectionAssert.AreEqual(
+            new string?[] { null, null, "descending" },
+            sorted,
+            "Only the Contacts header should say it is sorted.");
+        CollectionAssert.AreEqual(
+            new[]
+            {
+                "/Contacts/Edit/10001?handler=OrganizationChoices&dir=ascending&sort=name",
+                "/Contacts/Edit/10001?handler=OrganizationChoices&dir=ascending&sort=industry",
+                "/Contacts/Edit/10001?handler=OrganizationChoices&dir=ascending&sort=contacts",
+            },
+            actions,
+            "Each header should sort by its column, and the sorted one turn the order round.");
     }
 
     /// <summary>

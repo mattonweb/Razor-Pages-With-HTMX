@@ -10,7 +10,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
 /// Contains integration tests for the form that creates a contact, at /contacts/create, run through the whole
-/// application: Enter in a field, which creates the contact rather than pressing the telephone numbers' Add. The form
+/// application: Enter in a field, which creates the contact rather than pressing the telephone numbers' Add, and the
+/// organization picker, which sorts and filters without losing the organization chosen. The form
 /// is opened from Demo Dairy Co., organization 10001, which it keeps in its address.
 /// </summary>
 [TestClass]
@@ -144,6 +145,61 @@ public sealed class CreateTests : IDisposable
                 expected,
                 held,
                 "Every submit button should be disabled and Create contact busy while the save runs, and one sent.");
+            Assert.IsEmpty(
+                edge.ConsoleErrors,
+                "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
+        }
+    }
+
+    /// <summary>
+    /// Browser test to verify, in Edge, that the organization picker sorts by each of its columns with the keyboard
+    /// staying on the header pressed, that a filter keeps the sort, and that the organization chosen is still chosen
+    /// after a sort and a filter that leave it out of the list.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Picker_SortedThenFiltered_KeepsTheSortAndTheChoice()
+    {
+        // Arrange (Given)
+        const string Header = "organization-choices-sort-contacts";
+        const string OneMatch = "#organization-choices tbody:not(:has(tr:nth-child(2)))";
+        const string Chosen = "#organization-choices input[name=organization][type=radio]:checked";
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.GotoAsync(CreateAddress).ConfigureAwait(false);
+            await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Change organization" })
+                .ClickAsync()
+                .ConfigureAwait(false);
+            ILocator filter = page.Locator("#organization-filter");
+            ILocator header = page.Locator($"#{Header}");
+            ILocator sorted = page.Locator($"th[aria-sort=descending]:has(#{Header})");
+
+            // Act (When)
+            // Demo Dairy, which the form's address names, is not among the first ten, so no radio is checked yet.
+            await header.FocusAsync().ConfigureAwait(false);
+            await page.Keyboard.PressAsync("Enter").ConfigureAwait(false);
+            await sorted.WaitForAsync().ConfigureAwait(false);
+            string focused = await PageWaits.ForFocusAsync(page, Header).ConfigureAwait(false);
+            await filter.FillAsync("fict").ConfigureAwait(false);
+            await page.Locator(OneMatch).WaitForAsync().ConfigureAwait(false);
+            int stillSorted = await sorted.CountAsync().ConfigureAwait(false);
+            await page.ClickAsync("#organization-choices-sort-industry").ConfigureAwait(false);
+            await page.Locator("th[aria-sort=ascending]:has(#organization-choices-sort-industry)").WaitForAsync()
+                .ConfigureAwait(false);
+            await filter.FillAsync("demo dairy").ConfigureAwait(false);
+            await page.Locator(Chosen).WaitForAsync().ConfigureAwait(false);
+            string chosen = await page.Locator(Chosen).InputValueAsync().ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                (Header, 1, "10001"),
+                (focused, stillSorted, chosen),
+                "The keyboard should stay on the header, the filter keep the sort, and the choice be kept throughout.");
             Assert.IsEmpty(
                 edge.ConsoleErrors,
                 "The console should report no error: " + string.Join(" | ", edge.ConsoleErrors));
