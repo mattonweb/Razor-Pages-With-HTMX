@@ -142,7 +142,8 @@ out any class no page uses.
   saved as the next version, with the same answers as an organization's edit form (422, 409 with the saved values beside
   the edited ones, and a 204 with `HX-Location` after a save). The organization starts as a select of every active
   organization, which works without HTMX. As the page loads, HTMX swaps it (`hx-trigger="load"`) for the brand's
-  relation field, whose **Change** opens a picker that filters the organizations as you type, ten at a time; a refused
+  relation field, whose **Change** opens a picker that filters the organizations as you type, ten at a time,
+  and sorts them by any column; a refused
   save that HTMX sent draws the relation field straight away. An organization archived while the form was open is
   refused with 422, under its field. A contact has up to five telephone numbers, a row each in the form: **Add a phone
   number** and each row's **Remove** post the form to their own handlers (`?handler=AddPhoneNumber`), which save nothing
@@ -303,7 +304,7 @@ out any class no page uses.
   list sends the antiforgery token in the `RequestVerificationToken` header through `hx-headers:inherited`. The alert's
   **Mark all as seen** and **Mark all as new** are forms, which draw the alert and the notices together with HTMX, and
   redirect back to them (`#notices`) without it, when nothing marks itself.
-- **`/components/grid`** — the grid's options, each an example: one that sorts by Name, Updated and Items, with a chip,
+- **`/components/grid`** — the grid's options, each an example: one that sorts by every column, with a chip,
   an archived row, a column of numbers and a menu on each row; a selection column, whose checked rows are tinted with
   no script; a read-only grid with a totals row; dense, striped and roomy rows; a report whose header and first column
   stay in place as it scrolls, by the keyboard too; and suppliers whose columns are chosen in a menu and exported. The
