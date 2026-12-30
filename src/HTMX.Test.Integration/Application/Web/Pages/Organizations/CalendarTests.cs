@@ -217,6 +217,45 @@ public sealed class CalendarTests : IDisposable
     }
 
     /// <summary>
+    /// Browser test to verify that another month, swapped in with the whole tab, leaves the window where it was, though
+    /// the browser would rather follow the old month down the page.
+    /// </summary>
+    /// <returns>A task that completes when the test has run.</returns>
+    [TestMethod]
+    [TestCategory("Browser")]
+    [DoNotParallelize]
+    public async Task Month_ChangedInAShortWindow_LeavesTheWindowWhereItWas()
+    {
+        // Arrange (Given)
+        Uri application = this._application.StartServerForBrowser();
+        BrowserSession edge = await BrowserSession.OpenAsync(application, Scripting.On).ConfigureAwait(false);
+        await using (edge.ConfigureAwait(false))
+        {
+            IPage page = edge.Page;
+            await page.SetViewportSizeAsync(1280, 400).ConfigureAwait(false);
+            await page.GotoAsync(Address).ConfigureAwait(false);
+            ILocator month = page.Locator("#main a[href*='month=']").First;
+            string address = await month.GetAttributeAsync("href").ConfigureAwait(false) ?? string.Empty;
+            await month.ScrollIntoViewIfNeededAsync().ConfigureAwait(false);
+            await month.FocusAsync().ConfigureAwait(false);
+            double before = await page.EvaluateAsync<double>("() => window.scrollY").ConfigureAwait(false);
+
+            // Act (When)
+            await page.Keyboard.PressAsync("Enter").ConfigureAwait(false);
+            await PageWaits.ForAddressAsync(page, address).ConfigureAwait(false);
+            await page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+                .ConfigureAwait(false);
+            double after = await page.EvaluateAsync<double>("() => window.scrollY").ConfigureAwait(false);
+
+            // Assert (Then)
+            Assert.AreEqual(
+                before,
+                after,
+                "The window should stay where it was.");
+        }
+    }
+
+    /// <summary>
     /// Stops the application the test started.
     /// </summary>
     public void Dispose()

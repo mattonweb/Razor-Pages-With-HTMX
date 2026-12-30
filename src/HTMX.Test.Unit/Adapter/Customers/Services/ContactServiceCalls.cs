@@ -28,6 +28,8 @@ internal static class ContactServiceCalls
         return new ContactCollectionRequest
         {
             Organization = organization,
+            Sort = ContactSortColumn.Name,
+            Direction = SortDirection.Ascending,
             Cursor = cursor,
             PageSize = new PageSize(10),
         };
@@ -50,7 +52,7 @@ internal static class ContactServiceCalls
             foreach (CursorPosition step in steps)
             {
                 ContactCursor? cursor = step == CursorPosition.After ? page.Next : page.Previous;
-                page = await ReadAsync(services, PageOf(first.Organization, cursor)).ConfigureAwait(false);
+                page = await ReadAsync(services, At(first, cursor)).ConfigureAwait(false);
                 pages.Add(page);
             }
 
@@ -229,6 +231,17 @@ internal static class ContactServiceCalls
                 await ReadBackAsync(services, request.Id).ConfigureAwait(false);
             return (outcome, after, history);
         }
+    }
+
+    /// <summary>
+    /// Makes the request for another page of the same list.
+    /// </summary>
+    /// <param name="first">The request for the first page.</param>
+    /// <param name="cursor">Where the page lies.</param>
+    /// <returns>The request.</returns>
+    private static ContactCollectionRequest At(ContactCollectionRequest first, ContactCursor? cursor)
+    {
+        return first with { Cursor = cursor };
     }
 
     /// <summary>

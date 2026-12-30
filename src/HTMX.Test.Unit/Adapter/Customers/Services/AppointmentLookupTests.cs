@@ -127,6 +127,8 @@ public sealed class AppointmentLookupTests
         ContactCollectionRequest contacts = new ContactCollectionRequest
         {
             Organization = TestCaseTools,
+            Sort = ContactSortColumn.Name,
+            Direction = SortDirection.Ascending,
             PageSize = new PageSize(100),
         };
         AppointmentId id;

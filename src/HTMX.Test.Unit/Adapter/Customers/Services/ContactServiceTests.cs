@@ -78,6 +78,63 @@ public sealed class ContactServiceTests
     }
 
     /// <summary>
+    /// Unit test to verify that every column sorts both ways and pages: following Next to the last page and Previous back
+    /// shows every contact in the column's order each way. Contacts with no email address or telephone number come last
+    /// whichever way the column goes, and contacts who tie are by name, A to Z.
+    /// </summary>
+    /// <param name="sort">What to sort by.</param>
+    /// <param name="direction">Which way to sort.</param>
+    [TestMethod]
+    [DataRow(ContactSortColumn.Name, SortDirection.Ascending)]
+    [DataRow(ContactSortColumn.Name, SortDirection.Descending)]
+    [DataRow(ContactSortColumn.Email, SortDirection.Ascending)]
+    [DataRow(ContactSortColumn.Email, SortDirection.Descending)]
+    [DataRow(ContactSortColumn.Phone, SortDirection.Ascending)]
+    [DataRow(ContactSortColumn.Phone, SortDirection.Descending)]
+    [DataRow(ContactSortColumn.Status, SortDirection.Ascending)]
+    [DataRow(ContactSortColumn.Status, SortDirection.Descending)]
+    public async Task ListAsync_EachSortThereAndBack_ShowsEveryContactInOrder(
+        ContactSortColumn sort,
+        SortDirection direction)
+    {
+        // Arrange (Given)
+        ContactCollectionRequest first = new ContactCollectionRequest
+        {
+            Organization = OrganizationSeed.PlaceholderLogistics,
+            Sort = sort,
+            Direction = direction,
+            PageSize = new PageSize(4),
+        };
+        CursorPosition[] steps =
+        [
+            .. Enumerable.Repeat(CursorPosition.After, 4),
+            .. Enumerable.Repeat(CursorPosition.Before, 4),
+        ];
+
+        // Act (When)
+        ContactCollectionResponse[] pages = await ContactServiceCalls
+            .ReadInTurnAsync(first, steps)
+            .ConfigureAwait(false);
+        ContactSummary[] there = [.. pages.Take(5).SelectMany(static page => page.Items)];
+        ContactSummary[] back = [.. pages.Skip(4).Reverse().SelectMany(static page => page.Items)];
+        ContactId[] expected = [.. Sorted(there, sort, direction).Select(static contact => contact.Id)];
+
+        // Assert (Then)
+        Assert.HasCount(
+            18,
+            there.DistinctBy(static contact => contact.Id),
+            "Every contact should be shown once.");
+        CollectionAssert.AreEqual(
+            expected,
+            there.Select(static contact => contact.Id).ToArray(),
+            "Next should show the contacts in the column's order.");
+        CollectionAssert.AreEqual(
+            expected,
+            back.Select(static contact => contact.Id).ToArray(),
+            "Previous should show the same pages on the way back.");
+    }
+
+    /// <summary>
     /// Unit test to verify that a cursor naming another organization's contact starts again at the first page, as an
     /// old link to a contact who has since moved would.
     /// </summary>
@@ -642,6 +699,43 @@ public sealed class ContactServiceTests
     #endregion Public Methods
 
     #region Private Methods
+
+    /// <summary>
+    /// Sorts contacts as the list should: by the column's text ignoring capitals, those with none last, or by whether
+    /// they are archived, and then by name, A to Z.
+    /// </summary>
+    /// <param name="contacts">The contacts.</param>
+    /// <param name="sort">What to sort by.</param>
+    /// <param name="direction">Which way to sort.</param>
+    /// <returns>The contacts in the order expected.</returns>
+    private static ContactSummary[] Sorted(
+        ContactSummary[] contacts,
+        ContactSortColumn sort,
+        SortDirection direction)
+    {
+        // Active sorts before archived as text too, so every column can be compared as text.
+        Func<ContactSummary, string?> key = sort switch
+        {
+            ContactSortColumn.Email =>
+                static contact => contact.Email?.Value,
+            ContactSortColumn.Phone =>
+                static contact => contact.PhoneNumbers.Values.FirstOrDefault().Value,
+            ContactSortColumn.Status =>
+                static contact => contact.ArchivedOn is null ? "1" : "2",
+            _ =>
+                static contact => contact.Name.Value,
+        };
+        IOrderedEnumerable<ContactSummary> grouped = contacts.OrderBy(contact => key(contact) is null);
+        IOrderedEnumerable<ContactSummary> ordered = direction == SortDirection.Descending
+            ? grouped.ThenByDescending(key, StringComparer.OrdinalIgnoreCase)
+            : grouped.ThenBy(key, StringComparer.OrdinalIgnoreCase);
+        return
+        [
+            .. ordered
+                .ThenBy(static contact => contact.Name.Value, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(static contact => contact.Id.Value),
+        ];
+    }
 
     /// <summary>
     /// Creates a delete as a contact's confirm dialog would send it: from their own page, or from their row on an

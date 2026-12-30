@@ -1,6 +1,7 @@
 namespace HTMX.Test.Unit.Application.Web.Pages.Organizations;
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -472,6 +473,87 @@ public sealed class ContactsModelTests
             focused,
             page.HeadingFocused,
             "Only a page that HTMX asked for should put the keyboard on its heading.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that the tab sorts as the query string asks, and that every link and form keeps the sort: a
+    /// header's link turns the sorted column round, or sorts by its own column, from the first page.
+    /// </summary>
+    [TestMethod]
+    public async Task OnGetAsync_SortInTheQueryString_SortsAndKeepsIt()
+    {
+        // Arrange (Given)
+        StubContactService contacts = new StubContactService(CreateContacts());
+        ContactsModel page = CreatePage(contacts);
+        page.Paging = new ContactsModel.PagingInputModel { Sort = "Email", Direction = "descending", After = 10017 };
+
+        // Act (When)
+        await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+        ContactCollectionRequest? sent = contacts.LastRequest();
+        Dictionary<string, string> tab = page.TabValues();
+        Dictionary<string, string> email = page.SortValues(ContactSortColumn.Email);
+        Dictionary<string, string> phone = page.SortValues(ContactSortColumn.Phone);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (ContactSortColumn.Email, SortDirection.Descending, "descending", (string?)null),
+            (sent?.Sort, sent?.Direction, page.AriaSort(ContactSortColumn.Email), page.AriaSort(ContactSortColumn.Name)),
+            "The list should be sorted by email address, last first, and its header alone say so.");
+        Assert.AreEqual(
+            ("email", "descending", "10017"),
+            (tab["sort"], tab["dir"], tab["after"]),
+            "The tab's forms should keep the sort and the page.");
+        Assert.AreEqual(
+            ("email", "ascending", false),
+            (email["sort"], email["dir"], email.ContainsKey("after")),
+            "The sorted column's link should turn the order round, from the first page.");
+        Assert.AreEqual(
+            ("phone", "ascending"),
+            (phone["sort"], phone["dir"]),
+            "Another column's link should sort by it, A to Z.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a sort the list doesn't have falls back to the names, A to Z.
+    /// </summary>
+    [TestMethod]
+    public async Task OnGetAsync_UnknownSort_SortsByName()
+    {
+        // Arrange (Given)
+        StubContactService contacts = new StubContactService(CreateContacts());
+        ContactsModel page = CreatePage(contacts);
+        page.Paging = new ContactsModel.PagingInputModel { Sort = "age", Direction = "sideways" };
+
+        // Act (When)
+        await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+        ContactCollectionRequest? sent = contacts.LastRequest();
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (ContactSortColumn.Name, SortDirection.Ascending, 1),
+            (sent?.Sort, sent?.Direction, page.TabValues().Count),
+            "An unknown sort should be the default, which the tab's address leaves out.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a sort header HTMX sent keeps the keyboard, so that it can be pressed again, rather than
+    /// the page's heading taking it.
+    /// </summary>
+    [TestMethod]
+    public async Task OnGetAsync_SentByASortHeader_LeavesTheHeadingAlone()
+    {
+        // Arrange (Given)
+        ContactsModel page = CreatePage(new StubContactService(CreateContacts()), HtmxRequest.Partial);
+        IHeaderDictionary headers = page.Request.Headers;
+        headers["HX-Source"] = "a#contact-sort-email";
+
+        // Act (When)
+        await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.IsFalse(
+            page.HeadingFocused,
+            "The keyboard should stay on the sort header.");
     }
 
     /// <summary>
