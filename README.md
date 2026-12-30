@@ -1068,10 +1068,10 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   whether there is a next page without counting. A cursor doesn't know where in the list its page starts, so the pager
   shows the rows on the page and the total ("Showing 10 of 946"). A cursor whose organization is gone starts again at
   the first page. Sorting by Contacts pages the same way but cannot use an index, because the count is worked out for
-  each organization. Nor can sorting by Status, which the All view alone offers, since elsewhere every row would tie:
-  active or archived first, and by name, A to Z, within each. With 1,000 rows in memory the difference cannot be
-  measured; the demo pages this way because it is the pattern to copy. An organization's contacts page the same way, by
-  name, through one index on the organization, the name and the identifier.
+  each organization. Nor can sorting by Status: active or archived first, and by name, A to Z, within each. With 1,000
+  rows in memory the difference cannot be measured; the demo pages this way because it is the pattern to copy. An
+  organization's contacts page the same way, by name, through one index on the organization, the name and the
+  identifier.
 - **Every URL is lower case** (`/organizations`), and the list's query string uses short names: `filter`, `status`,
   `sort`, `dir`, `size`, `after` and `before`.
 - **A save never overwrites a newer one** (optimistic concurrency). The edit form carries the version it was filled
