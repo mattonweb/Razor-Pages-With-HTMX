@@ -25,8 +25,6 @@ public static class ContactMessages
                 archiving ? $"{name} archived." : $"{name} restored.",
             UpdateOutcome.Unchanged =>
                 archiving ? $"{name} was already archived." : $"{name} was already active.",
-            UpdateOutcome.Archived =>
-                $"{organization.Value} is archived, so its contacts can't be changed until it is restored.",
             UpdateOutcome.NotFound =>
                 $"That contact no longer belongs to {organization.Value}.",
             _ =>
@@ -47,8 +45,6 @@ public static class ContactMessages
         {
             DeleteOutcome.Deleted =>
                 $"{name} deleted.",
-            DeleteOutcome.OrganizationArchived =>
-                $"{organization.Value} is archived, so its contacts can't be changed until it is restored.",
             DeleteOutcome.Active =>
                 $"{name} is active again, so they can't be deleted.",
             DeleteOutcome.HasAppointments =>

@@ -5,8 +5,8 @@
 @*
     The Contacts tab's list: one card, which the tab renders and an action on a row draws again. Every link and form in
     the card loads over HTMX; in HTMX 4 an attribute reaches the card's descendants only when it says :inherited.
-    Previous, Next and the sort headers are boosted links, so the URL follows them, and they replace the tab's whole content,
-    #organization: the header's Archive and Restore post to the URL's values, so they must be drawn again whenever the
+    Previous, Next and the sort headers are boosted links, so the URL follows them, and they replace the tab's whole
+    content, #organization: the header's Archive and Restore post to the URL's values, so they must be drawn again whenever the
     URL changes. A row's form replaces #organization too, because its toast's Undo can be pressed after Next and draws
     the page where the action ran, which changes the URL back. It says hx-post, which HTMX sets up before it boosts
     anything, so the post is not boosted. Every request in the card joins one queue on the card, and the newest
@@ -15,7 +15,8 @@
 
     New contact, the card's one action, opens the create form with this organization chosen. It leaves the list, so it
     loads the whole page, as the layout's links do, rather than replacing #organization; an archived organization,
-    which takes no one in, does not offer it.
+    which takes no one in, does not offer it. Its rows keep their menus all the same: it can be deleted only once no
+    contact belongs to it.
 
     An archived contact's menu ends with Delete permanently, which cannot be undone, so it opens a confirm dialog whose
     own form posts to the list's address with the version the row shows. While an appointment on the calendar is with the
@@ -30,16 +31,13 @@
     ContactCollectionResponse list = Model.Contacts
         ?? throw new InvalidOperationException("The list of contacts needs the page of contacts.");
 
-    // An archived organization's contacts can be seen but not changed until it is restored, so its rows have no
-    // actions.
-    bool changeable = organization.Archived is null;
 }
 <section card id="contact-list" aria-labelledby="contacts-heading"
          hx-boost:inherited="true" hx-target:inherited="#organization" hx-swap:inherited="outerHTML"
          hx-indicator:inherited="#contact-list" hx-sync:inherited="this:replace">
     <header card="header">
         <h2 id="contacts-heading" tabindex="-1" autofocus="@Model.ListHeadingFocused">Contacts</h2>
-        @if (changeable)
+        @if (organization.Archived is null)
         {
             <a button="ghost" asp-page="/Contacts/Create" asp-route-organization="@organization.Id.Value" hx-target="body" hx-swap="innerHTML"><icon name="plus" />New contact</a>
         }
@@ -75,10 +73,7 @@
                         <th scope="col" aria-sort="@Model.AriaSort(ContactSortColumn.Status)">
                             <a grid="sort" id="@ContactsModel.SortId(ContactSortColumn.Status)" asp-page="./Contacts" asp-all-route-data="Model.SortValues(ContactSortColumn.Status)" hx-swap="outerHTML show:none">Status <partial name="_SortIcon" model="Model.AriaSort(ContactSortColumn.Status)" /></a>
                         </th>
-                        @if (changeable)
-                        {
-                            <th scope="col"><span class="sr-only">Actions</span></th>
-                        }
+                        <th scope="col"><span class="sr-only">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -86,6 +81,7 @@
                     {
                         bool archived = contact.ArchivedOn is not null;
                         string menu = $"contact-{contact.Id.Value}-menu";
+                        string action = Model.RowAction(contact);
                         <tr grid="@(archived ? "archived" : null)">
                             @* A link to the contact leaves the list, so it loads the whole page, as New contact
                                does. *@
@@ -114,88 +110,81 @@
                                     <span chip="success">Active</span>
                                 }
                             </td>
-                            @if (changeable)
-                            {
-                                string action = Model.RowAction(contact);
-                                @* The row's menu, a popover with an id built from the contact's. Once the answer
-                                   has drawn the list again, HTMX focuses the element that says autofocus: this row's
-                                   menu button. *@
-                                <td grid="actions">
-                                    <button button="icon" type="button" popovertarget="@menu"
-                                            aria-label="Actions for @contact.Name.Value"
-                                            autofocus="@(Model.Focused == contact.Id)">
-                                        <icon name="more" />
-                                    </button>
-                                    <div menu id="@menu" popover>
-                                        <form method="post" action="@action" asp-antiforgery="true"
-                                              hx-post="@action" hx-target="#organization">
-                                            @if (archived)
-                                            {
-                                                <button menu="item" type="submit"><icon name="restore" />Restore</button>
-                                            }
-                                            else
-                                            {
-                                                <button menu="item" type="submit"><icon name="archive" />Archive</button>
-                                            }
-                                        </form>
+                            @* The row's menu, a popover with an id built from the contact's. Once the answer
+                               has drawn the list again, HTMX focuses the element that says autofocus: this row's
+                               menu button. *@
+                            <td grid="actions">
+                                <button button="icon" type="button" popovertarget="@menu"
+                                        aria-label="Actions for @contact.Name.Value"
+                                        autofocus="@(Model.Focused == contact.Id)">
+                                    <icon name="more" />
+                                </button>
+                                <div menu id="@menu" popover>
+                                    <form method="post" action="@action" asp-antiforgery="true"
+                                          hx-post="@action" hx-target="#organization">
                                         @if (archived)
                                         {
-                                            <hr>
-                                            <button menu="danger" type="button" commandfor="contact-@(contact.Id.Value)-delete" command="show-modal"><icon name="trash" />Delete permanently</button>
+                                            <button menu="item" type="submit"><icon name="restore" />Restore</button>
                                         }
-                                    </div>
-                                </td>
-                            }
+                                        else
+                                        {
+                                            <button menu="item" type="submit"><icon name="archive" />Archive</button>
+                                        }
+                                    </form>
+                                    @if (archived)
+                                    {
+                                        <hr>
+                                        <button menu="danger" type="button" commandfor="contact-@(contact.Id.Value)-delete" command="show-modal"><icon name="trash" />Delete permanently</button>
+                                    }
+                                </div>
+                            </td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
 
-        @if (changeable)
+        @foreach (ContactSummary contact in list.Items.Where(static contact => contact.ArchivedOn is not null))
         {
-            foreach (ContactSummary contact in list.Items.Where(static contact => contact.ArchivedOn is not null))
+            string dialog = $"contact-{contact.Id.Value}-delete";
+            string deleteAction = Model.DeleteAction(contact);
+            if (contact.LatestAppointment is AppointmentReference latest)
             {
-                string dialog = $"contact-{contact.Id.Value}-delete";
-                string deleteAction = Model.DeleteAction(contact);
-                if (contact.LatestAppointment is AppointmentReference latest)
-                {
-                    <dialog dialog="confirm" id="@dialog" aria-labelledby="@(dialog)-title" aria-describedby="@(dialog)-text">
-                        <form method="dialog">
-                            <header dialog="header"><h2 id="@(dialog)-title">@contact.Name.Value can't be deleted</h2></header>
-                            <div dialog="confirm-body">
-                                <span dialog="icon-warning"><icon name="alert" /></span>
-                                <div dialog="message" id="@(dialog)-text">
-                                    <p>Appointments on the calendar are with @contact.Name.Value, and would be left with no one.</p>
-                                    <p>Leave them archived: they stay on this list, muted.</p>
-                                </div>
+                <dialog dialog="confirm" id="@dialog" aria-labelledby="@(dialog)-title" aria-describedby="@(dialog)-text">
+                    <form method="dialog">
+                        <header dialog="header"><h2 id="@(dialog)-title">@contact.Name.Value can't be deleted</h2></header>
+                        <div dialog="confirm-body">
+                            <span dialog="icon-warning"><icon name="alert" /></span>
+                            <div dialog="message" id="@(dialog)-text">
+                                <p>Appointments on the calendar are with @contact.Name.Value, and would be left with no one.</p>
+                                <p>Leave them archived: they stay on this list, muted.</p>
                             </div>
-                            <footer dialog="footer">
-                                <a button="secondary" asp-page="/Calendar/Index" asp-all-route-data="CalendarQuery.Showing(latest)" hx-target="body" hx-swap="innerHTML">Show their appointments</a>
-                                <button button="primary" type="button" commandfor="@dialog" command="close" autofocus>OK</button>
-                            </footer>
-                        </form>
-                    </dialog>
-                }
-                else
-                {
-                    <dialog dialog="confirm" id="@dialog" aria-labelledby="@(dialog)-title" aria-describedby="@(dialog)-text">
-                        <form method="post" action="@deleteAction" asp-antiforgery="true"
-                              hx-post="@deleteAction" hx-target="#organization"
-                              hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
-                            <input type="hidden" name="version" value="@contact.Version.Value" />
-                            <header dialog="header"><h2 id="@(dialog)-title">Delete @contact.Name.Value permanently?</h2></header>
-                            <div dialog="confirm-body">
-                                <span dialog="icon"><icon name="trash" /></span>
-                                <div dialog="message" id="@(dialog)-text"><p>This removes @contact.Name.Value and their history, and takes them off this list. It cannot be undone.</p></div>
-                            </div>
-                            <footer dialog="footer">
-                                <button button="secondary" type="button" commandfor="@dialog" command="close" autofocus>Cancel</button>
-                                <button button="danger" type="submit">Delete permanently</button>
-                            </footer>
-                        </form>
-                    </dialog>
-                }
+                        </div>
+                        <footer dialog="footer">
+                            <a button="secondary" asp-page="/Calendar/Index" asp-all-route-data="CalendarQuery.Showing(latest)" hx-target="body" hx-swap="innerHTML">Show their appointments</a>
+                            <button button="primary" type="button" commandfor="@dialog" command="close" autofocus>OK</button>
+                        </footer>
+                    </form>
+                </dialog>
+            }
+            else
+            {
+                <dialog dialog="confirm" id="@dialog" aria-labelledby="@(dialog)-title" aria-describedby="@(dialog)-text">
+                    <form method="post" action="@deleteAction" asp-antiforgery="true"
+                          hx-post="@deleteAction" hx-target="#organization"
+                          hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+                        <input type="hidden" name="version" value="@contact.Version.Value" />
+                        <header dialog="header"><h2 id="@(dialog)-title">Delete @contact.Name.Value permanently?</h2></header>
+                        <div dialog="confirm-body">
+                            <span dialog="icon"><icon name="trash" /></span>
+                            <div dialog="message" id="@(dialog)-text"><p>This removes @contact.Name.Value and their history, and takes them off this list. It cannot be undone.</p></div>
+                        </div>
+                        <footer dialog="footer">
+                            <button button="secondary" type="button" commandfor="@dialog" command="close" autofocus>Cancel</button>
+                            <button button="danger" type="submit">Delete permanently</button>
+                        </footer>
+                    </form>
+                </dialog>
             }
         }
 

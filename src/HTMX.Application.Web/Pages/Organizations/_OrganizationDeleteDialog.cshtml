@@ -37,13 +37,10 @@
                         {
                             <p>Appointments on the calendar are with it, and would be left with no one.</p>
                         }
-                        @if (organization.LatestAppointment is null)
+                        <p>Leave it archived, hidden from the active list, or delete them first.</p>
+                        @if (contacts > 0)
                         {
-                            <p>Leave it archived, or restore it and move them to another organization first.</p>
-                        }
-                        else
-                        {
-                            <p>Leave it archived: it stays hidden from the active list.</p>
+                            <p>To keep a contact, restore the organization and move them to another.</p>
                         }
                     </div>
                 </div>

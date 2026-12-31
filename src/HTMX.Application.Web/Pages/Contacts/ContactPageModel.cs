@@ -12,8 +12,9 @@ using Microsoft.AspNetCore.Mvc;
 /// The identifier, the toast and the answers an action gives are <see cref="RecordPageModel"/>'s.
 /// </summary>
 /// <remarks>
-/// A contact is changed only while their organization is active, as on the organization's Contacts tab; while it is
-/// archived the page shows the contact and says why nothing can be changed. An archived contact can be deleted
+/// A contact is edited and rolled back only while their organization is active; while it is archived the page says so.
+/// They are archived, restored and deleted either way, as on the organization's Contacts tab, since an archived
+/// organization can be deleted only once no contact belongs to it. An archived contact can be deleted
 /// permanently, after a confirm dialog, unless an appointment on the calendar is with them.
 /// </remarks>
 public abstract class ContactPageModel : RecordPageModel

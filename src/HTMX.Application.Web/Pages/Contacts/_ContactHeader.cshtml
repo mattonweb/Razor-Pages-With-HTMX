@@ -2,13 +2,14 @@
 @using HTMX.Adapter.Customers.Contracts
 @using HTMX.Application.Web.Pages.Calendar
 @*
-    The top of every tab of a contact's page: its header, the alert that says why the contact can't be changed, and
+    The top of every tab of a contact's page: its header, the alerts that say why the contact can't be edited, and
     the tabs. The breadcrumbs lead back through the contact's organization to its Contacts tab. Archive and Restore
     post to the current tab's own handlers, with HTMX or without it, so the answer is that tab again; their buttons
     share the id status-action, so that HTMX puts the focus back on whichever the new content holds, and neither says
     hx-disable, which would lose it. Edit goes to the contact's edit form. An archived contact offers Restore in the
-    alert and no Edit; while the contact's organization is archived, the contact can't be changed, so the page offers
-    none of them.
+    alert and no Edit. While the contact's organization is archived there is no Edit either, and an alert of its own
+    says so; Archive, Restore and Delete permanently stay, since the organization can be deleted only once no contact
+    belongs to it.
 
     Delete permanently, last in an archived contact's alert, asks first in the brand's confirm dialog, as a user's and
     an organization's do: a native <dialog> opened with commandfor, holding its own form, which posts to the tab's
@@ -53,7 +54,7 @@
             }
             <span version="current">v@(contact.Version.Value)</span>
         </div>
-        @if (organizationActive && contact.Archived is null)
+        @if (contact.Archived is null)
         {
             <div page-header="actions">
                 <form method="post" action="@archiveAction" asp-antiforgery="true"
@@ -61,7 +62,10 @@
                       hx-indicator="find button">
                     <button button="secondary" id="status-action" type="submit"><icon name="archive" />Archive</button>
                 </form>
-                <a button="primary" asp-page="./Edit" asp-route-id="@id"><icon name="edit" />Edit</a>
+                @if (organizationActive)
+                {
+                    <a button="primary" asp-page="./Edit" asp-route-id="@id"><icon name="edit" />Edit</a>
+                }
             </div>
         }
     </div>
@@ -72,13 +76,14 @@
 {
     <div alert role="status">
         <icon name="archive" />
-        <div alert="content"><p><strong>@organization.Name.Value is archived.</strong> Its contacts can't be changed until it is restored.</p></div>
+        <div alert="content"><p><strong>@organization.Name.Value is archived.</strong> Its contacts can't be edited or rolled back until it is restored.</p></div>
         <div alert="actions">
             <a button="secondary" asp-page="/Organizations/Details" asp-route-id="@organizationId"><icon name="building" />Go to @organization.Name.Value</a>
         </div>
     </div>
 }
-else if (contact.Archived is not null)
+
+@if (contact.Archived is not null)
 {
     <div alert role="status">
         <icon name="archive" />

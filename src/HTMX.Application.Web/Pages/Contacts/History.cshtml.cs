@@ -104,7 +104,7 @@ public sealed class HistoryModel : ContactPageModel
     {
         string name = contact.Name.Value;
         return contact.Archived is null
-            ? $"{contact.Organization.Name.Value} is archived, so its contacts can't be changed until it is restored."
+            ? $"{contact.Organization.Name.Value} is archived, so its contacts can't be rolled back until it is restored."
             : $"{name} is archived, so they can't be rolled back until they are restored.";
     }
 
