@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 
 /// <summary>
 /// The form that adds an appointment, at /calendar/create: a dialog over the calendar with HTMX, and a page without it.
-/// Opened from the calendar, or from an organization's Calendar tab, it starts with the day pressed and with what the
+/// Opened from the calendar, or from a record's Calendar tab, it starts with the day pressed and with what the
 /// calendar is narrowed to, and a save goes back to the same view. What it shares with the edit form is
 /// <see cref="AppointmentFormModel"/>'s.
 /// </summary>
@@ -83,8 +83,8 @@ public sealed class CreateModel : AppointmentFormModel
     }
 
     /// <summary>
-    /// Fills the form from the calendar's view: its filters, or the organization whose tab it is on, where they name
-    /// records that can still be chosen, and the day pressed, else today when the month shown holds it, else the month's
+    /// Fills the form from the calendar's view: its filters, or the organization or the contact whose tab it is on,
+    /// where they name records that can still be chosen, and the day pressed, else today when the month shown holds it, else the month's
     /// first day.
     /// </summary>
     /// <param name="choices">Whom an appointment can name.</param>
@@ -109,6 +109,7 @@ public sealed class CreateModel : AppointmentFormModel
             EndsAt = UsualEnd,
             Organization = organization?.Name,
             OrganizationId = organization?.Id,
+            ContactId = organization is null ? null : view.ContactTab,
             OwnerId = isOwner ? view.Owner : SignedInUser.Of(this.User).Value,
         };
     }

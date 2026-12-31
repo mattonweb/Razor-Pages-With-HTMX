@@ -161,7 +161,7 @@
                             </div>
                         </div>
                         <footer dialog="footer">
-                            <a button="secondary" asp-page="/Calendar/Index" asp-all-route-data="CalendarQuery.Showing(latest)" hx-target="body" hx-swap="innerHTML">Show their appointments</a>
+                            <a button="secondary" asp-page="/Contacts/Calendar" asp-all-route-data="CalendarPlaces.At(CalendarTabId.Of(contact.Id), CalendarQuery.Showing(latest)).Values" hx-target="body" hx-swap="innerHTML">Show their appointments</a>
                             <button button="primary" type="button" commandfor="@dialog" command="close" autofocus>OK</button>
                         </footer>
                     </form>

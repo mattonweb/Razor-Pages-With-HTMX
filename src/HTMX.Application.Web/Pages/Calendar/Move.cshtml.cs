@@ -255,8 +255,8 @@ public sealed class MoveModel : PageModel
         string? overlap = await AppointmentToasts
             .FindOverlapAsync(this._appointments, appointment.Id, period, appointment.Owner, cancellationToken)
             .ConfigureAwait(false);
-        PageAddress shown =
-            CalendarPlaces.Showing(this.View, appointment.Id, period, appointment.Organization.Id);
+        PageAddress shown = CalendarPlaces
+            .Showing(this.View, appointment.Id, period, appointment.Organization.Id, appointment.Contact?.Id);
         string? address = this.IsFromCalendar ? this.AddressOf(shown.Page, shown.Values) : null;
         string message = AppointmentMessages.Moved(appointment.Title, period);
         TempDataToasts.Leave(this.TempData, AppointmentToasts.Create(message, overlap, address));

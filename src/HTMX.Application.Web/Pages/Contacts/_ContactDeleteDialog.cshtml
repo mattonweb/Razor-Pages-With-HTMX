@@ -1,0 +1,62 @@
+@model HTMX.Application.Web.Pages.Contacts.ContactPageModel
+@using HTMX.Adapter.Customers.Contracts
+@using HTMX.Application.Web.Pages.Calendar
+@*
+    The dialog that Delete permanently, in an archived contact's alert, opens with commandfor. It asks first in the
+    brand's confirm dialog, as a user's and an organization's do: a native <dialog> holding its own form, which posts to
+    the tab's Delete handler with the version it shows, with HTMX or without it. A deleted contact's page goes to their
+    organization's Contacts tab; a refused delete answers like Archive, and the answer replaces #contact, the dialog
+    with it. An appointment on the calendar keeps its contact from being deleted: the dialog then says so, links to the
+    Calendar tab at the latest of them, and posts nothing.
+
+    It is the last thing on every tab. After a swap HTMX focuses only the first element that says autofocus, and the
+    dialog's Cancel or OK says it, closed or not, so whatever else on the tab is to take the keyboard must come first.
+*@
+@{
+    ContactSingleResponse contact = Model.Contact
+        ?? throw new InvalidOperationException("The dialog needs the contact.");
+    OrganizationReference organization = contact.Organization;
+    string name = contact.Name.Value;
+    string? deleteAction = Url.Page(Model.PageName, "Delete", Model.TabValues());
+}
+@if (contact.Archived is not null)
+{
+    @if (contact.LatestAppointment is AppointmentReference latest)
+    {
+        <dialog dialog="confirm" id="delete-contact" aria-labelledby="delete-contact-title" aria-describedby="delete-contact-text">
+            <form method="dialog">
+                <header dialog="header"><h2 id="delete-contact-title">@name can't be deleted</h2></header>
+                <div dialog="confirm-body">
+                    <span dialog="icon-warning"><icon name="alert" /></span>
+                    <div dialog="message" id="delete-contact-text">
+                        <p>Appointments on the calendar are with @name, and would be left with no one.</p>
+                        <p>Leave them archived: they stay on the Contacts tab of @organization.Name.Value, muted.</p>
+                    </div>
+                </div>
+                <footer dialog="footer">
+                    <a button="secondary" asp-page="./Calendar" asp-all-route-data="CalendarPlaces.At(CalendarTabId.Of(contact.Id), CalendarQuery.Showing(latest)).Values">Show their appointments</a>
+                    <button button="primary" type="button" commandfor="delete-contact" command="close" autofocus>OK</button>
+                </footer>
+            </form>
+        </dialog>
+    }
+    else
+    {
+        <dialog dialog="confirm" id="delete-contact" aria-labelledby="delete-contact-title" aria-describedby="delete-contact-text">
+            <form method="post" action="@deleteAction" asp-antiforgery="true"
+                  hx-post="@deleteAction" hx-target="#contact" hx-swap="outerHTML"
+                  hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+                <input type="hidden" name="version" value="@contact.Version.Value" />
+                <header dialog="header"><h2 id="delete-contact-title">Delete @name permanently?</h2></header>
+                <div dialog="confirm-body">
+                    <span dialog="icon"><icon name="trash" /></span>
+                    <div dialog="message" id="delete-contact-text"><p>This removes @name and their history, and takes them off the Contacts tab of @organization.Name.Value. It cannot be undone.</p></div>
+                </div>
+                <footer dialog="footer">
+                    <button button="secondary" type="button" commandfor="delete-contact" command="close" autofocus>Cancel</button>
+                    <button button="danger" type="submit">Delete permanently</button>
+                </footer>
+            </form>
+        </dialog>
+    }
+}

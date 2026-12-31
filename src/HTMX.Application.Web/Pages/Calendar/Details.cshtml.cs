@@ -17,7 +17,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 /// <remarks>
 /// Its address also deletes the appointment, for this page and for the side panel, and brings it back for the toast's
 /// Undo. Either goes on to the calendar, since a deleted appointment has no page: to the view the request's address
-/// keeps, which may be an organization's Calendar tab, or from this page to the appointment's month.
+/// keeps, which may be a record's Calendar tab, or from this page to the appointment's month.
 /// </remarks>
 public sealed class DetailsModel : PageModel
 {
@@ -180,7 +180,12 @@ public sealed class DetailsModel : PageModel
             .ConfigureAwait(false);
         PageAddress? shown = appointment is null
             ? null
-            : CalendarPlaces.Showing(this.View, appointment.Id, appointment.Period, appointment.Organization.Id);
+            : CalendarPlaces.Showing(
+                this.View,
+                appointment.Id,
+                appointment.Period,
+                appointment.Organization.Id,
+                appointment.Contact?.Id);
         Toast toast = new Toast
         {
             Message = AppointmentMessages.Restored(outcome, appointment),

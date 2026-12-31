@@ -25,9 +25,9 @@ public sealed record CalendarCardRequest
     required public DateOnly Today { get; init; }
 
     /// <summary>
-    /// Gets the organization whose Calendar tab holds the card, or <see langword="null"/> on the calendar's own page.
+    /// Gets the Calendar tab that holds the card, or <see langword="null"/> on the calendar's own page.
     /// </summary>
-    public OrganizationReference? Tab { get; init; }
+    public CalendarTab? Tab { get; init; }
 
     /// <summary>
     /// Gets what the organization filter's text came to, on the calendar's own page.

@@ -1,6 +1,5 @@
 @model HTMX.Application.Web.Pages.Contacts.ContactPageModel
 @using HTMX.Adapter.Customers.Contracts
-@using HTMX.Application.Web.Pages.Calendar
 @*
     The top of every tab of a contact's page: its header, the alerts that say why the contact can't be edited, and
     the tabs. The breadcrumbs lead back through the contact's organization to its Contacts tab. Archive and Restore
@@ -11,12 +10,8 @@
     says so; Archive, Restore and Delete permanently stay, since the organization can be deleted only once no contact
     belongs to it.
 
-    Delete permanently, last in an archived contact's alert, asks first in the brand's confirm dialog, as a user's and
-    an organization's do: a native <dialog> opened with commandfor, holding its own form, which posts to the tab's
-    Delete handler with the version it shows, with HTMX or without it. A deleted contact's page goes to their
-    organization's Contacts tab; a refused delete answers like Archive, and the answer replaces #contact, the dialog
-    with it. An appointment on the calendar keeps its contact from being deleted: the same button then opens a dialog
-    that says so, links to the calendar at the latest of them, and posts nothing.
+    Delete permanently, last in an archived contact's alert, opens the dialog that _ContactDeleteDialog draws at the end
+    of the tab's content.
 *@
 @{
     ContactSingleResponse contact = Model.Contact
@@ -24,12 +19,10 @@
     OrganizationReference organization = contact.Organization;
     RecordChange lastChange = contact.LastModified;
     long id = contact.Id.Value;
-    string name = contact.Name.Value;
     long organizationId = organization.Id.Value;
     bool organizationActive = organization.ArchivedOn is null;
     string? archiveAction = Url.Page(Model.PageName, "Archive", Model.TabValues());
     string? restoreAction = Url.Page(Model.PageName, "Restore", Model.TabValues());
-    string? deleteAction = Url.Page(Model.PageName, "Delete", Model.TabValues());
 }
 <header page-header>
     <nav breadcrumbs aria-label="Breadcrumb">
@@ -97,49 +90,12 @@
             <button button="danger" type="button" commandfor="delete-contact" command="show-modal"><icon name="trash" />Delete permanently</button>
         </div>
     </div>
-
-    @if (contact.LatestAppointment is AppointmentReference latest)
-    {
-        <dialog dialog="confirm" id="delete-contact" aria-labelledby="delete-contact-title" aria-describedby="delete-contact-text">
-            <form method="dialog">
-                <header dialog="header"><h2 id="delete-contact-title">@name can't be deleted</h2></header>
-                <div dialog="confirm-body">
-                    <span dialog="icon-warning"><icon name="alert" /></span>
-                    <div dialog="message" id="delete-contact-text">
-                        <p>Appointments on the calendar are with @name, and would be left with no one.</p>
-                        <p>Leave them archived: they stay on the Contacts tab of @organization.Name.Value, muted.</p>
-                    </div>
-                </div>
-                <footer dialog="footer">
-                    <a button="secondary" asp-page="/Calendar/Index" asp-all-route-data="CalendarQuery.Showing(latest)">Show their appointments</a>
-                    <button button="primary" type="button" commandfor="delete-contact" command="close" autofocus>OK</button>
-                </footer>
-            </form>
-        </dialog>
-    }
-    else
-    {
-        <dialog dialog="confirm" id="delete-contact" aria-labelledby="delete-contact-title" aria-describedby="delete-contact-text">
-            <form method="post" action="@deleteAction" asp-antiforgery="true"
-                  hx-post="@deleteAction" hx-target="#contact" hx-swap="outerHTML"
-                  hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
-                <input type="hidden" name="version" value="@contact.Version.Value" />
-                <header dialog="header"><h2 id="delete-contact-title">Delete @name permanently?</h2></header>
-                <div dialog="confirm-body">
-                    <span dialog="icon"><icon name="trash" /></span>
-                    <div dialog="message" id="delete-contact-text"><p>This removes @name and their history, and takes them off the Contacts tab of @organization.Name.Value. It cannot be undone.</p></div>
-                </div>
-                <footer dialog="footer">
-                    <button button="secondary" type="button" commandfor="delete-contact" command="close" autofocus>Cancel</button>
-                    <button button="danger" type="submit">Delete permanently</button>
-                </footer>
-            </form>
-        </dialog>
-    }
 }
 
-@* Each tab is a page with its own URL; the count after History is how many versions the contact has. *@
+@* Each tab is a page with its own URL; the count after History is how many versions the contact has.
+   Calendar has none: its card counts the appointments of the month it shows. *@
 <nav tabs aria-label="Contact">
     <a tabs="tab" asp-page="./Details" asp-route-id="@id" aria-current="@(Model.PageName == "./Details" ? "page" : null)">Details</a>
+    <a tabs="tab" asp-page="./Calendar" asp-route-id="@id" aria-current="@(Model.PageName == "./Calendar" ? "page" : null)">Calendar</a>
     <a tabs="tab" asp-page="./History" asp-route-id="@id" aria-current="@(Model.PageName == "./History" ? "page" : null)">History <span tabs="count">@contact.Version.Value</span></a>
 </nav>

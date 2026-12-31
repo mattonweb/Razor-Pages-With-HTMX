@@ -51,7 +51,7 @@
                     }
                     @if (organization.LatestAppointment is AppointmentReference latest)
                     {
-                        <a button="secondary" asp-page="./Calendar" asp-all-route-data="CalendarPlaces.At(organization.Id, CalendarQuery.Showing(latest)).Values">Show its appointments</a>
+                        <a button="secondary" asp-page="./Calendar" asp-all-route-data="CalendarPlaces.At(CalendarTabId.Of(organization.Id), CalendarQuery.Showing(latest)).Values">Show its appointments</a>
                     }
                     <button button="primary" type="button" commandfor="delete-organization" command="close" autofocus>OK</button>
                 </footer>

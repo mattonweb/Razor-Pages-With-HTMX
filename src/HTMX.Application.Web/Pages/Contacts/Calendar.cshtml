@@ -1,0 +1,27 @@
+@page "/contacts/{id:long}/calendar"
+@model HTMX.Application.Web.Pages.Contacts.CalendarModel
+@{
+    ViewData["Title"] = Model.Contact is null ? "Contact not found" : $"Calendar · {Model.Contact.Name.Value}";
+    ViewData["Section"] = "Organizations";
+}
+
+@if (Model.Contact is null)
+{
+    <partial name="_ContactNotFound"
+             model="new MissingRecord { Id = Model.Input.Id, HeadingFocused = Model.HeadingFocused }" />
+}
+else
+{
+    <partial name="_ContactCalendar" model="Model" />
+
+    @* Where HTMX puts the form that adds, edits or moves an appointment, as a dialog. *@
+    <div id="appointment-dialog"></div>
+}
+
+@* After an action without HTMX, or a form with it or without, the page that comes back shows the toast that was left. *@
+@section Toasts {
+    @if (Model.Toast is Toast toast)
+    {
+        <partial name="_Toast" model="toast" />
+    }
+}

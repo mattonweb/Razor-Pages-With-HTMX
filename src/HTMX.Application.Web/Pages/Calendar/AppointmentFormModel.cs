@@ -239,7 +239,8 @@ public abstract class AppointmentFormModel : AppointmentFieldsModel
             : await AppointmentToasts
                 .FindOverlapAsync(this.Appointments, id, values.Period, owner, cancellationToken)
                 .ConfigureAwait(false);
-        PageAddress shown = CalendarPlaces.Showing(this.View, id, values.Period, values.Organization);
+        PageAddress shown = CalendarPlaces
+            .Showing(this.View, id, values.Period, values.Organization, values.Contact);
         string? address = this.NextPage.Page == DetailsPage ? null : this.AddressOf(shown.Page, shown.Values);
         string message = AppointmentMessages.Saved(this.Current is null, values);
         TempDataToasts.Leave(this.TempData, AppointmentToasts.Create(message, overlap, address));

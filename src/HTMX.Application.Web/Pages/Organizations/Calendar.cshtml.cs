@@ -79,11 +79,14 @@ public sealed class CalendarModel : OrganizationPageModel
             Input = this.View,
             Choices = choices,
             Today = DateOnly.FromDateTime(this._clock.GetLocalNow().DateTime),
-            Tab = new OrganizationReference
+            Tab = new CalendarTab
             {
-                Id = organization.Id,
-                Name = organization.Name,
-                ArchivedOn = organization.Archived?.On,
+                Organization = new OrganizationReference
+                {
+                    Id = organization.Id,
+                    Name = organization.Name,
+                    ArchivedOn = organization.Archived?.On,
+                },
             },
             FilterFocused = HtmxHeaders.IsPartialRequest(this.Request)
                 && HtmxHeaders.IsSentBy(this.Request, CalendarCard.ClearFiltersId),

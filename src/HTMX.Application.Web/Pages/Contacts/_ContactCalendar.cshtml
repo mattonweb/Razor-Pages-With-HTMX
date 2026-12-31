@@ -1,0 +1,14 @@
+@model HTMX.Application.Web.Pages.Contacts.CalendarModel
+@*
+    The Calendar tab's content: the contact's header and the calendar's card, which is the calendar page's own. HTMX
+    replaces #contact whole (outerHTML) with it for another month or filter and as the side panel opens and closes, and,
+    as part of _RecordChanged, after an action on the contact and its Undo.
+
+    The browser's scroll anchoring is off here, as on an organization's Calendar tab: it would move the window down the
+    page when another month is swapped in.
+*@
+<div id="contact" class="[overflow-anchor:none]">
+    <partial name="_ContactHeader" model="Model" />
+    <partial name="~/Pages/Calendar/_Calendar.cshtml" model="Model.Card" />
+    <partial name="_ContactDeleteDialog" model="Model" />
+</div>

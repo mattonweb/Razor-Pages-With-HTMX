@@ -11,8 +11,8 @@ using HTMX.Application.Web.Pages.Components.EventCalendar;
 
 /// <summary>
 /// The calendar's card, as <c>_Calendar</c> draws it: a month of appointments, its filters and its side panel, with the
-/// address each of its links leads to. The calendar's own page holds it, and so does an organization's Calendar tab,
-/// where it shows that organization's appointments alone.
+/// address each of its links leads to. The calendar's own page holds it, and so do the Calendar tabs of an
+/// organization and of a contact, where it shows that record's appointments alone.
 /// </summary>
 public sealed class CalendarCard
 {
@@ -22,9 +22,9 @@ public sealed class CalendarCard
     public const string ClearFiltersId = "calendar-clear-filters";
 
     /// <summary>
-    /// Gets the organization whose Calendar tab holds the card, or <see langword="null"/> on the calendar's own page.
+    /// Gets the Calendar tab that holds the card, or <see langword="null"/> on the calendar's own page.
     /// </summary>
-    public OrganizationReference? Tab { get; init; }
+    public CalendarTab? Tab { get; init; }
 
     /// <summary>
     /// Gets the view shown: the month, and what it is narrowed to.
@@ -87,17 +87,17 @@ public sealed class CalendarCard
     /// Gets what HTMX replaces with its answer: the card itself or, on a tab, the tab's whole content, since the forms
     /// in the record's header post to the address and so must be drawn again whenever it changes.
     /// </summary>
-    public string Target => this.Tab is null ? "this" : "#organization";
+    public string Target => this.Tab?.Target ?? "this";
 
     /// <summary>
-    /// Gets a value indicating whether an appointment can be added: always, but on the tab of an archived organization,
-    /// which a new one cannot name.
+    /// Gets a value indicating whether an appointment can be added: always, but on a tab whose record a new one
+    /// cannot name.
     /// </summary>
-    public bool CanAdd => this.Tab?.ArchivedOn is null;
+    public bool CanAdd => this.Tab?.CanAdd ?? true;
 
     /// <summary>
     /// Gets a value indicating whether any filter is set, or was typed and refused, so that there is one to clear. A
-    /// tab's organization is not a filter.
+    /// tab's record is not a filter.
     /// </summary>
     public bool IsFiltered =>
         this.Shown is not { Kind: null, Owner: null }
@@ -165,7 +165,7 @@ public sealed class CalendarCard
     /// <summary>
     /// Builds the values of the page's address with no view in it, which the filters' form adds its own to.
     /// </summary>
-    /// <returns>The values: none on the calendar's own page, and the organization's identifier on its tab.</returns>
+    /// <returns>The values: none on the calendar's own page, and the record's identifier on a tab.</returns>
     public Dictionary<string, string> PageRouteValues()
     {
         return this.At([]).Values;
@@ -231,12 +231,18 @@ public sealed class CalendarCard
 
     /// <summary>
     /// Builds the values of the form for a new appointment, which keeps the view it starts from and goes back to.
+    /// From a contact's tab it also names their organization, which the form starts with as it does with a filter's.
     /// </summary>
     /// <param name="day">The day it starts with, or <see langword="null"/> for no day in particular.</param>
     /// <returns>The values.</returns>
     public Dictionary<string, string> NewRouteValues(DateOnly? day)
     {
         Dictionary<string, string> values = this.FormValues();
+        if (this.Tab is { Contact: not null } tab)
+        {
+            values[CalendarQuery.OrganizationKey] = tab.Organization.Name.Value;
+        }
+
         return day is DateOnly chosen
             ? With(values, EventCalendarAddress.DayKey, EventCalendarAddress.DayValue(chosen))
             : values;
@@ -315,16 +321,16 @@ public sealed class CalendarCard
 
     /// <summary>
     /// Builds the values that a form or an action opened from the card keeps the view in. On a tab they name the
-    /// organization as whose tab it is, since the form's own route may name an appointment.
+    /// record as whose tab it is, since the form's own route may name an appointment.
     /// </summary>
     /// <returns>The values.</returns>
     private Dictionary<string, string> FormValues()
     {
         Dictionary<string, string> values = CalendarQuery.Write(this.Shown, this.ThisMonth);
-        if (this.Tab is OrganizationReference tab)
+        if (this.Tab?.Id is CalendarTabId tab)
         {
             values.Remove(CalendarQuery.OrganizationKey);
-            values[CalendarQuery.OrganizationTabKey] = ListQuery.Number(tab.Id.Value);
+            values[tab.Key] = ListQuery.Number(tab.Record);
         }
 
         return values;

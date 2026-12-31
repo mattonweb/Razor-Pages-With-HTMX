@@ -41,4 +41,10 @@ public sealed class CalendarInput
     /// where it goes back to. Only the forms' and the actions' addresses have it.
     /// </summary>
     public long? OrganizationTab { get; set; }
+
+    /// <summary>
+    /// Gets or sets the identifier of the contact whose Calendar tab a form or an action was opened from, as
+    /// <see cref="OrganizationTab"/> is an organization's.
+    /// </summary>
+    public long? ContactTab { get; set; }
 }

@@ -9,8 +9,8 @@ using HTMX.Adapter.Customers.Contracts;
 using HTMX.Application.Web.Pages.Components.EventCalendar;
 
 /// <summary>
-/// Reads the calendar's card, a month of appointments and what its side panel shows, for the two pages that hold it:
-/// the calendar's own and an organization's Calendar tab.
+/// Reads the calendar's card, a month of appointments and what its side panel shows, for the pages that hold it: the
+/// calendar's own, and the Calendar tabs of an organization and of a contact.
 /// </summary>
 public static class CalendarCardReader
 {
@@ -29,7 +29,7 @@ public static class CalendarCardReader
         ArgumentNullException.ThrowIfNull(appointments);
         ArgumentNullException.ThrowIfNull(request);
         CalendarView view = ReadView(request);
-        AppointmentDay[] days = await ReadDaysAsync(appointments, view, request.Today, cancellationToken)
+        AppointmentDay[] days = await ReadDaysAsync(appointments, view, request, cancellationToken)
             .ConfigureAwait(false);
         AppointmentSingleResponse? opened = await ReadOpenedAsync(appointments, request, cancellationToken)
             .ConfigureAwait(false);
@@ -70,9 +70,11 @@ public static class CalendarCardReader
             Month = EventCalendarAddress.ReadMonth(input.Month) ?? EventCalendarMonth.FirstOf(day),
             Kind = isKind ? kind : null,
             Owner = Array.Find(choices.Owners, owner => owner.Id.Value == input.Owner),
-            Organization = request.Tab ?? choices.Organizations
-                .Select(static choice => choice.Organization)
-                .FirstOrDefault(organization => organization.Id.Value == chosen),
+            Organization = request.Tab is CalendarTab tab
+                ? tab.OnlyOrganization
+                : choices.Organizations
+                    .Select(static choice => choice.Organization)
+                    .FirstOrDefault(organization => organization.Id.Value == chosen),
         };
     }
 
@@ -82,13 +84,13 @@ public static class CalendarCardReader
     /// </summary>
     /// <param name="appointments">Reads the appointments.</param>
     /// <param name="view">The month, and what it is narrowed to.</param>
-    /// <param name="today">Today, by the office's clock.</param>
+    /// <param name="shown">What the card is to show: today, and the contact whose tab holds it, if one does.</param>
     /// <param name="cancellationToken">Signals that the browser has gone away.</param>
     /// <returns>The days, whole weeks of them.</returns>
     private static async Task<AppointmentDay[]> ReadDaysAsync(
         IAppointmentService appointments,
         CalendarView view,
-        DateOnly today,
+        CalendarCardRequest shown,
         CancellationToken cancellationToken)
     {
         IReadOnlyList<DateOnly> days = EventCalendarMonth.Days(view.Month, CalendarCard.FirstWeekday());
@@ -97,6 +99,7 @@ public static class CalendarCardReader
             Period = new OfficePeriod(StartOf(days[0]), StartOf(days[days.Count - 1].AddDays(1))),
             Kind = view.Kind,
             Organization = view.Organization?.Id,
+            Contact = shown.Tab?.Contact?.Id,
             Owner = view.Owner?.Id,
         };
         AppointmentSummary[] found = await appointments.ListAsync(request, cancellationToken).ConfigureAwait(false);
@@ -109,7 +112,7 @@ public static class CalendarCardReader
             .. days.Select(day => new AppointmentDay
             {
                 Date = day,
-                IsToday = day == today,
+                IsToday = day == shown.Today,
                 IsInMonth = day.Month == view.Month.Month,
                 Appointments = [.. byDay[day]],
             }),
@@ -117,8 +120,8 @@ public static class CalendarCardReader
     }
 
     /// <summary>
-    /// Reads the appointment the address names, if any, whatever the filters keep. An organization's tab opens only its
-    /// own, so that one an edit has given to another organization leaves the tab.
+    /// Reads the appointment the address names, if any, whatever the filters keep. A tab opens only its record's
+    /// own, so that one an edit has given to another organization or contact leaves the tab.
     /// </summary>
     /// <param name="appointments">Reads the appointment.</param>
     /// <param name="request">What the card is to show.</param>
@@ -137,8 +140,25 @@ public static class CalendarCardReader
         AppointmentSingleResponse? named = await appointments
             .FindAsync(new AppointmentId(id), cancellationToken)
             .ConfigureAwait(false);
-        bool isTheirs = request.Tab is null || named?.Organization.Id == request.Tab.Id;
-        return isTheirs ? named : null;
+        return named is not null && IsOn(request.Tab, named) ? named : null;
+    }
+
+    /// <summary>
+    /// Says whether an appointment is one of those a calendar shows.
+    /// </summary>
+    /// <param name="tab">The tab, or <see langword="null"/> for the calendar's own page, which shows every one.</param>
+    /// <param name="appointment">The appointment.</param>
+    /// <returns><see langword="true"/> when it is with the tab's organization or contact.</returns>
+    private static bool IsOn(CalendarTab? tab, AppointmentSingleResponse appointment)
+    {
+        if (tab is null)
+        {
+            return true;
+        }
+
+        return tab.Contact is ContactReference contact
+            ? appointment.Contact?.Id == contact.Id
+            : appointment.Organization.Id == tab.Organization.Id;
     }
 
     /// <summary>
