@@ -1,0 +1,12 @@
+@model IReadOnlyDictionary<string, string>
+@*
+    A list's view, the page of it included, as hidden inputs in the list's card. The page's New button is outside the
+    card, so a sort or a filter does not draw it again: it sends these with its request (hx-include), and so opens the
+    form from the view shown now.
+*@
+<div hidden data-list-view>
+    @foreach ((string name, string value) in Model)
+    {
+        <input type="hidden" name="@name" value="@value">
+    }
+</div>

@@ -151,6 +151,26 @@ public static class ListQuery
     }
 
     /// <summary>
+    /// Writes a list's view back as it was sent, for the address of a form opened from the list and for the way back to
+    /// it. Nothing is read or checked here: the list does that when it is shown.
+    /// </summary>
+    /// <param name="input">The view, as bound from the query string.</param>
+    /// <returns>The query string values, leaving out every value that was not sent.</returns>
+    public static Dictionary<string, string> RouteValues(ListInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        Dictionary<string, string> values = [];
+        AddUnlessDefault(values, FilterKey, input.Filter, null);
+        AddUnlessDefault(values, StatusKey, input.Status, null);
+        AddUnlessDefault(values, SortKey, input.Sort, null);
+        AddUnlessDefault(values, DirectionKey, input.Direction, null);
+        AddUnlessDefault(values, AfterKey, input.After?.ToString(CultureInfo.InvariantCulture), null);
+        AddUnlessDefault(values, BeforeKey, input.Before?.ToString(CultureInfo.InvariantCulture), null);
+        AddUnlessDefault(values, PageSizeKey, input.PageSize?.ToString(CultureInfo.InvariantCulture), null);
+        return values;
+    }
+
+    /// <summary>
     /// Writes a choice as it appears in a URL, such as archived.
     /// </summary>
     /// <param name="choice">The choice.</param>

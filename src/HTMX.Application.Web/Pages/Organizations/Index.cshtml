@@ -11,12 +11,19 @@
     </nav>
     <div page-header="title-row">
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Organizations</h1>
-        <a button="primary" asp-page="./Create"><icon name="plus" />New organization</a>
+        @* The link leads to the form's page. HTMX asks for the same address, with the view the list shows now, and gets
+           the form as a dialog to put in #organization-dialog; a save comes back to that view. *@
+        <a button="primary" id="organization-new" asp-page="./Create" asp-all-route-data="Model.CurrentRouteValues()"
+           hx-get="@Url.Page("./Create", new { })" hx-include="#organization-list [data-list-view]"
+           hx-target="#organization-dialog" hx-swap="innerHTML"><icon name="plus" />New organization</a>
     </div>
 </header>
 
 @* The list's card is a partial: the page renders it here, and the handler sends it alone to an HTMX request. *@
 <partial name="_OrganizationList" model="Model" />
+
+@* The form that adds an organization opens here. *@
+<div id="organization-dialog"></div>
 
 @* The toast another page left shows here: after an organization is deleted, its page comes here, by a redirect or by
    HX-Location, and after an action on a row without HTMX, the redirect does. *@

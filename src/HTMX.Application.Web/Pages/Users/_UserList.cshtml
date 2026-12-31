@@ -15,6 +15,7 @@
 <div card id="user-list"
      hx-boost:inherited="true" hx-target:inherited="this" hx-swap:inherited="outerHTML"
      hx-indicator:inherited="#user-list" hx-sync:inherited="this:replace">
+    <partial name="_ListView" model="Model.CurrentRouteValues()" />
     <div toolbar>
         @* A GET form: typing a filter and pressing Enter loads the list again, keeping the status, sort and page size.
            The form sends for the box as well, 300ms after the last key, and not the box for itself: one element sends

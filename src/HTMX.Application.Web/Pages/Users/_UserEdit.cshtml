@@ -56,7 +56,12 @@
             <div asp-validation-summary="ModelOnly" field="summary" role="alert" tabindex="-1" autofocus="@Model.Overtaken"></div>
             <input type="hidden" asp-for="Input.Version" />
 
-            <partial name="_UserFields" model="fields" />
+            <section card aria-labelledby="details-heading">
+                <header card="header"><h2 id="details-heading">Details</h2></header>
+                <div card="body">
+                    <partial name="_UserFields" model="fields" />
+                </div>
+            </section>
 
             <div form-actions>
                 <div form-actions="end">

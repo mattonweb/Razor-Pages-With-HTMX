@@ -1,7 +1,8 @@
 @model HTMX.Application.Web.Pages.Organizations.OrganizationFields
 @using HTMX.Adapter.Customers.Contracts
 @*
-    An organization's fields, in the card both the create and the edit form hold. Each field's name is Input.Name and
+    An organization's fields, the same in the create dialog as on the create and the edit page. A
+    refused create replaces them alone (#organization-fields). Each field's name is Input.Name and
     so on, as the pages bind them, so the messages in ModelState find their fields. When another save overtook this
     one (Saved is set), each field whose saved value differs from the one being edited shows the saved value under it.
     The Name field is a partial of its own, because checking the name as it is typed answers with that field alone.
@@ -19,32 +20,29 @@
         ? websiteShown
         : null;
 }
-<section card aria-labelledby="details-heading">
-    <header card="header"><h2 id="details-heading">Details</h2></header>
-    <div card="body" fields>
-        <partial name="_OrganizationNameField" model="Model" />
-        <div field>
-            <label asp-for="Input.Industry"></label>
-            <select asp-for="Input.Industry" asp-items="Html.GetEnumSelectList<Industry>()"
-                    aria-describedby="@(savedIndustry is null ? null : "industry-saved")">
-                <option value="">Choose an industry</option>
-            </select>
-            @if (savedIndustry is not null)
-            {
-                <p field="hint" id="industry-saved">Saved as @savedIndustry</p>
-            }
-            <span asp-validation-for="Input.Industry" field="message"></span>
-        </div>
-        <div field>
-            <label asp-for="Input.Website"></label>
-            <input asp-for="Input.Website" type="url" placeholder="https://"
-                   aria-describedby="@(savedWebsite is null ? "website-hint" : "website-hint website-saved")" />
-            <p field="hint" id="website-hint">Leave it empty when the organization has no website.</p>
-            @if (savedWebsite is not null)
-            {
-                <p field="hint" id="website-saved">Saved as @savedWebsite</p>
-            }
-            <span asp-validation-for="Input.Website" field="message"></span>
-        </div>
+<div id="organization-fields" fields>
+    <partial name="_OrganizationNameField" model="Model" />
+    <div field>
+        <label asp-for="Input.Industry"></label>
+        <select asp-for="Input.Industry" asp-items="Html.GetEnumSelectList<Industry>()"
+                aria-describedby="@(savedIndustry is null ? null : "industry-saved")">
+            <option value="">Choose an industry</option>
+        </select>
+        @if (savedIndustry is not null)
+        {
+            <p field="hint" id="industry-saved">Saved as @savedIndustry</p>
+        }
+        <span asp-validation-for="Input.Industry" field="message"></span>
     </div>
-</section>
+    <div field>
+        <label asp-for="Input.Website"></label>
+        <input asp-for="Input.Website" type="url" placeholder="https://"
+               aria-describedby="@(savedWebsite is null ? "website-hint" : "website-hint website-saved")" />
+        <p field="hint" id="website-hint">Leave it empty when the organization has no website.</p>
+        @if (savedWebsite is not null)
+        {
+            <p field="hint" id="website-saved">Saved as @savedWebsite</p>
+        }
+        <span asp-validation-for="Input.Website" field="message"></span>
+    </div>
+</div>

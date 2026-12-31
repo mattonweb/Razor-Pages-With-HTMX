@@ -1,9 +1,9 @@
 @model HTMX.Application.Web.Pages.Users.UserFields
 @using HTMX.Adapter.Customers.Contracts
 @*
-    A user's fields, in the card both the create and the edit form hold. Each field's name is Input.Name and so on,
-    as the pages bind them, so the messages in ModelState find their fields. When another save overtook this one (Saved is set), each
-    field whose saved value differs from the one being edited shows the saved value under it. Every value is required,
+    A user's fields, the same in the create dialog as on the create and the edit page. A refused create replaces
+    them alone (#user-fields). Each field's name is Input.Name and so on, as the pages bind them, so the messages in
+    ModelState find their fields. When another save overtook this one (Saved is set), each field whose saved value differs from the one being edited shows the saved value under it. Every value is required,
     so a saved value is never empty.
 *@
 @{
@@ -13,39 +13,36 @@
     string? savedUsername = saved is null ? null : SavedValue.Hint(saved.Username.Value, input.Username, "no username");
     string? savedEmail = saved is null ? null : SavedValue.Hint(saved.Email.Value, input.Email, "no email address");
 }
-<section card aria-labelledby="details-heading">
-    <header card="header"><h2 id="details-heading">Details</h2></header>
-    <div card="body" fields>
-        <div field>
-            <label asp-for="Input.Name"></label>
-            <input asp-for="Input.Name" autocomplete="off" aria-describedby="@(savedName is null ? null : "name-saved")" />
-            @if (savedName is not null)
-            {
-                <p field="hint" id="name-saved">Saved as @savedName</p>
-            }
-            <span asp-validation-for="Input.Name" field="message"></span>
-        </div>
-        <div field>
-            <label asp-for="Input.Username"></label>
-            <input asp-for="Input.Username" autocomplete="off" spellcheck="false" autocapitalize="none"
-                   aria-describedby="@(savedUsername is null ? "username-hint" : "username-hint username-saved")" />
-            <p field="hint" id="username-hint">Letters, digits, dots, hyphens and underscores. No other user may have it.</p>
-            @if (savedUsername is not null)
-            {
-                <p field="hint" id="username-saved">Saved as @savedUsername</p>
-            }
-            <span asp-validation-for="Input.Username" field="message"></span>
-        </div>
-        <div field>
-            <label asp-for="Input.Email"></label>
-            <input asp-for="Input.Email" type="email" autocomplete="off" spellcheck="false"
-                   aria-describedby="@(savedEmail is null ? "email-hint" : "email-hint email-saved")" />
-            <p field="hint" id="email-hint">No other user may have it, however it is capitalized.</p>
-            @if (savedEmail is not null)
-            {
-                <p field="hint" id="email-saved">Saved as @savedEmail</p>
-            }
-            <span asp-validation-for="Input.Email" field="message"></span>
-        </div>
+<div id="user-fields" fields>
+    <div field>
+        <label asp-for="Input.Name"></label>
+        <input asp-for="Input.Name" autocomplete="off" autofocus="@Model.NameFocused" aria-describedby="@(savedName is null ? null : "name-saved")" />
+        @if (savedName is not null)
+        {
+            <p field="hint" id="name-saved">Saved as @savedName</p>
+        }
+        <span asp-validation-for="Input.Name" field="message"></span>
     </div>
-</section>
+    <div field>
+        <label asp-for="Input.Username"></label>
+        <input asp-for="Input.Username" autocomplete="off" spellcheck="false" autocapitalize="none"
+               aria-describedby="@(savedUsername is null ? "username-hint" : "username-hint username-saved")" />
+        <p field="hint" id="username-hint">Letters, digits, dots, hyphens and underscores. No other user may have it.</p>
+        @if (savedUsername is not null)
+        {
+            <p field="hint" id="username-saved">Saved as @savedUsername</p>
+        }
+        <span asp-validation-for="Input.Username" field="message"></span>
+    </div>
+    <div field>
+        <label asp-for="Input.Email"></label>
+        <input asp-for="Input.Email" type="email" autocomplete="off" spellcheck="false"
+               aria-describedby="@(savedEmail is null ? "email-hint" : "email-hint email-saved")" />
+        <p field="hint" id="email-hint">No other user may have it, however it is capitalized.</p>
+        @if (savedEmail is not null)
+        {
+            <p field="hint" id="email-saved">Saved as @savedEmail</p>
+        }
+        <span asp-validation-for="Input.Email" field="message"></span>
+    </div>
+</div>

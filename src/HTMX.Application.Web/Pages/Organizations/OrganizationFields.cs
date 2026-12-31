@@ -15,6 +15,11 @@ public sealed record OrganizationFields
     required public OrganizationInput Input { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the name takes the keyboard, as it does when the fields open in a dialog.
+    /// </summary>
+    public bool NameFocused { get; init; }
+
+    /// <summary>
     /// Gets the organization as another save left it, or <see langword="null"/> when no save overtook this one.
     /// </summary>
     public OrganizationSingleResponse? Saved { get; init; }

@@ -11,12 +11,19 @@
     </nav>
     <div page-header="title-row">
         <h1 tabindex="-1" autofocus="@Model.HeadingFocused">Users</h1>
-        <a button="primary" asp-page="./Create"><icon name="plus" />New user</a>
+        @* The link leads to the form's page. HTMX asks for the same address, with the view the list shows now, and gets
+           the form as a dialog to put in #user-dialog; a save comes back to that view. *@
+        <a button="primary" id="user-new" asp-page="./Create" asp-all-route-data="Model.CurrentRouteValues()"
+           hx-get="@Url.Page("./Create", new { })" hx-include="#user-list [data-list-view]"
+           hx-target="#user-dialog" hx-swap="innerHTML"><icon name="plus" />New user</a>
     </div>
 </header>
 
 @* The list's card is a partial: the page renders it here, and the handler sends it alone to an HTMX request. *@
 <partial name="_UserList" model="Model" />
+
+@* The form that adds a user opens here. *@
+<div id="user-dialog"></div>
 
 @* After a user is deleted, their page comes here, by a redirect or by HX-Location, and the toast it left shows. *@
 @section Toasts {

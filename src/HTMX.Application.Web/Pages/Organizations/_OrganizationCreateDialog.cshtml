@@ -1,0 +1,26 @@
+@model HTMX.Application.Web.Pages.Organizations.CreateModel
+@*
+    The create form in a dialog over the list, which HTMX puts in #organization-dialog. The application's script opens it once
+    it is there (data-show-modal), since only script can open a modal dialog that arrives with an answer; the browser
+    then gives the keyboard to the name, and back to New organization when it closes.
+
+    A refused save replaces #organization-fields alone, so the dialog stays open. A save that succeeds loads the list again,
+    in the view it was opened from, the dialog going with the old page.
+*@
+<dialog dialog id="organization-form" data-show-modal aria-labelledby="organization-form-title">
+    <form method="post" action="@Model.FormAction" asp-antiforgery="true" novalidate
+          hx-post="@Model.FormAction" hx-target="#organization-fields" hx-swap="outerHTML"
+          hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
+        <header dialog="header">
+            <h2 id="organization-form-title">New organization</h2>
+            <button button="icon" type="button" commandfor="organization-form" command="close" aria-label="Close"><icon name="x" /></button>
+        </header>
+        <div dialog="body">
+            <partial name="_OrganizationFields" model="Model.CreateFields(nameFocused: true)" />
+        </div>
+        <footer dialog="footer">
+            <button button="secondary" type="button" commandfor="organization-form" command="close">Cancel</button>
+            <button button="primary" type="submit">Create organization</button>
+        </footer>
+    </form>
+</dialog>

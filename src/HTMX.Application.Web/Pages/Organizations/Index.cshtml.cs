@@ -214,6 +214,16 @@ public sealed class IndexModel : PageModel
     }
 
     /// <summary>
+    /// Builds the query string of the view shown, its page included, which the form that adds an organization is opened
+    /// with and goes back to.
+    /// </summary>
+    /// <returns>The query string values, leaving out every value that is the default.</returns>
+    public Dictionary<string, string> CurrentRouteValues()
+    {
+        return this.RouteValues(cursor: this.Organizations.Request.Cursor);
+    }
+
+    /// <summary>
     /// Builds the query string for a sort header's link. The sorted column's link turns the order round; another
     /// column's link sorts by it in its natural order: names and industries A to Z, active before
     /// archived, contacts and changes most first.

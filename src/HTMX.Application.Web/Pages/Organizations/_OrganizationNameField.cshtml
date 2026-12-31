@@ -30,11 +30,11 @@
     <label asp-for="Input.Name"></label>
     @if (check is null)
     {
-        <input asp-for="Input.Name" aria-describedby="@describedBy" />
+        <input asp-for="Input.Name" aria-describedby="@describedBy" autofocus="@Model.NameFocused" />
     }
     else
     {
-        <input asp-for="Input.Name" aria-describedby="@describedBy"
+        <input asp-for="Input.Name" aria-describedby="@describedBy" autofocus="@Model.NameFocused"
                hx-post="@check" hx-trigger="input changed delay:500ms, change"
                hx-target="closest [data-field]" hx-swap="outerMorph" hx-sync="this:replace" />
     }

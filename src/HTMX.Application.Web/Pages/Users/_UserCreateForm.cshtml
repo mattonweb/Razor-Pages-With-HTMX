@@ -1,21 +1,23 @@
 @model HTMX.Application.Web.Pages.Users.CreateModel
 @*
-    The create form, around the same fields as the edit form. HTMX replaces it whole (outerHTML, hx-target="this")
-    when a save it sent is refused, with 422, as the organization's create form does. Nothing outside the form changes
-    when a save is refused. A save that succeeds answers with no content, and HX-Location loads the new user's page.
+    The create form on a page of its own: what the browser gets without HTMX, or for the address typed in. From the list
+    HTMX opens the same fields in a dialog (_UserCreateDialog). A refused save that HTMX sent replaces
+    #user-fields alone, with 422, which HTMX 4 swaps like any other status. A save that succeeds answers with no
+    content, and HX-Location loads the list, in the view the form was opened from, which the address carries.
 *@
-@{
-    string? action = Url.Page("./Create");
-    UserFields fields = new UserFields { Input = Model.Input };
-}
-<form id="user-create" method="post" action="@action" asp-antiforgery="true" novalidate
-      hx-post="@action" hx-target="this" hx-swap="outerHTML"
+<form id="user-create" method="post" action="@Model.FormAction" asp-antiforgery="true" novalidate
+      hx-post="@Model.FormAction" hx-target="#user-fields" hx-swap="outerHTML"
       hx-indicator="find button[type=submit]" hx-disable="find button[type=submit]">
-    <partial name="_UserFields" model="fields" />
+    <section card aria-labelledby="details-heading">
+        <header card="header"><h2 id="details-heading">Details</h2></header>
+        <div card="body">
+            <partial name="_UserFields" model="Model.CreateFields(nameFocused: false)" />
+        </div>
+    </section>
 
     <div form-actions>
         <div form-actions="end">
-            <a button="secondary" asp-page="./Index">Cancel</a>
+            <a button="secondary" asp-page="./Index" asp-all-route-data="ListQuery.RouteValues(Model.View)">Cancel</a>
             <button button="primary" type="submit">Create user</button>
         </div>
     </div>
