@@ -283,8 +283,8 @@
     <header card="header"><h2 id="sends-heading">What this application sends</h2></header>
     <div card="body">
         <p class="m-0">
-            Its script is five files, 89 KB, sent compressed as 26 KB: HTMX is 12 KB of that, and the application's own
-            four files are 14 KB. It is the same script on every page, and the browser keeps it after the first. The table
+            Its script is five files, 91 KB, sent compressed as 27 KB: HTMX is 12 KB of that, and the application's own
+            four files are 15 KB. It is the same script on every page, and the browser keeps it after the first. The table
             counts the requests HTMX makes, and what is sent with HTMX and with script off.
         </p>
     </div>
@@ -305,13 +305,13 @@
                 <tr>
                     <td>First visit, to Organizations</td>
                     <td grid="number">10</td>
-                    <td grid="number">63.8 KB</td>
-                    <td grid="number">34.3 KB</td>
+                    <td grid="number">64.3 KB</td>
+                    <td grid="number">34.5 KB</td>
                 </tr>
                 <tr>
                     <td>Move to Users</td>
                     <td grid="number">1</td>
-                    <td grid="number">6.5 KB</td>
+                    <td grid="number">6.6 KB</td>
                     <td grid="number">6.5 KB</td>
                 </tr>
                 <tr>
@@ -323,8 +323,8 @@
                 <tr>
                     <td>Filter them</td>
                     <td grid="number">1</td>
-                    <td grid="number">4.6 KB</td>
-                    <td grid="number">7.1 KB</td>
+                    <td grid="number">4.7 KB</td>
+                    <td grid="number">7.2 KB</td>
                 </tr>
                 <tr>
                     <td>Save one without a name</td>
@@ -343,15 +343,15 @@
                 as it was typed and as the field was left, so together they send as much as the whole page.
             </li>
             <li>
-                The HTML is sent compressed. Ten organizations are 95 KB of it, and 6 KB as sent, because every row
+                The HTML is sent compressed. Ten organizations are 96 KB of it, and 6 KB as sent, because every row
                 repeats the same utility classes.
             </li>
             <li>
-                The script adds 29 KB to the first visit, headers included, and a sort or a filter then saves about 2.
+                The script adds 30 KB to the first visit, headers included, and a sort or a filter then saves 2.5.
                 HTMX is here for how the page behaves, not to send less.
             </li>
             <li>
-                Measured on December 26, 2026, in Microsoft Edge, on a Release build with ten rows to a page. No SPA was
+                Measured on December 31, 2026, in Microsoft Edge, on a Release build with ten rows to a page. No SPA was
                 measured, so these figures say what this approach sends, not that an SPA sends more.
             </li>
         </ul>
