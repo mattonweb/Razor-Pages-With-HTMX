@@ -232,7 +232,7 @@ out any class no page uses.
 - **`/comparison`** — the comparison with an SPA, in the side nav and on the home page: a card for each of nine needs,
   such as validation or a sign-in that expires, with what an SPA usually does, what this application does, and links to
   the HTMX sections that show it. Three more cards give the requests and bytes this application sends, say when an SPA
-  is the better choice, and say what this approach costs. The figures were measured on 2026-12-26 and nothing keeps them
+  is the better choice, and say what this approach costs. The figures were measured on 2026-12-31 and nothing keeps them
   current. To measure them again, publish a Release build, run it, and read each step in the Network panel of Edge's
   developer tools, from an empty cache, then again with script turned off; KB is 1,000 bytes, headers included. The
   save is on an organization's edit page: empty its name, wait a second, and press Save. The
@@ -1097,7 +1097,7 @@ The seed is written without logging its SQL, so the console shows only the SQL e
   another port of `localhost`. Visual Studio's Browser Link is refused, so leave it off: hot reload does what it
   would.
 - **The HTML is compressed**, whole pages and HTMX's partials alike, except in Development, where hot reload adds its
-  script to it. Each row repeats the same utility classes, so ten organizations go from 87 KB to 6 KB. ASP.NET Core
+  script to it. Each row repeats the same utility classes, so ten organizations go from 96 KB to 6 KB. ASP.NET Core
   leaves compression over HTTPS off until asked, because the size of a compressed answer can give away a secret on a
   page that also repeats something from its address (the BREACH attack). The secrets in these pages, the antiforgery
   token and the policy's nonce, are written differently in every answer, so there is nothing to guess; a page that

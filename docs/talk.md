@@ -171,8 +171,8 @@ address in a header.
 Open `/comparison` and go to **What this application sends**.
 
 **Say, from the table:**
-- The first visit is 63.8 KB in 10 requests, 26 KB of it script. With script off it is 34.3 KB.
-- A filter or a sort sends 4.6 KB, against about 7 KB for the whole page. Moving to another page saves nothing.
+- The first visit is 64.3 KB in 10 requests, 27 KB of it script. With script off it is 34.5 KB.
+- A filter or a sort sends just under 5 KB, against about 7 KB for the whole page. Moving to another page saves nothing.
 - So HTMX is here for how the page behaves, not to send less. No SPA was measured, so do not claim that one sends more.
 
 **Then the costs**, from the last card. Read them out, and do not soften them:
