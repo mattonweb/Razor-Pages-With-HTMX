@@ -82,8 +82,10 @@ out any class no page uses.
   address to match. A filter that matches nothing offers Clear filter, whose answer with HTMX puts the keyboard in the
   filter box, since the link goes with the empty list: the handler knows the link sent it by its id in `HX-Source`.
 - **`/organizations/create`** — a new organization: the same fields, rules and answers as the edit form below. It is
-  saved at version 1, with a Created version in its history, at the next identifier (11001 on a fresh start), and
-  the save goes to its page. A name another organization has, however it is capitalized, is refused with 422.
+  saved at version 1, with a Created version in its history, at the next identifier (11001 on a fresh start). With HTMX
+  **New organization** opens the form as a dialog over the list; without it the same address is a page. Either way the
+  save goes back to the list as it was, its filter, sort and page kept in the form's address, with a toast whose **Show
+  it** leads to the new organization, which may be on another page of the list. A name another organization has, however it is capitalized, is refused with 422.
 - **`/organizations/{id}`** — one organization: its name, status and version, who changed it last, and every value it
   holds. It is read in one query that joins the users who created, last changed and archived it. An identifier that
   names no organization gets the same page saying so, with the status 404 Not Found. **Archive** and **Restore** post to
@@ -199,7 +201,8 @@ out any class no page uses.
   name, username, email, status or last change, key-based paging and Rows per page. Both lists read and write their
   query string through `ListQuery`, so their URLs take the same names. Each name links to the user's own page.
 - **`/users/create`** — a new user, from **New user** on the list: the edit form's fields, rules and answers, saved at
-  version 1 with a Created version, at the next identifier (10050 on a fresh start), and the save goes to their page.
+  version 1 with a Created version, at the next identifier (10050 on a fresh start). It opens as a dialog over the list,
+  and a save goes back there, as a new organization's does.
   A username or an email address another user has, archived users included, however it is capitalized, is refused
   with 422 under its own field.
 - **`/users/{id}`** — one user: their name, status and version, who changed them last, their username and email
