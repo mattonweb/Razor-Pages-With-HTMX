@@ -112,8 +112,8 @@ out any class no page uses.
   same cursor, so the rows after the deleted one move up, the keyboard goes to the row now in its place, and the toast
   has no Undo; a delete that leaves no row on the page shows the first page. Previous and Next redraw the whole tab too:
   the header's Archive and Restore post to the page's address, and a delete changes the count on the Contacts tab's
-  label. An archived organization's contacts can be seen but not changed until it is restored, and offers no **New
-  contact**. Each name links to the contact's own page.
+  label. An archived organization offers no **New contact**, but its contacts are archived, restored and deleted as any
+  others are, since it can be deleted only once none belongs to it. Each name links to the contact's own page.
 - **`/organizations/{id}/calendar`** — the Calendar tab: the appointments with the organization, in the same card as
   `/calendar`, with its months, its person and kind filters, its side panel and its dialogs, and no organization filter.
   Another view redraws the whole tab, as on the Contacts tab, since the header's forms post to the page's address, and
@@ -135,10 +135,10 @@ out any class no page uses.
   belong to, as a link to it, and every value they hold, read in one query that joins the organization and the users.
   The breadcrumbs lead back through the organization's Contacts tab. **Archive** and **Restore** work as an
   organization's do, with Undo, and **Edit** goes to the edit form. While the organization is archived the contact can
-  be seen but not changed, and the page says why. An identifier that names no contact gets the page saying so, with 404.
+  be archived, restored and deleted but not edited or rolled back, and the page says why. An identifier that names no contact gets the page saying so, with 404.
   **Delete permanently**, beside Restore on an archived contact's page, works as a user's does, with the same confirm
   dialog, and goes to the organization's Contacts tab, which shows the toast. An archived contact can be deleted while
-  their organization is active and no appointment on the calendar is with them, as Darcy Dataset can. For one with an
+  no appointment on the calendar is with them, as Darcy Dataset can. For one with an
   appointment, the same button opens a dialog that says so and leads to the calendar.
 - **`/contacts/{id}/edit`** — the contact's edit form: name, organization, job title, email, phone numbers and notes,
   saved as the next version, with the same answers as an organization's edit form (422, 409 with the saved values beside
@@ -950,7 +950,7 @@ The seed is written without logging its SQL, so the console shows only the SQL e
 - **Some records have a part to play.** Pat Example (10007) has the longest history, five versions; Sam Sample
   (10009) archived Pat and was archived, so cannot be deleted; Casey Mockup (10002) is archived and can. Among the
   organizations, Placeholder Logistics (10003) has a history of two versions, Mockup Media (10009) is archived with
-  two contacts, so cannot be deleted, and Draft Distribution (10013) is archived with none, so can. Among the contacts,
+  two contacts and an appointment, so cannot be deleted until they are, and Draft Distribution (10013) is archived with none, so can. Among the contacts,
   Ainsley Archetype (10001) moved from Fictional Freight to Placeholder Logistics, so Fictional Freight can be deleted
   once it is archived, although Ainsley's history names it, and Darcy Dataset (10004) is archived and can be deleted.
   Among the appointments, "Review the mockups" (10006) is with Mockup Media and "Tour of the sample warehouse" (10007) is
