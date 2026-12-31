@@ -34,12 +34,6 @@ public enum DeleteOutcome
     Overtaken,
 
     /// <summary>
-    /// The record is a contact whose organization is archived. An archived organization's contacts are closed to
-    /// changes, a delete among them, until it is restored.
-    /// </summary>
-    OrganizationArchived,
-
-    /// <summary>
     /// Appointments on the calendar are with the organization or the contact, so it stays archived instead. For a user,
     /// <see cref="InUse"/> says so.
     /// </summary>

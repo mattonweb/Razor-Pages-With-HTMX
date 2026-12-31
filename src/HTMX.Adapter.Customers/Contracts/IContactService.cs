@@ -69,32 +69,32 @@ public interface IContactService
     Task<UpdateOutcome> RollBackAsync(ContactRollBackRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Archives an active contact as their next version. Their values and their place in the organization are kept.
+    /// Archives an active contact as their next version, whether or not their organization is archived. Their values and
+    /// their place in the organization are kept.
     /// </summary>
     /// <param name="request">Which contact, the organization they belong to, and who is archiving them.</param>
     /// <param name="cancellationToken">Signals that the caller no longer needs the answer.</param>
-    /// <returns>Saved when they were archived; Unchanged when they already were; Archived when their organization is,
-    /// which closes its contacts to changes; NotFound when there is no such contact, or the organization the request
-    /// names has none; Overtaken when another save got there first.</returns>
+    /// <returns>Saved when they were archived; Unchanged when they already were; NotFound when there is no such contact, or
+    /// the organization the request names has none; Overtaken when another save got there first.</returns>
     Task<UpdateOutcome> ArchiveAsync(ContactStatusRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Restores an archived contact as their next version, making them active again.
+    /// Restores an archived contact as their next version, making them active again, whether or not their organization is
+    /// archived.
     /// </summary>
     /// <param name="request">Which contact, the organization they belong to, and who is restoring them.</param>
     /// <param name="cancellationToken">Signals that the caller no longer needs the answer.</param>
-    /// <returns>Saved when they were restored; Unchanged when they were already active; otherwise Archived, NotFound
-    /// or Overtaken, as for <see cref="ArchiveAsync"/>.</returns>
+    /// <returns>Saved when they were restored; Unchanged when they were already active; otherwise NotFound or
+    /// Overtaken, as for <see cref="ArchiveAsync"/>.</returns>
     Task<UpdateOutcome> RestoreAsync(ContactStatusRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Deletes a contact permanently, with their history, when their organization is active, they are archived and
-    /// still at the version the request names, and no appointment on the calendar is with them. It cannot be undone.
+    /// Deletes a contact permanently, with their history, when they are archived and still at the version the request names, and no appointment on the calendar is with them. It cannot be undone.
     /// </summary>
     /// <param name="request">Which contact, the version the page showed them at, and the organization the request was
     /// made among, if any.</param>
     /// <param name="cancellationToken">Signals that the caller no longer needs the answer.</param>
-    /// <returns>Deleted when they were; otherwise NotFound, OrganizationArchived, Active, Overtaken or
+    /// <returns>Deleted when they were; otherwise NotFound, Active, Overtaken or
     /// HasAppointments, the first that applies, in that order. NotFound also when the request names an organization the
     /// contact does not belong to.</returns>
     Task<DeleteOutcome> DeleteAsync(ContactDeleteRequest request, CancellationToken cancellationToken = default);

@@ -173,9 +173,8 @@ internal sealed class ContactService : IContactService
 
     /// <inheritdoc/>
     /// <remarks>
-    /// Only an archived contact can be deleted, so that nothing is deleted in one step, and only while their
-    /// organization is active: an archived organization's contacts are closed to changes until it is restored, and a
-    /// delete is one. An appointment on the calendar keeps the contact it is with; one that was deleted, and is kept
+    /// Only an archived contact can be deleted, so that nothing is deleted in one step. Their organization may be
+    /// archived too: it can be deleted only once no contact belongs to it. An appointment on the calendar keeps the contact it is with; one that was deleted, and is kept
     /// only for Undo, goes when they do.
     /// </remarks>
     public async Task<DeleteOutcome> DeleteAsync(
@@ -188,14 +187,6 @@ internal sealed class ContactService : IContactService
         if (current is null || elsewhere)
         {
             return DeleteOutcome.NotFound;
-        }
-
-        bool open = await this._provider
-            .IsOrganizationActiveAsync(current.OrganizationId, cancellationToken)
-            .ConfigureAwait(false);
-        if (!open)
-        {
-            return DeleteOutcome.OrganizationArchived;
         }
 
         if (current.ArchivedOn is null)
@@ -352,8 +343,8 @@ internal sealed class ContactService : IContactService
 
     /// <summary>
     /// Archives or restores a contact as their next version, after the rules, in order: the contact must exist and,
-    /// when the request names an organization, belong to it; their organization must be active; a contact already
-    /// archived, or already active, is left as they are.
+    /// when the request names an organization, belong to it; a contact already archived, or already active, is left as
+    /// they are. Their organization may be archived, which closes their values to edits but not their status.
     /// </summary>
     /// <param name="request">Which contact, their organization, and who is asking.</param>
     /// <param name="change">Archived or Restored.</param>
@@ -370,14 +361,6 @@ internal sealed class ContactService : IContactService
         if (current is null || elsewhere)
         {
             return UpdateOutcome.NotFound;
-        }
-
-        bool open = await this._provider
-            .IsOrganizationActiveAsync(current.OrganizationId, cancellationToken)
-            .ConfigureAwait(false);
-        if (!open)
-        {
-            return UpdateOutcome.Archived;
         }
 
         bool archived = current.ArchivedOn is not null;

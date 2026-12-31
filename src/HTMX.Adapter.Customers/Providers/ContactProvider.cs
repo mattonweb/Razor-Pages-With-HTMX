@@ -246,8 +246,8 @@ internal sealed class ContactProvider
     }
 
     /// <summary>
-    /// Says whether an organization exists and is active. An archived organization's contacts are closed to changes
-    /// until it is restored, and it takes no one in.
+    /// Says whether an organization exists and is active. An archived organization's contacts are closed to edits
+    /// and roll-backs until it is restored, and it takes no one in.
     /// </summary>
     /// <param name="organization">The organization's identifier.</param>
     /// <param name="cancellationToken">Signals that the caller no longer needs the answer.</param>
