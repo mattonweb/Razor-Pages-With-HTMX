@@ -9,7 +9,8 @@ using System.Threading.Tasks;
 public interface IAppointmentService
 {
     /// <summary>
-    /// Reads every appointment that overlaps a period, earliest first, narrowed by kind, organization and owner.
+    /// Reads every appointment that overlaps a period, earliest first, narrowed by kind, organization, contact and
+    /// owner.
     /// </summary>
     /// <param name="request">The period, and what to keep.</param>
     /// <param name="cancellationToken">Signals that the caller no longer needs the appointments.</param>

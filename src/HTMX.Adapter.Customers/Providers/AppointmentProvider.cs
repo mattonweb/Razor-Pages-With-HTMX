@@ -318,7 +318,8 @@ internal sealed class AppointmentProvider
     }
 
     /// <summary>
-    /// Narrows the appointments on the calendar to the kind, the organization and the owner a request names.
+    /// Narrows the appointments on the calendar to the kind, the organization, the contact and the owner a request
+    /// names.
     /// </summary>
     /// <param name="request">What to keep.</param>
     /// <returns>The query for the matching appointments, whenever they are.</returns>
@@ -333,6 +334,11 @@ internal sealed class AppointmentProvider
         if (request.Organization is OrganizationId organization)
         {
             matching = matching.Where(appointment => appointment.OrganizationId == organization);
+        }
+
+        if (request.Contact is ContactId contact)
+        {
+            matching = matching.Where(appointment => appointment.ContactId == contact);
         }
 
         if (request.Owner is UserId owner)

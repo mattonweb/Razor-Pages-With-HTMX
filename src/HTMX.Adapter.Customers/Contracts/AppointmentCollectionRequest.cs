@@ -1,7 +1,8 @@
 namespace HTMX.Adapter.Customers.Contracts;
 
 /// <summary>
-/// Which appointments to read: every one that overlaps a period, narrowed by kind, organization and owner.
+/// Which appointments to read: every one that overlaps a period, narrowed by kind, organization, contact
+/// and owner.
 /// </summary>
 public sealed record AppointmentCollectionRequest
 {
@@ -20,6 +21,11 @@ public sealed record AppointmentCollectionRequest
     /// Gets the organization to keep, or <see langword="null"/> for every organization.
     /// </summary>
     public OrganizationId? Organization { get; init; }
+
+    /// <summary>
+    /// Gets the contact to keep, or <see langword="null"/> for every contact and for appointments that name none.
+    /// </summary>
+    public ContactId? Contact { get; init; }
 
     /// <summary>
     /// Gets the owner to keep, or <see langword="null"/> for every owner.
