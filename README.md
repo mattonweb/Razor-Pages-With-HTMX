@@ -108,12 +108,13 @@ out any class no page uses.
   that row's menu button; without it, a redirect to the same page. The answer names that page's address in
   `HX-Replace-Url`, so an Undo pressed after **Next** shows the page the contact came back on, with the address to
   match. An archived contact's menu ends with **Delete permanently**, which asks first in a confirm dialog that posts
-  the version the row shows, or, while an appointment is with the contact, says why not. The list is read again from the
-  same cursor, so the rows after the deleted one move up, the keyboard goes to the row now in its place, and the toast
-  has no Undo; a delete that leaves no row on the page shows the first page. Previous and Next redraw the whole tab too:
-  the header's Archive and Restore post to the page's address, and a delete changes the count on the Contacts tab's
-  label. An archived organization offers no **New contact**, but its contacts are archived, restored and deleted as any
-  others are, since it can be deleted only once none belongs to it. Each name links to the contact's own page.
+  the version the row shows, or, while an appointment is with the contact, says why not and leads to their Calendar tab.
+  The list is read again from the same cursor, so the rows after the deleted one move up, the keyboard goes to the row
+  now in its place, and the toast has no Undo; a delete that leaves no row on the page shows the first page. Previous
+  and Next redraw the whole tab too: the header's Archive and Restore post to the page's address, and a delete changes
+  the count on the Contacts tab's label. An archived organization offers no **New contact**, but its contacts are
+  archived, restored and deleted as any others are, since it can be deleted only once none belongs to it. Each name
+  links to the contact's own page.
 - **`/organizations/{id}/calendar`** — the Calendar tab: the appointments with the organization, in the same card as
   `/calendar`, with its months, its person and kind filters, its side panel and its dialogs, and no organization filter.
   Another view redraws the whole tab, as on the Contacts tab, since the header's forms post to the page's address, and
@@ -139,7 +140,13 @@ out any class no page uses.
   **Delete permanently**, beside Restore on an archived contact's page, works as a user's does, with the same confirm
   dialog, and goes to the organization's Contacts tab, which shows the toast. An archived contact can be deleted while
   no appointment on the calendar is with them, as Darcy Dataset can. For one with an
-  appointment, the same button opens a dialog that says so and leads to the calendar.
+  appointment, the same button opens a dialog that says so and leads to their Calendar tab at the latest of them.
+- **`/contacts/{id}/calendar`** — the contact's Calendar tab: the appointments with them, in the same card as an
+  organization's Calendar tab, which it works as. **New appointment** starts with the contact and their organization
+  chosen, and what is opened here comes back here (`?contactTab=10001`). A contact keeps their appointments when they
+  move to another organization, so the tab shows those with any. An appointment given to someone else, or to no one in
+  particular, leaves the tab. An archived contact, or one of an archived organization, takes no new appointments, and
+  those they have can still be changed.
 - **`/contacts/{id}/edit`** — the contact's edit form: name, organization, job title, email, phone numbers and notes,
   saved as the next version, with the same answers as an organization's edit form (422, 409 with the saved values beside
   the edited ones, and a 204 with `HX-Location` after a save). The organization starts as a select of every active
