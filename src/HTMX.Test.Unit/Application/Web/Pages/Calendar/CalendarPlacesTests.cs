@@ -67,6 +67,54 @@ public sealed class CalendarPlacesTests
     }
 
     /// <summary>
+    /// Unit test to verify that a view on a contact's tab goes back to it, without the organization the form was given to
+    /// start with.
+    /// </summary>
+    [TestMethod]
+    public void Back_AContactsTab_NamesTheContactAlone()
+    {
+        // Arrange (Given)
+        CalendarInput view = new CalendarInput { Month = "2027-05", Organization = "Demo Dairy", ContactTab = 10006 };
+
+        // Act (When)
+        PageAddress back = CalendarPlaces.Back(view);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            ("/Contacts/Calendar", "id=10006&month=2027-05"),
+            (back.Page, Written(back)),
+            "The view should go back to the contact's tab.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that an appointment is shown on the contact's tab it was opened from while it is with them,
+    /// whatever its organization, and on the calendar once it is with someone else or no one in particular.
+    /// </summary>
+    /// <param name="contact">The contact the appointment is with, or <see langword="null"/>.</param>
+    /// <param name="page">The page that shows it.</param>
+    [TestMethod]
+    [DataRow(10006L, "/Contacts/Calendar", DisplayName = "Still theirs")]
+    [DataRow(10007L, "/Calendar/Index", DisplayName = "Another's now")]
+    [DataRow(null, "/Calendar/Index", DisplayName = "No one's now")]
+    public void Showing_FromAContactsTab_NamesAPageThatHasIt(long? contact, string page)
+    {
+        // Arrange (Given)
+        CalendarInput view = new CalendarInput { ContactTab = 10006 };
+        ContactId? named = contact is long number ? new ContactId(number) : null;
+        OfficePeriod period = SampleAppointments.Period(new DateOnly(2027, 3, 8), 9);
+
+        // Act (When)
+        PageAddress shown = CalendarPlaces
+            .Showing(view, new AppointmentId(10002), period, new OrganizationId(10006), named);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            page,
+            shown.Page,
+            "The appointment should be shown on a page that has it.");
+    }
+
+    /// <summary>
     /// Unit test to verify that an appointment is shown on the tab it was opened from while it is with that
     /// organization, and on the calendar once it is with another.
     /// </summary>
@@ -91,7 +139,7 @@ public sealed class CalendarPlacesTests
 
         // Act (When)
         PageAddress shown =
-            CalendarPlaces.Showing(view, new AppointmentId(10002), period, new OrganizationId(organization));
+            CalendarPlaces.Showing(view, new AppointmentId(10002), period, new OrganizationId(organization), contact: null);
 
         // Assert (Then)
         Assert.AreEqual(

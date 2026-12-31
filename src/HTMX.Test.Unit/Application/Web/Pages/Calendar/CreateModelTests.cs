@@ -105,6 +105,32 @@ public sealed class CreateModelTests
     }
 
     /// <summary>
+    /// Unit test to verify that the form opened from a contact's Calendar tab starts with them and their organization, or
+    /// with neither when the organization can no longer be chosen, and that Cancel leads back to the tab.
+    /// </summary>
+    /// <param name="organization">The organization the tab named.</param>
+    /// <param name="chosen">The organization the form starts with, or <see langword="null"/>.</param>
+    /// <param name="contact">The contact it starts with, or <see langword="null"/>.</param>
+    [TestMethod]
+    [DataRow("Demo Dairy", 10001L, 10006L, DisplayName = "It can be chosen")]
+    [DataRow("Mockup Media", null, null, DisplayName = "It is archived")]
+    public async Task OnGetAsync_FromAContactsTab_StartsWithThem(string organization, long? chosen, long? contact)
+    {
+        // Arrange (Given)
+        CreateModel page = CreatePage(CreateService());
+        page.View = new CalendarInput { Month = "2027-02", Organization = organization, ContactTab = 10006 };
+
+        // Act (When)
+        await page.OnGetAsync(CancellationToken.None).ConfigureAwait(false);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (chosen, contact, "/Contacts/Calendar/10006?month=2027-02"),
+            (page.Input.OrganizationId, page.Input.ContactId, page.CancelAction),
+            "The form should start with the contact and lead back to their tab.");
+    }
+
+    /// <summary>
     /// Unit test to verify that HTMX gets the form as a dialog that starts in the title, and everything else a page.
     /// </summary>
     /// <param name="kind">What sent the request, by its name in <see cref="HtmxRequest"/>.</param>

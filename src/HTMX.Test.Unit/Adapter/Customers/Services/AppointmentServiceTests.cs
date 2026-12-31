@@ -142,6 +142,43 @@ public sealed class AppointmentServiceTests
     }
 
     /// <summary>
+    /// Unit test to verify that naming a contact keeps their appointments alone, leaving out those with others of their
+    /// organization and those with no one in particular.
+    /// </summary>
+    [TestMethod]
+    public async Task ListAsync_AContact_KeepsOnlyTheirs()
+    {
+        // Arrange (Given)
+        AppointmentCollectionRequest request = CreateNovember(contact: ContactSeed.AinsleyArchetype);
+        AppointmentSummary[] all;
+        AppointmentSummary[] found;
+
+        // Act (When)
+        using (ServiceProvider services = await TestServices.CreateStartedAsync().ConfigureAwait(false))
+        {
+            all = await ListAsync(services, CreateNovember()).ConfigureAwait(false);
+            found = await ListAsync(services, request).ConfigureAwait(false);
+        }
+
+        AppointmentId[] expected =
+        [
+            .. all
+                .Where(static appointment => appointment.Contact?.Id == ContactSeed.AinsleyArchetype)
+                .Select(static appointment => appointment.Id),
+        ];
+
+        // Assert (Then)
+        CollectionAssert.Contains(
+            expected,
+            AppointmentSeed.PlaceholderOrder,
+            "The call to Ainsley Archetype should be one of theirs.");
+        CollectionAssert.AreEqual(
+            expected,
+            found.Select(static appointment => appointment.Id).ToArray(),
+            "Only the contact's own appointments should be kept.");
+    }
+
+    /// <summary>
     /// Unit test to verify that one appointment comes with its values, the records it names, and who created and last
     /// changed it.
     /// </summary>
@@ -578,11 +615,13 @@ public sealed class AppointmentServiceTests
     /// <param name="kind">The kind to keep, if any.</param>
     /// <param name="organization">The organization to keep, if any.</param>
     /// <param name="owner">The owner to keep, if any.</param>
+    /// <param name="contact">The contact to keep, or <see langword="null"/>.</param>
     /// <returns>The request.</returns>
     private static AppointmentCollectionRequest CreateNovember(
         AppointmentKind? kind = null,
         OrganizationId? organization = null,
-        UserId? owner = null)
+        UserId? owner = null,
+        ContactId? contact = null)
     {
         DateTime first = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Unspecified);
         return new AppointmentCollectionRequest
@@ -590,6 +629,7 @@ public sealed class AppointmentServiceTests
             Period = new OfficePeriod(new OfficeTime(first), new OfficeTime(first.AddMonths(1))),
             Kind = kind,
             Organization = organization,
+            Contact = contact,
             Owner = owner,
         };
     }

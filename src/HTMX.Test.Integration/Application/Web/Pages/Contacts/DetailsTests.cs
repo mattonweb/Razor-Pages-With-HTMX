@@ -48,7 +48,7 @@ public sealed class DetailsTests : IDisposable
     /// <summary>
     /// Integration test to verify that an archived contact whom an appointment on the calendar is with, Hadley Handout,
     /// 10007, of Demo Dairy Co., cannot be deleted from their page nor from their organization's list: each has a
-    /// dialog that says so and leads to the calendar, in place of the form that deletes.
+    /// dialog that says so and leads to their Calendar tab, in place of the form that deletes.
     /// </summary>
     /// <param name="address">The page.</param>
     [TestMethod]
@@ -67,14 +67,14 @@ public sealed class DetailsTests : IDisposable
         Answer answer = await Requests.GetAsync(browser, address, HtmxRequest.None).ConfigureAwait(false);
         string body = WebUtility.HtmlDecode(answer.Body);
         bool refused = body.Contains("Hadley Handout can't be deleted", StringComparison.Ordinal);
-        bool linked = body.Contains("organization=Demo%20Dairy%20Co.\"", StringComparison.Ordinal);
+        bool linked = body.Contains("href=\"/contacts/10007/calendar?month=", StringComparison.Ordinal);
         bool deletes = body.Contains("Delete Hadley Handout permanently?", StringComparison.Ordinal);
 
         // Assert (Then)
         Assert.AreEqual(
             (HttpStatusCode.Redirect, true, true, false),
             (archived.Status, refused, linked, deletes),
-            "The dialog should say why and lead to the calendar, and offer no delete.");
+            "The dialog should say why and lead to their Calendar tab, and offer no delete.");
     }
 
     /// <summary>
