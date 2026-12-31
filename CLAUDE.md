@@ -2,6 +2,12 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-30 (attended session with Matt): every list sorts, adding is a dialog, and an archived organization can be
+  cleared out.** Every column of every list of records sorts, in every view of it, even a view where the order cannot
+  change. New user and New organization open as dialogs over their lists, and a save goes back to the same filter, sort
+  and page; New contact and every edit stay pages. An archived organization's contacts can be archived, restored and
+  deleted, so that it can be deleted after them; adding, editing and rolling back its contacts wait until it is
+  restored.
 - **2026-12-27, night (attended session with Matt): an organization has a Calendar tab.** `/organizations/{id}/calendar`
   draws the calendar's own card, `CalendarCard`, with that organization's appointments alone, and what is opened from it
   comes back to it (`CalendarPlaces`). The delete dialog of an organization leads there now, and is a partial of its own
