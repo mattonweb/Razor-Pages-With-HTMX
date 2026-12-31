@@ -2,6 +2,10 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-31 (attended session with Matt): a contact has a Calendar tab.** `/contacts/{id}/calendar` draws
+  `CalendarCard` as an organization's tab does, with the appointments with that contact, whatever organization each is
+  with. `CalendarTab` says whose tab holds the card, and `CalendarTabId` names it in an address (`?contactTab=10001`).
+  The delete dialog of a contact leads there now, and is a partial of its own at the end of every tab.
 - **2026-12-30 (attended session with Matt): every list sorts, adding is a dialog, and an archived organization can be
   cleared out.** Every column of every list of records sorts, in every view of it, even a view where the order cannot
   change. New user and New organization open as dialogs over their lists, and a save goes back to the same filter, sort
