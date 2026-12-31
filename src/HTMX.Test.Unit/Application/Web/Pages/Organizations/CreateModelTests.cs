@@ -4,11 +4,13 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using HTMX.Adapter.Customers.Contracts;
+using HTMX.Application.Web.Pages;
 using HTMX.Application.Web.Pages.Organizations;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -46,15 +48,44 @@ public sealed class CreateModelTests
     }
 
     /// <summary>
-    /// Unit test to verify that a new organization the browser sent without HTMX is redirected to its own page, and
-    /// that what is sent is the form's values, trimmed, from the signed-in user.
+    /// Unit test to verify that HTMX gets the form as a dialog to open over the list, its name taking the keyboard
+    /// rather than a heading, and posting to an address that keeps the list's view.
     /// </summary>
     [TestMethod]
-    public async Task OnPostAsync_CreatedWithoutHtmx_RedirectsToTheNewOrganization()
+    public void OnGet_AskedByHtmx_AnswersTheDialogWithTheListsView()
+    {
+        // Arrange (Given)
+        CreateModel page = CreatePage(new StubOrganizationService(), HtmxRequest.Partial);
+        page.View = new ListInput { Filter = "co", After = 10017 };
+
+        // Act (When)
+        IActionResult result = page.OnGet();
+
+        // Assert (Then)
+        PartialViewResult partial = Assert.IsInstanceOfType<PartialViewResult>(
+            result,
+            "HTMX should get a dialog, not a page.");
+        Assert.AreEqual(
+            ("_OrganizationCreateDialog", false),
+            (partial.ViewName, page.HeadingFocused),
+            "The dialog should come alone, with no heading taking the keyboard.");
+        Assert.AreEqual(
+            "/Organizations/Create?after=10017&filter=co",
+            page.FormAction,
+            "The form should post to an address that keeps the list's view.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a new organization the browser sent without HTMX is redirected to the list, in the
+    /// view the form was opened from, with a toast that links to it, and that what is sent is the form's values, trimmed, from the signed-in user.
+    /// </summary>
+    [TestMethod]
+    public async Task OnPostAsync_CreatedWithoutHtmx_RedirectsToTheList()
     {
         // Arrange (Given)
         StubOrganizationService service = new StubOrganizationService();
         CreateModel page = CreatePage(service, HtmxRequest.None);
+        page.View = new ListInput { Sort = "industry" };
         page.Input = CreateInput("  Newcomer Networks  ", website: "  https://newcomer.example  ");
 
         // Act (When)
@@ -66,13 +97,13 @@ public sealed class CreateModelTests
             result,
             "A new organization sent without HTMX should be redirected.");
         Assert.AreEqual(
-            "./Details",
-            redirect.PageName,
-            "The save should go to the organization's page.");
+            ("./Index", (object?)"industry"),
+            (redirect.PageName, redirect.RouteValues?["sort"]),
+            "The save should go back to the list as it was.");
         Assert.AreEqual(
-            11001L,
-            redirect.RouteValues?["id"],
-            "The save should go to the page of the organization it created.");
+            ("Newcomer Networks added.", "/Organizations/Details/11001"),
+            (page.TempData["ToastMessage"], page.TempData["ToastLinkAddress"]),
+            "The toast should say who or what was added, and link to it.");
         Assert.IsNotNull(
             sent,
             "The page should send the new organization.");
@@ -91,14 +122,15 @@ public sealed class CreateModelTests
     }
 
     /// <summary>
-    /// Unit test to verify that a new organization HTMX sent answers 204 with HX-Location naming its page, which HTMX
-    /// then loads in place of the form.
+    /// Unit test to verify that a new organization HTMX sent answers 204 with HX-Location naming the list, in
+    /// the view the form was opened from, which HTMX then loads.
     /// </summary>
     [TestMethod]
-    public async Task OnPostAsync_CreatedByHtmx_AsksHtmxToLoadTheNewOrganization()
+    public async Task OnPostAsync_CreatedByHtmx_AsksHtmxToLoadTheList()
     {
         // Arrange (Given)
         CreateModel page = CreatePage(new StubOrganizationService(), HtmxRequest.Partial);
+        page.View = new ListInput { Sort = "industry" };
         page.Input = CreateInput("Newcomer Networks");
 
         // Act (When)
@@ -114,9 +146,9 @@ public sealed class CreateModelTests
             status.StatusCode,
             "The answer should have no content to swap.");
         Assert.AreEqual(
-            "/Organizations/Details/11001",
+            "/Organizations/Index?sort=industry",
             headers["HX-Location"].ToString(),
-            "HX-Location should name the new organization's page.");
+            "HX-Location should name the list.");
     }
 
     /// <summary>
@@ -174,7 +206,7 @@ public sealed class CreateModelTests
             result,
             "The form should come back to swap in place.");
         Assert.AreEqual(
-            "_OrganizationCreateForm",
+            "_OrganizationFields",
             partial.ViewName,
             "The form alone should come back.");
         Assert.AreEqual(
@@ -343,6 +375,7 @@ public sealed class CreateModelTests
             PageContext = context,
             MetadataProvider = new EmptyModelMetadataProvider(),
             Url = new StubUrlHelper(context),
+            TempData = new TempDataDictionary(context.HttpContext, new StubTempDataProvider()),
         };
     }
 

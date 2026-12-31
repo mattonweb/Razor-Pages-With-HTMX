@@ -4,11 +4,13 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using HTMX.Adapter.Customers.Contracts;
+using HTMX.Application.Web.Pages;
 using HTMX.Application.Web.Pages.Users;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -46,15 +48,45 @@ public sealed class CreateModelTests
     }
 
     /// <summary>
-    /// Unit test to verify that a new user the browser sent without HTMX is redirected to their own page, and that
+    /// Unit test to verify that HTMX gets the form as a dialog to open over the list, its name taking the keyboard
+    /// rather than a heading, and posting to an address that keeps the list's view.
+    /// </summary>
+    [TestMethod]
+    public void OnGet_AskedByHtmx_AnswersTheDialogWithTheListsView()
+    {
+        // Arrange (Given)
+        CreateModel page = CreatePage(new StubUserService(), HtmxRequest.Partial);
+        page.View = new ListInput { Filter = "co", After = 10017 };
+
+        // Act (When)
+        IActionResult result = page.OnGet();
+
+        // Assert (Then)
+        PartialViewResult partial = Assert.IsInstanceOfType<PartialViewResult>(
+            result,
+            "HTMX should get a dialog, not a page.");
+        Assert.AreEqual(
+            ("_UserCreateDialog", false),
+            (partial.ViewName, page.HeadingFocused),
+            "The dialog should come alone, with no heading taking the keyboard.");
+        Assert.AreEqual(
+            "/Users/Create?after=10017&filter=co",
+            page.FormAction,
+            "The form should post to an address that keeps the list's view.");
+    }
+
+    /// <summary>
+    /// Unit test to verify that a new user the browser sent without HTMX is redirected to the list, in the view the form was
+    /// opened from, with a toast that links to them, and that
     /// what is sent is the form's values, trimmed, from the signed-in user.
     /// </summary>
     [TestMethod]
-    public async Task OnPostAsync_CreatedWithoutHtmx_RedirectsToTheNewUser()
+    public async Task OnPostAsync_CreatedWithoutHtmx_RedirectsToTheList()
     {
         // Arrange (Given)
         StubUserService service = new StubUserService();
         CreateModel page = CreatePage(service, HtmxRequest.None);
+        page.View = new ListInput { Sort = "email" };
         page.Input = CreateInput("  Newcomer User  ", " newcomer.user ", " newcomer@example.com ");
 
         // Act (When)
@@ -66,9 +98,13 @@ public sealed class CreateModelTests
             result,
             "A new user sent without HTMX should be redirected.");
         Assert.AreEqual(
-            ("./Details", (object?)10050L),
-            (redirect.PageName, redirect.RouteValues?["id"]),
-            "The save should go to the page of the user it created.");
+            ("./Index", (object?)"email"),
+            (redirect.PageName, redirect.RouteValues?["sort"]),
+            "The save should go back to the list as it was.");
+        Assert.AreEqual(
+            ("Newcomer User added.", "/Users/Details/10050"),
+            (page.TempData["ToastMessage"], page.TempData["ToastLinkAddress"]),
+            "The toast should say who or what was added, and link to it.");
         Assert.AreEqual(
             ("Newcomer User", "newcomer.user", "newcomer@example.com"),
             (sent?.DisplayName.Value, sent?.Username.Value, sent?.Email.Value),
@@ -80,14 +116,15 @@ public sealed class CreateModelTests
     }
 
     /// <summary>
-    /// Unit test to verify that a new user HTMX sent answers 204 with HX-Location naming their page, which HTMX then
-    /// loads in place of the form.
+    /// Unit test to verify that a new user HTMX sent answers 204 with HX-Location naming the list, in the view
+    /// the form was opened from, which HTMX then loads.
     /// </summary>
     [TestMethod]
-    public async Task OnPostAsync_CreatedByHtmx_AsksHtmxToLoadTheNewUser()
+    public async Task OnPostAsync_CreatedByHtmx_AsksHtmxToLoadTheList()
     {
         // Arrange (Given)
         CreateModel page = CreatePage(new StubUserService(), HtmxRequest.Partial);
+        page.View = new ListInput { Sort = "email" };
         page.Input = CreateInput("Newcomer User", "newcomer.user", "newcomer@example.com");
 
         // Act (When)
@@ -98,9 +135,9 @@ public sealed class CreateModelTests
             result,
             "A new user HTMX sent should be answered with a status alone.");
         Assert.AreEqual(
-            (StatusCodes.Status204NoContent, "/Users/Details/10050"),
+            (StatusCodes.Status204NoContent, "/Users/Index?sort=email"),
             (status.StatusCode, page.Response.Headers["HX-Location"].ToString()),
-            "The answer should have no content to swap, and HX-Location should name the new user's page.");
+            "The answer should have no content to swap, and HX-Location should name the list.");
     }
 
     /// <summary>
@@ -162,7 +199,7 @@ public sealed class CreateModelTests
             result,
             "The form should come back to swap in place.");
         Assert.AreEqual(
-            ("_UserCreateForm", StatusCodes.Status422UnprocessableEntity),
+            ("_UserFields", StatusCodes.Status422UnprocessableEntity),
             (partial.ViewName, page.Response.StatusCode),
             "The form alone should come back, with 422.");
         Assert.AreEqual(
@@ -207,6 +244,7 @@ public sealed class CreateModelTests
             PageContext = context,
             MetadataProvider = new EmptyModelMetadataProvider(),
             Url = new StubUrlHelper(context),
+            TempData = new TempDataDictionary(context.HttpContext, new StubTempDataProvider()),
         };
     }
 
