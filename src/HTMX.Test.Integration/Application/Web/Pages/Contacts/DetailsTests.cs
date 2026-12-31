@@ -1,6 +1,7 @@
 namespace HTMX.Test.Integration.Application.Web.Pages.Contacts;
 
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -74,6 +75,50 @@ public sealed class DetailsTests : IDisposable
             (HttpStatusCode.Redirect, true, true, false),
             (archived.Status, refused, linked, deletes),
             "The dialog should say why and lead to the calendar, and offer no delete.");
+    }
+
+    /// <summary>
+    /// Integration test to verify that a contact of an archived organization, Carmen Casefile, 10003, of Mockup Media,
+    /// can be archived and then deleted from their page and from their organization's list, though not edited.
+    /// </summary>
+    /// <param name="address">The page.</param>
+    /// <param name="archive">The handler that archives them there, and what it needs to name them.</param>
+    /// <param name="delete">The handler that deletes them there, and what it needs to name them.</param>
+    [TestMethod]
+    [DataRow("/contacts/10003", "handler=Archive", "handler=Delete", DisplayName = "Their page")]
+    [DataRow(
+        "/organizations/10009/contacts",
+        "contact=10003&handler=ArchiveContact",
+        "contact=10003&handler=DeleteContact",
+        DisplayName = "Their organization's list")]
+    public async Task Post_ArchivedOrganization_ArchivesAndDeletesTheContact(
+        string address,
+        string archive,
+        string delete)
+    {
+        // Arrange (Given)
+        HttpClient browser = this._application.CreateBrowser();
+        string token = await Requests.ReadAntiforgeryTokenAsync(browser, address).ConfigureAwait(false);
+        Dictionary<string, string> version = new Dictionary<string, string> { ["version"] = "2" };
+
+        // Act (When)
+        Answer before = await Requests.GetAsync(browser, "/contacts/10003", HtmxRequest.None).ConfigureAwait(false);
+        await Requests
+            .PostAsync(browser, $"{address}?{archive}", HtmxRequest.None, Html.Form(token, []))
+            .ConfigureAwait(false);
+        Answer archived = await Requests.GetAsync(browser, address, HtmxRequest.None).ConfigureAwait(false);
+        await Requests
+            .PostAsync(browser, $"{address}?{delete}", HtmxRequest.None, Html.Form(token, version))
+            .ConfigureAwait(false);
+        Answer after = await Requests.GetAsync(browser, "/contacts/10003", HtmxRequest.None).ConfigureAwait(false);
+        bool edits = before.Body.Contains("href=\"/contacts/10003/edit\"", StringComparison.Ordinal);
+        bool offered = archived.Body.Contains("Delete Carmen Casefile permanently?", StringComparison.Ordinal);
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (false, true, HttpStatusCode.NotFound),
+            (edits, offered, after.Status),
+            "The contact should be archived and deleted while their organization is archived, but never edited.");
     }
 
     /// <summary>

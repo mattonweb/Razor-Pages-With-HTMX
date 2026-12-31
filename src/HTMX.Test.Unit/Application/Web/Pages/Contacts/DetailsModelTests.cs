@@ -94,28 +94,6 @@ public sealed class DetailsModelTests
     }
 
     /// <summary>
-    /// Unit test to verify that Archive refused because the contact's organization is archived says so, with no Undo.
-    /// </summary>
-    [TestMethod]
-    public async Task OnPostArchiveAsync_OrganizationArchived_SaysWhyWithoutUndo()
-    {
-        // Arrange (Given)
-        StubContactService contacts = new StubContactService(outcome: UpdateOutcome.Archived, found: CreateContact());
-        DetailsModel page = CreatePage(contacts, HtmxRequest.Partial);
-
-        // Act (When)
-        await page.OnPostArchiveAsync(CancellationToken.None).ConfigureAwait(false);
-
-        // Assert (Then)
-        Assert.AreEqual(
-            (
-                "Placeholder Logistics is archived, so its contacts can't be changed until it is restored.",
-                (string?)null),
-            (page.Toast?.Message, page.Toast?.UndoAction),
-            "The toast should say why, with nothing to undo.");
-    }
-
-    /// <summary>
     /// Unit test to verify that a delete HTMX sent asks for the contact and version the dialog showed, and loads their
     /// organization's Contacts tab, leaving it a toast with no Undo.
     /// </summary>
@@ -177,10 +155,6 @@ public sealed class DetailsModelTests
     /// <param name="outcome">What the service answers.</param>
     /// <param name="message">What the toast should say.</param>
     [TestMethod]
-    [DataRow(
-        DeleteOutcome.OrganizationArchived,
-        "Placeholder Logistics is archived, so its contacts can't be changed until it is restored.",
-        DisplayName = "Organization archived")]
     [DataRow(DeleteOutcome.Active, "Ainsley Archetype is active again, so they can't be deleted.", DisplayName = "Active")]
     [DataRow(
         DeleteOutcome.HasAppointments,

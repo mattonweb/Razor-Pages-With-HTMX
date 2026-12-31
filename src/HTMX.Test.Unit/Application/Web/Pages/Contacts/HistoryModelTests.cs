@@ -92,7 +92,7 @@ public sealed class HistoryModelTests
     [DataRow(
         UpdateOutcome.Archived,
         false,
-        "Placeholder Logistics is archived, so its contacts can't be changed until it is restored.",
+        "Placeholder Logistics is archived, so its contacts can't be rolled back until it is restored.",
         DisplayName = "Their organization is archived")]
     public async Task OnPostRollBackAsync_NothingChanged_SaysWhyWithoutUndo(
         UpdateOutcome outcome,

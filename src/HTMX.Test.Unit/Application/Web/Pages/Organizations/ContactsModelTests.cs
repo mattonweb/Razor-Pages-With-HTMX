@@ -196,10 +196,6 @@ public sealed class ContactsModelTests
     /// <param name="expected">The toast's message.</param>
     [TestMethod]
     [DataRow(
-        UpdateOutcome.Archived,
-        "Placeholder Logistics is archived, so its contacts can't be changed until it is restored.",
-        DisplayName = "Organization archived")]
-    [DataRow(
         UpdateOutcome.NotFound,
         "That contact no longer belongs to Placeholder Logistics.",
         DisplayName = "Not one of its contacts")]
@@ -402,10 +398,6 @@ public sealed class ContactsModelTests
         DeleteOutcome.NotFound,
         "That contact no longer belongs to Placeholder Logistics.",
         DisplayName = "Not one of its contacts")]
-    [DataRow(
-        DeleteOutcome.OrganizationArchived,
-        "Placeholder Logistics is archived, so its contacts can't be changed until it is restored.",
-        DisplayName = "Organization archived")]
     public async Task OnPostDeleteContactAsync_Refused_SaysWhyAndKeepsTheRow(DeleteOutcome outcome, string expected)
     {
         // Arrange (Given)

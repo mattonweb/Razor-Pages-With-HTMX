@@ -7,6 +7,7 @@ using HTMX.Adapter.Customers.Contracts;
 using HTMX.Adapter.Customers.Data.Seed;
 using HTMX.Adapter.Customers.Entities;
 using HTMX.Test.Unit.Adapter.Customers.Data;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 /// <summary>
@@ -269,7 +270,6 @@ public sealed class ContactServiceTests
     [TestMethod]
     [DataRow(10001L, 10003L, ChangeKind.Restored, UpdateOutcome.Unchanged, DisplayName = "Already active")]
     [DataRow(10004L, 10005L, ChangeKind.Archived, UpdateOutcome.Unchanged, DisplayName = "Already archived")]
-    [DataRow(10002L, 10009L, ChangeKind.Archived, UpdateOutcome.Archived, DisplayName = "Organization archived")]
     [DataRow(10001L, 10002L, ChangeKind.Archived, UpdateOutcome.NotFound, DisplayName = "Moved to another")]
     [DataRow(99999L, 10003L, ChangeKind.Archived, UpdateOutcome.NotFound, DisplayName = "An unknown identifier")]
     public async Task ChangeStatus_RefusedOrAlreadyThatWay_SavesNothing(
@@ -626,7 +626,7 @@ public sealed class ContactServiceTests
     }
 
     /// <summary>
-    /// Unit test to verify that an archived contact whose organization is active is deleted, with their history, at the
+    /// Unit test to verify that an archived contact is deleted, with their history, at the
     /// version the page showed.
     /// </summary>
     [TestMethod]
@@ -653,6 +653,39 @@ public sealed class ContactServiceTests
     }
 
     /// <summary>
+    /// Unit test to verify that a contact of an archived organization can be archived, restored and archived again, and
+    /// then deleted, since the organization can be deleted only once no contact belongs to it.
+    /// </summary>
+    [TestMethod]
+    public async Task DeleteAsync_OrganizationArchived_ArchivesRestoresAndDeletes()
+    {
+        // Arrange (Given)
+        ContactId carmen = new ContactId(10003);
+        ContactStatusRequest status = CreateRequest(carmen, OrganizationSeed.MockupMedia);
+        UpdateOutcome archived;
+        UpdateOutcome restored;
+        UpdateOutcome archivedAgain;
+        DeleteOutcome deleted;
+
+        // Act (When)
+        using (ServiceProvider services = await TestServices.CreateStartedAsync().ConfigureAwait(false))
+        using (IServiceScope scope = services.CreateScope())
+        {
+            IContactService contacts = scope.ServiceProvider.GetRequiredService<IContactService>();
+            archived = await contacts.ArchiveAsync(status).ConfigureAwait(false);
+            restored = await contacts.RestoreAsync(status).ConfigureAwait(false);
+            archivedAgain = await contacts.ArchiveAsync(status).ConfigureAwait(false);
+            deleted = await contacts.DeleteAsync(CreateDelete(carmen, 4)).ConfigureAwait(false);
+        }
+
+        // Assert (Then)
+        Assert.AreEqual(
+            (UpdateOutcome.Saved, UpdateOutcome.Saved, UpdateOutcome.Saved, DeleteOutcome.Deleted),
+            (archived, restored, archivedAgain, deleted),
+            "An archived organization should close its contacts' values, not their status, and let them be deleted.");
+    }
+
+    /// <summary>
     /// Unit test to verify that a delete the rules refuse deletes nothing. The rules run in order, and each row passes
     /// every rule before the one it breaks.
     /// </summary>
@@ -663,7 +696,7 @@ public sealed class ContactServiceTests
     [TestMethod]
     [DataRow(99999L, 1, null, DeleteOutcome.NotFound, DisplayName = "An unknown identifier")]
     [DataRow(10004L, 2, 10009L, DeleteOutcome.NotFound, DisplayName = "Among another organization's contacts")]
-    [DataRow(10002L, 1, null, DeleteOutcome.OrganizationArchived, DisplayName = "In an archived organization")]
+    [DataRow(10003L, 1, null, DeleteOutcome.Active, DisplayName = "An active contact of an archived organization")]
     [DataRow(10001L, 4, null, DeleteOutcome.Active, DisplayName = "An active contact")]
     [DataRow(10004L, 1, null, DeleteOutcome.Overtaken, DisplayName = "From a version they have moved on from")]
     public async Task DeleteAsync_Refused_DeletesNothing(
